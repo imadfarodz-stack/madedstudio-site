@@ -26,7 +26,7 @@
 <script>
 window.NX=window.NX||{cal:"madeffect/30min"};
 (function(){var R=document.documentElement,t;try{t=localStorage.getItem("md-theme")}catch(e){}
-if(t!=="dark"&&t!=="light")t=matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light";R.setAttribute("data-theme",t);
+if(t!=="dark")t="light";R.setAttribute("data-theme",t);
 try{if(sessionStorage.getItem("md-intro"))R.classList.add("no-intro")}catch(e){}R.classList.add("js");
 var c=navigator.connection;if((c&&(c.saveData||/(^|-)(2g|3g)$/.test(c.effectiveType||"")))||matchMedia("(prefers-reduced-data: reduce)").matches)R.classList.add("slow-net","no-intro");
 addEventListener("error",function(e){if(!e.target||e.target===window){R.classList.add("intro-out","ready","safe")}},true)})();
@@ -35,6 +35,7 @@ addEventListener("error",function(e){if(!e.target||e.target===window){R.classLis
 <link rel="preload" href="fonts/inter-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="images/binance.jpg" as="image" fetchpriority="high">
 <style>
+:root{color-scheme:light}:root[data-theme="dark"]{color-scheme:dark}
 /* ============ FONTS (self-hosted) ============ */
 @font-face{font-family:"Inter Tight";font-style:normal;font-weight:500;font-display:swap;src:url(fonts/inter-tight-latin-500-normal.woff2) format("woff2")}
 @font-face{font-family:"Inter Tight";font-style:normal;font-weight:600;font-display:swap;src:url(fonts/inter-tight-latin-600-normal.woff2) format("woff2")}

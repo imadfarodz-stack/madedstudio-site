@@ -140,3 +140,5 @@ h1,h2,h3{font-family:var(--display);font-weight:600;letter-spacing:-.04em;line-h
 @keyframes oxSweep{0%{background-position:100% 0}45%,100%{background-position:0 0}}
 @keyframes oxGlint{0%{background-position:150% 0}35%,100%{background-position:-60% 0}}
 @media (prefers-reduced-motion:reduce){.ox .sw,.ox .nw::after{animation:none}.ox .sw{-webkit-text-fill-color:currentColor}}
+
+:root{color-scheme:light}:root[data-theme="dark"]{color-scheme:dark}
