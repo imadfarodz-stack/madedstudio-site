@@ -12,7 +12,7 @@
 <meta property="og:url" content="https://maded.studio/outreach.html">
 <meta property="og:image" content="https://maded.studio/images/og-cover.png?v=3">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23fff'/%3E%3Cpath d='M8 18h30a16 16 0 0 1 0 28H8z' fill='%23000'/%3E%3C/svg%3E">
-<script>(function(){var R=document.documentElement,t;try{t=localStorage.getItem("md-theme")}catch(e){}if(t!=="dark"&&t!=="light")t=matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light";R.setAttribute("data-theme",t)})();</script>
+<script>(function(){var R=document.documentElement,t;try{t=localStorage.getItem("md-theme")}catch(e){}if(t!=="dark"&&t!=="light")t=matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light";R.setAttribute("data-theme",t);if(!matchMedia("(prefers-reduced-motion: reduce)").matches)R.classList.add("go")})();</script>
 <link rel="preload" href="fonts/inter-tight-latin-600-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="site.css">
 <style>
@@ -76,9 +76,21 @@ section.blk{padding:clamp(60px,8vw,110px) 0 0}
 .foot-mark .wm span:last-child{color:var(--blue)}
 .foot-bot{display:flex;justify-content:space-between;align-items:center;gap:18px;flex-wrap:wrap;padding-top:24px;border-top:1px solid var(--line);font-size:14px;color:var(--mute)}
 .foot-links{color:var(--ink)}
+/* motion, same as the homepage: lines rise out of a mask, the rest fades up */
+.ln{display:block;overflow:hidden;padding-bottom:.08em;margin-bottom:-.08em}
+.ln>span{display:inline-block}
+.go .ln>span{transform:translateY(105%)}
+.go .on .ln>span,.go .ln.on>span{transform:none;transition:transform 1.1s var(--ease)}
+.go .on .ln:nth-child(2)>span{transition-delay:.09s}
+.go .fx{opacity:0;transform:translateY(18px)}
+.go .fx.on{opacity:1;transform:none;transition:opacity .9s var(--ease) .2s,transform 1s var(--ease) .2s}
+.go .hero .fx.on{transition-delay:.35s}.go .hero .pipe.on{transition-delay:.5s}
+.steps.on>div{animation:stepIn .9s var(--ease) both}.steps.on>div:nth-child(2){animation-delay:.08s}.steps.on>div:nth-child(3){animation-delay:.16s}
+.plans.on>.plan{animation:stepIn .9s var(--ease) both}.plans.on>.plan:nth-child(2){animation-delay:.08s}.plans.on>.plan:nth-child(3){animation-delay:.16s}
+@keyframes stepIn{from{opacity:0;transform:translateY(22px)}}
 @media (max-width:1000px){.plans{grid-template-columns:1fr;max-width:520px}}
 @media (max-width:900px){.hero{grid-template-columns:1fr}.steps{grid-template-columns:1fr}}
-@media (prefers-reduced-motion:reduce){.pipe li{opacity:1;transition:none}}
+@media (prefers-reduced-motion:reduce){.pipe li{opacity:1;transition:none}.steps.on>div,.plans.on>.plan{animation:none}}
 </style>
 </head>
 <body>
@@ -100,12 +112,12 @@ section.blk{padding:clamp(60px,8vw,110px) 0 0}
 <main class="wrap">
 <div class="hero">
   <div>
-    <h1>Find clients who just launched.</h1>
-    <p class="lead">Outreach finds startups launching on Product Hunt and Hacker News, gets their business email, and helps you send a short, personal email from your own Gmail. You approve every one.</p>
-    <div class="cta"><a class="btn btn-mark" href="https://outreach.maded.studio/">Start free</a><a class="btn btn-line" href="#plans">See plans</a></div>
-    <p class="small">Free plan, no card needed. Built by a studio that uses it to find its own clients.</p>
+    <h1><span class="ln"><span>Find clients</span></span><span class="ln"><span>who just launched.</span></span></h1>
+    <p class="lead fx">Outreach finds startups launching on Product Hunt and Hacker News, gets their business email, and helps you send a short, personal email from your own Gmail. You approve every one.</p>
+    <div class="cta fx"><a class="btn btn-mark" href="https://outreach.maded.studio/">Start free</a><a class="btn btn-line" href="#plans">See plans</a></div>
+    <p class="small fx">Free plan, no card needed. Built by a studio that uses it to find its own clients.</p>
   </div>
-  <div class="pipe" aria-label="Example: one lead from launch to email">
+  <div class="pipe fx" aria-label="Example: one lead from launch to email">
     <div class="lead-row"><div class="logo">N</div><div><b>Northwind</b><small>Launched on Product Hunt today · 412 upvotes</small></div></div>
     <ol id="pipe">
       <li class="on"><i></i><div>Found on Product Hunt<span>AI scheduling tool for small clinics</span></div></li>
@@ -117,8 +129,8 @@ section.blk{padding:clamp(60px,8vw,110px) 0 0}
 </div>
 
 <section class="blk" id="how">
-  <h2>From launch to inbox in three steps.</h2>
-  <div class="steps">
+  <h2><span class="ln"><span>From launch to inbox</span></span><span class="ln"><span>in three steps.</span></span></h2>
+  <div class="steps fx">
     <div><small>1</small><h3>Pick who to find</h3><p>Choose new launches from Product Hunt, Launch HN or Show HN, filtered by date and votes. Or import your own list.</p></div>
     <div><small>2</small><h3>Review the drafts</h3><p>The AI reads each company's website and writes a short email in your voice. Edit anything, then approve.</p></div>
     <div><small>3</small><h3>Send and get replies</h3><p>Emails go out from your Gmail at a human pace. Replies show up in one place, with a suggested answer ready.</p></div>
@@ -126,8 +138,8 @@ section.blk{padding:clamp(60px,8vw,110px) 0 0}
 </section>
 
 <section class="blk" id="plans">
-  <h2>Start free. Upgrade when it works for you.</h2>
-  <div class="plans">
+  <h2><span class="ln"><span>Start free. Upgrade</span></span><span class="ln"><span>when it works for you.</span></span></h2>
+  <div class="plans fx">
     <div class="plan"><h3>Free</h3><div class="price">$0<small> forever</small></div><p class="for">To try it with real leads.</p>
       <ul><li>15 AI-written emails a day</li><li>25 email lookups a day</li><li>Up to 300 leads</li><li>Product Hunt, Launch HN, Show HN</li><li>Replies with suggested answers</li></ul>
       <a class="btn btn-line" href="https://outreach.maded.studio/">Start free</a></div>
@@ -141,8 +153,8 @@ section.blk{padding:clamp(60px,8vw,110px) 0 0}
 </section>
 
 <section class="blk" id="faq">
-  <h2>Questions</h2>
-  <div class="faq">
+  <h2><span class="ln"><span>Questions</span></span></h2>
+  <div class="faq fx">
     <details><summary>Does it send emails without asking me?</summary><p>No. Every email waits for your approval. Once approved, it goes out from your own Gmail during the hours you choose, a few minutes apart.</p></details>
     <details><summary>What do I need to start?</summary><p>A Gmail account with an app password, and a free AI key (Gemini, Groq or OpenRouter). The app shows you where to get both in a couple of minutes.</p></details>
     <details><summary>Where do the leads come from?</summary><p>Public launches on Product Hunt and Hacker News, and the public business email on each company's own website. No scraping of LinkedIn, Instagram or X.</p></details>
@@ -156,8 +168,8 @@ section.blk{padding:clamp(60px,8vw,110px) 0 0}
 <footer class="foot">
   <div class="wrap">
     <div class="foot-cta">
-      <h2>Your next client launched today.</h2>
-      <div class="ctas"><a class="btn btn-mark" href="https://outreach.maded.studio/">Start free</a><a class="btn btn-line" href="#plans">See plans</a></div>
+      <h2><span class="ln"><span>Your next client</span></span><span class="ln"><span>launched today.</span></span></h2>
+      <div class="ctas fx"><a class="btn btn-mark" href="https://outreach.maded.studio/">Start free</a><a class="btn btn-line" href="#plans">See plans</a></div>
     </div>
     <div class="foot-mark" aria-hidden="true"><span class="mk"></span><span class="wm"><span>maded</span><span>studio</span></span></div>
     <div class="foot-bot">
@@ -168,6 +180,15 @@ section.blk{padding:clamp(60px,8vw,110px) 0 0}
   </div>
 </footer>
 
+<script>(function(){var R=document.documentElement;if(!R.classList.contains("go"))return;
+var els=[].slice.call(document.querySelectorAll("h1,h2,.fx"));
+function show(e){e.classList.add("on")}
+var hero=document.querySelector(".hero");
+requestAnimationFrame(function(){requestAnimationFrame(function(){hero.querySelectorAll("h1,.fx").forEach(show)})});
+if(!("IntersectionObserver" in window)){els.forEach(show);return}
+var io=new IntersectionObserver(function(es){es.forEach(function(x){if(x.isIntersecting){show(x.target);io.unobserve(x.target)}})},{rootMargin:"0px 0px -12% 0px"});
+els.forEach(function(e){if(!hero.contains(e))io.observe(e)});
+})();</script>
 <script src="site.js" defer></script>
 <script>(function(){var l=document.querySelectorAll("#pipe li");if(matchMedia("(prefers-reduced-motion: reduce)").matches)return;
 var i=0;function run(){l.forEach(function(x,k){x.classList.toggle("on",k<i)});i=i>l.length?0:i+1;setTimeout(run,i===0?600:i>l.length?2600:1100)}
