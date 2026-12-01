@@ -1,0 +1,185 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<title>Instant estimate – madedstudio</title>
+<meta name="description" content="Pick what you need and see a price range for your motion video right away.">
+<link rel="canonical" href="https://maded.studio/quote.html">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23fff'/%3E%3Cpath d='M8 18h30a16 16 0 0 1 0 28H8z' fill='%23000'/%3E%3C/svg%3E">
+<link rel="apple-touch-icon" href="images/maded.studio.png">
+<script>(function(){var R=document.documentElement,t;try{t=localStorage.getItem("md-theme")}catch(e){}if(t!=="dark"&&t!=="light")t=matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light";R.setAttribute("data-theme",t)})();</script>
+<link rel="preload" href="fonts/inter-tight-latin-600-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/inter-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="site.css">
+<style>
+.q-grid{display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:clamp(32px,5vw,70px);align-items:start;border-top:1px solid var(--line)}
+.q-step{padding:clamp(28px,3.4vw,40px) 0;border-bottom:1px solid var(--line)}
+.q-step h2{font-size:clamp(24px,2.4vw,30px);letter-spacing:-.03em;line-height:1.15}
+.q-step .hint{color:var(--mute);margin:6px 0 20px;font-size:15px}
+.seg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.seg label{position:relative;display:block;cursor:pointer}
+.seg input{position:absolute;opacity:0;width:1px;height:1px}
+.seg span{display:block;height:100%;padding:18px;border-radius:16px;border:1.5px solid var(--line);transition:border-color .2s,background .2s,color .2s}
+.seg b{display:block;font:600 19px/1.2 var(--display);letter-spacing:-.02em}
+.seg small{display:block;color:var(--mute);font-size:14px;margin-top:4px}
+.seg span:hover{border-color:var(--ink)}
+.seg input:checked+span{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.seg input:checked+span small{color:color-mix(in srgb,var(--paper) 65%,var(--ink))}
+.seg input:focus-visible+span{outline:2px solid var(--blue);outline-offset:2px}
+label.row{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:16px 0;border-top:1px solid var(--line);cursor:pointer}
+label.row:first-child{border-top:0;padding-top:4px}
+label.row b{display:block;font-size:16px;font-weight:600}
+label.row small{display:block;color:var(--mute);font-size:14px;margin-top:2px}
+label.row .px{margin-left:auto;margin-right:14px;font-weight:600;font-size:14.5px;color:var(--mute);white-space:nowrap}
+.sw{position:relative;width:50px;height:30px;flex-shrink:0}
+.sw input{position:absolute;inset:0;width:100%;height:100%;opacity:0;margin:0;cursor:pointer;z-index:2}
+.sw i{position:absolute;inset:0;border-radius:15px;background:var(--line);transition:background .25s;pointer-events:none}
+.sw i::after{content:"";position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#fff;box-shadow:0 2px 6px rgba(0,0,0,.25);transition:transform .4s var(--spring)}
+.sw input:checked+i{background:var(--blue)}.sw input:checked+i::after{transform:translateX(20px)}
+.sw input:focus-visible+i{outline:2px solid var(--blue);outline-offset:2px}
+.f2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.f2 .full{grid-column:1/-1}
+.f2 label{display:block;font-weight:600;font-size:14.5px;margin-bottom:8px}
+.f2 .opt{font-weight:400;color:var(--mute)}
+
+/* summary */
+.sum{position:sticky;top:100px;margin-top:clamp(28px,3.4vw,40px);border-radius:28px;background:var(--ink);color:var(--paper);padding:clamp(24px,2.6vw,32px)}
+.sum .lbl{font-size:14px;opacity:.65}
+.big{font:600 clamp(40px,4.4vw,54px)/1.05 var(--display);letter-spacing:-.05em;margin:8px 0 4px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.dly{font-size:14.5px;opacity:.7}
+.lines{margin:22px 0;padding:18px 0;border-top:1px solid color-mix(in srgb,var(--paper) 18%,transparent);border-bottom:1px solid color-mix(in srgb,var(--paper) 18%,transparent);display:grid;gap:9px;font-size:14.5px}
+.lines div{display:flex;justify-content:space-between;gap:12px}
+.lines span:first-child{opacity:.75}.lines span:last-child{font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}
+.sum .via{display:grid;gap:10px}
+.sum .btn{width:100%;height:54px}
+.sum .btn-blue{background:var(--blue)}
+.sum .btn-wa{color:var(--paper);border-color:color-mix(in srgb,var(--wa) 60%,transparent)}
+.sum .note{font-size:13.5px;opacity:.6;margin-top:14px;text-align:center}
+.q-intro{display:flex;justify-content:space-between;align-items:flex-end;gap:20px;flex-wrap:wrap}
+@media(max-width:980px){
+  .q-grid{grid-template-columns:1fr}
+  body{padding-bottom:96px}
+  .sum{position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom,0px));top:auto;z-index:90;margin:0;padding:12px 12px 12px 20px;border-radius:22px;display:flex;align-items:center;justify-content:space-between;gap:12px;box-shadow:0 14px 40px rgba(0,0,0,.3);transition:transform .5s var(--ease)}
+  .sum .lbl,.sum .dly,.sum .lines,.sum .note{display:none}
+  .big{font-size:clamp(22px,6vw,28px);margin:0;overflow:hidden;text-overflow:ellipsis;min-width:0}
+  .sum .via{display:flex;gap:8px;flex-shrink:0}
+  .sum .btn{width:auto;height:48px;padding:0 16px}
+  .md-ck-open .sum{transform:translateY(160%)}
+}
+@media(max-width:560px){.seg{grid-template-columns:1fr}.f2{grid-template-columns:1fr}.sum .btn span{display:none}.sum .btn{width:48px;padding:0;border-radius:50%}label.row .px{display:none}}
+</style>
+</head>
+<body>
+
+<header class="nav">
+  <div class="nav-in">
+    <a class="brand" href="index.html" aria-label="madedstudio home"><span class="mk"></span><span class="wm"><span>maded</span><span>studio</span></span></a>
+    <nav class="nav-links" aria-label="Main"><a href="index.html#work">Work</a><a href="index.html#pricing">Pricing</a><a href="quote.html" class="on" aria-current="page">Instant estimate</a><a href="index.html#faq">FAQ</a></nav>
+    <div class="nav-r">
+      <button class="icon-btn" id="th" type="button" aria-label="Switch light or dark theme">
+        <svg class="sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M4.6 4.6l1.4 1.4M18 18l1.4 1.4M2.5 12h2M19.5 12h2M4.6 19.4L6 18M18 6l1.4-1.4"/></svg>
+        <svg class="moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg>
+      </button>
+      <a class="btn btn-mark" href="index.html#brief">Start a project</a>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+  <div class="page-hd q-intro">
+    <div><h1>Build your brief.</h1><p class="lead">Pick what you need and see a price range right away. It’s an estimate: the final quote comes after we read your brief.</p></div>
+  </div>
+
+  <div class="q-grid">
+    <div>
+      <section class="q-step"><h2>What are we making?</h2><p class="hint">Pick one.</p><div class="pills" id="type"></div></section>
+      <section class="q-step"><h2>How long is the video?</h2><p class="hint">Roughly. You can change it later.</p><div class="seg" id="len"></div></section>
+      <section class="q-step"><h2>Add-ons</h2><p class="hint">Turn on what you need.</p><div id="add"></div></section>
+      <section class="q-step" id="replyStep"><h2>Where should we reply?</h2><p class="hint">Needed if you send by email.</p>
+        <div class="f2">
+          <div><label for="nm">Name <span class="opt">optional</span></label><input class="in" id="nm" type="text" autocomplete="name" placeholder="Your name"></div>
+          <div><label for="ct">Email or WhatsApp</label><input class="in" id="ct" type="text" autocomplete="email" placeholder="you@company.com"></div>
+          <div class="full"><label for="dl">Deadline <span class="opt">optional</span></label><input class="in" id="dl" type="date"></div>
+        </div>
+      </section>
+    </div>
+
+    <aside class="sum" aria-label="Your estimate">
+      <div class="ph"><div class="lbl">Your estimate</div><div class="big" id="tot" aria-live="polite">$0</div><div class="dly" id="dly"></div></div>
+      <div class="lines" id="lines"></div>
+      <div class="via">
+        <button class="btn btn-blue" id="goMail" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M4 7l8 6 8-6"/></svg><span>Send by email</span></button>
+        <button class="btn btn-wa" id="goWa" type="button"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4.3-.4.7-1.4.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.7 11.8 11.8 0 0 0 4.5 4c1.7.7 2.3.8 3.2.6.5-.1 1.5-.6 1.7-1.2.2-.6.2-1.1.2-1.2-.1-.1-.3-.2-.5-.3z"/></svg><span>Send on WhatsApp</span></button>
+      </div>
+      <p class="note">Email goes straight to contact@maded.studio</p>
+    </aside>
+  </div>
+</main>
+
+<footer class="foot">
+  <div class="wrap">
+    <div class="foot-row">
+      <a class="brand" href="index.html" aria-label="madedstudio home"><span class="mk"></span><span class="wm"><span>maded</span><span>studio</span></span></a>
+      <nav class="foot-links" aria-label="Footer"><a href="index.html">Home</a><a href="privacy.html">Privacy</a><a href="terms.html">Terms</a><button type="button" data-cookie-settings>Cookie settings</button></nav>
+      <div class="ft-social" data-social aria-label="Social media"></div>
+    </div>
+    <div class="foot-row"><span>&copy; <span data-year>2026</span> madedstudio. All rights reserved.</span><a href="mailto:contact@maded.studio">contact@maded.studio</a></div>
+  </div>
+</footer>
+
+<script>
+(function(){
+"use strict";
+var $=function(i){return document.getElementById(i)},RM=matchMedia("(prefers-reduced-motion: reduce)").matches;
+var CFG={base:{s:300,m:500,l:700},add:{d3:200,snd:100,kin:80,cut:100},rush:.25,range:.2,wa:"213556622466"};
+var TYPES=["Product demo","Product explainer","Launch film","Video ad","App promo","Brand animation"];
+var LEN=[["s","15–30 sec","Social spot"],["m","45–60 sec","Launch film"],["l","90 sec +","Full explainer"]];
+var ADD=[["d3","3D elements and custom assets","Modelled and animated for your product"],["snd","Original sound design and SFX","Layered, mixed and mastered"],["kin","Kinetic typography","Animated text that sells"],["cut","Cutdowns for every format","9:16, 1:1 and 16:9"],["rush","Rush delivery","Ready in 2 to 3 days"]];
+var st={type:TYPES[0],len:"s",add:{}},shown=0,raf=0;
+
+$("type").innerHTML=TYPES.map(function(t,i){return '<label class="pill"><input type="radio" name="t" value="'+t+'"'+(i?'':' checked')+'><span>'+t+'</span></label>'}).join("");
+$("len").innerHTML=LEN.map(function(l,i){return '<label><input type="radio" name="l" value="'+l[0]+'"'+(i?'':' checked')+'><span><b>'+l[1]+'</b><small>'+l[2]+'</small></span></label>'}).join("");
+$("add").innerHTML=ADD.map(function(a){var px=a[0]==="rush"?"+25%":"+$"+CFG.add[a[0]];return '<label class="row"><span><b>'+a[1]+'</b><small>'+a[2]+'</small></span><span class="px">'+px+'</span><span class="sw"><input type="checkbox" value="'+a[0]+'" aria-label="'+a[1]+'"><i></i></span></label>'}).join("");
+
+function money(n){return "$"+Math.round(n).toLocaleString("en-US")}
+function lenLabel(){return LEN.filter(function(l){return l[0]===st.len})[0][1]}
+function calc(){
+  var b=CFG.base[st.len],ex=0,L=[["Base ("+lenLabel()+")",b]];
+  ADD.forEach(function(a){if(a[0]!=="rush"&&st.add[a[0]]){ex+=CFG.add[a[0]];L.push([a[1],CFG.add[a[0]]])}});
+  var sub=b+ex,tot=sub;if(st.add.rush){tot=sub*(1+CFG.rush);L.push(["Rush delivery",tot-sub])}
+  var days=st.len==="s"?[2,4]:st.len==="m"?[4,7]:[6,9];if(st.add.d3)days=[days[0]+2,days[1]+2];if(st.add.rush)days=[2,3];
+  return{lo:Math.round(tot/10)*10,hi:Math.round(tot*(1+CFG.range)/10)*10,L:L,days:days};
+}
+function render(){
+  var c=calc(),from=shown,to=c.lo,ratio=c.hi/c.lo;cancelAnimationFrame(raf);
+  if(RM){$("tot").textContent=money(c.lo)+" – "+money(c.hi);shown=to}
+  else{var t0=null;(function f(t){if(!t0)t0=t;var k=Math.min((t-t0)/500,1),v=from+(to-from)*(1-Math.pow(1-k,4));$("tot").textContent=money(v)+" – "+money(v*ratio);if(k<1)raf=requestAnimationFrame(f);else shown=to})(performance.now())}
+  $("dly").textContent="Delivery in about "+c.days[0]+" to "+c.days[1]+" days";
+  $("lines").innerHTML=c.L.map(function(l,i){return '<div><span>'+l[0]+'</span><span>'+(i?"+":"")+money(l[1])+'</span></div>'}).join("");
+}
+document.addEventListener("change",function(e){var t=e.target;
+  if(t.name==="t")st.type=t.value;else if(t.name==="l")st.len=t.value;else if(t.type==="checkbox"&&t.closest("#add"))st.add[t.value]=t.checked;else return;render()});
+function fields(){var c=calc(),ad=ADD.filter(function(a){return st.add[a[0]]}).map(function(a){return a[1]}).join(", ")||"None";
+  return {Type:st.type,Length:lenLabel(),"Add-ons":ad,Estimate:money(c.lo)+" – "+money(c.hi),Delivery:c.days[0]+" to "+c.days[1]+" days",Name:$("nm").value.trim()||"-",Contact:$("ct").value.trim()||"-",Deadline:$("dl").value||"-"}}
+$("goWa").addEventListener("click",function(){var F=fields(),m="New project estimate";for(var k in F)m+="\n"+k+": "+F[k];
+  var a=document.createElement("a");a.href="https://wa.me/"+CFG.wa+"?text="+encodeURIComponent(m);a.target="_blank";a.rel="noopener";document.body.appendChild(a);a.click();a.remove()});
+$("goMail").addEventListener("click",function(){
+  var b=this,ct=$("ct");
+  if(!ct.value.trim()){ct.classList.add("bad");ct.addEventListener("input",function(){ct.classList.remove("bad")},{once:true});
+    $("replyStep").scrollIntoView({behavior:RM?"auto":"smooth",block:"center"});setTimeout(function(){ct.focus({preventScroll:true})},RM?0:450);
+    if(window.mdToast)mdToast("Add your email or WhatsApp so we can reply.","err");return}
+  if(typeof window.mdSendEmail!=="function"){location.href="mailto:contact@maded.studio";return}
+  var F=fields(),subject="New estimate request: "+st.type+" ("+F.Estimate+")",lb=b.querySelector("span"),old=lb.textContent;
+  b.classList.add("loading");lb.textContent="Sending…";
+  window.mdSendEmail(F,subject).then(function(){mdToast("Brief sent. We’ll reply within 2 hours.","ok")})
+  .catch(function(){mdToast('Your brief didn’t send. <a href="'+mdMailto(F,subject)+'">Open it in your email app</a>',"err")})
+  .finally(function(){b.classList.remove("loading");lb.textContent=old});
+});
+render();
+})();
+</script>
+<script src="site.js" defer></script>
+</body>
+</html>

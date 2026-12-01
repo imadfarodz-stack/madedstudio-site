@@ -1,0 +1,194 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<title>Page not found – madedstudio</title>
+<meta name="description" content="This page does not exist.">
+<meta name="robots" content="noindex">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23fff'/%3E%3Cpath d='M8 18h30a16 16 0 0 1 0 28H8z' fill='%23000'/%3E%3C/svg%3E">
+<link rel="apple-touch-icon" href="/images/maded.studio.png">
+<script>(function(){var R=document.documentElement,t;try{t=localStorage.getItem("md-theme")}catch(e){}if(t!=="dark"&&t!=="light")t=matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light";R.setAttribute("data-theme",t)})();</script>
+<link rel="preload" href="/fonts/inter-tight-latin-600-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/inter-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<style>/* site.css inlined so this page never depends on another file */
+/* =====================================================
+   madedstudio — shared styles for quote, privacy, terms, 404
+   (index.html carries its own copy of the same tokens)
+   ===================================================== */
+/* fonts (self-hosted, no Google round trips) */
+@font-face{font-family:"Inter Tight";font-style:normal;font-weight:500;font-display:swap;src:url(/fonts/inter-tight-latin-500-normal.woff2) format("woff2")}
+@font-face{font-family:"Inter Tight";font-style:normal;font-weight:600;font-display:swap;src:url(/fonts/inter-tight-latin-600-normal.woff2) format("woff2")}
+@font-face{font-family:"Inter Tight";font-style:normal;font-weight:700;font-display:swap;src:url(/fonts/inter-tight-latin-700-normal.woff2) format("woff2")}
+@font-face{font-family:"Inter";font-style:normal;font-weight:400;font-display:swap;src:url(/fonts/inter-latin-400-normal.woff2) format("woff2")}
+@font-face{font-family:"Inter";font-style:normal;font-weight:500;font-display:swap;src:url(/fonts/inter-latin-500-normal.woff2) format("woff2")}
+@font-face{font-family:"Inter";font-style:normal;font-weight:600;font-display:swap;src:url(/fonts/inter-latin-600-normal.woff2) format("woff2")}
+:root{
+  --paper:#ffffff; --mist:#f2f2f4; --ink:#000000; --mute:#5c5c63; --line:#e4e4e8; --surface:#ffffff;
+  --blue:#0a84ff; --blue-d:#0070e0; --wa:#25d366; --bad:#e5383b;
+  --display:"Inter Tight","Inter",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;
+  --body:"Inter",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;
+  --ease:cubic-bezier(.22,1,.36,1); --spring:cubic-bezier(.34,1.4,.64,1);
+  --mark-r:6px 999px 999px 6px;
+  --wrap:1240px; --gut:clamp(20px,4vw,40px);
+}
+:root[data-theme="dark"]{--paper:#000000; --mist:#0e0e10; --ink:#ffffff; --mute:#9b9ba3; --line:#27272c; --surface:#121214}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth;scroll-padding-top:100px;-webkit-text-size-adjust:100%}
+body{background:var(--paper);color:var(--ink);font:400 16px/1.55 var(--body);-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;overflow-x:hidden;transition:background .4s,color .4s}
+a{color:inherit;text-decoration:none}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+img,video{display:block;max-width:100%}
+:focus-visible{outline:2px solid var(--blue);outline-offset:3px;border-radius:6px}
+::selection{background:rgba(10,132,255,.25)}
+.wrap{max-width:var(--wrap);margin:0 auto;padding:0 var(--gut)}
+h1,h2,h3{font-family:var(--display);font-weight:600;letter-spacing:-.04em;line-height:1}
+.lead{font-size:clamp(17px,1.5vw,19px);color:var(--mute);max-width:48ch;line-height:1.5}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+/* logo lockup */
+.brand{display:inline-flex;align-items:center;gap:7px;line-height:1}
+.brand .mk{width:26px;height:22px;background:var(--ink);border-radius:0 11px 11px 0/0 11px 11px 0;flex-shrink:0;transition:background .4s}
+.brand .wm{display:flex;flex-direction:column;font:600 15px/.9 var(--display);letter-spacing:-.035em}
+.brand .wm span:last-child{color:var(--blue)}
+
+/* buttons */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;height:52px;padding:0 26px;font:600 15.5px/1 var(--body);border-radius:999px;white-space:nowrap;transition:background .25s,color .25s,border-color .25s,transform .15s}
+.btn:active{transform:scale(.97)}
+.btn{position:relative;overflow:hidden;isolation:isolate}
+.btn::after{content:"";position:absolute;top:0;bottom:0;left:-75%;width:55%;z-index:1;pointer-events:none;background:linear-gradient(105deg,transparent,rgba(255,255,255,.5) 50%,transparent);transform:translateX(0) skewX(-18deg);opacity:0}
+.btn:hover::after,.btn:focus-visible::after{animation:btnSweep .9s cubic-bezier(.45,0,.25,1)}
+.btn-line::after,.btn-wa::after{background:linear-gradient(105deg,transparent,color-mix(in srgb,var(--blue) 22%,transparent) 50%,transparent)}
+@keyframes btnSweep{0%{opacity:1;transform:translateX(0) skewX(-18deg)}100%{opacity:1;transform:translateX(420%) skewX(-18deg)}}
+@media (prefers-reduced-motion:reduce){.btn:hover::after{animation:none}}
+.btn svg{width:18px;height:18px;flex-shrink:0}
+.btn-mark{background:var(--ink);color:var(--paper);border-radius:var(--mark-r);padding:0 28px 0 24px}
+.btn-mark:hover{background:var(--blue);color:#fff}
+.btn-line{border:1px solid var(--line);color:var(--ink)}
+.btn-line:hover{border-color:var(--ink)}
+.btn-blue{background:var(--blue);color:#fff;border-radius:var(--mark-r)}
+.btn-blue:hover{background:var(--blue-d)}
+.btn-wa{border:1px solid color-mix(in srgb,var(--wa) 55%,transparent);background:color-mix(in srgb,var(--wa) 10%,transparent);color:var(--ink)}
+.btn-wa svg{color:var(--wa)}
+.btn-wa:hover{background:color-mix(in srgb,var(--wa) 18%,transparent)}
+.btn.loading{opacity:.6;pointer-events:none}
+
+/* nav */
+.nav{position:fixed;top:0;left:0;right:0;z-index:100;padding:14px var(--gut) 0;pointer-events:none}
+.nav-in{pointer-events:auto;max-width:calc(var(--wrap) - 2*var(--gut) + 24px);margin:0 auto;height:60px;padding:0 10px 0 18px;display:flex;align-items:center;justify-content:space-between;gap:16px;border-radius:999px;border:1px solid transparent;transition:background .35s,border-color .35s,box-shadow .35s}
+.scrolled .nav-in{background:color-mix(in srgb,var(--paper) 82%,transparent);-webkit-backdrop-filter:blur(20px) saturate(180%);backdrop-filter:blur(20px) saturate(180%);border-color:var(--line);box-shadow:0 10px 30px rgba(0,0,0,.06)}
+.nav-links{display:flex;gap:4px}
+.nav-links a{padding:8px 14px;border-radius:999px;font-size:14.5px;font-weight:500;color:var(--mute);transition:color .2s,background .2s}
+.nav-links a:hover,.nav-links a.on{color:var(--ink);background:var(--mist)}
+.nav-r{display:flex;align-items:center;gap:8px}
+.icon-btn{width:42px;height:42px;border-radius:50%;display:grid;place-items:center;color:var(--ink);transition:background .2s}
+.icon-btn:hover{background:var(--mist)}
+.icon-btn svg{width:19px;height:19px}
+#th .moon{display:none}:root[data-theme="dark"] #th .sun{display:none}:root[data-theme="dark"] #th .moon{display:block}
+.nav .btn{height:42px;font-size:14.5px;padding:0 20px 0 18px}
+@media(max-width:860px){.nav-links{display:none}}
+@media(max-width:420px){.nav .btn{padding:0 16px 0 14px;font-size:13.5px}}
+
+/* compact footer */
+.foot{border-top:1px solid var(--line);padding:40px 0 30px;margin-top:clamp(60px,8vw,110px)}
+.foot-row{display:flex;justify-content:space-between;align-items:center;gap:20px;flex-wrap:wrap}
+.foot-row+.foot-row{margin-top:26px;padding-top:22px;border-top:1px solid var(--line);font-size:14px;color:var(--mute)}
+.foot-links{display:flex;gap:20px;flex-wrap:wrap;font-weight:500;font-size:14.5px}
+.foot-links a:hover,.foot-links button:hover{color:var(--blue)}
+.foot-links button{font-weight:500;color:var(--mute)}
+.ft-social{display:flex;gap:4px}
+.ft-social a{width:38px;height:38px;display:grid;place-items:center;border-radius:50%;color:var(--ink);transition:background .2s,color .2s}
+.ft-social a:hover{background:var(--mist);color:var(--blue)}
+.ft-social svg{width:18px;height:18px}
+
+/* form bits */
+.pills{display:flex;flex-wrap:wrap;gap:8px}
+.pill{position:relative}
+.pill input{position:absolute;opacity:0;width:1px;height:1px}
+.pill span{display:block;padding:10px 16px;border-radius:999px;border:1.5px solid var(--line);font-size:14.5px;font-weight:500;cursor:pointer;transition:background .2s,color .2s,border-color .2s;user-select:none}
+.pill span:hover{border-color:var(--ink)}
+.pill input:checked+span{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.pill input:focus-visible+span{outline:2px solid var(--blue);outline-offset:2px}
+.in{width:100%;font:16px/1.4 var(--body);color:var(--ink);background:var(--mist);border:1.5px solid transparent;border-radius:14px;padding:14px 16px;outline:0;transition:border-color .2s,background .2s;-webkit-appearance:none;appearance:none}
+.in::placeholder{color:color-mix(in srgb,var(--mute) 80%,transparent)}
+.in:focus{border-color:var(--blue);background:var(--paper)}
+.in.bad{border-color:var(--bad)}
+
+/* page header used by inner pages */
+.page-hd{padding:clamp(140px,15vw,190px) 0 clamp(40px,5vw,60px)}
+.page-hd h1{font-size:clamp(54px,9vw,128px);letter-spacing:-.055em;line-height:.92}
+.page-hd .lead{margin-top:22px}
+.page-hd .upd{margin-top:14px;font-size:14px;color:var(--mute)}
+
+/* legal documents */
+.legal{display:grid;grid-template-columns:240px minmax(0,1fr);gap:clamp(40px,6vw,90px);align-items:start;border-top:1px solid var(--line);padding-top:clamp(36px,5vw,56px)}
+.toc{position:sticky;top:110px;display:grid;gap:2px}
+.toc a{padding:8px 0;font-size:14.5px;color:var(--mute);transition:color .2s;border-left:2px solid transparent;padding-left:14px;margin-left:-16px}
+.toc a:hover{color:var(--ink)}
+.toc a.on{color:var(--ink);border-left-color:var(--blue)}
+.doc{max-width:68ch}
+.doc section+section{margin-top:44px}
+.doc h2{font-size:clamp(24px,2.4vw,30px);letter-spacing:-.03em;line-height:1.15;margin-bottom:14px}
+.doc p,.doc li{color:var(--mute);font-size:16.5px;line-height:1.7}
+.doc p+p,.doc p+ul,.doc ul+p{margin-top:12px}
+.doc ul{padding-left:0;list-style:none;display:grid;gap:10px}
+.doc li{position:relative;padding-left:24px}
+.doc li::before{content:"";position:absolute;left:0;top:.62em;width:12px;height:10px;background:var(--blue);border-radius:0 5px 5px 0}
+.doc strong{color:var(--ink);font-weight:600}
+.doc a,.doc button.link{color:var(--blue);font-weight:600}
+.doc a:hover,.doc button.link:hover{text-decoration:underline}
+.doc button.link{padding:0;font-size:inherit}
+@media(max-width:860px){.legal{grid-template-columns:1fr}.toc{position:static;display:flex;flex-wrap:wrap;gap:8px}.toc a{margin:0;padding:8px 14px;border:1px solid var(--line);border-radius:999px}.toc a.on{border-color:var(--ink)}}
+
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
+@media (hover:none),(max-width:820px){.scrolled .nav-in{-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}}
+
+.nf{min-height:calc(100svh - 160px);display:flex;flex-direction:column;justify-content:center;padding:140px 0 40px}
+.nf-big{display:flex;align-items:center;gap:clamp(10px,2vw,24px);font:600 clamp(120px,26vw,300px)/.85 var(--display);letter-spacing:-.07em}
+.nf-big .mk{width:.62em;height:.52em;background:var(--blue);border-radius:0 .26em .26em 0/0 .26em .26em 0;animation:nfSpin 2.6s var(--spring) infinite}
+@keyframes nfSpin{0%,55%{transform:none}75%{transform:rotate(180deg)}100%{transform:rotate(360deg)}}
+.nf h1{font-size:clamp(30px,4vw,48px);margin-top:26px}
+.nf p{color:var(--mute);max-width:40ch;margin:12px 0 30px;font-size:17px}
+.nf .row{display:flex;gap:10px;flex-wrap:wrap}</style>
+</head>
+<body>
+
+<header class="nav">
+  <div class="nav-in">
+    <a class="brand" href="/" aria-label="madedstudio home"><span class="mk"></span><span class="wm"><span>maded</span><span>studio</span></span></a>
+    <nav class="nav-links" aria-label="Main"><a href="/#work">Work</a><a href="/#pricing">Pricing</a><a href="/quote.html">Instant estimate</a><a href="/#faq">FAQ</a></nav>
+    <div class="nav-r">
+      <button class="icon-btn" id="th" type="button" aria-label="Switch light or dark theme">
+        <svg class="sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M4.6 4.6l1.4 1.4M18 18l1.4 1.4M2.5 12h2M19.5 12h2M4.6 19.4L6 18M18 6l1.4-1.4"/></svg>
+        <svg class="moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg>
+      </button>
+      <a class="btn btn-mark" href="/#brief">Start a project</a>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+
+<div class="nf">
+  <div class="nf-big" aria-hidden="true">4<span class="mk"></span>4</div>
+  <h1>This frame didn’t render.</h1>
+  <p>The page you’re looking for has moved or never existed. Here’s the way back to the work.</p>
+  <div class="row"><a class="btn btn-mark" href="/">Back to home</a><a class="btn btn-line" href="/#work">See the work</a><a class="btn btn-line" href="/quote.html">Get an estimate</a></div>
+</div>
+</main>
+
+<footer class="foot">
+  <div class="wrap">
+    <div class="foot-row">
+      <a class="brand" href="/" aria-label="madedstudio home"><span class="mk"></span><span class="wm"><span>maded</span><span>studio</span></span></a>
+      <nav class="foot-links" aria-label="Footer"><a href="/">Home</a><a href="/quote.html">Instant estimate</a><a href="/privacy.html">Privacy</a><a href="/terms.html">Terms</a><button type="button" data-cookie-settings>Cookie settings</button></nav>
+      <div class="ft-social" data-social aria-label="Social media"></div>
+    </div>
+    <div class="foot-row"><span>&copy; <span data-year>2026</span> madedstudio. All rights reserved.</span><a href="mailto:contact@maded.studio">contact@maded.studio</a></div>
+  </div>
+</footer>
+
+<script src="/site.js" defer></script>
+</body>
+</html>
