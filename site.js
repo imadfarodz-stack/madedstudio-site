@@ -10,7 +10,7 @@
   /* ---------- EDIT HERE ---------- */
   var SITE = {
     email: "imadfarodz@gmail.com",  // shown as the fallback address
-    web3formsKey: "106969c0-5922-4f2a-8a23-b6e301b4bee4", // Web3Forms public access key (delivers briefs to your inbox)
+    web3formsKey: "03747bba-af3c-44f6-a63a-7d5aadabe8b4", // Web3Forms public access key (delivers briefs to your inbox)
     ga: "",          // Google Analytics 4 ID, e.g. "G-XXXXXXX" (leave empty if unused)
     plausible: "",   // Plausible domain, e.g. "maded.studio" (leave empty if unused)
     social: {        // paste full URLs; empty ones are hidden automatically
