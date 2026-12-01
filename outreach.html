@@ -44,9 +44,9 @@ section.blk{padding:clamp(60px,8vw,110px) 0 0}
 .steps small{font:600 15px var(--display);color:var(--blue)}
 .steps h3{font-size:26px;letter-spacing:-.035em;margin:12px 0 10px;line-height:1.1}
 .steps p{color:var(--mute);font-size:15.5px;max-width:34ch}
-.plans{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;margin-top:44px;max-width:900px}
+.plans{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;margin-top:44px}
 .plan{border:1px solid var(--line);border-radius:24px;padding:30px;background:var(--surface);display:flex;flex-direction:column}
-.plan.pro{border-color:var(--ink);border-width:1.5px}
+.plan.pro{border-color:var(--ink);border-width:1.5px}.plan.max{border-color:var(--blue)}
 .plan h3{font-size:24px;letter-spacing:-.03em}
 .plan .price{font:600 54px/1 var(--display);letter-spacing:-.05em;margin:16px 0 4px}
 .plan .price small{font:400 16px var(--body);color:var(--mute);letter-spacing:0}
@@ -76,7 +76,8 @@ section.blk{padding:clamp(60px,8vw,110px) 0 0}
 .foot-mark .wm span:last-child{color:var(--blue)}
 .foot-bot{display:flex;justify-content:space-between;align-items:center;gap:18px;flex-wrap:wrap;padding-top:24px;border-top:1px solid var(--line);font-size:14px;color:var(--mute)}
 .foot-links{color:var(--ink)}
-@media (max-width:900px){.hero{grid-template-columns:1fr}.steps{grid-template-columns:1fr}.plans{grid-template-columns:1fr}}
+@media (max-width:1000px){.plans{grid-template-columns:1fr;max-width:520px}}
+@media (max-width:900px){.hero{grid-template-columns:1fr}.steps{grid-template-columns:1fr}}
 @media (prefers-reduced-motion:reduce){.pipe li{opacity:1;transition:none}}
 </style>
 </head>
@@ -133,6 +134,9 @@ section.blk{padding:clamp(60px,8vw,110px) 0 0}
     <div class="plan pro"><h3>Pro</h3><div class="price">$12<small> / month</small></div><p class="for">For steady outreach every week.</p>
       <ul><li>100 AI-written emails a day</li><li>150 email lookups a day</li><li>Up to 3,000 leads</li><li>Everything in Free</li><li>Cancel any time</li></ul>
       <a class="btn btn-mark" href="https://outreach.maded.studio/">Start free, upgrade inside</a></div>
+    <div class="plan max"><h3>Max</h3><div class="price">$29<small> / month</small></div><p class="for">For agencies and big lists.</p>
+      <ul><li>300 AI-written emails a day</li><li>400 email lookups a day</li><li>Up to 10,000 leads</li><li>Everything in Pro</li><li>Cancel any time</li></ul>
+      <a class="btn btn-line" href="https://outreach.maded.studio/">Start free, upgrade inside</a></div>
   </div>
 </section>
 
@@ -143,7 +147,7 @@ section.blk{padding:clamp(60px,8vw,110px) 0 0}
     <details><summary>What do I need to start?</summary><p>A Gmail account with an app password, and a free AI key (Gemini, Groq or OpenRouter). The app shows you where to get both in a couple of minutes.</p></details>
     <details><summary>Where do the leads come from?</summary><p>Public launches on Product Hunt and Hacker News, and the public business email on each company's own website. No scraping of LinkedIn, Instagram or X.</p></details>
     <details><summary>Is this spam?</summary><p>Each email is short, personal and about one company's real launch. Every email has an opt-out line, follow-ups stop when someone replies, and sending is limited per day. The <a href="https://outreach.maded.studio/terms.html" style="color:var(--blue)">terms</a> ask you to follow anti-spam laws.</p></details>
-    <details><summary>How do payments work?</summary><p>Pro is billed monthly through Lemon Squeezy, which handles the payment and receipts. You can cancel from the app and keep Pro until the end of the month you paid for.</p></details>
+    <details><summary>How do payments work?</summary><p>Pro and Max are billed monthly through Lemon Squeezy, which handles the payment and receipts. You can cancel or change plan from the app and keep your plan until the end of the month you paid for.</p></details>
   </div>
 </section>
 
