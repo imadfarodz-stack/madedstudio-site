@@ -45,12 +45,12 @@ section.blk{padding:clamp(60px,8vw,110px) 0 0}
 .steps h3{font-size:26px;letter-spacing:-.035em;margin:12px 0 10px;line-height:1.1}
 .steps p{color:var(--mute);font-size:15.5px;max-width:34ch}
 .plans{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;margin-top:44px}
-.plan{border:1px solid var(--line);border-radius:24px;padding:30px;background:var(--surface);display:flex;flex-direction:column}
-.plan{position:relative}.plan.pro{border:1.5px solid var(--blue);background:linear-gradient(180deg,color-mix(in srgb,var(--blue) 7%,var(--surface)),var(--surface) 60%);box-shadow:0 30px 60px -34px color-mix(in srgb,var(--blue) 70%,transparent)}
+.plan{border:0;box-shadow:0 1px 2px rgba(0,0,0,.04),0 24px 50px -36px rgba(0,0,0,.35);border-radius:24px;padding:30px;background:var(--surface);display:flex;flex-direction:column}
+.plan{position:relative}.plan.pro{border:0;background:linear-gradient(180deg,color-mix(in srgb,var(--blue) 7%,var(--surface)),var(--surface) 60%);box-shadow:0 30px 60px -34px color-mix(in srgb,var(--blue) 70%,transparent)}
 .plan.pro h3,.plan.pro .price{color:var(--blue)}.plan.pro .price small{color:var(--mute)}
 .plan .pop{position:absolute;top:-12px;left:28px;height:24px;padding:0 11px;border-radius:999px;background:var(--blue);color:#fff;font:600 12px/24px var(--body)}
 .plan.pro .btn-mark{background:var(--blue);color:#fff}.plan.pro .btn-mark:hover{background:var(--blue-d)}
-.plan.max{border:1.5px solid #8b5cf6}.plan.max h3,.plan.max .price{color:#8b5cf6}.plan.max .price small{color:var(--mute)}.plan.max .btn-line{border-color:#8b5cf6;color:#8b5cf6}
+.plan.max{border:0;background:linear-gradient(180deg,color-mix(in srgb,#8b5cf6 7%,var(--surface)),var(--surface) 60%);box-shadow:0 30px 60px -34px color-mix(in srgb,#8b5cf6 60%,transparent)}.plan.max h3,.plan.max .price{color:#8b5cf6}.plan.max .price small{color:var(--mute)}.plan.max .btn-line{border-color:#8b5cf6;color:#8b5cf6}
 .plan h3{font-size:24px;letter-spacing:-.03em}
 .plan .price{font:600 54px/1 var(--display);letter-spacing:-.05em;margin:16px 0 4px}
 .plan .price small{font:400 16px var(--body);color:var(--mute);letter-spacing:0}
@@ -92,6 +92,45 @@ section.blk{padding:clamp(60px,8vw,110px) 0 0}
 .steps.on>div{animation:stepIn .9s var(--ease) both}.steps.on>div:nth-child(2){animation-delay:.08s}.steps.on>div:nth-child(3){animation-delay:.16s}
 .plans.on>.plan{animation:stepIn .9s var(--ease) both}.plans.on>.plan:nth-child(2){animation-delay:.08s}.plans.on>.plan:nth-child(3){animation-delay:.16s}
 @keyframes stepIn{from{opacity:0;transform:translateY(22px)}}
+/* pipeline */
+.pl{display:grid;gap:18px;margin-top:40px}
+.pl-row{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:clamp(20px,4vw,60px);align-items:center;background:var(--surface);border-radius:26px;padding:clamp(22px,3.4vw,40px);box-shadow:0 1px 2px rgba(0,0,0,.04),0 24px 50px -36px rgba(0,0,0,.35)}
+.pl-l h3{font-size:clamp(26px,3vw,38px);letter-spacing:-.045em;line-height:1.05}
+.pl-l p{color:var(--mute);margin-top:12px;max-width:40ch}
+.pn{background:var(--mist);border-radius:18px;padding:18px 20px;font-size:14.5px}
+.pn b{font-weight:600}.pn .mu{color:var(--mute);margin-top:6px;line-height:1.55}
+.pn-sep{height:1px;background:linear-gradient(90deg,transparent,color-mix(in srgb,var(--ink) 12%,transparent),transparent);margin:14px 0}
+.chk{list-style:none;display:grid;gap:8px}.chk li{display:flex;align-items:center;gap:9px;opacity:.35;transition:opacity .5s}
+.chk li::before{content:"";width:16px;height:16px;border-radius:50%;background:var(--blue) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M4.5 8.3l2.3 2.2 4.7-5' fill='none' stroke='%23fff' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/100% no-repeat;transform:scale(.4);transition:transform .5s cubic-bezier(.2,1.5,.35,1)}
+.pl-row.on .chk li{opacity:1}.pl-row.on .chk li::before{transform:none}
+.pl-row.on .chk li:nth-child(2),.pl-row.on .chk li:nth-child(2)::before{transition-delay:.35s}.pl-row.on .chk li:nth-child(3),.pl-row.on .chk li:nth-child(3)::before{transition-delay:.7s}
+.tb{padding:0;overflow:hidden}
+.tb .th,.tb .tr{display:grid;grid-template-columns:minmax(0,1fr) 90px 44px;gap:12px;align-items:center;padding:11px 18px}
+.tb .th{font-size:12px;font-weight:600;color:var(--mute);background:color-mix(in srgb,var(--ink) 5%,var(--mist))}.tb .th span:last-child{grid-column:2/4;text-align:right}
+.tb .tr+.tr{box-shadow:0 -1px 0 color-mix(in srgb,var(--ink) 6%,transparent)}
+.tb .tr span{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.tb .tr em{font-style:normal;color:var(--mute);margin-left:6px;font-size:13px}
+.tb .tr i{height:6px;border-radius:9px;background:color-mix(in srgb,var(--ink) 8%,transparent);position:relative;overflow:hidden}
+.tb .tr i::after{content:"";position:absolute;inset:0 auto 0 0;width:var(--w);border-radius:inherit;background:#30d158;transform:scaleX(0);transform-origin:left;transition:transform 1.1s cubic-bezier(.2,.8,.2,1) .2s}
+.tb .tr i.lo::after{background:color-mix(in srgb,var(--ink) 30%,transparent)}
+.pl-row.on .tb .tr i::after{transform:none}
+.tb .tr b{text-align:right;font-variant-numeric:tabular-nums}
+.ppl{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.pp{background:var(--mist);border-radius:18px;padding:16px;display:flex;flex-direction:column;gap:10px;font-size:14px}
+.pp .av{width:38px;height:38px;border-radius:11px;color:#fff;display:grid;place-items:center;font:600 17px var(--display)}
+.pp small{display:block;color:var(--mute);font-size:12.5px}.pp em{display:block;font-style:normal;margin-top:4px;word-break:break-all}
+.pp .ok{align-self:flex-start;font-size:12px;font-weight:600;color:#1f9d45;background:color-mix(in srgb,#30d158 15%,transparent);padding:3px 9px;border-radius:999px}
+.ml b{display:block;font-size:16px;margin:10px 0 6px}.ml p{color:var(--ink);line-height:1.6}
+.mh{display:flex;justify-content:space-between;gap:10px;color:var(--mute);font-size:13px}.mh .st{color:var(--blue);font-weight:600}
+.mf{display:flex;align-items:center;gap:8px;margin-top:14px;font-size:13px;color:var(--mute);flex-wrap:wrap}.mf .sp{width:10px}
+.mf .dot{width:7px;height:7px;border-radius:50%;background:color-mix(in srgb,var(--ink) 30%,transparent)}.mf .dot.g{background:#30d158}
+/* partners */
+.aff{text-align:center;background:var(--surface);border-radius:30px;padding:clamp(34px,6vw,70px) clamp(22px,4vw,60px);box-shadow:0 1px 2px rgba(0,0,0,.04),0 24px 50px -36px rgba(0,0,0,.35)}
+.aff h2{margin:0 auto;max-width:none}.aff h2 .ln{text-align:center}
+.aff .lead{margin:18px auto 0;max-width:52ch}
+.aff-pills{display:flex;justify-content:center;gap:8px;flex-wrap:wrap;margin:22px 0 26px}.aff-pills span{background:var(--mist);border-radius:999px;padding:8px 14px;font-size:14px}
+.aff .small{margin-top:12px}
+@media (max-width:900px){.pl-row{grid-template-columns:1fr}.ppl{grid-template-columns:1fr}}
+@media (max-width:520px){.tb .th,.tb .tr{grid-template-columns:minmax(0,1fr) 60px 40px;padding:11px 14px}.tb .tr em{display:none}.tb .th span:first-child{white-space:nowrap}}
 @media (max-width:1000px){.plans{grid-template-columns:1fr;max-width:520px}}
 @media (max-width:900px){.hero{grid-template-columns:1fr}.steps{grid-template-columns:1fr}}
 @media (prefers-reduced-motion:reduce){.pipe li{opacity:1;transition:none}.steps.on>div,.plans.on>.plan{animation:none}}
@@ -133,11 +172,26 @@ section.blk{padding:clamp(60px,8vw,110px) 0 0}
 </div>
 
 <section class="blk" id="how">
-  <h2><span class="ln"><span>From launch to inbox</span></span><span class="ln"><span>in three steps.</span></span></h2>
-  <div class="steps fx">
-    <div><small>1</small><h3>Pick who to find</h3><p>Choose new launches from Product Hunt, Launch HN or Show HN, filtered by date and votes. Or import your own list.</p></div>
-    <div><small>2</small><h3>Review the drafts</h3><p>The AI reads each company's website and writes a short email in your voice. Edit anything, then approve.</p></div>
-    <div><small>3</small><h3>Send and get replies</h3><p>Emails go out from your Gmail at a human pace. Replies show up in one place, with a suggested answer ready.</p></div>
+  <h2><span class="ln"><span>It runs the whole</span></span><span class="ln"><span>pipeline for you.</span></span></h2>
+  <div class="pl">
+    <div class="pl-row fx"><div class="pl-l"><h3>Learns what you sell</h3><p>Tell it about your business once. It uses your words in every email, so they sound like you wrote them.</p></div>
+      <div class="pl-r"><div class="pn"><b>maded.studio</b><p class="mu">Motion design studio. Launch films, app promos and product animations for startups.</p>
+        <div class="pn-sep"></div><ul class="chk"><li>Reading your website</li><li>Your services and past work</li><li>How you like to sound</li></ul></div></div></div>
+    <div class="pl-row fx"><div class="pl-l"><h3>Finds who just launched</h3><p>New startups on Product Hunt, Launch HN and Show HN, in the niche you pick. Fresh launches are the ones that need you now.</p></div>
+      <div class="pl-r"><div class="pn tb"><div class="th"><span>Launched this week</span><span>Fit</span></div>
+        <div class="tr"><span>Northwind <em>AI scheduling for clinics</em></span><i style="--w:92%"></i><b>92%</b></div>
+        <div class="tr"><span>Ledgerly <em>Bookkeeping, YC W25</em></span><i style="--w:88%"></i><b>88%</b></div>
+        <div class="tr"><span>Lumen <em>Analytics for creators</em></span><i style="--w:84%"></i><b>84%</b></div>
+        <div class="tr"><span>Orbit <em>Developer tools</em></span><i class="lo" style="--w:71%"></i><b>71%</b></div>
+        <div class="tr"><span>Pebble <em>Habit tracker</em></span><i class="lo" style="--w:63%"></i><b>63%</b></div></div></div></div>
+    <div class="pl-row fx"><div class="pl-l"><h3>Finds the right email</h3><p>It reads each company's own site for a real business address and checks it can receive mail. No scraping of LinkedIn, Instagram or X.</p></div>
+      <div class="pl-r"><div class="ppl">
+        <div class="pp"><span class="av" style="background:#0a84ff">N</span><div><b>Northwind</b><small>Found on their contact page</small><em>hello@northwind.app</em></div><span class="ok">Can receive mail</span></div>
+        <div class="pp"><span class="av" style="background:#ff6a2b">L</span><div><b>Ledgerly</b><small>Linked in their launch post</small><em>founders@ledgerly.com</em></div><span class="ok">Can receive mail</span></div></div></div></div>
+    <div class="pl-row fx"><div class="pl-l"><h3>Writes it, sends it, follows up</h3><p>A short email about their launch, sent from your Gmail at a human pace once you approve it. Follow-ups stop the moment they reply.</p></div>
+      <div class="pl-r"><div class="pn ml"><div class="mh"><span>To: hello@northwind.app</span><span class="st">Sent 9:42</span></div><b>Your launch video idea</b>
+        <p>Hi Sam, congrats on the launch. Your demo explains booking well. A 30-second film could show it in half the time. Want a quick concept?</p>
+        <div class="mf"><span class="dot g"></span>Replied in 2 hours<span class="sp"></span><span class="dot"></span>Follow-ups stopped</div></div></div></div>
   </div>
 </section>
 
@@ -154,6 +208,14 @@ section.blk{padding:clamp(60px,8vw,110px) 0 0}
       <ul><li>300 AI-written emails a day</li><li>400 email lookups a day</li><li>Up to 10,000 leads</li><li>Everything in Pro</li><li>Cancel any time</li></ul>
       <a class="btn btn-line" href="https://outreach.maded.studio/">Start free, upgrade inside</a></div>
   </div>
+</section>
+
+<section class="blk" id="partners">
+  <div class="aff fx"><h2><span class="ln"><span>Earn 20% of every payment</span></span><span class="ln"><span>your referrals make.</span></span></h2>
+    <p class="lead">Share your link. When someone signs up through it and pays for Pro or Max, you get 20% of each payment, for as long as they stay.</p>
+    <div class="aff-pills"><span>Your link in a minute</span><span>No cap on earnings</span><span>Paid to your PayPal</span></div>
+    <a class="btn btn-mark" href="https://outreach.maded.studio/#settings:earn" data-keep-ref>Get my partner link</a>
+    <p class="small">Free account needed. Your link is in Settings › Earn 20%.</p></div>
 </section>
 
 <section class="blk" id="faq">
@@ -193,6 +255,8 @@ if(!("IntersectionObserver" in window)){els.forEach(show);return}
 var io=new IntersectionObserver(function(es){es.forEach(function(x){if(x.isIntersecting){show(x.target);io.unobserve(x.target)}})},{rootMargin:"0px 0px -12% 0px"});
 els.forEach(function(e){if(!hero.contains(e))io.observe(e)});
 })();</script>
+<script>(function(){var m=location.search.match(/[?&]ref=([a-z0-9]{5,8})\b/i);if(!m)return;
+document.querySelectorAll('a[href^="https://outreach.maded.studio"]').forEach(function(a){var u=new URL(a.href);u.searchParams.set("ref",m[1].toLowerCase());a.href=u.toString()})})();</script>
 <script src="site.js" defer></script>
 <script>(function(){var l=document.querySelectorAll("#pipe li");if(matchMedia("(prefers-reduced-motion: reduce)").matches)return;
 var i=0;function run(){l.forEach(function(x,k){x.classList.toggle("on",k<i)});i=i>l.length?0:i+1;setTimeout(run,i===0?600:i>l.length?2600:1100)}
