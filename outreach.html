@@ -123,6 +123,11 @@ section.blk{padding:clamp(60px,8vw,110px) 0 0}
 .mh{display:flex;justify-content:space-between;gap:10px;color:var(--mute);font-size:13px}.mh .st{color:var(--blue);font-weight:600}
 .mf{display:flex;align-items:center;gap:8px;margin-top:14px;font-size:13px;color:var(--mute);flex-wrap:wrap}.mf .sp{width:10px}
 .mf .dot{width:7px;height:7px;border-radius:50%;background:color-mix(in srgb,var(--ink) 30%,transparent)}.mf .dot.g{background:#30d158}
+.vs2{display:grid;grid-template-columns:1fr auto 1fr;gap:clamp(14px,3vw,40px);align-items:center;background:var(--surface);border-radius:30px;padding:clamp(26px,4vw,50px);box-shadow:0 1px 2px rgba(0,0,0,.04),0 24px 50px -36px rgba(0,0,0,.35)}
+.vs2 span{display:block;font-weight:600;font-size:15px;color:var(--mute)}.vs2 b{display:block;font:600 clamp(48px,7vw,92px)/1 var(--display);letter-spacing:-.05em;margin:8px 0}
+.vs2 small{color:var(--mute);font-size:14px}.vs2 s{color:var(--mute);text-decoration-thickness:4px;text-decoration-color:var(--bad)}.v-new b{color:var(--blue)}
+.vs2>i{font-style:normal;font-weight:700;background:var(--mist);border-radius:999px;padding:10px 14px}
+@media (max-width:700px){.vs2{grid-template-columns:1fr;text-align:center}.vs2>i{justify-self:center}}
 /* partners */
 .aff{text-align:center;background:var(--surface);border-radius:30px;padding:clamp(34px,6vw,70px) clamp(22px,4vw,60px);box-shadow:0 1px 2px rgba(0,0,0,.04),0 24px 50px -36px rgba(0,0,0,.35)}
 .aff h2{margin:0 auto;max-width:none}.aff h2 .ln{text-align:center}
@@ -192,6 +197,14 @@ section.blk{padding:clamp(60px,8vw,110px) 0 0}
       <div class="pl-r"><div class="pn ml"><div class="mh"><span>To: hello@northwind.app</span><span class="st">Sent 9:42</span></div><b>Your launch video idea</b>
         <p>Hi Sam, congrats on the launch. Your demo explains booking well. A 30-second film could show it in half the time. Want a quick concept?</p>
         <div class="mf"><span class="dot g"></span>Replied in 2 hours<span class="sp"></span><span class="dot"></span>Follow-ups stopped</div></div></div></div>
+  </div>
+</section>
+
+<section class="blk" id="vs">
+  <div class="vs2 fx">
+    <div class="v-old"><span>Hiring someone to do this</span><b><s>$5,000+</s></b><small>a month for a full-time salesperson</small></div>
+    <i>vs</i>
+    <div class="v-new"><span>Outreach</span><b>$0</b><small>to start. Pro is $9 a month.</small></div>
   </div>
 </section>
 
