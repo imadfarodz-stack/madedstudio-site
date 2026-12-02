@@ -186,6 +186,15 @@ section.blk{padding:clamp(60px,8vw,110px) 0 0}
   .fl-steps li{display:grid;grid-template-columns:60px 1fr;grid-template-rows:auto auto;column-gap:16px;row-gap:2px;text-align:left;align-items:center;padding:0}
   .fl-steps .ic{grid-row:1/3}.fl-steps b{align-self:end}.fl-steps small{align-self:start;min-height:0}
 }
+@keyframes flowbgv{to{background-position:0 -200%}}
+.flow.v .fl-track{left:29px;right:auto;top:30px;bottom:30px;width:3px;height:auto}
+.flow.v .fl-fill{width:100%;height:calc(var(--p)*100%);background:linear-gradient(180deg,var(--blue),#5ac8fa 50%,var(--blue)) 0 0/100% 200%;animation:flowbgv 1.4s linear infinite}
+.flow.v .fl-fill::after{right:50%;margin-right:-6px;top:auto;bottom:-6px;margin-top:0}
+.flow.v .fl-drop{display:none}.flow.v .fl-core{margin-bottom:24px}.flow.v .agent{height:48px;gap:10px;padding-right:16px}.flow.v .ag-mk{width:34px;height:34px}.flow.v .agent b{font-size:14.5px}.flow.v .ag-now{font-size:13.5px;min-width:0}
+.flow.v .fl-steps{grid-template-columns:1fr;gap:18px}
+.flow.v .fl-steps li{display:grid;grid-template-columns:60px 1fr;grid-template-rows:auto auto;column-gap:16px;row-gap:2px;text-align:left;align-items:center;padding:0}
+.flow.v .fl-steps .ic{grid-row:1/3}.flow.v .fl-steps b{align-self:end}.flow.v .fl-steps small{align-self:start;min-height:0}
+.flow.v .fl-core{justify-content:flex-start}.flow.v .fl-you{justify-content:flex-start;margin-top:22px}.flow.v{margin-top:0;padding:26px}
 @media (prefers-reduced-motion:reduce){.fl-fill,.fl-drop::after,.ag-dots i{animation:none}}
 /* plans: colour cards */
 .plan.pro,.plan.max{overflow:hidden;isolation:isolate}
@@ -225,25 +234,16 @@ section.blk{padding:clamp(60px,8vw,110px) 0 0}
     <div class="cta fx"><a class="btn btn-mark" href="https://outreach.maded.studio/">Start free</a><a class="btn btn-line" href="#plans">See plans</a></div>
     <p class="small fx">Free plan, no card needed. Built by a studio that uses it to find its own clients.</p>
   </div>
-  <div class="pipe fx" aria-label="Example: one lead from launch to email">
-    <div class="lead-row"><div class="logo">N</div><div><b>Northwind</b><small>Launched on Product Hunt today · 412 upvotes</small></div></div>
-    <ol id="pipe">
-      <li class="on"><i></i><div>Found on Product Hunt<span>AI scheduling tool for small clinics</span></div></li>
-      <li class="on"><i></i><div>Business email found<span>hello@northwind.app, checked that it can receive mail</span></div></li>
-      <li class="on"><i></i><div>Email written for you<div class="mail"><em>Draft · you approve before it's sent</em>Hi Sam, congrats on the launch. Your demo explains the booking flow well; a 30-second film could show it in half the time…</div></div></li>
-      <li class="on"><i></i><div>Sent from your Gmail<span>Follow-ups stop on their own when they reply</span></div></li>
-    </ol>
-  </div>
-</div>
-
-<section class="blk" id="how">
-  <h2><span class="ln"><span>AI does the whole job.</span></span><span class="ln"><span>You just approve.</span></span></h2>
-  <div class="flow fx" id="flow">
+  <div class="flow v fx" id="flow" aria-label="How Outreach AI works">
     <div class="fl-core"><div class="agent"><span class="ag-mk"><i></i></span><b>Outreach AI</b><span class="ag-sep"></span><span class="ag-now"><em class="ag-dots"><i></i><i></i><i></i></em><span id="flNow">Ready</span></span></div></div>
     <div class="fl-drop"></div>
     <div class="fl-body" id="flBody"><div class="fl-track"><i class="fl-fill"></i></div><ol class="fl-steps"><li><span class='ic'><svg viewBox='0 0 24 24'><path d='M4 19.5V5a2 2 0 0 1 2-2h12v15H6.5a2.5 2.5 0 0 0 0 5H18'/><path d='M9 8h5M9 11h3'/></svg></span><b>AI learns your business</b><small data-run='Reading your website…' data-ok='Knows your services and style'>Knows your services and style</small></li><li><span class='ic'><svg viewBox='0 0 24 24'><circle cx='11' cy='11' r='7'/><path d='m20 20-3.5-3.5M8.5 11h5M11 8.5v5'/></svg></span><b>AI finds clients</b><small data-run='Checking new launches…' data-ok='12 startups that fit you'>12 startups that fit you</small></li><li><span class='ic'><svg viewBox='0 0 24 24'><circle cx='12' cy='12' r='4'/><path d='M16 8v5a3 3 0 0 0 6 0v-1a10 10 0 1 0-4 8'/></svg></span><b>AI finds their email</b><small data-run='Checking contact pages…' data-ok='9 real emails, checked'>9 real emails, checked</small></li><li><span class='ic'><svg viewBox='0 0 24 24'><path d='M12 20h9'/><path d='M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z'/></svg></span><b>AI writes the emails</b><small data-run='Writing about each launch…' data-ok='9 personal emails ready'>9 personal emails ready</small></li><li><span class='ic'><svg viewBox='0 0 24 24'><path d='M22 2 11 13'/><path d='M22 2 15 22l-4-9-9-4z'/></svg></span><b>AI sends and follows up</b><small data-run='Sending from your Gmail…' data-ok='2 replies in your inbox'>2 replies in your inbox</small></li></ol></div>
     <div class="fl-you">You do one thing:<span>Approve</span><span class="g">AI does the rest</span></div>
   </div>
+</div>
+
+<section class="blk" id="how">
+  <h2><span class="ln"><span>AI does the whole job.</span></span><span class="ln"><span>You just approve.</span></span></h2>
   <div class="pl">
     <div class="pl-row fx"><div class="pl-l"><h3>AI learns what you sell</h3><p>Tell it about your business once. It uses your words in every email, so they sound like you wrote them.</p></div>
       <div class="pl-r"><div class="pn"><b>maded.studio</b><p class="mu">Motion design studio. Launch films, app promos and product animations for startups.</p>
@@ -344,8 +344,5 @@ function step(){if(!live)return;if(k>=li.length){set(-1);t=setTimeout(step,900);
 if(matchMedia("(prefers-reduced-motion: reduce)").matches){set(li.length);return}
 set(-1);new IntersectionObserver(function(es){var v=es[0].isIntersecting;if(v&&!live){live=true;t=setTimeout(step,400)}else if(!v&&live){live=false;clearTimeout(t)}},{threshold:.35}).observe(f)})();</script>
 <script src="site.js" defer></script>
-<script>(function(){var l=document.querySelectorAll("#pipe li");if(matchMedia("(prefers-reduced-motion: reduce)").matches)return;
-var i=0;function run(){l.forEach(function(x,k){x.classList.toggle("on",k<i)});i=i>l.length?0:i+1;setTimeout(run,i===0?600:i>l.length?2600:1100)}
-l.forEach(function(x){x.classList.remove("on")});setTimeout(run,500)})();</script>
 </body>
 </html>
