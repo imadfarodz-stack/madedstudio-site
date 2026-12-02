@@ -217,13 +217,23 @@ section.blk{padding:clamp(60px,8vw,110px) 0 0}
 .plan.pro .btn{background:#0a84ff!important}.plan.pro .btn:hover{background:#0071e3!important}
 .plan.max .btn{background:#7c5cf6!important}.plan.max .btn:hover{background:#6a48ec!important}
 
-/* Max plan card: moving liquid chrome (silver, violet sheen) behind it */
+/* Max plan card: slowly drifting purple gradient behind it */
+.mgrad{position:absolute!important;inset:0;z-index:0!important;border-radius:inherit;overflow:hidden;pointer-events:none;background:#190B2E}
+.mgrad i{position:absolute;border-radius:50%;filter:blur(40px);will-change:transform}
+.mgrad i:nth-child(1){width:130%;height:110%;left:-55%;bottom:-45%;background:radial-gradient(circle,#F0E8FF 0%,#C2A4F4 18%,#8B4AE3 42%,rgba(74,29,120,0) 70%);opacity:.9;animation:mg1 14s ease-in-out infinite alternate}
+.mgrad i:nth-child(2){width:120%;height:100%;left:-20%;top:5%;background:radial-gradient(circle,rgba(139,74,227,.85) 0%,rgba(74,29,120,.6) 45%,rgba(25,11,46,0) 72%);animation:mg2 18s ease-in-out infinite alternate}
+.mgrad i:nth-child(3){width:90%;height:80%;right:-40%;top:-30%;background:radial-gradient(circle,rgba(74,29,120,.9) 0%,rgba(25,11,46,0) 70%);animation:mg3 22s ease-in-out infinite alternate}
+@keyframes mg1{0%{transform:translate(0,0) scale(1)}50%{transform:translate(12%,-8%) scale(1.12)}100%{transform:translate(4%,6%) scale(.94)}}
+@keyframes mg2{0%{transform:translate(0,0) scale(1)}100%{transform:translate(-14%,10%) scale(1.15)}}
+@keyframes mg3{0%{transform:translate(0,0)}100%{transform:translate(-18%,14%) scale(1.2)}}
+@media (prefers-reduced-motion:reduce){.mgrad i{animation:none}}
+/* */ */
 .silk{position:absolute!important;inset:0;width:100%;height:100%;z-index:0!important;border-radius:inherit;pointer-events:none}
-.plan.max.silked{overflow:hidden;isolation:isolate;background:#141418!important;color:#fff;--acc:#d9ccff;box-shadow:0 34px 70px -34px rgba(76,52,160,.65)!important}
-.plan.max.silked>*{position:relative;z-index:1}.plan.max.silked h3,.plan.max.silked .price,.plan.max.silked .for,.plan.max.silked li{text-shadow:0 1px 14px rgba(10,8,20,.55),0 0 2px rgba(10,8,20,.35)}
+.plan.max.silked{overflow:hidden;isolation:isolate;background:#190B2E!important;color:#fff;--acc:#C2A4F4;box-shadow:0 34px 70px -34px rgba(139,74,227,.6)!important}
+.plan.max.silked>*{position:relative;z-index:1}.plan.max.silked h3,.plan.max.silked .price,.plan.max.silked .for,.plan.max.silked li{text-shadow:0 1px 12px rgba(25,11,46,.45)}
 .plan.max.silked .price small,.plan.max.silked .for{color:rgba(255,255,255,.74)!important}
 .plan.max.silked li{color:rgba(255,255,255,.93)}.plan.max.silked ul{box-shadow:0 -1px 0 rgba(255,255,255,.16)}
-.plan.max.silked .btn{background:#fff!important;color:#2e1065!important}.plan.max.silked .btn:hover{background:#efe8ff!important}
+.plan.max.silked .btn{background:#fff!important;color:#4A1D78!important}.plan.max.silked .btn:hover{background:#efe8ff!important}
 </style>
 </head>
 <body>
@@ -362,42 +372,8 @@ function step(){if(!live)return;if(k>=li.length){set(-1);t=setTimeout(step,900);
 if(matchMedia("(prefers-reduced-motion: reduce)").matches){set(li.length);return}
 set(-1);new IntersectionObserver(function(es){var v=es[0].isIntersecting;if(v&&!live){live=true;t=setTimeout(step,400)}else if(!v&&live){live=false;clearTimeout(t)}},{threshold:.35}).observe(f)})();</script>
 <script src="site.js" defer></script>
-<script>// Liquid chrome: a slow, glossy silver texture with a violet sheen, drawn with WebGL behind the Max plan card.
-// silk(el) puts a canvas at the back of el. It pauses when the card is off screen or the tab is hidden,
-// draws one still frame for people who turn motion off, and leaves a CSS gradient if WebGL isn't there.
-function silk(el){if(!el||el.querySelector("canvas.silk"))return;var cv=document.createElement("canvas");cv.className="silk";cv.setAttribute("aria-hidden","true");el.insertBefore(cv,el.firstChild);
-  var gl=cv.getContext("webgl",{premultipliedAlpha:false,antialias:false,powerPreference:"low-power"});if(!gl){cv.remove();return}
-  var vs="attribute vec2 a;void main(){gl_Position=vec4(a,0.,1.);}";
-  var fs="precision mediump float;uniform vec2 R;uniform float T;"+
-    "float hs(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}"+
-    "float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(hs(i),hs(i+vec2(1,0)),f.x),mix(hs(i+vec2(0,1)),hs(i+vec2(1,1)),f.x),f.y);}"+
-    "float fb(vec2 p){float v=0.,a=.5;mat2 m=mat2(1.6,1.2,-1.2,1.6);for(int i=0;i<4;i++){v+=a*n(p);p=m*p;a*=.5;}return v;}"+
-    "float H(vec2 p){vec2 q=vec2(fb(p+vec2(0.,.06*T)),fb(p+vec2(5.2,1.3)-.05*T));vec2 w=vec2(fb(p+2.6*q+vec2(1.7,9.2)+.07*T),fb(p+2.6*q+vec2(8.3,2.8)-.06*T));return fb(p+2.2*w);}"+
-    "void main(){vec2 uv=gl_FragCoord.xy/R;vec2 p=uv*vec2(R.x/R.y,1.)*1.05;float e=.006;float h=H(p);"+
-    "vec3 nm=normalize(vec3((H(p-vec2(e,0.))-H(p+vec2(e,0.)))*1.6,(H(p-vec2(0.,e))-H(p+vec2(0.,e)))*1.6,e*2.));"+
-    "vec3 L=normalize(vec3(-.45,.55,.7));float d=max(dot(nm,L),0.);float s=pow(max(dot(reflect(-L,nm),vec3(0.,0.,1.)),0.),22.);"+
-    // liquid chrome: silver reflecting a soft studio, with a faint violet sheen on the steep folds (Max's color)
-    "vec3 deep=vec3(.06,.06,.08),steel=vec3(.42,.43,.48),silver=vec3(.80,.81,.86),vio=vec3(.62,.48,1.);"+
-    "vec3 rf=reflect(vec3(0.,0.,-1.),nm);float band=.5+.5*sin(rf.y*5.5+rf.x*2.2+h*3.);"+
-    "vec3 c=mix(deep,steel,smoothstep(.05,.7,d*.75+band*.35));c=mix(c,silver,smoothstep(.6,1.,band*.6+d*.5)*.8);"+
-    "c+=vio*pow(1.-clamp(nm.z,0.,1.),1.6)*.55;c+=mix(vec3(1.),vio,.25)*s*.85;c*=.5+.62*h;"+
-    "c*=.86;c=mix(c,deep,smoothstep(.4,1.,1.-uv.y)*.6);"+   // darker at the bottom, where the list sits
-    "gl_FragColor=vec4(c,1.);}";
-  function sh(t,src){var s=gl.createShader(t);gl.shaderSource(s,src);gl.compileShader(s);return gl.getShaderParameter(s,gl.COMPILE_STATUS)?s:null}
-  var v=sh(gl.VERTEX_SHADER,vs),f=sh(gl.FRAGMENT_SHADER,fs);if(!v||!f){cv.remove();return}
-  var pr=gl.createProgram();gl.attachShader(pr,v);gl.attachShader(pr,f);gl.linkProgram(pr);if(!gl.getProgramParameter(pr,gl.LINK_STATUS)){cv.remove();return}
-  gl.useProgram(pr);var b=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,1,-1,-1,1,1,1]),gl.STATIC_DRAW);
-  var la=gl.getAttribLocation(pr,"a");gl.enableVertexAttribArray(la);gl.vertexAttribPointer(la,2,gl.FLOAT,false,0,0);
-  var uR=gl.getUniformLocation(pr,"R"),uT=gl.getUniformLocation(pr,"T");
-  var still=window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches,vis=true,run=false,t0=performance.now()-20000*Math.random();
-  function size(){var dpr=Math.min(1.5,window.devicePixelRatio||1),w=Math.max(1,Math.round(cv.clientWidth*dpr)),h=Math.max(1,Math.round(cv.clientHeight*dpr));if(cv.width!==w||cv.height!==h){cv.width=w;cv.height=h;gl.viewport(0,0,w,h)}}
-  function draw(now){size();gl.uniform2f(uR,cv.width,cv.height);gl.uniform1f(uT,(now-t0)/1000*.55);gl.drawArrays(gl.TRIANGLE_STRIP,0,4)}
-  function loop(now){if(!cv.isConnected){run=false;return}if(!vis||document.hidden){run=false;return}draw(now);requestAnimationFrame(loop)}
-  function go(){if(still){draw(t0+30000);return}if(!run){run=true;requestAnimationFrame(loop)}}
-  if("IntersectionObserver" in window)new IntersectionObserver(function(es){vis=es[0].isIntersecting;if(vis)go()}).observe(el);
-  document.addEventListener("visibilitychange",function(){if(!document.hidden&&cv.isConnected)go()});
-  window.addEventListener("resize",function(){if(cv.isConnected&&(still||!run))draw(performance.now())});
-  el.classList.add("silked");go()}
+<script>// Max plan card: a soft purple gradient that slowly drifts (the brand palette #190B2E → #F0E8FF), drawn with CSS only.
+function silk(el){if(!el||el.querySelector(".mgrad"))return;var g=document.createElement("div");g.className="mgrad silk";g.setAttribute("aria-hidden","true");g.innerHTML="<i></i><i></i><i></i>";el.insertBefore(g,el.firstChild);el.classList.add("silked")}
 document.querySelectorAll(".plan.max").forEach(silk);</script>
 </body>
 </html>
