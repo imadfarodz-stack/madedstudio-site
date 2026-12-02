@@ -19,6 +19,11 @@
 .hero{padding:clamp(130px,14vw,180px) 0 clamp(50px,6vw,80px);display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);gap:clamp(30px,5vw,70px);align-items:center}
 .hero h1{font-size:clamp(48px,7.4vw,104px);letter-spacing:-.055em;line-height:.93}
 .hero .lead{margin-top:24px}
+.live{display:inline-flex;align-items:center;gap:9px;height:32px;padding:0 14px 0 12px;margin-bottom:22px;border-radius:999px;border:1px solid color-mix(in srgb,var(--blue) 30%,transparent);background:color-mix(in srgb,var(--blue) 8%,transparent);color:var(--blue);font:600 13.5px/1 var(--body)}
+.live i{position:relative;width:8px;height:8px;border-radius:50%;background:var(--blue)}
+.live i::after{content:"";position:absolute;inset:0;border-radius:50%;background:var(--blue);animation:livep 1.8s ease-out infinite}
+@keyframes livep{0%{transform:scale(1);opacity:.6}100%{transform:scale(3);opacity:0}}
+@media (prefers-reduced-motion:reduce){.live i::after{animation:none}}
 .cta{display:flex;gap:12px;flex-wrap:wrap;margin-top:34px}
 .small{margin-top:14px;font-size:14px;color:var(--mute)}
 /* the pipeline card */
@@ -232,8 +237,9 @@ section.blk{padding:clamp(60px,8vw,110px) 0 0}
 <main class="wrap">
 <div class="hero">
   <div>
+    <span class="live fx"><i aria-hidden="true"></i>24/7 outreach</span>
     <h1><span class="ln"><span>Find clients</span></span><span class="ln"><span>who just launched.</span></span></h1>
-    <p class="lead fx">Outreach finds startups launching on Product Hunt and Hacker News, gets their business email, and helps you send a short, personal email from your own Gmail. You approve every one.</p>
+    <p class="lead fx">Outreach finds startups launching on Product Hunt and Hacker News, gets their business email, and helps you send a short, personal email from your own Gmail. You approve every one. Then it keeps working 24/7: sending in your hours and following up, even with your laptop closed.</p>
     <div class="cta fx"><a class="btn btn-mark" href="https://outreach.maded.studio/">Start free</a><a class="btn btn-line" href="#plans">See plans</a></div>
     <p class="small fx">Free plan, no card needed. Built by a studio that uses it to find its own clients.</p>
   </div>
