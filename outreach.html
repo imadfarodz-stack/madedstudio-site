@@ -181,7 +181,7 @@ section.blk{padding:clamp(60px,8vw,110px) 0 0}
   .fl-fill{width:100%;height:calc(var(--p)*100%);background:linear-gradient(180deg,var(--blue),#5ac8fa 50%,var(--blue)) 0 0/100% 200%;animation:flowbgv 1.4s linear infinite}
   @keyframes flowbgv{to{background-position:0 -200%}}
   .fl-fill::after{right:50%;margin-right:-6px;top:auto;bottom:-6px;margin-top:0}
-  .fl-drop{display:none}.fl-core{margin-bottom:24px}.agent{height:48px;gap:10px;padding-right:16px}.ag-mk{width:34px;height:34px}.agent b{font-size:14.5px}.ag-now{font-size:13.5px;min-width:0}
+  .fl-drop{display:none}.fl-core{margin-bottom:24px}.agent{height:48px;gap:10px;padding-right:16px;width:100%}.ag-mk{width:34px;height:34px}.agent b{font-size:14.5px}.ag-now{font-size:13.5px;min-width:0}
   .fl-steps{grid-template-columns:1fr;gap:18px}
   .fl-steps li{display:grid;grid-template-columns:60px 1fr;grid-template-rows:auto auto;column-gap:16px;row-gap:2px;text-align:left;align-items:center;padding:0}
   .fl-steps .ic{grid-row:1/3}.fl-steps b{align-self:end}.fl-steps small{align-self:start;min-height:0}
@@ -337,9 +337,10 @@ els.forEach(function(e){if(!hero.contains(e))io.observe(e)});
 <script>(function(){var m=location.search.match(/[?&]ref=([a-z0-9]{5,8})\b/i);if(!m)return;
 document.querySelectorAll('a[href^="https://outreach.maded.studio"]').forEach(function(a){var u=new URL(a.href);u.searchParams.set("ref",m[1].toLowerCase());a.href=u.toString()})})();</script>
 <script>(function(){var f=document.getElementById("flow");if(!f)return;var body=document.getElementById("flBody"),li=[].slice.call(f.querySelectorAll(".fl-steps li")),now=document.getElementById("flNow"),k=-1,t,live=false;
-var msg=["Learning your business","Finding clients","Finding emails","Writing emails","Sending for you"];
+var sm=matchMedia("(max-width:760px)").matches;   // phones get short words so the pill never cuts them
+var msg=sm?["Learning","Finding clients","Finding emails","Writing","Sending"]:["Learning your business","Finding clients","Finding emails","Writing emails","Sending for you"];
 function set(n){k=n;body.style.setProperty("--p",n<0?0:Math.min(1,n/(li.length-1)));li.forEach(function(x,i){var s=x.querySelector("small");x.className=i<n?"ok":i===n?"run":"";s.textContent=i===n?s.dataset.run:i<n?s.dataset.ok:""});
-  now.textContent=n<0?"Starting…":n>=li.length?"Done. Waiting for replies":msg[n]+"…"}
+  now.textContent=n<0?"Starting…":n>=li.length?(sm?"Done":"Done. Waiting for replies"):msg[n]+"…"}
 function step(){if(!live)return;if(k>=li.length){set(-1);t=setTimeout(step,900);return}set(k+1);t=setTimeout(step,k>=li.length?3200:1700)}
 if(matchMedia("(prefers-reduced-motion: reduce)").matches){set(li.length);return}
 set(-1);new IntersectionObserver(function(es){var v=es[0].isIntersecting;if(v&&!live){live=true;t=setTimeout(step,400)}else if(!v&&live){live=false;clearTimeout(t)}},{threshold:.35}).observe(f)})();</script>
