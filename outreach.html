@@ -197,17 +197,20 @@ section.blk{padding:clamp(60px,8vw,110px) 0 0}
 .flow.v .fl-core{justify-content:flex-start}.flow.v .fl-you{justify-content:flex-start;margin-top:22px}.flow.v{margin-top:0;padding:26px}
 @media (prefers-reduced-motion:reduce){.fl-fill,.fl-drop::after,.ag-dots i{animation:none}}
 /* plans: colour cards */
-.plan.pro,.plan.max{overflow:hidden;isolation:isolate}
-.plan.pro{background:linear-gradient(160deg,color-mix(in srgb,var(--blue) 18%,var(--surface)) 0%,color-mix(in srgb,var(--blue) 6%,var(--surface)) 55%,color-mix(in srgb,#5ac8fa 10%,var(--surface)))}
-.plan.max{background:linear-gradient(160deg,color-mix(in srgb,#8b5cf6 18%,var(--surface)) 0%,color-mix(in srgb,#8b5cf6 6%,var(--surface)) 55%,color-mix(in srgb,#ec4899 8%,var(--surface)))}
-.plan.pro::before,.plan.max::before{content:"";position:absolute;z-index:-1;width:260px;height:260px;right:-90px;top:-110px;border-radius:50%;filter:blur(10px);opacity:.55;background:radial-gradient(closest-side,color-mix(in srgb,var(--blue) 45%,transparent),transparent)}
-.plan.max::before{background:radial-gradient(closest-side,color-mix(in srgb,#8b5cf6 45%,transparent),transparent)}
-.plan.max li::before{border-color:#8b5cf6}
-.plan .pop{top:16px;left:auto;right:18px}
-.plan.pro .btn,.plan.max .btn{border:0;border-radius:999px;padding:0 26px;color:#fff;transition:transform .2s,box-shadow .3s,filter .2s}
-.plan.pro .btn{background:linear-gradient(135deg,#3ea0ff,#0a84ff 55%,#0062d6);box-shadow:0 14px 28px -12px color-mix(in srgb,var(--blue) 90%,transparent)}
-.plan.max .btn{background:linear-gradient(135deg,#a78bfa,#8b5cf6 55%,#6d28d9);box-shadow:0 14px 28px -12px color-mix(in srgb,#8b5cf6 90%,transparent)}
-.plan.pro .btn:hover,.plan.max .btn:hover{transform:translateY(-2px);filter:brightness(1.06);color:#fff}
+/* plans, brand style: flat surfaces, black for Pro, one accent each, no gradients or glows */
+.plan{--acc:var(--ink)}.plan.pro{--acc:#0a84ff;background:var(--ink)!important;color:var(--paper);box-shadow:0 30px 60px -34px rgba(0,0,0,.6)!important}
+.plan.max{--acc:#7c5cf6;background:var(--surface)!important;box-shadow:0 1px 2px rgba(0,0,0,.04),0 24px 50px -36px rgba(0,0,0,.35)!important}
+.plan h3{display:flex;align-items:center;gap:12px;color:inherit!important}
+.plan h3::before{content:"";width:16px;height:12px;border-radius:0 6px 6px 0;background:var(--acc);flex-shrink:0}
+.plan .price{color:inherit!important}
+.plan.pro .price small,.plan.pro .for{color:color-mix(in srgb,var(--paper) 60%,transparent)!important}
+.plan ul{padding-top:20px;box-shadow:0 -1px 0 color-mix(in srgb,currentColor 10%,transparent)}
+.plan li::before{border-color:var(--acc)!important}
+.plan.pro li{color:color-mix(in srgb,var(--paper) 88%,transparent)}
+.plan .pop{top:32px!important;right:30px!important;left:auto!important;height:auto;padding:0;background:none!important;color:var(--acc)!important;font:600 13.5px var(--body)!important}
+.plan.pro .btn,.plan.max .btn{border:0;border-radius:14px;padding:0 26px;color:#fff!important;box-shadow:none!important;transition:background .2s}
+.plan.pro .btn{background:#0a84ff!important}.plan.pro .btn:hover{background:#0071e3!important}
+.plan.max .btn{background:#7c5cf6!important}.plan.max .btn:hover{background:#6a48ec!important}
 </style>
 </head>
 <body>
