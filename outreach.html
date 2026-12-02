@@ -142,24 +142,23 @@ section.blk{padding:clamp(60px,8vw,110px) 0 0}
 
 /* AI does it all: animated flow */
 .flow{position:relative;margin-top:40px;background:var(--surface);border-radius:30px;padding:clamp(26px,4vw,48px) clamp(18px,3vw,40px) clamp(26px,3.5vw,40px);box-shadow:0 1px 2px rgba(0,0,0,.04),0 24px 50px -36px rgba(0,0,0,.35);overflow:hidden}
-.flow::before{content:"";position:absolute;inset:-40% 20% auto;height:80%;background:radial-gradient(closest-side,color-mix(in srgb,var(--blue) 14%,transparent),transparent);pointer-events:none}
-.fl-core{position:relative;display:flex;flex-direction:column;align-items:center;text-align:center;gap:6px}
-.orb{position:relative;width:76px;height:76px;border-radius:50%;display:grid;place-items:center;color:#fff;font:700 22px var(--display);letter-spacing:-.02em;
-  background:radial-gradient(circle at 30% 25%,#7cc4ff,#0a84ff 45%,#5e5ce6);box-shadow:0 16px 40px -12px color-mix(in srgb,var(--blue) 80%,transparent),inset 0 -6px 14px rgba(0,0,0,.18)}
-.orb::before,.orb::after{content:"";position:absolute;inset:-10px;border-radius:50%;box-shadow:0 0 0 2px color-mix(in srgb,var(--blue) 35%,transparent);animation:ring 2.4s cubic-bezier(.2,.7,.3,1) infinite}
-.orb::after{animation-delay:1.2s}
-@keyframes ring{from{transform:scale(.85);opacity:1}to{transform:scale(1.55);opacity:0}}
-.fl-core b{font:600 18px var(--display);letter-spacing:-.02em;margin-top:8px}
-.fl-core small{color:var(--blue);font-weight:600;font-size:14px;min-height:1.4em}
-.fl-core small::after{content:"";display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--blue);margin-left:7px;vertical-align:middle;animation:blink 1s infinite}
-@keyframes blink{50%{opacity:.2}}
-.fl-drop{width:2px;height:34px;margin:10px auto 0;background:linear-gradient(180deg,transparent,var(--blue));position:relative;overflow:hidden}
-.fl-drop::after{content:"";position:absolute;left:0;right:0;height:14px;background:#fff;filter:blur(2px);opacity:.9;animation:drop 1.2s linear infinite}
-@keyframes drop{from{top:-14px}to{top:100%}}
+.fl-core{display:flex;justify-content:center}
+.agent{display:inline-flex;align-items:center;gap:12px;height:54px;padding:0 22px 0 8px;border-radius:999px;background:var(--ink);color:var(--paper);box-shadow:0 18px 40px -22px rgba(0,0,0,.55);max-width:100%}
+.ag-mk{width:38px;height:38px;border-radius:50%;background:var(--paper);display:grid;place-items:center;flex-shrink:0}
+.ag-mk i{width:17px;height:13px;background:var(--ink);border-radius:0 6.5px 6.5px 0}
+.agent b{font:600 15.5px var(--display);letter-spacing:-.01em;white-space:nowrap}
+.ag-sep{width:1px;height:18px;background:color-mix(in srgb,var(--paper) 22%,transparent)}
+.ag-now{display:flex;align-items:center;gap:9px;font-size:14.5px;color:color-mix(in srgb,var(--paper) 72%,transparent);white-space:nowrap;min-width:13ch}
+.ag-now{overflow:hidden}#flNow{overflow:hidden;text-overflow:ellipsis}.ag-dots{display:inline-flex;gap:3px;flex-shrink:0}.ag-dots i{width:5px;height:5px;border-radius:50%;background:var(--blue);animation:agd 1.2s ease-in-out infinite}
+.ag-dots i:nth-child(2){animation-delay:.15s}.ag-dots i:nth-child(3){animation-delay:.3s}
+@keyframes agd{0%,60%,100%{opacity:.25;transform:none}30%{opacity:1;transform:translateY(-2px)}}
+.fl-drop{width:1px;height:36px;margin:0 auto;background:color-mix(in srgb,var(--ink) 14%,transparent);position:relative;overflow:hidden}
+.fl-drop::after{content:"";position:absolute;left:0;right:0;height:12px;background:var(--blue);animation:drop 1.4s cubic-bezier(.5,0,.5,1) infinite}
+@keyframes drop{from{top:-12px}to{top:100%}}
 .fl-body{position:relative;--p:0}
 .fl-track{position:absolute;left:10%;right:10%;top:30px;height:3px;border-radius:9px;background:color-mix(in srgb,var(--ink) 8%,transparent)}
 .fl-fill{position:absolute;left:0;top:0;bottom:0;width:calc(var(--p)*100%);border-radius:inherit;transition:width .9s cubic-bezier(.6,0,.3,1),height .9s cubic-bezier(.6,0,.3,1);
-  background:linear-gradient(90deg,#5ac8fa,#0a84ff 40%,#5e5ce6,#0a84ff 80%) 0 0/200% 100%;box-shadow:0 0 14px 1px color-mix(in srgb,var(--blue) 70%,transparent);animation:flowbg 1.4s linear infinite}
+  background:linear-gradient(90deg,var(--blue),#5ac8fa 50%,var(--blue)) 0 0/200% 100%;box-shadow:0 0 10px color-mix(in srgb,var(--blue) 45%,transparent);animation:flowbg 1.4s linear infinite}
 @keyframes flowbg{to{background-position:-200% 0}}
 .fl-fill::after{content:"";position:absolute;right:-6px;top:50%;width:12px;height:12px;margin-top:-6px;border-radius:50%;background:#fff;box-shadow:0 0 0 3px var(--blue),0 0 18px 4px color-mix(in srgb,var(--blue) 80%,transparent)}
 .fl-steps{list-style:none;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px;position:relative;margin:0;padding:0}
@@ -168,7 +167,7 @@ section.blk{padding:clamp(60px,8vw,110px) 0 0}
 .fl-steps .ic svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .fl-steps b{font:600 16px/1.2 var(--display);letter-spacing:-.02em}
 .fl-steps small{color:var(--mute);font-size:13.5px;line-height:1.4;min-height:2.8em;transition:color .4s}
-.fl-steps li.run .ic{background:linear-gradient(145deg,#5ac8fa,#0a84ff 55%,#5e5ce6);color:#fff;transform:scale(1.08);box-shadow:0 14px 30px -10px color-mix(in srgb,var(--blue) 85%,transparent)}
+.fl-steps li.run .ic{background:var(--blue);color:#fff;transform:scale(1.06);box-shadow:0 12px 26px -12px color-mix(in srgb,var(--blue) 90%,transparent)}
 .fl-steps li.run small{color:var(--blue)}
 .fl-steps li.ok .ic{background:color-mix(in srgb,var(--blue) 12%,var(--surface));color:var(--blue)}
 .fl-steps li.ok .ic::after{content:"";position:absolute;right:-5px;top:-5px;width:20px;height:20px;border-radius:50%;background:#30d158 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M4.5 8.3l2.3 2.2 4.7-5' fill='none' stroke='%23fff' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/100% no-repeat;box-shadow:0 0 0 3px var(--surface);animation:pop .45s cubic-bezier(.2,1.6,.4,1)}
@@ -179,15 +178,15 @@ section.blk{padding:clamp(60px,8vw,110px) 0 0}
 .fl-you span.g{background:color-mix(in srgb,#30d158 16%,transparent);color:#1f9d45}
 @media (max-width:760px){
   .fl-track{left:29px;right:auto;top:30px;bottom:30px;width:3px;height:auto}
-  .fl-fill{width:100%;height:calc(var(--p)*100%);background:linear-gradient(180deg,#5ac8fa,#0a84ff 40%,#5e5ce6,#0a84ff 80%) 0 0/100% 200%;animation:flowbgv 1.4s linear infinite}
+  .fl-fill{width:100%;height:calc(var(--p)*100%);background:linear-gradient(180deg,var(--blue),#5ac8fa 50%,var(--blue)) 0 0/100% 200%;animation:flowbgv 1.4s linear infinite}
   @keyframes flowbgv{to{background-position:0 -200%}}
   .fl-fill::after{right:50%;margin-right:-6px;top:auto;bottom:-6px;margin-top:0}
-  .fl-drop{display:none}.fl-core{margin-bottom:22px}
+  .fl-drop{display:none}.fl-core{margin-bottom:24px}.agent{height:48px;gap:10px;padding-right:16px}.ag-mk{width:34px;height:34px}.agent b{font-size:14.5px}.ag-now{font-size:13.5px;min-width:0}
   .fl-steps{grid-template-columns:1fr;gap:18px}
   .fl-steps li{display:grid;grid-template-columns:60px 1fr;grid-template-rows:auto auto;column-gap:16px;row-gap:2px;text-align:left;align-items:center;padding:0}
   .fl-steps .ic{grid-row:1/3}.fl-steps b{align-self:end}.fl-steps small{align-self:start;min-height:0}
 }
-@media (prefers-reduced-motion:reduce){.orb::before,.orb::after,.fl-fill,.fl-drop::after,.fl-core small::after{animation:none}}
+@media (prefers-reduced-motion:reduce){.fl-fill,.fl-drop::after,.ag-dots i{animation:none}}
 /* plans: colour cards */
 .plan.pro,.plan.max{overflow:hidden;isolation:isolate}
 .plan.pro{background:linear-gradient(160deg,color-mix(in srgb,var(--blue) 18%,var(--surface)) 0%,color-mix(in srgb,var(--blue) 6%,var(--surface)) 55%,color-mix(in srgb,#5ac8fa 10%,var(--surface)))}
@@ -240,7 +239,7 @@ section.blk{padding:clamp(60px,8vw,110px) 0 0}
 <section class="blk" id="how">
   <h2><span class="ln"><span>AI does the whole job.</span></span><span class="ln"><span>You just approve.</span></span></h2>
   <div class="flow fx" id="flow">
-    <div class="fl-core"><span class="orb">AI</span><b>Your AI assistant</b><small id="flNow">Ready</small></div>
+    <div class="fl-core"><div class="agent"><span class="ag-mk"><i></i></span><b>Outreach AI</b><span class="ag-sep"></span><span class="ag-now"><em class="ag-dots"><i></i><i></i><i></i></em><span id="flNow">Ready</span></span></div></div>
     <div class="fl-drop"></div>
     <div class="fl-body" id="flBody"><div class="fl-track"><i class="fl-fill"></i></div><ol class="fl-steps"><li><span class='ic'><svg viewBox='0 0 24 24'><path d='M4 19.5V5a2 2 0 0 1 2-2h12v15H6.5a2.5 2.5 0 0 0 0 5H18'/><path d='M9 8h5M9 11h3'/></svg></span><b>AI learns your business</b><small data-run='Reading your website…' data-ok='Knows your services and style'>Knows your services and style</small></li><li><span class='ic'><svg viewBox='0 0 24 24'><circle cx='11' cy='11' r='7'/><path d='m20 20-3.5-3.5M8.5 11h5M11 8.5v5'/></svg></span><b>AI finds clients</b><small data-run='Checking new launches…' data-ok='12 startups that fit you'>12 startups that fit you</small></li><li><span class='ic'><svg viewBox='0 0 24 24'><circle cx='12' cy='12' r='4'/><path d='M16 8v5a3 3 0 0 0 6 0v-1a10 10 0 1 0-4 8'/></svg></span><b>AI finds their email</b><small data-run='Checking contact pages…' data-ok='9 real emails, checked'>9 real emails, checked</small></li><li><span class='ic'><svg viewBox='0 0 24 24'><path d='M12 20h9'/><path d='M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z'/></svg></span><b>AI writes the emails</b><small data-run='Writing about each launch…' data-ok='9 personal emails ready'>9 personal emails ready</small></li><li><span class='ic'><svg viewBox='0 0 24 24'><path d='M22 2 11 13'/><path d='M22 2 15 22l-4-9-9-4z'/></svg></span><b>AI sends and follows up</b><small data-run='Sending from your Gmail…' data-ok='2 replies in your inbox'>2 replies in your inbox</small></li></ol></div>
     <div class="fl-you">You do one thing:<span>Approve</span><span class="g">AI does the rest</span></div>
@@ -340,7 +339,7 @@ document.querySelectorAll('a[href^="https://outreach.maded.studio"]').forEach(fu
 <script>(function(){var f=document.getElementById("flow");if(!f)return;var body=document.getElementById("flBody"),li=[].slice.call(f.querySelectorAll(".fl-steps li")),now=document.getElementById("flNow"),k=-1,t,live=false;
 var msg=["Learning your business","Finding clients","Finding emails","Writing emails","Sending for you"];
 function set(n){k=n;body.style.setProperty("--p",n<0?0:Math.min(1,n/(li.length-1)));li.forEach(function(x,i){var s=x.querySelector("small");x.className=i<n?"ok":i===n?"run":"";s.textContent=i===n?s.dataset.run:i<n?s.dataset.ok:""});
-  now.textContent=n<0?"Starting…":n>=li.length?"All done. Waiting for replies":msg[n]+"…"}
+  now.textContent=n<0?"Starting…":n>=li.length?"Done. Waiting for replies":msg[n]+"…"}
 function step(){if(!live)return;if(k>=li.length){set(-1);t=setTimeout(step,900);return}set(k+1);t=setTimeout(step,k>=li.length?3200:1700)}
 if(matchMedia("(prefers-reduced-motion: reduce)").matches){set(li.length);return}
 set(-1);new IntersectionObserver(function(es){var v=es[0].isIntersecting;if(v&&!live){live=true;t=setTimeout(step,400)}else if(!v&&live){live=false;clearTimeout(t)}},{threshold:.35}).observe(f)})();</script>
