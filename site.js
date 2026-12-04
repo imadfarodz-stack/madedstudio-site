@@ -193,7 +193,7 @@
     [].forEach.call(d.querySelectorAll("[data-year]"), function (e) { e.textContent = new Date().getFullYear(); });
 
     /* banner */
-    var privacyHref = "privacy.html#cookies";
+    var privacyHref = "/privacy#cookies";
     var ck = d.createElement("div");
     ck.className = "md-ck"; ck.setAttribute("role", "region"); ck.setAttribute("aria-label", "Cookie consent");
     ck.innerHTML = '<div class="md-ck-ic">' + I.cookie + '</div>' +
