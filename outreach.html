@@ -580,10 +580,9 @@ body.mg-on #mgLead,body.mg-on .mg-chips{display:none}
 
 /* hero lines: leads flowing in from both edges into the website box */
 .hero{position:relative;isolation:isolate}
-.hero-lines{position:absolute;top:0;left:50%;width:100vw;height:100%;transform:translateX(-50%);z-index:0;pointer-events:none;
-  -webkit-mask-image:linear-gradient(180deg,transparent 0,#000 18%,#000 72%,transparent 100%);mask-image:linear-gradient(180deg,transparent 0,#000 18%,#000 72%,transparent 100%)}
+.hero-lines{position:absolute;top:0;left:50%;width:100vw;height:100%;transform:translateX(-50%);z-index:0;pointer-events:none}
 .hx{position:relative;z-index:1}
-@media (max-width:759px){.hero-lines{-webkit-mask-image:linear-gradient(180deg,#000 0,#000 80%,transparent 100%);mask-image:linear-gradient(180deg,#000 0,#000 80%,transparent 100%)}}
+
 .mg-form input{background:var(--paper)}
 .price small{margin-left:.18em}
 
@@ -1007,43 +1006,54 @@ function typeIn(p){var txt=p.dataset.type,box=p.closest(".gl");if(reduceT){p.tex
 var bio=new IntersectionObserver(function(es){es.forEach(function(x){if(x.isIntersecting){x.target.classList.add("on");[].forEach.call(x.target.querySelectorAll("[data-type]"),typeIn);bio.unobserve(x.target)}})},{threshold:.35});
 [].forEach.call(document.querySelectorAll(".bc"),function(c){bio.observe(c)});
 })();</script>
-<script>/* hero lines: thin curves from both edges bend into the website box; small blue marks (our logo shape) travel along them, like new startups heading to you */
+<script>/* hero lines: thin curves bend into the website box, and small blue marks (our logo shape) travel along them like new startups heading to you.
+   They stay anchored to the box (and later the demo panel), glide when it moves, and speed up while the box is hovered or in use. */
 (function(){var cv=document.getElementById("heroLines");if(!cv||!cv.getContext)return;var hero=cv.parentNode,ctx=cv.getContext("2d");
-var reduce=matchMedia("(prefers-reduced-motion: reduce)").matches,R=document.documentElement,form=document.getElementById("mgForm");
-var W=0,H=0,dpr=1,lines=[],ink="0,0,0",live=true,boost=0,glow=0,last=0;
-function inkRGB(){var dark=R.getAttribute("data-theme")==="dark";ink=dark?"255,255,255":"0,0,0"}
-function target(){if(W&&W<760&&!document.body.classList.contains("mg-on")){var ld=document.getElementById("mgLead"),rr=ld.getBoundingClientRect(),cc=cv.getBoundingClientRect();if(rr.height)return {l:rr.left-cc.left+10,r:rr.right-cc.left-10,y:rr.bottom-cc.top,b:rr.bottom-cc.top+10}}
-  var el=document.body.classList.contains("mg-on")?document.querySelector(".mg-bar"):form;if(!el||el.hidden)el=form;var r=el.getBoundingClientRect(),c=cv.getBoundingClientRect();
-  return {l:r.left-c.left,r:r.right-c.left,y:r.top-c.top+Math.min(r.height,64)/2,b:r.top-c.top+Math.min(r.height,64)}}
+var reduce=matchMedia("(prefers-reduced-motion: reduce)").matches,R=document.documentElement,form=document.getElementById("mgForm"),inp=document.getElementById("mgSite");
+var W=0,H=0,dpr=1,lines=[],ink="0,0,0",live=true,boost=1,last=0,S=null,hot=false,V=false;
+function inkRGB(){ink=R.getAttribute("data-theme")==="dark"?"255,255,255":"0,0,0"}
 function rnd(i){var x=Math.sin(i*127.1+311.7)*43758.5453;return x-Math.floor(x)}
+function rect(el){var r=el.getBoundingClientRect(),c=cv.getBoundingClientRect();return {l:r.left-c.left,r:r.right-c.left,t:r.top-c.top,b:r.bottom-c.top}}
+function target(){var on=document.body.classList.contains("mg-on"),T;
+  if(V){var el=on?document.getElementById("mg"):document.getElementById("mgLead");if(!el||el.hidden)el=form;var q=rect(el);return {l:q.l+10,r:q.r-10,y:q.b,b:q.b+(on?0:10)}}
+  var bar=on?document.querySelector(".mg-bar"):null,q2=rect(bar&&!document.getElementById("mg").hidden?bar:form);return {l:q2.l,r:q2.r,y:q2.t+Math.min(q2.b-q2.t,64)/2,b:q2.b}}
 function build(){var c=cv.getBoundingClientRect();dpr=Math.min(2,devicePixelRatio||1);W=c.width;H=c.height;cv.width=W*dpr;cv.height=H*dpr;ctx.setTransform(dpr,0,0,dpr,0,0);
-  var n=W<1100?8:11;lines=[];
-  if(W<760){n=9;for(var j=0;j<n;j++){var g=(j+.5)/n;   // phones: the box is nearly full width, so the lines rise into it from below
-      lines.push({side:2,x0:W*(-.1+1.2*g),f:g,bend:.35+rnd(j+21)*.25,ticks:[.2+rnd(j+23)*.15,.45+rnd(j+25)*.15],parts:[{t:rnd(j+27),v:.07+rnd(j+29)*.06,on:rnd(j+31)<.7}]})}return}
-  for(var side=0;side<2;side++)for(var i=0;i<n;i++){var f=(i+.5)/n,id=side*50+i;
-    lines.push({side:side,y0:H*(.12+.82*f)+(rnd(id)-.5)*H*.05,spread:(f-.5)*40,bend:.18+rnd(id+7)*.22,
-      ticks:[.18+rnd(id+3)*.15,.42+rnd(id+5)*.18],parts:[{t:rnd(id+9),v:.05+rnd(id+11)*.06,on:rnd(id+13)<.6}]})}}
-function pt(L,T,t){if(L.side===2){var ex2=T.l+(T.r-T.l)*(.12+.76*L.f),ey2=T.b+3,u2=1-t,c1y=H-(H-ey2)*L.bend,c2y=ey2+Math.min(110,(H-ey2)*.45);
-    return [u2*u2*u2*L.x0+3*u2*u2*t*L.x0+3*u2*t*t*ex2+t*t*t*ex2,u2*u2*u2*H+3*u2*u2*t*c1y+3*u2*t*t*c2y+t*t*t*ey2]}
-  var sx=L.side?W:0,ex=L.side?T.r+2:T.l-2,ey=T.y+L.spread*1.15,dir=L.side?-1:1;
-  var c1x=sx+dir*W*L.bend,c1y=L.y0,c2x=ex-dir*Math.min(W*.14,180),c2y=ey,u=1-t;
-  return [u*u*u*sx+3*u*u*t*c1x+3*u*t*t*c2x+t*t*t*ex,u*u*u*L.y0+3*u*u*t*c1y+3*u*t*t*c2y+t*t*t*ey]}
-function mark(x,y,a,s,ang){ctx.save();ctx.translate(x,y);ctx.rotate(ang);ctx.fillStyle="rgba(10,132,255,"+a+")";var w=s*1.45,h=s;ctx.beginPath();ctx.moveTo(-w/2,-h/2);ctx.lineTo(w/2-h/2,-h/2);ctx.arc(w/2-h/2,0,h/2,-Math.PI/2,Math.PI/2);ctx.lineTo(-w/2,h/2);ctx.closePath();ctx.fill();ctx.restore()}
-function draw(dt){ctx.clearRect(0,0,W,H);var T=target(),ok=form.classList.contains("ok"),on=document.body.classList.contains("mg-on");
-  boost+=((on?1.5:ok?1.15:1)-boost)*Math.min(1,dt*1.5);glow+=((ok||on?1:0)-glow)*Math.min(1,dt*4);
-  var la=.13+.07*glow;
-  lines.forEach(function(L){ctx.beginPath();for(var k=0;k<=40;k++){var p=pt(L,T,k/40);k?ctx.lineTo(p[0],p[1]):ctx.moveTo(p[0],p[1])}
-    ctx.strokeStyle="rgba("+ink+","+la+")";ctx.lineWidth=1;ctx.stroke();
-    L.ticks.forEach(function(t){var p=pt(L,T,t);ctx.fillStyle="rgba("+ink+",.22)";ctx.fillRect(p[0]-1.5,p[1]-1.5,3,3)});
+  V=W<760;lines=[];var n=V?9:W<1100?8:11,band=Math.min(620,Math.max(360,innerHeight*.75));
+  if(V){for(var j=0;j<n;j++){var g=(j+.5)/n;lines.push({side:2,x0:W*(-.1+1.2*g),f:g,bend:.35+rnd(j+21)*.25,ticks:[.2+rnd(j+23)*.15,.45+rnd(j+25)*.15],parts:[{t:rnd(j+27),v:.07+rnd(j+29)*.06,on:rnd(j+31)<.7}]})}}
+  else for(var side=0;side<2;side++)for(var i=0;i<n;i++){var f=(i+.5)/n,id=side*50+i;
+    lines.push({side:side,dy:(f-.5)*band+(rnd(id)-.5)*30,spread:(f-.5)*40,bend:.18+rnd(id+7)*.22,ticks:[.18+rnd(id+3)*.15,.42+rnd(id+5)*.18],parts:[{t:rnd(id+9),v:.05+rnd(id+11)*.06,on:rnd(id+13)<.6}]})}
+  S=null}
+function pt(L,T,t){var u=1-t;
+  if(L.side===2){var ex=T.l+(T.r-T.l)*(.12+.76*L.f),ey=T.b+3,y0=Math.max(H,ey+200),c1=y0-(y0-ey)*L.bend,c2=ey+Math.min(110,(y0-ey)*.45);
+    return [u*u*u*L.x0+3*u*u*t*L.x0+3*u*t*t*ex+t*t*t*ex,u*u*u*y0+3*u*u*t*c1+3*u*t*t*c2+t*t*t*ey]}
+  var sx=L.side?W:0,y0=T.y+L.dy,ex=L.side?T.r+2:T.l-2,ey=T.y+L.spread*1.15,dir=L.side?-1:1,gap=Math.max(40,Math.abs(ex-sx)),c1x=sx+dir*gap*L.bend*1.5,c2x=ex-dir*Math.min(gap*.35,180);   // controls stay inside the gap, so no loops
+  return [u*u*u*sx+3*u*u*t*c1x+3*u*t*t*c2x+t*t*t*ex,u*u*u*y0+3*u*u*t*y0+3*u*t*t*ey+t*t*t*ey]}
+function mark(x,y,a,sz,ang){ctx.save();ctx.translate(x,y);ctx.rotate(ang);ctx.fillStyle="rgba(10,132,255,"+a+")";var w=sz*1.45,h=sz;ctx.beginPath();ctx.moveTo(-w/2,-h/2);ctx.lineTo(w/2-h/2,-h/2);ctx.arc(w/2-h/2,0,h/2,-Math.PI/2,Math.PI/2);ctx.lineTo(-w/2,h/2);ctx.closePath();ctx.fill();ctx.restore()}
+function draw(dt){var T=target();
+  if(!S)S={l:T.l,r:T.r,y:T.y,b:T.b};else{var k=Math.min(1,dt*5);S.l+=(T.l-S.l)*k;S.r+=(T.r-S.r)*k;S.y+=(T.y-S.y)*k;S.b+=(T.b-S.b)*k}   // glide when the box moves or grows
+  var on=document.body.classList.contains("mg-on"),busy=on&&!document.getElementById("mg").classList.contains("done");
+  var want=(hot||busy)?2.2:1;boost+=(want-boost)*Math.min(1,dt*2.5);
+  ctx.clearRect(0,0,W,H);var la=.13+.05*(boost-1);
+  lines.forEach(function(L){ctx.beginPath();for(var k2=0;k2<=40;k2++){var p=pt(L,S,k2/40);k2?ctx.lineTo(p[0],p[1]):ctx.moveTo(p[0],p[1])}
+    ctx.strokeStyle="rgba("+ink+","+la.toFixed(3)+")";ctx.lineWidth=1;ctx.stroke();
+    L.ticks.forEach(function(t){var p=pt(L,S,t);ctx.fillStyle="rgba("+ink+",.22)";ctx.fillRect(p[0]-1.5,p[1]-1.5,3,3)});
     L.parts.forEach(function(P){if(!reduce)P.t+=P.v*boost*dt;if(P.t>1){P.t=0;P.on=Math.random()<.65}if(!P.on)return;
-      var p=pt(L,T,P.t),q=pt(L,T,Math.min(1,P.t+.01)),a=P.t<.1?P.t/.1:P.t>.92?(1-P.t)/.08:1;mark(p[0],p[1],(.95*a).toFixed(3),6,Math.atan2(q[1]-p[1],q[0]-p[0]))})})}
+      var p=pt(L,S,P.t),q=pt(L,S,Math.min(1,P.t+.01)),a=P.t<.1?P.t/.1:P.t>.92?(1-P.t)/.08:1;mark(p[0],p[1],(.95*a).toFixed(3),6,Math.atan2(q[1]-p[1],q[0]-p[0]))})});
+  // soft edges: fade the far ends, wherever the box is now
+  ctx.save();ctx.globalCompositeOperation="destination-in";var g;
+  if(V){g=ctx.createLinearGradient(0,S.b,0,H);g.addColorStop(0,"#000");g.addColorStop(.7,"#000");g.addColorStop(1,"rgba(0,0,0,0)")}
+  else{var half=Math.min(340,Math.max(220,innerHeight*.42));g=ctx.createLinearGradient(0,S.y-half,0,S.y+half);g.addColorStop(0,"rgba(0,0,0,0)");g.addColorStop(.22,"#000");g.addColorStop(.78,"#000");g.addColorStop(1,"rgba(0,0,0,0)")}
+  ctx.fillStyle=g;ctx.fillRect(0,0,W,H);ctx.restore()}
 function loop(now){var dt=Math.min(.05,(now-(last||now))/1000);last=now;if(live){draw(dt);if(!reduce)requestAnimationFrame(loop)}else last=0}
 inkRGB();build();
+// faster while the box is under the cursor or being typed in
+[form,document.getElementById("mg")].forEach(function(el){if(!el)return;el.addEventListener("pointerenter",function(){hot=true});el.addEventListener("pointerleave",function(){hot=document.activeElement===inp})});
+inp.addEventListener("focus",function(){hot=true});inp.addEventListener("blur",function(){hot=form.matches(":hover")});
 new MutationObserver(inkRGB).observe(R,{attributes:true,attributeFilter:["data-theme"]});
-if("ResizeObserver" in window)new ResizeObserver(function(){build();if(reduce)draw(0)}).observe(hero);else addEventListener("resize",build);
+if("ResizeObserver" in window)new ResizeObserver(function(){var keep=S;build();S=keep;if(reduce)draw(0)}).observe(hero);else addEventListener("resize",build);
 if("IntersectionObserver" in window)new IntersectionObserver(function(es){var was=live;live=es[0].isIntersecting&&!document.hidden;if(live&&!was&&!reduce)requestAnimationFrame(loop)}).observe(hero);
 document.addEventListener("visibilitychange",function(){var was=live;live=!document.hidden;if(live&&!was&&!reduce)requestAnimationFrame(loop)});
-if(reduce){draw(0);form.addEventListener("input",function(){draw(0)})}else requestAnimationFrame(loop)})();</script>
+if(reduce){draw(0);addEventListener("scroll",function(){draw(0)},{passive:true})}else requestAnimationFrame(loop)})();</script>
 <script src="site.js" defer></script>
 <script>// Max plan card: a soft purple gradient that slowly drifts (the brand palette #190B2E → #F0E8FF), drawn with CSS only.
 function silk(el){if(!el||el.querySelector(".mgrad"))return;var g=document.createElement("div");g.className="mgrad silk";g.setAttribute("aria-hidden","true");g.innerHTML="<i></i><i></i><i></i>";el.insertBefore(g,el.firstChild);el.classList.add("silked")}
