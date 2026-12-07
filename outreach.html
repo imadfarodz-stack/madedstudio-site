@@ -200,7 +200,8 @@ section.blk{padding:clamp(60px,8vw,110px) 0 0}
 @keyframes wDraw{0%{stroke-dashoffset:110}60%,100%{stroke-dashoffset:0}}
 .w-list{list-style:none;margin:0;padding:0;display:grid;gap:8px}
 .w-list li{display:flex;align-items:center;gap:12px;padding:12px;border-radius:14px;background:var(--wc);box-shadow:inset 0 0 0 1px var(--wl)}
-.w-av{width:36px;height:36px;border-radius:10px;flex:none;display:grid;place-items:center;background:var(--c);color:#fff;font-weight:700}
+.w-av{width:36px;height:36px;border-radius:10px;flex:none;display:grid;place-items:center;background:var(--c);color:#fff;font-weight:700;overflow:hidden}
+.w-av.lg{background:none}.w-av svg{width:100%;height:100%;display:block}.w-av.sm{width:28px;height:28px;border-radius:8px}.w-co{display:flex;align-items:center;gap:10px}
 .w-t{flex:1;min-width:0}.w-t b{display:block;font-size:14.5px}.w-t small{display:block;color:var(--wm);font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .w-list em{font-style:normal;font-size:11.5px;font-weight:700;padding:3px 8px;border-radius:7px;background:#1f2a4a;color:#9db6ff}.w-list em.hot{background:#3a1d14;color:#ff9a6b}
 .w-ok{display:inline-flex;align-items:center;gap:5px;color:#30d158;font-size:12.5px;font-weight:600;white-space:nowrap}
@@ -242,6 +243,7 @@ section.blk{padding:clamp(60px,8vw,110px) 0 0}
 .sx-out{display:grid;grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr);gap:clamp(14px,3vw,34px);margin-top:22px}
 .sx-col{min-width:0}.sx-mail{background:var(--mist);border-radius:20px;padding:20px 22px}
 .sx-k{display:block;font-size:13px;font-weight:600;color:var(--mute);margin:0 0 6px}.sx-col .sx-k+*{margin-bottom:0}
+.sx-who{display:flex;align-items:center;gap:14px}.sx-lg{width:52px;height:52px;flex:none;border-radius:14px;overflow:hidden;box-shadow:0 8px 20px -10px rgba(0,0,0,.35)}.sx-lg svg{width:100%;height:100%;display:block}
 .sx-co{display:block;font:600 clamp(26px,3vw,34px)/1.1 var(--display);letter-spacing:-.04em}
 .sx-why{color:var(--mute);margin:6px 0 20px}
 .sx-sig{list-style:none;display:grid;gap:8px}.sx-sig li{display:flex;gap:10px;align-items:baseline;font-size:15px}
@@ -439,7 +441,7 @@ section.blk{padding:clamp(60px,8vw,110px) 0 0}
       <button type="button" role="tab" aria-selected="false" data-sx="3">Dev studio</button>
     </div>
     <div class="sx-out" aria-live="polite">
-      <div class="sx-col"><span class="sx-k">The client</span><b class="sx-co" id="sxCo"></b><p class="sx-why" id="sxWhy"></p>
+      <div class="sx-col"><span class="sx-k">The client</span><div class="sx-who"><span class="sx-lg" id="sxLg"></span><b class="sx-co" id="sxCo"></b></div><p class="sx-why" id="sxWhy"></p>
         <span class="sx-k">Why now</span><ul class="sx-sig" id="sxSig"></ul></div>
       <div class="sx-col sx-mail"><span class="sx-k">The email, ready to approve</span><b id="sxSub"></b><p id="sxBody"></p></div>
     </div>
@@ -465,15 +467,15 @@ section.blk{padding:clamp(60px,8vw,110px) 0 0}
           <div class="w-row"><span class="w-in">SaaS startups</span><span class="w-btn" data-cur>Search</span></div>
           <div class="w-load"><svg viewBox="0 0 60 36" aria-hidden="true"><path class="o" d="M6 6h32a12 12 0 0 1 0 24H6z"/><path class="c" d="M14 13h22a5 5 0 0 1 0 10H14z"/></svg>Searching every source…</div>
           <ul class="w-list">
-            <li><span class="w-av" style="--c:#2f6bff">N</span><span class="w-t"><b>Northwind</b><small>AI scheduling for clinics</small></span><em class="hot">Hot</em><span class="w-ok"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 8.4l2.6 2.5L12 5.2"/></svg>Email found</span></li>
-            <li><span class="w-av" style="--c:#ff6a2b">L</span><span class="w-t"><b>Ledgerly</b><small>Bookkeeping, Y Combinator</small></span><em>New</em><span class="w-ok"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 8.4l2.6 2.5L12 5.2"/></svg>Email found</span></li>
-            <li><span class="w-av" style="--c:#16a34a">K</span><span class="w-t"><b>Kitebook</b><small>Just raised a seed round</small></span><em>New</em><span class="w-ok"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 8.4l2.6 2.5L12 5.2"/></svg>Email found</span></li>
-            <li><span class="w-av" style="--c:#8e8e93">P</span><span class="w-t"><b>Payfold</b><small>Hiring four engineers</small></span><em>New</em><span class="w-ok"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 8.4l2.6 2.5L12 5.2"/></svg>Email found</span></li>
+            <li><span class="w-av lg"><svg viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="10" fill="#2f6bff"/><path d="M10 15h14a4 4 0 1 0-4-4M10 21h19a4 4 0 1 1-4 4M10 27h9" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/></svg></span><span class="w-t"><b>Northwind</b><small>AI scheduling for clinics</small></span><em class="hot">Hot</em><span class="w-ok"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 8.4l2.6 2.5L12 5.2"/></svg>Email found</span></li>
+            <li><span class="w-av lg"><svg viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="10" fill="#ff6a2b"/><rect x="11" y="10" width="18" height="20" rx="3" fill="none" stroke="#fff" stroke-width="2.4"/><path d="M15 16h10M15 20.5h10M15 25h6" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/></svg></span><span class="w-t"><b>Ledgerly</b><small>Bookkeeping, Y Combinator</small></span><em>New</em><span class="w-ok"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 8.4l2.6 2.5L12 5.2"/></svg>Email found</span></li>
+            <li><span class="w-av lg"><svg viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="10" fill="#16a34a"/><path d="M20 8l9 10-9 12-9-12z" fill="#fff"/><path d="M20 8v22M11 18h18" stroke="#16a34a" stroke-width="1.8"/><path d="M20 30c-1 3 2 4 0 6" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round"/></svg></span><span class="w-t"><b>Kitebook</b><small>Just raised a seed round</small></span><em>New</em><span class="w-ok"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 8.4l2.6 2.5L12 5.2"/></svg>Email found</span></li>
+            <li><span class="w-av lg"><svg viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="10" fill="#18181b"/><path d="M11 12h12l6 6v10H11z" fill="#fff"/><path d="M23 12v6h6" fill="#a1a1aa"/><path d="M15 23h9" stroke="#18181b" stroke-width="2.2" stroke-linecap="round"/></svg></span><span class="w-t"><b>Payfold</b><small>Hiring four engineers</small></span><em>New</em><span class="w-ok"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 8.4l2.6 2.5L12 5.2"/></svg>Email found</span></li>
           </ul>
         </div></li>
       <li class="st" data-i="2"><span class="st-n">3</span><h3>It researches, then writes</h3><p>It reads each company's site first, finds what's missing, and writes a short email about them, with two follow-ups.</p>
         <div class="st-scr" data-s="write">
-          <div class="w-h"><b>Northwind</b><span>Deep research</span></div>
+          <div class="w-h"><b class="w-co"><span class="w-av lg sm"><svg viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="10" fill="#2f6bff"/><path d="M10 15h14a4 4 0 1 0-4-4M10 21h19a4 4 0 1 1-4 4M10 27h9" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/></svg></span>Northwind</b><span>Deep research</span></div>
           <div class="w-res w-a1"><span class="w-fit"><b>91</b></span><ul><li>Launched 3 days ago</li><li>No product video on the site</li><li>Two founders, no designer</li></ul></div>
           <div class="w-mail w-a2"><span class="w-k">First email</span><b>A 30-second film for Northwind</b>
             <p><span class="w-line">Hi Sam, congrats on the launch.</span><span class="w-line">Your page explains booking well, but a new visitor reads a lot before it clicks.</span><span class="w-line">I make 30-second launch films. Worth a quick look?</span></p></div>
@@ -483,7 +485,7 @@ section.blk{padding:clamp(60px,8vw,110px) 0 0}
           <div class="w-h"><b>Review</b><span>1 of 3</span></div>
           <div class="w-mail"><span class="w-k">To hello@northwind.app</span><b>A 30-second film for Northwind</b><p>Hi Sam, congrats on the launch. Your page explains booking well…</p>
             <div class="w-act"><span class="w-btn blue" data-cur>Approve</span><span class="w-sent"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 8.4l2.6 2.5L12 5.2"/></svg>Sent from your Gmail, 9:42</span></div></div>
-          <div class="w-note"><span class="w-av" style="--c:#2f6bff">N</span><span class="w-t"><b>Northwind replied</b><small>"Sounds good, can you share a price?"</small></span><span class="w-stop">Follow-ups stopped</span></div>
+          <div class="w-note"><span class="w-av lg"><svg viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="10" fill="#2f6bff"/><path d="M10 15h14a4 4 0 1 0-4-4M10 21h19a4 4 0 1 1-4 4M10 27h9" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/></svg></span><span class="w-t"><b>Northwind replied</b><small>"Sounds good, can you share a price?"</small></span><span class="w-stop">Follow-ups stopped</span></div>
         </div></li>
     </ol>
     <div class="st-frame" aria-hidden="true"><div class="st-win"><div class="st-bar"><span class="st-mk"></span><b>Outreach</b><span class="st-dots"><i></i><i></i><i></i><i></i></span></div><div class="st-view"></div></div></div>
@@ -612,12 +614,12 @@ var X=[
   sub:"Kitebook after the raise",body:"Hi Jordan,\n\nCongrats on the seed round. Before the paid ads start, the brand is the first thing new parents will judge.\n\nI build identities for startups at this stage: yourstudio.com\n\nWant to see a direction?\n\nBest,\nSara"},
  {co:"Payfold",why:"Payroll for remote teams. Hiring four engineers right now.",sig:["Four open engineering roles","Shipped a new API last month","Small team, big backlog"],
   sub:"Help while you hire",body:"Hi Payfold team,\n\nSaw the four engineering roles. Hiring takes months, and the backlog doesn't wait.\n\nMy studio ships features for teams in between hires: yourstudio.dev\n\nWorth a short call?\n\nBest,\nDan"}];
-var out=document.querySelector(".sx-out");
+var out=document.querySelector(".sx-out"),LG={"Northwind": "<svg viewBox=\"0 0 40 40\" aria-hidden=\"true\"><rect width=\"40\" height=\"40\" rx=\"10\" fill=\"#2f6bff\"/><path d=\"M10 15h14a4 4 0 1 0-4-4M10 21h19a4 4 0 1 1-4 4M10 27h9\" fill=\"none\" stroke=\"#fff\" stroke-width=\"2.6\" stroke-linecap=\"round\"/></svg>", "Ledgerly": "<svg viewBox=\"0 0 40 40\" aria-hidden=\"true\"><rect width=\"40\" height=\"40\" rx=\"10\" fill=\"#ff6a2b\"/><rect x=\"11\" y=\"10\" width=\"18\" height=\"20\" rx=\"3\" fill=\"none\" stroke=\"#fff\" stroke-width=\"2.4\"/><path d=\"M15 16h10M15 20.5h10M15 25h6\" stroke=\"#fff\" stroke-width=\"2.4\" stroke-linecap=\"round\"/></svg>", "Kitebook": "<svg viewBox=\"0 0 40 40\" aria-hidden=\"true\"><rect width=\"40\" height=\"40\" rx=\"10\" fill=\"#16a34a\"/><path d=\"M20 8l9 10-9 12-9-12z\" fill=\"#fff\"/><path d=\"M20 8v22M11 18h18\" stroke=\"#16a34a\" stroke-width=\"1.8\"/><path d=\"M20 30c-1 3 2 4 0 6\" fill=\"none\" stroke=\"#fff\" stroke-width=\"1.8\" stroke-linecap=\"round\"/></svg>", "Payfold": "<svg viewBox=\"0 0 40 40\" aria-hidden=\"true\"><rect width=\"40\" height=\"40\" rx=\"10\" fill=\"#18181b\"/><path d=\"M11 12h12l6 6v10H11z\" fill=\"#fff\"/><path d=\"M23 12v6h6\" fill=\"#a1a1aa\"/><path d=\"M15 23h9\" stroke=\"#18181b\" stroke-width=\"2.2\" stroke-linecap=\"round\"/></svg>"};
 var gl=document.querySelector(".sx-glide");
 function glide(i){var t=tabs[i],p=t.parentNode.getBoundingClientRect(),b=t.getBoundingClientRect();gl.style.width=b.width+"px";gl.style.transform="translate("+(b.left-p.left)+"px,"+(b.top-p.top)+"px)"}
 addEventListener("resize",function(){var k=tabs.findIndex(function(t){return t.getAttribute("aria-selected")==="true"});if(k>=0)glide(k)});
 function pick(i){var x=X[i];tabs.forEach(function(t,k){t.setAttribute("aria-selected",k===i)});glide(i);
-  document.getElementById("sxCo").textContent=x.co;document.getElementById("sxWhy").textContent=x.why;
+  document.getElementById("sxCo").textContent=x.co;document.getElementById("sxLg").innerHTML=LG[x.co]||"";document.getElementById("sxWhy").textContent=x.why;
   document.getElementById("sxSig").innerHTML=x.sig.map(function(t){return "<li>"+t+"</li>"}).join("");
   document.getElementById("sxSub").textContent=x.sub;document.getElementById("sxBody").textContent=x.body;
   out.classList.remove("swap");void out.offsetWidth;out.classList.add("swap")}
