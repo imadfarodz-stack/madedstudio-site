@@ -172,7 +172,7 @@ section.blk{padding:clamp(60px,8vw,110px) 0 0}
 .sx-glide{position:absolute;left:0;top:0;height:40px;border-radius:999px;background:var(--ink);transition:transform .45s cubic-bezier(.3,1.25,.5,1),width .45s cubic-bezier(.3,1.25,.5,1);pointer-events:none}
 .sx-tabs button{position:relative;z-index:1;border:0;background:transparent;color:var(--ink);font:600 14.5px var(--body);height:40px;padding:0 16px;border-radius:999px;cursor:pointer;transition:background .2s,color .2s}
 .sx-tabs button[aria-selected=true]{color:var(--paper)}
-@media (max-width:560px){.sx-tabs{border-radius:18px}}
+@media (max-width:560px){.sx-tabs{border-radius:999px;flex-wrap:nowrap;overflow-x:auto;max-width:100%;scrollbar-width:none;-webkit-overflow-scrolling:touch}.sx-tabs::-webkit-scrollbar{display:none}.sx-tabs button{white-space:nowrap;flex:none}}
 .sx-out{display:grid;grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr);gap:clamp(14px,3vw,34px);margin-top:22px}
 .sx-col{min-width:0}.sx-mail{background:var(--mist);border-radius:20px;padding:20px 22px}
 .sx-k{display:block;font-size:13px;font-weight:600;color:var(--mute);margin:0 0 6px}.sx-col .sx-k+*{margin-bottom:0}
@@ -436,7 +436,7 @@ body.mg-on #mgLead,body.mg-on .mg-chips{display:none}
 .bc.w4{grid-column:span 4}.bc.w2{grid-column:span 2}.bc.w3{grid-column:span 3}
 .bc.hi{background:#05060b;border-color:transparent}
 .bc.hi::before{content:"";position:absolute;inset:0;z-index:-1;background:radial-gradient(70% 90% at 12% 0%,#f4f7ff 0%,#a8c6ff 24%,#0a84ff 52%,#0b2c86 74%,#05060b 100%);opacity:.95}
-.bv{flex:1;display:grid;place-items:center;padding:26px 26px 6px}
+.bv{flex:1;display:grid;grid-template-columns:minmax(0,1fr);place-items:center;padding:26px 26px 6px}.bv>.gl{min-width:0}
 .bt{padding:12px 28px 28px}
 .bt h3{font:600 20px/1.25 var(--display);letter-spacing:-.02em;margin:0 0 6px}
 .bt p{margin:0;color:var(--mute);font-size:15px;line-height:1.5;max-width:46ch}
@@ -583,8 +583,41 @@ body.mg-on #mgLead,body.mg-on .mg-chips{display:none}
 .hero-lines{position:absolute;top:0;left:50%;width:100vw;height:100%;transform:translateX(-50%);z-index:0;pointer-events:none;
   -webkit-mask-image:linear-gradient(180deg,transparent 0,#000 18%,#000 72%,transparent 100%);mask-image:linear-gradient(180deg,transparent 0,#000 18%,#000 72%,transparent 100%)}
 .hx{position:relative;z-index:1}
+@media (max-width:759px){.hero-lines{-webkit-mask-image:linear-gradient(180deg,#000 0,#000 80%,transparent 100%);mask-image:linear-gradient(180deg,#000 0,#000 80%,transparent 100%)}}
 .mg-form input{background:var(--paper)}
 .price small{margin-left:.18em}
+
+/* phones: the process pins too, with the card on top and only the current step under it */
+@media (max-width:900px) and (min-height:540px){
+  .pr.scroll .pr-track{height:calc(100svh + 4 * 55svh)}
+  .pr.scroll .pr-pin{position:sticky;top:74px;height:calc(100svh - 82px);display:flex;flex-direction:column;justify-content:center;gap:0}
+  .pr.scroll .pr-head{flex:none}.pr.scroll .pr-head .sub{display:none}
+  .pr.scroll .pr-head h2{font-size:clamp(26px,7.4vw,34px)}
+  .pr.scroll .pr-wave{margin:14px 0 14px!important;flex:none}.pr.scroll .pr-bars{height:22px}
+  .pr.scroll .pr-body{display:flex;flex-direction:column;gap:14px;min-height:0}
+  .pr.scroll .pr-vis{order:0;padding:18px 12px;border-radius:22px;flex:none}
+  .pr.scroll .pr-vis .pc{padding:12px 14px;border-radius:18px}
+  .pr.scroll .pr-steps{order:1;border-left:0;padding:0}
+  .pr.scroll .pr-steps li:not(.on){display:none}
+  .pr.scroll .pr-steps li::before{display:none}
+  .pr.scroll .pr-steps button{padding:4px 0}
+  .pr.scroll .pr-steps b{font-size:18px}
+  .pr.scroll .pr-steps small{font-size:14.5px}
+}
+@media (max-width:900px){
+  .pc-rows li{padding:8px 9px}.pc-rows small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .pc-h{font-size:13.5px}.pc-views{margin:12px 0}.pc-f{padding-top:10px}
+}
+
+@media (max-width:759px){.hero{padding-bottom:150px}}
+@media (max-width:900px) and (min-height:540px){
+  .pr.scroll .pr-vis{height:clamp(250px,44svh,360px);display:grid;place-items:center}
+  .pr.scroll .pc-mail p{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+  .pr.scroll .pc-res{margin-bottom:8px}.pr.scroll .pc-fit{width:40px;height:40px}.pr.scroll .pc-fit b{width:31px;height:31px;font-size:13px}
+  .pr.scroll .pc-rows{gap:6px}.pr.scroll .pc-rows li{padding:7px 9px}.pr.scroll .pc-lg{width:28px;height:28px}
+  .pr.scroll .pc-tags span{padding:6px 10px;font-size:12.5px}
+}
+@media (max-width:900px) and (max-height:700px){.pr.scroll .pr-vis .pc-f small{display:none}}
 </style>
 </head>
 <body>
@@ -863,7 +896,7 @@ tabs.forEach(function(t,i){t.onclick=function(){pick(i)}});pick(0)})();</script>
 
 
 <script>(function(){var box=document.querySelector(".pr");if(!box)return;var lis=[].slice.call(box.querySelectorAll(".pr-steps li")),views=[].slice.call(box.querySelectorAll(".pc-v")),vis=document.getElementById("prVis"),pc=document.getElementById("pc");
-var reduce=matchMedia("(prefers-reduced-motion: reduce)").matches,k=0,t=null,live=false,hold=false,run=0,DUR=3600,t0=0,el=0,track=document.getElementById("prTrack"),SC=matchMedia("(min-width:901px) and (min-height:660px)").matches&&!reduce;if(SC)box.classList.add("scroll");
+var reduce=matchMedia("(prefers-reduced-motion: reduce)").matches,k=0,t=null,live=false,hold=false,run=0,DUR=3600,t0=0,el=0,track=document.getElementById("prTrack"),SC=(matchMedia("(min-width:901px) and (min-height:660px)").matches||matchMedia("(max-width:900px) and (min-height:540px)").matches)&&!reduce;if(SC)box.classList.add("scroll");
 var OK=[["Knows what you sell","Services, clients and tone, from your site"],["3 startups with emails","From this week's new launches"],["Email ready to approve","Written about them, two follow-ups included"],["Sent from your Gmail","Follow-ups stop when they reply"]];
 // the wave: thin bars, a crest that travels with the progress
 var bw=document.getElementById("prBars"),N=innerWidth<700?56:110,bars=[],seed=[];for(var i=0;i<N;i++){var b=document.createElement("i");bw.appendChild(b);bars.push(b);seed.push(Math.random())}
@@ -979,15 +1012,20 @@ var bio=new IntersectionObserver(function(es){es.forEach(function(x){if(x.isInte
 var reduce=matchMedia("(prefers-reduced-motion: reduce)").matches,R=document.documentElement,form=document.getElementById("mgForm");
 var W=0,H=0,dpr=1,lines=[],ink="0,0,0",live=true,boost=0,glow=0,last=0;
 function inkRGB(){var dark=R.getAttribute("data-theme")==="dark";ink=dark?"255,255,255":"0,0,0"}
-function target(){var el=document.body.classList.contains("mg-on")?document.querySelector(".mg-bar"):form;if(!el||el.hidden)el=form;var r=el.getBoundingClientRect(),c=cv.getBoundingClientRect();
-  return {l:r.left-c.left,r:r.right-c.left,y:r.top-c.top+Math.min(r.height,64)/2}}
+function target(){if(W&&W<760&&!document.body.classList.contains("mg-on")){var ld=document.getElementById("mgLead"),rr=ld.getBoundingClientRect(),cc=cv.getBoundingClientRect();if(rr.height)return {l:rr.left-cc.left+10,r:rr.right-cc.left-10,y:rr.bottom-cc.top,b:rr.bottom-cc.top+10}}
+  var el=document.body.classList.contains("mg-on")?document.querySelector(".mg-bar"):form;if(!el||el.hidden)el=form;var r=el.getBoundingClientRect(),c=cv.getBoundingClientRect();
+  return {l:r.left-c.left,r:r.right-c.left,y:r.top-c.top+Math.min(r.height,64)/2,b:r.top-c.top+Math.min(r.height,64)}}
 function rnd(i){var x=Math.sin(i*127.1+311.7)*43758.5453;return x-Math.floor(x)}
 function build(){var c=cv.getBoundingClientRect();dpr=Math.min(2,devicePixelRatio||1);W=c.width;H=c.height;cv.width=W*dpr;cv.height=H*dpr;ctx.setTransform(dpr,0,0,dpr,0,0);
-  var n=W<700?5:W<1100?8:11;lines=[];
+  var n=W<1100?8:11;lines=[];
+  if(W<760){n=9;for(var j=0;j<n;j++){var g=(j+.5)/n;   // phones: the box is nearly full width, so the lines rise into it from below
+      lines.push({side:2,x0:W*(-.1+1.2*g),f:g,bend:.35+rnd(j+21)*.25,ticks:[.2+rnd(j+23)*.15,.45+rnd(j+25)*.15],parts:[{t:rnd(j+27),v:.07+rnd(j+29)*.06,on:rnd(j+31)<.7}]})}return}
   for(var side=0;side<2;side++)for(var i=0;i<n;i++){var f=(i+.5)/n,id=side*50+i;
     lines.push({side:side,y0:H*(.12+.82*f)+(rnd(id)-.5)*H*.05,spread:(f-.5)*40,bend:.18+rnd(id+7)*.22,
       ticks:[.18+rnd(id+3)*.15,.42+rnd(id+5)*.18],parts:[{t:rnd(id+9),v:.05+rnd(id+11)*.06,on:rnd(id+13)<.6}]})}}
-function pt(L,T,t){var sx=L.side?W:0,ex=L.side?T.r+2:T.l-2,ey=T.y+L.spread*1.15,dir=L.side?-1:1;
+function pt(L,T,t){if(L.side===2){var ex2=T.l+(T.r-T.l)*(.12+.76*L.f),ey2=T.b+3,u2=1-t,c1y=H-(H-ey2)*L.bend,c2y=ey2+Math.min(110,(H-ey2)*.45);
+    return [u2*u2*u2*L.x0+3*u2*u2*t*L.x0+3*u2*t*t*ex2+t*t*t*ex2,u2*u2*u2*H+3*u2*u2*t*c1y+3*u2*t*t*c2y+t*t*t*ey2]}
+  var sx=L.side?W:0,ex=L.side?T.r+2:T.l-2,ey=T.y+L.spread*1.15,dir=L.side?-1:1;
   var c1x=sx+dir*W*L.bend,c1y=L.y0,c2x=ex-dir*Math.min(W*.14,180),c2y=ey,u=1-t;
   return [u*u*u*sx+3*u*u*t*c1x+3*u*t*t*c2x+t*t*t*ex,u*u*u*L.y0+3*u*u*t*c1y+3*u*t*t*c2y+t*t*t*ey]}
 function mark(x,y,a,s,ang){ctx.save();ctx.translate(x,y);ctx.rotate(ang);ctx.fillStyle="rgba(10,132,255,"+a+")";var w=s*1.45,h=s;ctx.beginPath();ctx.moveTo(-w/2,-h/2);ctx.lineTo(w/2-h/2,-h/2);ctx.arc(w/2-h/2,0,h/2,-Math.PI/2,Math.PI/2);ctx.lineTo(-w/2,h/2);ctx.closePath();ctx.fill();ctx.restore()}
