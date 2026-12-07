@@ -366,7 +366,7 @@ body.mg-on .hx{max-width:1000px}
 .mg-chips{list-style:none;display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin:26px 0 0;padding:0}
 .mg-chips li{display:inline-flex;align-items:center;gap:7px;height:34px;padding:0 14px;border-radius:999px;background:var(--mist);font-size:14px;font-weight:500;color:var(--ink)}
 .mg-chips svg{width:14px;height:14px;fill:none;stroke:var(--blue);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
-.mg-form{margin-top:22px}
+.mg-form{margin-top:30px}
 #mgLead{margin-top:30px;max-width:600px;font-size:17px;text-wrap:balance}
 body.mg-on #mgLead,body.mg-on .mg-chips{display:none}
 /* our mark as the loader: the D shape with a light sweeping through it */
@@ -396,7 +396,7 @@ body.mg-on #mgLead,body.mg-on .mg-chips{display:none}
 .pr-bars i{width:2px;border-radius:2px;background:#2a2c36;height:4px;transition:background .3s}
 .pr-bars i.p{background:var(--blue)}
 .pr-wave b{font:600 13px var(--body);color:var(--mute);font-variant-numeric:tabular-nums;white-space:nowrap}
-.pr-body{display:grid;grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr);gap:clamp(30px,5vw,80px);align-items:center}
+.pr-body{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(30px,5vw,80px);align-items:center}
 .pr-steps{list-style:none;margin:0;padding:0 0 0 22px;position:relative;border-left:1.5px solid var(--line)}
 .pr-steps li{position:relative}
 .pr-steps button{display:flex;gap:14px;align-items:flex-start;width:100%;text-align:left;border:0;background:none;padding:14px 0;cursor:pointer;color:inherit;font:inherit}
@@ -409,7 +409,7 @@ body.mg-on #mgLead,body.mg-on .mg-chips{display:none}
 .pr-steps li.on::before{animation:prRun 3.6s linear forwards}
 .pr.paused .pr-steps li.on::before{animation-play-state:paused}
 @media (hover:hover){.pr-steps li:not(.on) button:hover b{color:var(--ink)}}
-.pr-vis{position:relative;aspect-ratio:1/.8;border-radius:28px;overflow:hidden;background:#070a16;isolation:isolate}
+.pr-vis{position:relative;aspect-ratio:1.42/1;border-radius:28px;overflow:hidden;background:#070a16;isolation:isolate}
 .pr-m{position:absolute;border-radius:50%;filter:blur(46px);transition:transform 1.6s cubic-bezier(.65,0,.35,1),opacity 1.6s;will-change:transform}
 .pr-m.m1{width:75%;height:85%;left:-20%;top:-25%;background:#eef4ff}
 .pr-m.m2{width:80%;height:80%;left:35%;top:30%;background:#0a84ff}
@@ -418,7 +418,7 @@ body.mg-on #mgLead,body.mg-on .mg-chips{display:none}
 .pr-vis[data-s="2"] .m1{transform:translate(40%,70%) scale(.7);opacity:.85}.pr-vis[data-s="2"] .m2{transform:translate(-10%,-60%) scale(1.1)}.pr-vis[data-s="2"] .m3{transform:translate(-30%,-80%)}
 .pr-vis[data-s="3"] .m1{transform:translate(-10%,60%) scale(.9)}.pr-vis[data-s="3"] .m2{transform:translate(-40%,-10%) scale(1.25)}.pr-vis[data-s="3"] .m3{transform:translate(80%,-20%)}
 .pr-vis::after{content:"";position:absolute;inset:0;z-index:0;background:radial-gradient(120% 90% at 50% 120%,rgba(3,4,9,.55),transparent 60%);pointer-events:none}
-.pr-vis .pc{z-index:1;top:50%;transform:translate(-50%,-50%);background:rgba(16,18,28,.62);-webkit-backdrop-filter:blur(22px) saturate(1.3);backdrop-filter:blur(22px) saturate(1.3);border:1px solid rgba(255,255,255,.14);box-shadow:0 30px 70px -24px rgba(0,0,0,.6)}
+.pr-vis .pc{z-index:1;top:50%;transform:translate(-50%,-50%);width:min(380px,72%);padding:14px 16px;background:rgba(16,18,28,.62);-webkit-backdrop-filter:blur(22px) saturate(1.3);backdrop-filter:blur(22px) saturate(1.3);border:1px solid rgba(255,255,255,.14);box-shadow:0 30px 70px -24px rgba(0,0,0,.6)}
 .pr-vis .pc-in,.pr-vis .pc-rows li,.pr-vis .pc-mail{background:rgba(255,255,255,.07)}
 .pr-vis .pc-btn{background:#fff;color:#000}
 .pr-vis .pc-tags span{background:rgba(255,255,255,.14);color:#fff}
@@ -554,7 +554,7 @@ body.mg-on #mgLead,body.mg-on .mg-chips{display:none}
   .pr.scroll .pr-wave{margin:0 0 clamp(16px,2.4vh,28px);flex:none}
   .pr.scroll .pr-body{flex:1;min-height:0;align-items:stretch}
   .pr.scroll .pr-steps{align-self:center}
-  .pr.scroll .pr-vis{aspect-ratio:auto;height:100%;max-height:600px;align-self:center}
+  .pr.scroll .pr-vis{aspect-ratio:1.42/1;height:auto;width:min(100%,600px,calc((100vh - 330px) * 1.42));justify-self:end;align-self:center}
   .pr.scroll .pr-steps li small{font-size:14.5px}
   .pr.scroll .pr-steps li::before{animation:none!important;transform:scaleY(var(--sp,0));transition:transform .15s linear}
   .pr.scroll .pr-steps li:not(.on)::before{transform:scaleY(0)}
@@ -608,7 +608,6 @@ body.mg-on #mgLead,body.mg-on .mg-chips{display:none}
   <canvas class="hero-lines" id="heroLines" aria-hidden="true"></canvas>
   <div class="hx">
     <h1><span class="ln"><span>Find your</span></span><span class="ln"><span>next client.</span></span></h1>
-    <ul class="mg-chips fx" aria-label="What you get"><li><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 8.4l2.8 2.6L12.5 5"/></svg>No lead lists or email tools needed</li><li><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 8.4l2.8 2.6L12.5 5"/></svg>Free plan, no card</li></ul>
     <form class="mg-form fx" id="mgForm" autocomplete="off" novalidate>
       <label class="sr" for="mgSite">Your website</label>
       <input id="mgSite" type="text" inputmode="url" placeholder="Paste your website, e.g. maded.studio" spellcheck="false" autocapitalize="off">
@@ -672,9 +671,9 @@ body.mg-on #mgLead,body.mg-on .mg-chips{display:none}
           <div class="pc-v on" data-v="0"><div class="pc-in"><span class="pc-type" data-text="maded.studio"></span><i class="pc-caret"></i></div>
             <div class="pc-tags"><span>Launch films</span><span>App promos</span><span>Product animation</span></div></div>
           <div class="pc-v" data-v="1"><ul class="pc-rows">
-            <li><span class="pc-lg"><img src="https://bookface-images.s3.amazonaws.com/small_logos/932b2d47f36f3bce67a23cc2ce77599b9f364edd.png" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.replaceWith(Object.assign(document.createElement('b'),{textContent:'S',style:'background:#18181b'}))"></span><span><b>Subvocal</b><small>Y Combinator, Fall 2026</small></span><em><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 8.4l2.6 2.5L12 5.2"/></svg>Email found</em></li>
-            <li><span class="pc-lg"><img src="https://bookface-images.s3.amazonaws.com/small_logos/55429f385c4236607558b3361f53a3e2676a6d8b.png" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.replaceWith(Object.assign(document.createElement('b'),{textContent:'B',style:'background:#2f6bff'}))"></span><span><b>Bayworks</b><small>Y Combinator, Fall 2026</small></span><em><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 8.4l2.6 2.5L12 5.2"/></svg>Email found</em></li>
-            <li><span class="pc-lg"><img src="https://bookface-images.s3.amazonaws.com/small_logos/0c26b23f13ac476851e47d174fee73ffad833321.png" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.replaceWith(Object.assign(document.createElement('b'),{textContent:'V',style:'background:#16a34a'}))"></span><span><b>Volaren</b><small>Y Combinator, Fall 2026</small></span><em><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 8.4l2.6 2.5L12 5.2"/></svg>Email found</em></li></ul></div>
+            <li><span class="pc-lg"><img src="https://bookface-images.s3.amazonaws.com/small_logos/932b2d47f36f3bce67a23cc2ce77599b9f364edd.png" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.replaceWith(Object.assign(document.createElement('b'),{textContent:'S',style:'background:#18181b'}))"></span><span><b>Subvocal</b><small>Y Combinator, Fall 2026</small></span><em><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 8.4l2.6 2.5L12 5.2"/></svg>New in YC</em></li>
+            <li><span class="pc-lg"><img src="https://bookface-images.s3.amazonaws.com/small_logos/55429f385c4236607558b3361f53a3e2676a6d8b.png" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.replaceWith(Object.assign(document.createElement('b'),{textContent:'B',style:'background:#2f6bff'}))"></span><span><b>Bayworks</b><small>Y Combinator, Fall 2026</small></span><em><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 8.4l2.6 2.5L12 5.2"/></svg>New in YC</em></li>
+            <li><span class="pc-lg"><img src="https://bookface-images.s3.amazonaws.com/small_logos/0c26b23f13ac476851e47d174fee73ffad833321.png" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.replaceWith(Object.assign(document.createElement('b'),{textContent:'V',style:'background:#16a34a'}))"></span><span><b>Volaren</b><small>Y Combinator, Fall 2026</small></span><em><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 8.4l2.6 2.5L12 5.2"/></svg>New in YC</em></li></ul></div>
           <div class="pc-v" data-v="2"><div class="pc-res"><span class="pc-fit"><b>91</b></span><span><b>Subvocal is a strong fit</b><small>Hiring now, team of 3, new in YC</small></span></div>
             <div class="pc-mail"><b>A 30-second film for Subvocal</b><p>Hi Subvocal team, congrats on joining Y Combinator. Talking to a computer without a sound is hard to picture from text alone…</p></div></div>
           <div class="pc-v" data-v="3"><div class="pc-mail"><b>A 30-second film for Subvocal</b><p>To the Subvocal team, from your own Gmail</p></div>
@@ -993,7 +992,7 @@ function pt(L,T,t){var sx=L.side?W:0,ex=L.side?T.r+2:T.l-2,ey=T.y+L.spread*1.15,
   return [u*u*u*sx+3*u*u*t*c1x+3*u*t*t*c2x+t*t*t*ex,u*u*u*L.y0+3*u*u*t*c1y+3*u*t*t*c2y+t*t*t*ey]}
 function mark(x,y,a,s,ang){ctx.save();ctx.translate(x,y);ctx.rotate(ang);ctx.fillStyle="rgba(10,132,255,"+a+")";var w=s*1.45,h=s;ctx.beginPath();ctx.moveTo(-w/2,-h/2);ctx.lineTo(w/2-h/2,-h/2);ctx.arc(w/2-h/2,0,h/2,-Math.PI/2,Math.PI/2);ctx.lineTo(-w/2,h/2);ctx.closePath();ctx.fill();ctx.restore()}
 function draw(dt){ctx.clearRect(0,0,W,H);var T=target(),ok=form.classList.contains("ok"),on=document.body.classList.contains("mg-on");
-  boost+=((on?3.2:ok?1.8:1)-boost)*Math.min(1,dt*3);glow+=((ok||on?1:0)-glow)*Math.min(1,dt*4);
+  boost+=((on?1.5:ok?1.15:1)-boost)*Math.min(1,dt*1.5);glow+=((ok||on?1:0)-glow)*Math.min(1,dt*4);
   var la=.13+.07*glow;
   lines.forEach(function(L){ctx.beginPath();for(var k=0;k<=40;k++){var p=pt(L,T,k/40);k?ctx.lineTo(p[0],p[1]):ctx.moveTo(p[0],p[1])}
     ctx.strokeStyle="rgba("+ink+","+la+")";ctx.lineWidth=1;ctx.stroke();
