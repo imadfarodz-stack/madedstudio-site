@@ -509,6 +509,15 @@ textarea.in{min-height:120px;resize:vertical}
 /* rolling prices */
 .rl{display:inline-flex;white-space:pre;align-items:flex-start}.rl>span{line-height:1;height:1em}.rd{display:inline-block;height:1em;line-height:1;overflow:hidden;vertical-align:top}
 .rd>span{display:flex;flex-direction:column;transition:transform 1.3s cubic-bezier(.23,1,.32,1),filter 1.3s cubic-bezier(.23,1,.32,1)}.rd>span>span{height:1em;line-height:1}
+.foot::before{display:none}
+.foot-glow{position:absolute;inset:0;z-index:-1;overflow:hidden;pointer-events:none;border-radius:inherit}
+.foot-glow i{position:absolute;border-radius:50%;filter:blur(70px);opacity:.55;will-change:transform}
+.foot-glow i:nth-child(1){width:520px;height:420px;right:-6%;bottom:-38%;background:#0a84ff;animation:fgA 16s ease-in-out infinite alternate}
+.foot-glow i:nth-child(2){width:420px;height:320px;right:22%;bottom:-48%;background:#1d3fbf;animation:fgB 19s ease-in-out infinite alternate}
+.foot-glow i:nth-child(3){width:300px;height:220px;right:6%;bottom:-30%;background:#dfe9ff;opacity:.22;animation:fgC 13s ease-in-out infinite alternate}
+@keyframes fgA{to{transform:translate(-38%,-22%) scale(1.15)}}@keyframes fgB{to{transform:translate(55%,-12%) scale(.9)}}@keyframes fgC{to{transform:translate(-70%,-35%) scale(1.2)}}
+@media (prefers-reduced-motion:reduce){.foot-glow i{animation:none}}
+.rd{transition:width .5s cubic-bezier(.23,1,.32,1)}.rd>span{align-items:center}
 </style>
 </head>
 <body>
@@ -802,6 +811,7 @@ textarea.in{min-height:120px;resize:vertical}
 
 <!-- FOOTER -->
 <footer class="foot">
+  <div class="foot-glow" aria-hidden="true"><i></i><i></i><i></i></div>
   <div class="wrap">
     <div class="foot-cta">
       <h2>Your next launch deserves motion that converts.</h2>
@@ -1107,7 +1117,7 @@ addEventListener("scroll",function(){if(!busyS){busyS=1;requestAnimationFrame(on
 <script>(function(){var reduce=matchMedia("(prefers-reduced-motion: reduce)").matches;
 function roll(el,txt){el.textContent="";var box=document.createElement("span");box.className="rl";box.setAttribute("aria-label",txt);var reels=[];
   txt.split("").forEach(function(ch){if(/\d/.test(ch)){var rd=document.createElement("span");rd.className="rd";rd.setAttribute("aria-hidden","true");var col=document.createElement("span");for(var r=0;r<3;r++)for(var d=0;d<10;d++){var c=document.createElement("span");c.textContent=d;col.appendChild(c)}rd.appendChild(col);box.appendChild(rd);reels.push([col,+ch])}else{var s=document.createElement("span");s.setAttribute("aria-hidden","true");s.textContent=ch;box.appendChild(s)}});
-  el.appendChild(box);reels.forEach(function(x){x[0].style.transition="none";x[0].style.transform=reduce?"translateY(-"+(20+x[1])+"em)":"translateY(0)";if(!reduce)x[0].style.filter="blur(2px)"});if(reduce)return;void el.offsetWidth;
+  el.appendChild(box);reels.forEach(function(x){var m=document.createElement("span");m.style.cssText="position:absolute;visibility:hidden";m.textContent=x[1];box.appendChild(m);x[0].parentNode.style.width=m.getBoundingClientRect().width+"px";m.remove()});reels.forEach(function(x){x[0].style.transition="none";x[0].style.transform=reduce?"translateY(-"+(20+x[1])+"em)":"translateY(0)";if(!reduce)x[0].style.filter="blur(2px)"});if(reduce)return;void el.offsetWidth;
   reels.forEach(function(x,i){x[0].style.transition="";x[0].style.transitionDelay=(i*.07)+"s";x[0].style.transform="translateY(-"+(20+x[1])+"em)";x[0].style.filter="blur(0)"})}
 if(!("IntersectionObserver" in window))return;var io=new IntersectionObserver(function(es){es.forEach(function(x){if(x.isIntersecting){roll(x.target,x.target.dataset.roll);io.unobserve(x.target)}})},{threshold:.6});
 [].forEach.call(document.querySelectorAll("[data-roll]"),function(e){io.observe(e)})})();</script>

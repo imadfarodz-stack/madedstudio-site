@@ -384,7 +384,7 @@ body.mg-on #mgLead,body.mg-on .mg-chips{display:none}
 
 /* ===== the night band: process + features, like a dark sheet laid on the page ===== */
 .night{--paper:#000;--ink:#fff;--mute:#9a9aa6;--line:#22232b;--surface:#0c0d12;--mist:#17181f;
-  color:var(--ink);background:#030409;margin:clamp(70px,9vw,120px) calc(50% - 50vw + clamp(0px,1vw,14px)) 0;padding:0 calc(50vw - 50% - clamp(0px,1vw,14px)) clamp(70px,9vw,120px);border-radius:clamp(0px,2.4vw,36px);position:relative;overflow:hidden;isolation:isolate}
+  color:var(--ink);background:#030409;margin:clamp(70px,9vw,120px) calc(50% - 50vw + clamp(0px,1vw,14px)) 0;padding:0 calc(50vw - 50% - clamp(0px,1vw,14px)) clamp(70px,9vw,120px);border-radius:clamp(0px,2.4vw,36px);position:relative;overflow:hidden;overflow:clip;isolation:isolate}
 .night::before{content:"";position:absolute;z-index:-1;left:50%;top:-30%;width:1100px;height:700px;transform:translateX(-50%);background:radial-gradient(closest-side,rgba(10,132,255,.22),transparent);pointer-events:none}
 .night .btn-line{border-color:var(--line)}
 /* process */
@@ -544,6 +544,32 @@ body.mg-on #mgLead,body.mg-on .mg-chips{display:none}
 .foot .ft-social{margin-left:-10px}.foot .ft-social a{color:#fff}.foot .ft-social a:hover{background:#17171c;color:#fff}
 .foot-bot{justify-content:center;border-top:1px solid var(--line);color:var(--mute)}
 @media (max-width:860px){.foot-grid{grid-template-columns:1fr 1fr}.foot-brand{grid-column:1/-1}}
+
+/* process pinned on wide screens: the page scrolls, the steps change */
+@media (min-width:901px){
+  .pr.scroll .pr-track{height:calc(100vh + 4 * 62vh)}
+  .pr.scroll .pr-pin{position:sticky;top:max(90px,calc(50vh - 340px))}
+  .pr.scroll .pr-steps li::before{animation:none!important;transform:scaleY(var(--sp,0));transition:transform .15s linear}
+  .pr.scroll .pr-steps li:not(.on)::before{transform:scaleY(0)}
+}
+/* rolling digits keep their own width, so 19 reads as 19 */
+.rd{transition:width .5s cubic-bezier(.23,1,.32,1)}.rd>span{align-items:center}
+/* the website box shows their logo once it's read */
+.mg-ic{width:26px;height:26px;border-radius:7px;flex:none;object-fit:contain;background:#fff;outline:1px solid rgba(0,0,0,.08);outline-offset:-1px;animation:mgPop .4s cubic-bezier(.34,1.2,.64,1) both}
+.mg-me .mg-who{display:flex;align-items:center;gap:10px}.mg-me .mg-who .mg-ic{width:34px;height:34px;border-radius:9px}
+.mg-send{display:inline-flex;align-items:center;gap:8px}.mg-send svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.mg-end small{display:block;flex-basis:100%;color:var(--mute);font-size:13px}
+/* footer glow: the same drifting light as the process card */
+.foot::before{display:none}
+.foot-glow{position:absolute;inset:0;z-index:-1;overflow:hidden;pointer-events:none;border-radius:inherit}
+.foot-glow i{position:absolute;border-radius:50%;filter:blur(70px);opacity:.55;will-change:transform}
+.foot-glow i:nth-child(1){width:520px;height:420px;right:-6%;bottom:-38%;background:#0a84ff;animation:fgA 16s ease-in-out infinite alternate}
+.foot-glow i:nth-child(2){width:420px;height:320px;right:22%;bottom:-48%;background:#1d3fbf;animation:fgB 19s ease-in-out infinite alternate}
+.foot-glow i:nth-child(3){width:300px;height:220px;right:6%;bottom:-30%;background:#dfe9ff;opacity:.22;animation:fgC 13s ease-in-out infinite alternate}
+@keyframes fgA{to{transform:translate(-38%,-22%) scale(1.15)}}
+@keyframes fgB{to{transform:translate(55%,-12%) scale(.9)}}
+@keyframes fgC{to{transform:translate(-70%,-35%) scale(1.2)}}
+@media (prefers-reduced-motion:reduce){.foot-glow i{animation:none}}
 </style>
 </head>
 <body>
@@ -613,6 +639,7 @@ body.mg-on #mgLead,body.mg-on .mg-chips{display:none}
       <h2><span class="ln"><span>From one search</span></span><span class="ln"><span>to your next client.</span></span></h2>
       <p class="lead sub fx">Four steps from your website to an email in their inbox. You only do the third one.</p>
     </div>
+    <div class="pr-track" id="prTrack"><div class="pr-pin">
     <div class="pr-wave fx" aria-hidden="true"><span class="pr-bars" id="prBars"></span><b id="prNum">01 / 04</b></div>
     <div class="pr-body">
       <ol class="pr-steps" id="prSteps">
@@ -641,6 +668,7 @@ body.mg-on #mgLead,body.mg-on .mg-chips{display:none}
       </div>
       </div>
     </div>
+    </div></div>
   </div>
 </section>
 
@@ -720,14 +748,7 @@ body.mg-on #mgLead,body.mg-on .mg-chips{display:none}
   </div>
 </section>
 
-<section class="blk" id="keep">
-  <h2><span class="ln"><span>Keep your Gmail.</span></span><span class="ln"><span>Change how you find work.</span></span></h2>
-  <div class="keep fx">
-    <div><b>Your own address</b><p>Emails go out from the Gmail you already use, so replies land in your inbox. No new domain to buy and warm up.</p></div>
-    <div><b>Your own words</b><p>It reads your website and what you tell it once, and every email speaks about your real work.</p></div>
-    <div><b>Nothing new to learn</b><p>No CRM, no sequences to build. Search, approve, read replies. Export to CSV whenever you like.</p></div>
-  </div>
-</section>
+
 
 
 
@@ -771,6 +792,7 @@ body.mg-on #mgLead,body.mg-on .mg-chips{display:none}
 </main>
 
 <footer class="foot">
+  <div class="foot-glow" aria-hidden="true"><i></i><i></i><i></i></div>
   <div class="wrap">
     <div class="foot-cta">
       <h2><span class="ln"><span>Who's your</span></span><span class="ln"><span>next client?</span></span></h2>
@@ -826,12 +848,14 @@ tabs.forEach(function(t,i){t.onclick=function(){pick(i)}});pick(0)})();</script>
 
 
 <script>(function(){var box=document.querySelector(".pr");if(!box)return;var lis=[].slice.call(box.querySelectorAll(".pr-steps li")),views=[].slice.call(box.querySelectorAll(".pc-v")),vis=document.getElementById("prVis"),pc=document.getElementById("pc");
-var reduce=matchMedia("(prefers-reduced-motion: reduce)").matches,k=0,t=null,live=false,hold=false,run=0,DUR=3600,t0=0,el=0;
+var reduce=matchMedia("(prefers-reduced-motion: reduce)").matches,k=0,t=null,live=false,hold=false,run=0,DUR=3600,t0=0,el=0,track=document.getElementById("prTrack"),SC=matchMedia("(min-width:901px)").matches&&!reduce;if(SC)box.classList.add("scroll");
 var OK=[["Knows what you sell","Services, clients and tone, from your site"],["3 startups with emails","From this week's new launches"],["Email ready to approve","Written about them, two follow-ups included"],["Sent from your Gmail","Follow-ups stop when they reply"]];
 // the wave: thin bars, a crest that travels with the progress
 var bw=document.getElementById("prBars"),N=innerWidth<700?56:110,bars=[],seed=[];for(var i=0;i<N;i++){var b=document.createElement("i");bw.appendChild(b);bars.push(b);seed.push(Math.random())}
 function wave(f){var h=f*N;for(var i=0;i<N;i++){var d=(i-h)/3.2,crest=Math.exp(-d*d)*24,tail=i<h?Math.exp(-(h-i)/9)*8:0;bars[i].style.height=(3+seed[i]*3+crest+tail*seed[i]).toFixed(1)+"px";bars[i].classList.toggle("p",i<=h)}}
-function frame(now){if(live&&!hold&&!reduce){el=Math.min(DUR,now-t0)}wave((k+el/DUR)/4);if(live)requestAnimationFrame(frame)}
+function frame(now){if(SC)return;if(live&&!hold&&!reduce){el=Math.min(DUR,now-t0)}wave((k+el/DUR)/4);if(live)requestAnimationFrame(frame)}
+function scrollF(){var r=track.getBoundingClientRect(),span=r.height-innerHeight;return Math.max(0,Math.min(1,-r.top/(span>0?span:1)))}
+var tk=false;function onScroll(){if(tk)return;tk=true;requestAnimationFrame(function(){tk=false;var f=scrollF(),i=Math.min(3,Math.floor(f*4));if(i!==k)show(i);lis[k].style.setProperty("--sp",Math.min(1,f*4-k).toFixed(3));wave(Math.min(.999,f))})}
 function wait(ms){return new Promise(function(r){setTimeout(r,ms)})}
 async function play(i){var id=++run,v=views[i];v.classList.remove("done");pc.classList.add("run");
   setTimeout(function(){if(id===run)pc.classList.remove("run")},1700);
@@ -840,12 +864,13 @@ async function play(i){var id=++run,v=views[i];v.classList.remove("done");pc.cla
 function show(i){k=i;el=0;t0=performance.now();vis.dataset.s=i;lis.forEach(function(l,n){l.classList.toggle("on",n===i)});views.forEach(function(v,n){v.classList.toggle("on",n===i)});
   document.getElementById("prNum").textContent="0"+(i+1)+" / 04";
   document.getElementById("pcSt").textContent="Step "+(i+1)+" of 4";document.getElementById("pcOk").textContent=OK[i][0];document.getElementById("pcSub").textContent=OK[i][1];
-  lis[i].classList.remove("on");void lis[i].offsetWidth;lis[i].classList.add("on");play(i);clearTimeout(t);if(live&&!hold&&!reduce)t=setTimeout(function(){show((k+1)%4)},DUR)}
-lis.forEach(function(l,i){l.querySelector("button").onclick=function(){show(i)}});
-box.addEventListener("pointerenter",function(){hold=true;box.classList.add("paused");clearTimeout(t)});
-box.addEventListener("pointerleave",function(){hold=false;box.classList.remove("paused");clearTimeout(t);t0=performance.now()-el;if(live&&!reduce)t=setTimeout(function(){show((k+1)%4)},DUR-el)});
+  lis[i].classList.remove("on");void lis[i].offsetWidth;lis[i].classList.add("on");play(i);clearTimeout(t);if(live&&!hold&&!reduce&&!SC)t=setTimeout(function(){show((k+1)%4)},DUR)}
+lis.forEach(function(l,i){l.querySelector("button").onclick=function(){if(!SC)return show(i);var r=track.getBoundingClientRect(),span=r.height-innerHeight;scrollTo({top:scrollY+r.top+span*(i+.15)/4,behavior:"smooth"})}});
+if(SC){addEventListener("scroll",onScroll,{passive:true});addEventListener("resize",onScroll);onScroll()}
+box.addEventListener("pointerenter",function(){if(SC)return;hold=true;box.classList.add("paused");clearTimeout(t)});
+box.addEventListener("pointerleave",function(){if(SC)return;hold=false;box.classList.remove("paused");clearTimeout(t);t0=performance.now()-el;if(live&&!reduce)t=setTimeout(function(){show((k+1)%4)},DUR-el)});
 wave(.02);
-new IntersectionObserver(function(es){var was=live;live=es[0].isIntersecting;if(live){if(!was){show(k);requestAnimationFrame(frame)}}else clearTimeout(t)},{threshold:.3}).observe(box)})();</script>
+if(!SC)new IntersectionObserver(function(es){var was=live;live=es[0].isIntersecting;if(live){if(!was){show(k);requestAnimationFrame(frame)}}else clearTimeout(t)},{threshold:.3}).observe(box);else show(0)})();</script>
 <script>(function(){var form=document.getElementById("mgForm");if(!form)return;
 var API=window.TRY_API||"https://outreach.maded.studio",inp=document.getElementById("mgSite"),panel=document.getElementById("mg"),alt=document.getElementById("mgAlt"),sell=document.getElementById("mgSell"),again=document.getElementById("mgAgain");
 var reduce=matchMedia("(prefers-reduced-motion: reduce)").matches,busy=false;
@@ -870,7 +895,7 @@ function morph(from){panel.hidden=false;document.body.classList.add("mg-on");if(
   var pr=panel.getBoundingClientRect(),t=Math.max(0,from.top-pr.top),l=Math.max(0,from.left-pr.left),r=Math.max(0,pr.right-from.right),b=Math.max(0,pr.bottom-from.bottom);
   panel.animate([{clipPath:"inset("+t+"px "+r+"px "+b+"px "+l+"px round 20px)"},{clipPath:"inset(0px 0px 0px 0px round 28px)"}],{duration:800,easing:"cubic-bezier(.23,1,.32,1)"});
   panel.querySelector(".mg-in").animate([{opacity:0,transform:"translateY(-8px)"},{opacity:0,offset:.3},{opacity:1,transform:"none"}],{duration:800,easing:"cubic-bezier(.23,1,.32,1)"})}
-function start(h,kind){if(busy)return;busy=true;var from=(form.hidden?sell:form).getBoundingClientRect();if(!form.hidden)from=form.getBoundingClientRect();
+function start(h,kind){if(busy)return;busy=true;var oi=document.querySelector(".mg-bar .mg-ic");if(oi)oi.remove();var from=(form.hidden?sell:form).getBoundingClientRect();if(!form.hidden)from=form.getBoundingClientRect();
   form.hidden=true;alt.hidden=true;sell.hidden=true;again.hidden=true;panel.classList.remove("done");
   steps().forEach(function(li){li.classList.remove("run","ok")});["mgMe","mgCos","mgMail"].forEach(function(id){document.getElementById(id).innerHTML=""});
   document.getElementById("mgUrl").textContent=h||SELL[kind];document.getElementById("mgS1").textContent=h?"Reading "+h:"Learning what you sell";
@@ -878,11 +903,14 @@ function start(h,kind){if(busy)return;busy=true;var from=(form.hidden?sell:form)
   var y=panel.getBoundingClientRect().top;if(y>innerHeight*.45)scrollTo({top:scrollY+y-110,behavior:reduce?"auto":"smooth"});
   var me={host:h||"yourstudio.com",title:"",desc:"",services:kind?[SELL[kind]]:[]};
   (async function(){try{
-    st("read","run");
-    if(h){var r=await get("/api/public/read?site="+encodeURIComponent(h));if(r.limit)throw r;
+    st("read","run");var r=null;
+    if(h){r=await get("/api/public/read?site="+encodeURIComponent(h));if(r.limit)throw r;
       if(r.ok){me.title=r.title||"";me.desc=r.description||"";me.services=(r.services||[]).slice(0,4)}}
+    var icon=(r&&r.icon)||(h?"https://www.google.com/s2/favicons?sz=128&domain="+encodeURIComponent(h.split("/")[0]):"");me.icon=icon;
+    if(icon){var bar=document.querySelector(".mg-bar"),old=bar.querySelector(".mg-ic");if(old)old.remove();var im=new Image();im.className="mg-ic";im.alt="";im.referrerPolicy="no-referrer";
+      im.onerror=function(){if(!im.dataset.f&&h){im.dataset.f=1;im.src="https://www.google.com/s2/favicons?sz=128&domain="+encodeURIComponent(h.split("/")[0])}else im.remove()};im.src=icon;bar.insertBefore(im,document.getElementById("mgUrl"))}
     await wait(600);st("read","ok");
-    document.getElementById("mgMe").innerHTML="<span class='k' style='display:block;font-size:12.5px;font-weight:600;color:var(--mute);margin-bottom:6px'>What it learned</span><b>"+esc(me.host)+"</b>"+(me.title?"<small>"+esc(me.title)+"</small>":"")+(me.services.length?"<div class='mg-tags'>"+me.services.map(function(x){return "<span>"+esc(x)+"</span>"}).join("")+"</div>":(h?"<small>We couldn't read much from the site, so the email stays general.</small>":""));
+    document.getElementById("mgMe").innerHTML="<span class='k' style='display:block;font-size:12.5px;font-weight:600;color:var(--mute);margin-bottom:8px'>What it learned</span><div class='mg-who'>"+(me.icon?"<img class='mg-ic' src='"+esc(me.icon)+"' alt='' referrerpolicy='no-referrer' onerror=\"this.remove()\">":"")+"<span style='min-width:0'><b>"+esc(me.host)+"</b>"+(me.title?"<small>"+esc(me.title)+"</small>":"")+"</span></div>"+(me.services.length?"<div class='mg-tags'>"+me.services.map(function(x){return "<span>"+esc(x)+"</span>"}).join("")+"</div>":(h?"<small>We couldn't read much from the site, so the email stays general.</small>":""));
     st("find","run");var t=await get("/api/public/try");if(t.limit)throw t;var ps=(t.picks||[]).slice(0,3);
     await wait(450);st("find","ok");
     if(!ps.length){document.getElementById("mgCos").innerHTML="<p class='mg-msg'>No new launches in the last few hours. Try again soon.</p>";throw {quiet:true}}
@@ -892,7 +920,7 @@ function start(h,kind){if(busy)return;busy=true;var from=(form.hidden?sell:form)
     if(w.limit||!w.ok)throw w;st("write","ok");
     var mail=document.getElementById("mgMail");
     mail.innerHTML="<div class='mg-to'><span><span class='k'>To</span><b>The "+esc(c.name)+" team</b></span><span class='mg-lock'>Their email: found after you sign up</span></div><h3>"+esc(w.subject||"Quick idea for "+c.name)+"</h3><div class='mg-body' id='mgBody'></div>"+
-      "<div class='mg-end'><p>Sign up free to get their email, send this from your Gmail, and find more startups like these.</p><a class='btn btn-mark' href='"+signup(h)+"'>Sign up free to send it</a></div>";
+      "<div class='mg-end'><p>Their email comes with your free account. It sends from your own Gmail, and you can find more startups like these.</p><a class='btn btn-mark mg-send' href='"+signup(h)+"'><svg viewBox='0 0 24 24' aria-hidden='true'><path d='M21 3 10 14M21 3l-7 18-4-7-7-4z'/></svg>Send this email</a><small>Free account, no card needed.</small></div>";
     var body=document.getElementById("mgBody"),words=String(w.body).split(/(\s+)/);
     for(var i=0;i<words.length;i++){if(/^\s+$/.test(words[i])){body.appendChild(document.createTextNode(words[i]));continue}var sp=document.createElement("span");sp.className="w";sp.textContent=words[i];body.appendChild(sp);await wait(28)}
   }catch(e){if(!e||!e.quiet){var m=document.getElementById("mgMail");m.innerHTML="<p class='mg-msg'>"+esc((e&&e.error)||"Couldn't reach Outreach AI just now. Try again in a moment.")+"</p><div class='mg-end'><a class='btn btn-mark' href='"+signup(h)+"'>Sign up free</a></div>";steps().forEach(function(li){li.classList.remove("run")})}}
@@ -908,7 +936,9 @@ function build(el,txt){el.textContent="";var box=document.createElement("span");
   txt.split("").forEach(function(ch){if(/\d/.test(ch)){var rd=document.createElement("span");rd.className="rd";rd.setAttribute("aria-hidden","true");var col=document.createElement("span");
       for(var r=0;r<3;r++)for(var d=0;d<10;d++){var c=document.createElement("span");c.textContent=d;col.appendChild(c)}rd.appendChild(col);box.appendChild(rd);reels.push([col,+ch])}
     else{var s=document.createElement("span");s.setAttribute("aria-hidden","true");s.textContent=ch;box.appendChild(s)}});
-  el.appendChild(box);return reels}
+  el.appendChild(box);
+  reels.forEach(function(x){var m=document.createElement("span");m.style.cssText="position:absolute;visibility:hidden";m.textContent=x[1];box.appendChild(m);x[0].parentNode.style.width=m.getBoundingClientRect().width+"px";m.remove()});
+  return reels}
 function roll(el,txt){var reels=build(el,txt);if(reduce){reels.forEach(function(x){x[0].style.transition="none";x[0].style.transform="translateY(-"+(20+x[1])+"em)"});return}
   reels.forEach(function(x){x[0].style.transition="none";x[0].style.transform="translateY(0)";x[0].style.filter="blur(2px)"});void el.offsetWidth;
   reels.forEach(function(x,i){x[0].style.transition="";x[0].style.transitionDelay=(i*.07)+"s";x[0].style.transform="translateY(-"+(20+x[1])+"em)";x[0].style.filter="blur(0)"})}
