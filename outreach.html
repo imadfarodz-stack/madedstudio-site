@@ -43,7 +43,7 @@
 .pipe .mail{margin-top:8px;background:var(--mist);border-radius:14px;padding:14px 16px;font-size:14px;line-height:1.55;color:var(--ink)}
 .pipe .mail em{font-style:normal;color:var(--mute);display:block;font-size:12.5px;margin-bottom:6px}
 section.blk{padding:clamp(60px,8vw,110px) 0 0}
-.blk h2{font-size:clamp(36px,5vw,64px);letter-spacing:-.05em;max-width:16ch}
+.blk h2{font-size:clamp(32px,4vw,52px);letter-spacing:-.045em;line-height:1.02;max-width:16ch}
 .steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(16px,2vw,24px);margin-top:44px}
 .steps div{border-top:2px solid var(--ink);padding-top:20px}
 .steps small{font:600 15px var(--display);color:var(--blue)}
@@ -77,7 +77,7 @@ section.blk{padding:clamp(60px,8vw,110px) 0 0}
 .end .btn:hover{background:var(--blue);color:#fff}
 .foot{border-top:1px solid var(--line);padding:clamp(70px,9vw,120px) 0 30px;margin-top:clamp(70px,9vw,120px)}
 .foot-cta{display:flex;justify-content:space-between;align-items:flex-end;gap:30px;flex-wrap:wrap}
-.foot-cta h2{font-size:clamp(40px,6vw,84px);letter-spacing:-.055em;line-height:.95;max-width:13ch}
+.foot-cta h2{font-size:clamp(36px,4.6vw,64px);letter-spacing:-.05em;line-height:.98;max-width:13ch}
 .foot-cta .ctas{display:flex;gap:10px;flex-wrap:wrap}
 .foot-mark{display:flex;align-items:center;gap:9px;margin:clamp(50px,6vw,80px) 0 28px}
 .foot-mark .mk{width:38px;aspect-ratio:1.45;background:var(--ink);border-radius:0 34% 34% 0/0 50% 50% 0;flex-shrink:0}
@@ -137,8 +137,6 @@ section.blk{padding:clamp(60px,8vw,110px) 0 0}
 /* the process: a picture with the app card floating on it, the steps beside it (like a product page) */
 .pr{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);gap:clamp(30px,5vw,80px);align-items:center}
 .pr-vis{position:relative;aspect-ratio:1/.94;border-radius:28px;overflow:hidden;background:#0b0b0d;isolation:isolate}
-.pr-bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transform:scale(1.04);transition:transform 6s cubic-bezier(.23,1,.32,1)}
-.pr-vis.on .pr-bg{transform:scale(1)}
 .pc{position:absolute;left:50%;top:50%;width:min(400px,84%);transform:translate(-50%,-46%);background:var(--surface);color:var(--ink);border-radius:22px;padding:18px;box-shadow:0 1px 0 rgba(255,255,255,.04) inset,0 30px 70px -20px rgba(0,0,0,.55);border:1px solid transparent}
 .pc-h{display:flex;align-items:center;gap:9px;font-size:14.5px}.pc-mk{width:22px;height:14px;background:var(--ink);border-radius:2px 7px 7px 2px}
 .pc-st{margin-left:auto;font-size:12.5px;color:var(--mute);font-variant-numeric:tabular-nums}
@@ -167,24 +165,6 @@ section.blk{padding:clamp(60px,8vw,110px) 0 0}
 .pc-sent{display:none;align-items:center;gap:6px;color:#1f9d45;font-weight:600;font-size:13.5px}.pc-v.done .pc-btn{display:none}.pc-v.done .pc-sent{display:inline-flex;animation:pcPop .4s cubic-bezier(.34,1.2,.64,1)}@keyframes pcPop{from{opacity:0;transform:scale(.85)}}
 .pc-f{display:flex;gap:10px;align-items:center;padding-top:14px;border-top:1px solid var(--line)}.pc-f b{display:block;font-size:14px;color:#1f9d45}.pc-f small{color:var(--mute);font-size:12.5px}
 .pc-ok{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;background:color-mix(in srgb,#30d158 16%,transparent);color:#1f9d45;flex:none}
-.pr-txt h2{margin-bottom:30px}
-.pr-steps{list-style:none;margin:0;padding:0;position:relative}
-.pr-steps::before{content:"";position:absolute;left:21px;top:26px;bottom:26px;width:1.5px;background:var(--line)}
-.pr-steps li{position:relative}
-.pr-steps button{display:flex;gap:16px;align-items:flex-start;width:100%;text-align:left;border:0;background:none;padding:12px 0;cursor:pointer;color:inherit;font:inherit}
-.pr-ic{position:relative;z-index:1;width:44px;height:44px;border-radius:12px;flex:none;display:grid;place-items:center;background:var(--mist);color:var(--mute);transition:background .25s,color .25s,box-shadow .25s}
-.pr-ic svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
-.pr-steps b{display:block;font:600 18px/1.25 var(--display);letter-spacing:-.02em;margin-top:2px;transition:color .25s}
-.pr-steps small{display:block;color:var(--mute);font-size:15px;line-height:1.45;margin-top:3px;max-width:38ch}
-.pr-steps li:not(.on) b{color:var(--mute)}
-.pr-steps li.on .pr-ic{background:var(--blue);color:#fff;box-shadow:0 10px 24px -12px var(--blue)}
-.pr-steps li.on::after{content:"";position:absolute;left:21px;top:56px;width:1.5px;height:calc(100% - 44px);background:var(--blue);transform-origin:top;animation:prRun 3.6s linear forwards}
-.pr-steps li:last-child.on::after{display:none}
-@keyframes prRun{from{transform:scaleY(0)}to{transform:scaleY(1)}}
-.pr.paused .pr-steps li.on::after{animation-play-state:paused}
-@media (hover:hover){.pr-steps li:not(.on) button:hover b{color:var(--ink)}}
-@media (max-width:900px){.pr{grid-template-columns:minmax(0,1fr)}.pr-txt{order:-1}.pr-txt h2{margin-bottom:20px}.pr-vis{aspect-ratio:1/1.08}.pc{width:88%}}
-@media (prefers-reduced-motion:reduce){.pc-v,.pc-rows li,.pc-tags span,.pr-bg{transition:none!important}.pr-steps li.on::after{animation:none;transform:none}}
 /* outcome showcase */
 .blk .sub{margin-top:16px;max-width:52ch}
 .sx{margin-top:34px;background:var(--surface);border-radius:28px;padding:clamp(18px,3vw,30px);box-shadow:0 1px 2px rgba(0,0,0,.04),0 24px 50px -36px rgba(0,0,0,.35)}
@@ -325,7 +305,7 @@ section.blk{padding:clamp(60px,8vw,110px) 0 0}
 /* hero: the slogan centred in the middle of the page, the agent card under it */
 .hero{grid-template-columns:1fr!important;justify-items:center;text-align:center;min-height:100svh;align-content:center;gap:clamp(36px,5vw,56px)}
 .hero>div:first-child{max-width:880px;display:flex;flex-direction:column;align-items:center}
-.hero h1{font-size:clamp(54px,9.6vw,136px)}
+.hero h1{font-size:clamp(46px,6vw,88px);letter-spacing:-.05em;line-height:.96}
 .hero .lead{max-width:640px;margin-left:auto;margin-right:auto}
 .hero .cta{justify-content:center}
 .hero .flow.v{width:min(560px,100%);text-align:left}
@@ -343,8 +323,7 @@ section.blk{padding:clamp(60px,8vw,110px) 0 0}
 .mg-sell{margin-top:16px;display:grid;justify-items:center;gap:10px}.mg-sell span{font-weight:600;font-size:15px}.mg-sell div{display:flex;flex-wrap:wrap;justify-content:center;gap:8px}
 .mg-sell button{height:42px;padding:0 18px;border-radius:999px;border:1px solid var(--line);background:var(--surface);color:var(--ink);font:500 15px var(--body);cursor:pointer}
 @media (hover:hover){.mg-sell button:hover{border-color:var(--ink)}}
-body.mg-on #mgCta{display:none}
-.mg{scroll-margin-top:96px;width:min(1000px,100%);text-align:left;background:var(--surface);border-radius:28px;padding:clamp(18px,3vw,30px);box-shadow:0 1px 2px rgba(0,0,0,.04),0 30px 70px -40px rgba(0,0,0,.4);animation:mgIn .5s cubic-bezier(.23,1,.32,1) both}
+.mg{scroll-margin-top:96px;width:min(1000px,calc(100vw - 2*var(--gut)));margin-top:30px;text-align:left;background:var(--surface);border-radius:28px;padding:10px;box-shadow:0 1px 2px rgba(0,0,0,.04),0 30px 70px -40px rgba(0,0,0,.4)}
 @keyframes mgIn{from{opacity:0;transform:translateY(16px);filter:blur(2px)}}
 .mg-steps{list-style:none;margin:0 0 22px;padding:0;display:flex;flex-wrap:wrap;gap:8px 22px}
 .mg-steps li{display:flex;align-items:center;gap:9px;font-size:14.5px;color:var(--mute);font-weight:500;transition:color .25s}
@@ -378,6 +357,193 @@ body.mg-on #mgCta{display:none}
 .mg-msg{color:var(--mute);font-size:15px}
 @media (max-width:760px){.mg-grid{grid-template-columns:1fr}.mg-form input{height:58px;font-size:16px}.mg-form button{width:42px;height:42px}}
 @media (prefers-reduced-motion:reduce){.mg,.mg-co,.mg-mail,.mg-tags span,.mg-body .w{animation:none}.mg-steps li.run i::after{animation:none}}
+
+
+/* ===== Nexagent-inspired pass ===== */
+.hero{min-height:auto;padding-top:clamp(150px,16vw,200px)}
+.hx{max-width:880px}
+body.mg-on .hx{max-width:1000px}
+.mg-chips{list-style:none;display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin:26px 0 0;padding:0}
+.mg-chips li{display:inline-flex;align-items:center;gap:7px;height:34px;padding:0 14px;border-radius:999px;background:var(--mist);font-size:14px;font-weight:500;color:var(--ink)}
+.mg-chips svg{width:14px;height:14px;fill:none;stroke:var(--blue);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.mg-form{margin-top:22px}
+#mgLead{margin-top:30px;max-width:600px;font-size:17px}
+body.mg-on #mgLead,body.mg-on .mg-chips{display:none}
+/* our mark as the loader: the D shape with a light sweeping through it */
+.mk-ld{display:inline-block;width:24px;height:16px;flex:none;border-radius:3px 999px 999px 3px;background:linear-gradient(100deg,var(--ink) 35%,var(--blue) 50%,var(--ink) 65%) 0 0/300% 100%;animation:mkSweep 1.3s linear infinite}
+@keyframes mkSweep{from{background-position:100% 0}to{background-position:0 0}}
+.mg-bar{position:relative;display:flex;align-items:center;justify-content:center;gap:12px;height:64px;border-radius:20px;border:1.5px solid var(--ink);font:500 17px var(--body)}
+.mg-bar .mk-ld{transition:opacity .3s}.mg.done .mg-bar .mk-ld{opacity:0;width:0;margin-right:-12px}
+.mg-url{max-width:60%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mg-again{position:absolute;right:8px;top:8px;height:46px;padding:0 16px;border-radius:14px;border:0;background:var(--mist);color:var(--ink);font:600 14px var(--body);cursor:pointer;transition:transform .12s}
+.mg-again:active{transform:scale(.97)}
+.mg-in{padding:clamp(14px,2.4vw,22px) clamp(8px,2vw,20px) clamp(10px,2vw,16px)}
+.mg-steps li.run i{box-shadow:none;width:22px;height:15px;border-radius:3px 999px 999px 3px;background:linear-gradient(100deg,var(--ink) 35%,var(--blue) 50%,var(--ink) 65%) 0 0/300% 100%;animation:mkSweep 1.3s linear infinite}
+.mg-steps li.run i::after{display:none}
+@media (max-width:760px){.mg-bar{height:58px;font-size:16px;justify-content:flex-start;padding-left:16px}.mg-again{height:40px;padding:0 12px;font-size:13px}.mg-url{max-width:52%}}
+
+/* ===== the night band: process + features, like a dark sheet laid on the page ===== */
+.night{--paper:#000;--ink:#fff;--mute:#9a9aa6;--line:#22232b;--surface:#0c0d12;--mist:#17181f;
+  color:var(--ink);background:#030409;margin:clamp(70px,9vw,120px) calc(50% - 50vw + clamp(0px,1vw,14px)) 0;padding:0 calc(50vw - 50% - clamp(0px,1vw,14px)) clamp(70px,9vw,120px);border-radius:clamp(0px,2.4vw,36px);position:relative;overflow:hidden;isolation:isolate}
+.night::before{content:"";position:absolute;z-index:-1;left:50%;top:-30%;width:1100px;height:700px;transform:translateX(-50%);background:radial-gradient(closest-side,rgba(10,132,255,.22),transparent);pointer-events:none}
+.night .btn-line{border-color:var(--line)}
+/* process */
+.pr{display:block}
+.pr-head{display:flex;justify-content:space-between;align-items:flex-end;gap:24px;flex-wrap:wrap}
+.pr-head .sub{max-width:34ch;margin:0;color:var(--mute)}
+.pr-wave{display:flex;align-items:flex-end;gap:16px;margin:clamp(30px,4vw,48px) 0 clamp(24px,3vw,34px)}
+.pr-bars{flex:1;display:flex;align-items:flex-end;justify-content:space-between;height:30px;min-width:0}
+.pr-bars i{width:2px;border-radius:2px;background:#2a2c36;height:4px;transition:background .3s}
+.pr-bars i.p{background:var(--blue)}
+.pr-wave b{font:600 13px var(--body);color:var(--mute);font-variant-numeric:tabular-nums;white-space:nowrap}
+.pr-body{display:grid;grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr);gap:clamp(30px,5vw,80px);align-items:center}
+.pr-steps{list-style:none;margin:0;padding:0 0 0 22px;position:relative;border-left:1.5px solid var(--line)}
+.pr-steps li{position:relative}
+.pr-steps button{display:flex;gap:14px;align-items:flex-start;width:100%;text-align:left;border:0;background:none;padding:14px 0;cursor:pointer;color:inherit;font:inherit}
+.pr-n{font:600 13px/1.9 var(--body);color:var(--mute);font-variant-numeric:tabular-nums;width:22px;flex:none}
+.pr-steps b{display:block;font:600 19px/1.3 var(--display);letter-spacing:-.02em;color:var(--mute);transition:color .3s}
+.pr-steps small{display:block;max-height:0;overflow:hidden;color:var(--mute);font-size:15px;line-height:1.5;max-width:40ch;opacity:0;transition:max-height .5s cubic-bezier(.23,1,.32,1),opacity .3s,margin .5s cubic-bezier(.23,1,.32,1)}
+.pr-steps li.on b,.pr-steps li.on .pr-n{color:var(--ink)}
+.pr-steps li.on small{max-height:7.5em;opacity:1;margin-top:6px}
+.pr-steps li::before{content:"";position:absolute;left:-23.5px;top:14px;bottom:14px;width:1.5px;background:var(--blue);transform:scaleY(0);transform-origin:top}
+.pr-steps li.on::before{animation:prRun 3.6s linear forwards}
+.pr.paused .pr-steps li.on::before{animation-play-state:paused}
+@media (hover:hover){.pr-steps li:not(.on) button:hover b{color:var(--ink)}}
+.pr-vis{position:relative;aspect-ratio:1/.8;border-radius:28px;overflow:hidden;background:#070a16;isolation:isolate}
+.pr-m{position:absolute;border-radius:50%;filter:blur(46px);transition:transform 1.6s cubic-bezier(.65,0,.35,1),opacity 1.6s;will-change:transform}
+.pr-m.m1{width:75%;height:85%;left:-20%;top:-25%;background:#eef4ff}
+.pr-m.m2{width:80%;height:80%;left:35%;top:30%;background:#0a84ff}
+.pr-m.m3{width:60%;height:60%;left:10%;top:55%;background:#1d3fbf}
+.pr-vis[data-s="1"] .m1{transform:translate(70%,10%) scale(.8)}.pr-vis[data-s="1"] .m2{transform:translate(-55%,-35%)}.pr-vis[data-s="1"] .m3{transform:translate(60%,-30%) scale(1.2)}
+.pr-vis[data-s="2"] .m1{transform:translate(40%,70%) scale(.7);opacity:.85}.pr-vis[data-s="2"] .m2{transform:translate(-10%,-60%) scale(1.1)}.pr-vis[data-s="2"] .m3{transform:translate(-30%,-80%)}
+.pr-vis[data-s="3"] .m1{transform:translate(-10%,60%) scale(.9)}.pr-vis[data-s="3"] .m2{transform:translate(-40%,-10%) scale(1.25)}.pr-vis[data-s="3"] .m3{transform:translate(80%,-20%)}
+.pr-vis::after{content:"";position:absolute;inset:0;z-index:0;background:radial-gradient(120% 90% at 50% 120%,rgba(3,4,9,.55),transparent 60%);pointer-events:none}
+.pr-vis .pc{z-index:1;top:50%;transform:translate(-50%,-50%);background:rgba(16,18,28,.62);-webkit-backdrop-filter:blur(22px) saturate(1.3);backdrop-filter:blur(22px) saturate(1.3);border:1px solid rgba(255,255,255,.14);box-shadow:0 30px 70px -24px rgba(0,0,0,.6)}
+.pr-vis .pc-in,.pr-vis .pc-rows li,.pr-vis .pc-mail{background:rgba(255,255,255,.07)}
+.pr-vis .pc-btn{background:#fff;color:#000}
+.pr-vis .pc-tags span{background:rgba(255,255,255,.14);color:#fff}
+.pc-ld{width:22px;height:14px;animation-play-state:paused;background-position:100% 0}
+.pc.run .pc-ld{animation-play-state:running}
+.pc-rows em,.pc-sent,.pc-f b,.pc-ok{color:#4ade80}
+@media (max-width:900px){.pr-body{grid-template-columns:minmax(0,1fr)}.pr-vis{aspect-ratio:auto;order:-1;padding:clamp(28px,7vw,60px) clamp(14px,4vw,40px)}.pr-vis .pc{position:relative;left:auto;top:auto;transform:none;width:100%;max-width:440px;margin:0 auto}}
+@media (prefers-reduced-motion:reduce){.pr-m{transition:none}.pr-steps li.on::before{animation:none;transform:none}.pr-steps small{transition:none}.mk-ld,.mg-steps li.run i{animation:none}}
+
+/* ===== bento ===== */
+.bn-head{display:flex;justify-content:space-between;align-items:flex-end;gap:24px;flex-wrap:wrap}
+.bn-head .sub{max-width:36ch;margin:0;color:var(--mute)}
+.bn{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:14px;margin-top:clamp(30px,4vw,46px)}
+.bc{grid-column:span 3;display:flex;flex-direction:column;min-height:420px;border-radius:26px;background:var(--surface);border:1px solid rgba(255,255,255,.07);overflow:hidden;position:relative;isolation:isolate}
+.bc.w4{grid-column:span 4}.bc.w2{grid-column:span 2}.bc.w3{grid-column:span 3}
+.bc.hi{background:#05060b;border-color:transparent}
+.bc.hi::before{content:"";position:absolute;inset:0;z-index:-1;background:radial-gradient(70% 90% at 12% 0%,#f4f7ff 0%,#a8c6ff 24%,#0a84ff 52%,#0b2c86 74%,#05060b 100%);opacity:.95}
+.bv{flex:1;display:grid;place-items:center;padding:26px 26px 6px}
+.bt{padding:12px 28px 28px}
+.bt h3{font:600 20px/1.25 var(--display);letter-spacing:-.02em;margin:0 0 6px}
+.bt p{margin:0;color:var(--mute);font-size:15px;line-height:1.5;max-width:46ch}
+.bc.hi .bt p{color:rgba(255,255,255,.78)}
+.gl{width:100%;max-width:460px;border-radius:18px;padding:16px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);font-size:13.5px;color:#fff}
+.bc.hi .gl{background:rgba(255,255,255,.14);border-color:rgba(255,255,255,.28);box-shadow:0 24px 60px -30px rgba(0,0,0,.5)}
+.bc .gl *{animation-play-state:paused!important}
+.bc.on .gl *{animation-play-state:running!important}
+/* 1 search */
+.bs-q{display:flex;align-items:center;gap:10px;height:44px;padding:0 12px;border-radius:12px;background:rgba(0,0,0,.28)}
+.bs-q>span:nth-child(2){flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bs-q .mk-ld{--ink:#fff}
+.bs-q b{font-weight:600;white-space:nowrap}
+.bs-src{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0}
+.bs-src span{padding:6px 10px;border-radius:999px;background:rgba(255,255,255,.08);color:rgba(255,255,255,.6);font-size:12.5px;font-weight:500;animation:bnChip 8s infinite}
+.bs-src span:nth-child(2){animation-delay:.2s}.bs-src span:nth-child(3){animation-delay:.4s}.bs-src span:nth-child(4){animation-delay:.6s}.bs-src span:nth-child(5){animation-delay:.8s}.bs-src span:nth-child(6){animation-delay:1s}
+@keyframes bnChip{0%,6%{background:rgba(255,255,255,.08);color:rgba(255,255,255,.6)}10%,88%{background:#fff;color:#0a3a8f}94%,100%{background:rgba(255,255,255,.08);color:rgba(255,255,255,.6)}}
+.bs-rows{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.bs-rows li{display:flex;align-items:center;gap:10px;padding:9px 10px;border-radius:12px;background:rgba(0,0,0,.25);animation:bnRow 8s infinite both}
+.bs-rows li:nth-child(2){animation-delay:.25s}
+@keyframes bnRow{0%,22%{opacity:0;transform:translateY(10px)}30%,90%{opacity:1;transform:none}97%,100%{opacity:0}}
+.bs-rows li>span:nth-child(2){flex:1;min-width:0}.bs-rows b{display:block;font-size:14px}.bs-rows small{color:rgba(255,255,255,.6);font-size:12px}
+.bs-rows em{font-style:normal;font-size:12px;font-weight:600;color:#86efac}
+.bs-lg{position:relative;width:32px;height:32px;border-radius:9px;overflow:hidden;flex:none;display:grid;place-items:center;background:#111;color:#fff;font-weight:600}
+.bs-lg img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;background:#fff}
+/* 2 finder */
+.bf-k{display:block;color:rgba(255,255,255,.55);font-size:12.5px;margin-bottom:8px}
+.bf-src{list-style:none;margin:0 0 12px;padding:0;display:grid;gap:6px}
+.bf-src li{display:flex;align-items:center;gap:8px;color:rgba(255,255,255,.75)}
+.bf-src li::before{content:"";width:16px;height:16px;border-radius:50%;flex:none;box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.25);animation:bnTick 8s infinite}
+.bf-src li:nth-child(2)::before{animation-delay:.5s}.bf-src li:nth-child(3)::before{animation-delay:1s}
+@keyframes bnTick{0%,8%{background:transparent;box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.25)}14%,90%{background:#30d158 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M4.5 8.3l2.3 2.2 4.7-5' fill='none' stroke='%23fff' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/11px no-repeat;box-shadow:none}100%{background:transparent}}
+.bf-hit{display:flex;align-items:center;gap:10px;padding:10px;border-radius:12px;background:rgba(48,209,88,.1);border:1px solid rgba(48,209,88,.25);animation:bnHit 8s infinite both}
+@keyframes bnHit{0%,30%{opacity:0;transform:scale(.96)}36%,90%{opacity:1;transform:none}97%,100%{opacity:0}}
+.bf-at{width:30px;height:30px;border-radius:9px;display:grid;place-items:center;background:#30d158;color:#04120a;font-weight:700;flex:none}
+.bf-hit b{display:flex;align-items:center;font-size:13.5px}.bf-hit small{display:block;color:rgba(255,255,255,.6);font-size:12px}
+.bf-mask{display:inline-block;width:52px;height:9px;border-radius:9px;background:rgba(255,255,255,.35);margin:0 1px}
+/* 3 research */
+.br-r{padding:9px 0;border-bottom:1px solid rgba(255,255,255,.08)}.br-r:last-child{border:0;padding-bottom:0}.br-r:first-child{padding-top:0}
+.br-r span{display:block;color:rgba(255,255,255,.5);font-size:12px;margin-bottom:4px}
+.br-r p{margin:0;display:grid;min-height:20px}
+.br-sk,.br-r em{grid-area:1/1}
+.br-sk{height:10px;align-self:center;border-radius:9px;background:linear-gradient(90deg,rgba(255,255,255,.08),rgba(255,255,255,.22),rgba(255,255,255,.08)) 0 0/200% 100%;animation:bnSk 8s infinite}
+.br-r em{font-style:normal;color:#fff;animation:bnTxt 8s infinite both}
+.br-r:nth-child(2) .br-sk,.br-r:nth-child(2) em{animation-delay:.6s}.br-r:nth-child(3) .br-sk,.br-r:nth-child(3) em{animation-delay:1.2s}
+@keyframes bnSk{0%{opacity:1;background-position:100% 0}20%{opacity:1;background-position:-100% 0}24%,94%{opacity:0}100%{opacity:1}}
+@keyframes bnTxt{0%,20%{opacity:0;filter:blur(3px)}26%,92%{opacity:1;filter:none}98%,100%{opacity:0}}
+/* 4 writing */
+.bw-h{display:flex;justify-content:space-between;color:rgba(255,255,255,.55);font-size:12.5px;padding-bottom:10px;border-bottom:1px solid rgba(255,255,255,.08);margin-bottom:10px}
+.bw-tone{color:#7cb8ff;font-weight:600}
+.bw-sub{display:block;font-size:15px;margin-bottom:6px}
+.bw-body{margin:0;color:rgba(255,255,255,.82);line-height:1.55;min-height:4.7em}
+.bw-body::after,.bp-out p::after{content:"";display:inline-block;width:1.5px;height:1em;margin-left:1px;vertical-align:-2px;background:#7cb8ff;animation:pcBlink 1s steps(1) infinite}
+.bw-fu{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
+.bw-fu span{padding:6px 10px;border-radius:999px;background:rgba(10,132,255,.16);color:#9cc9ff;font-size:12.5px;font-weight:600;opacity:0;transform:translateY(6px);transition:opacity .4s,transform .5s cubic-bezier(.23,1,.32,1)}
+.bw.typed .bw-fu span{opacity:1;transform:none}.bw.typed .bw-fu span:nth-child(2){transition-delay:.12s}
+/* 5 sending */
+.bd-top{display:flex;justify-content:space-between;color:rgba(255,255,255,.6);font-size:12.5px;margin-bottom:18px}.bd-top b{color:#fff;font-weight:600}
+.bd-track{position:relative;height:44px;border-radius:12px;background:repeating-linear-gradient(90deg,rgba(255,255,255,.06) 0 1px,transparent 1px 12.5%),rgba(0,0,0,.25)}
+.bd-track span{position:absolute;left:var(--x);top:50%;width:12px;height:12px;margin:-6px 0 0 -6px;border-radius:50%;background:#0a84ff;box-shadow:0 0 0 4px rgba(10,132,255,.2);opacity:0;animation:bnDot 8s infinite}
+.bd-track span:nth-of-type(1){animation-delay:.1s}.bd-track span:nth-of-type(2){animation-delay:.9s}.bd-track span:nth-of-type(3){animation-delay:1.8s}.bd-track span:nth-of-type(4){animation-delay:2.9s}.bd-track span:nth-of-type(5){animation-delay:3.8s}.bd-track span:nth-of-type(6){animation-delay:4.9s}
+@keyframes bnDot{0%{opacity:0;transform:scale(.4)}4%,80%{opacity:1;transform:none}90%,100%{opacity:0}}
+.bd-now{position:absolute;top:-6px;bottom:-6px;width:1.5px;background:#fff;left:0;animation:bnNow 8s linear infinite}
+@keyframes bnNow{from{left:2%}to{left:96%}}
+.bd-hrs{display:flex;justify-content:space-between;margin-top:8px;color:rgba(255,255,255,.45);font-size:11.5px;font-variant-numeric:tabular-nums}
+/* 6 replies */
+.bp{display:grid;gap:10px}
+.bp-in{justify-self:start;max-width:85%;padding:10px 13px;border-radius:16px 16px 16px 5px;background:rgba(255,255,255,.1);animation:bnIn 8s infinite both}
+.bp-st{justify-self:center;font-size:11.5px;font-weight:600;color:rgba(255,255,255,.55);padding:4px 10px;border-radius:999px;border:1px solid rgba(255,255,255,.12);animation:bnIn 8s .8s infinite both}
+.bp-out{justify-self:end;width:86%;padding:10px 13px;border-radius:16px 16px 5px 16px;background:#0a84ff;animation:bnIn 8s 1.6s infinite both}
+.bp-out small{display:block;font-size:11px;font-weight:600;opacity:.75;margin-bottom:2px}.bp-out p{margin:0;line-height:1.45;min-height:2.9em}
+@keyframes bnIn{0%,4%{opacity:0;transform:translateY(8px)}10%,90%{opacity:1;transform:none}97%,100%{opacity:0}}
+@media (max-width:1000px){.bc.w4,.bc.w2,.bc.w3{grid-column:span 6}.bc{min-height:0}.bv{padding:22px 18px 4px}.bt{padding:12px 22px 24px}}
+@media (prefers-reduced-motion:reduce){.bc .gl *{animation:none!important;opacity:1!important;transform:none!important}.br-sk{display:none}.bd-track span{opacity:1}.bw-fu span{opacity:1;transform:none}}
+
+/* ===== plans: monthly / yearly, prices that roll ===== */
+.per{position:relative;display:inline-grid;grid-template-columns:1fr 1fr;margin-top:30px;padding:4px;border-radius:999px;background:var(--mist)}
+.per button{position:relative;z-index:1;height:40px;padding:0 20px;border:0;background:none;border-radius:999px;font:600 14.5px var(--body);color:var(--mute);cursor:pointer;transition:color .25s;white-space:nowrap}
+.per button[aria-pressed="true"]{color:var(--ink)}
+.per em{font-style:normal;color:#1f9d45;font-size:12.5px;margin-left:4px}
+.per i{position:absolute;top:4px;bottom:4px;left:4px;width:calc(50% - 4px);border-radius:999px;background:var(--surface);box-shadow:0 1px 3px rgba(0,0,0,.12);transition:transform .45s cubic-bezier(.34,1.2,.64,1)}
+.per.y i{transform:translateX(100%)}
+.plans{margin-top:26px}
+.bill{margin:2px 0 0;font-size:13.5px;color:var(--mute);min-height:1.4em}
+.plan.pro .bill,.plan.max .bill{color:inherit;opacity:.7}
+.rl{display:inline-flex;white-space:pre;align-items:flex-start}.rl>span{line-height:1;height:1em}
+.rd{display:inline-block;height:1em;line-height:1;overflow:hidden;vertical-align:top}
+.rd>span{display:flex;flex-direction:column;transition:transform 1.3s cubic-bezier(.23,1,.32,1),filter 1.3s cubic-bezier(.23,1,.32,1)}
+.rd>span>span{height:1em;line-height:1}
+.rd.go>span{filter:blur(0)}
+.price .rl,.price [data-roll]{line-height:1}
+
+/* ===== footer: a solid black sheet ===== */
+.foot{--ink:#fff;--mute:#8d8d97;--line:#202027;--mist:#17171c;--surface:#111114;background:#000;color:#fff;border:0;margin:clamp(80px,10vw,130px) calc(50% - 50vw + clamp(0px,1vw,14px)) clamp(0px,1vw,14px);border-radius:clamp(0px,2.4vw,36px);padding:clamp(70px,9vw,110px) 0 28px;position:relative;overflow:hidden;isolation:isolate}
+.foot::before{content:"";position:absolute;z-index:-1;right:-10%;bottom:-40%;width:900px;height:600px;background:radial-gradient(closest-side,rgba(10,132,255,.28),transparent);filter:blur(20px);pointer-events:none}
+.foot .btn-mark{background:#fff;color:#000}.foot .btn-mark:hover{background:var(--blue);color:#fff}
+.foot .btn-line{border-color:#2c2c34;color:#fff}
+.foot-grid{display:grid;grid-template-columns:minmax(0,1.6fr) repeat(3,minmax(0,1fr));gap:clamp(24px,4vw,60px);margin:clamp(60px,7vw,90px) 0 clamp(40px,5vw,60px);padding-top:clamp(40px,5vw,56px);border-top:1px solid var(--line)}
+.foot-brand p{color:var(--mute);font-size:15px;line-height:1.55;max-width:42ch;margin:18px 0 16px}
+.foot-mark{margin:0;display:inline-flex}.foot-mark .mk{background:#fff}
+.foot-grid nav{display:flex;flex-direction:column;align-items:flex-start;gap:12px}
+.foot-grid h4{font:600 15px var(--display);margin:0 0 4px;color:#fff}
+.foot-grid nav a,.foot-grid nav button{color:var(--mute);font:500 15px var(--body);padding:0;transition:color .2s}
+.foot-grid nav a:hover,.foot-grid nav button:hover{color:#fff}
+.foot .ft-social{margin-left:-10px}.foot .ft-social a{color:#fff}.foot .ft-social a:hover{background:#17171c;color:#fff}
+.foot-bot{justify-content:center;border-top:1px solid var(--line);color:var(--mute)}
+@media (max-width:860px){.foot-grid{grid-template-columns:1fr 1fr}.foot-brand{grid-column:1/-1}}
 </style>
 </head>
 <body>
@@ -399,28 +565,28 @@ body.mg-on #mgCta{display:none}
 <main class="wrap">
 <div class="hero">
   <div class="hx">
-    <span class="live fx"><i aria-hidden="true"></i>24/7 outreach</span>
     <h1><span class="ln"><span>Find your</span></span><span class="ln"><span>next client.</span></span></h1>
-    <p class="lead fx">Paste your website. Watch Outreach AI read it, find new startups that need you and write the first email.</p>
+    <ul class="mg-chips fx" aria-label="What you get"><li><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 8.4l2.8 2.6L12.5 5"/></svg>No lead lists or email tools needed</li><li><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 8.4l2.8 2.6L12.5 5"/></svg>Free plan, no card</li></ul>
     <form class="mg-form fx" id="mgForm" autocomplete="off" novalidate>
       <label class="sr" for="mgSite">Your website</label>
-      <input id="mgSite" type="text" inputmode="url" placeholder="yourwebsite.com" spellcheck="false">
+      <input id="mgSite" type="text" inputmode="url" placeholder="Paste your website, e.g. maded.studio" spellcheck="false" autocapitalize="off">
       <button type="submit" id="mgGo" aria-label="Show me"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
     </form>
+    <div class="mg" id="mg" hidden aria-live="polite">
+      <div class="mg-bar"><span class="mk-ld" id="mgLd" aria-hidden="true"></span><span class="mg-url" id="mgUrl"></span><button type="button" class="mg-again" id="mgAgain" hidden>Try another site</button></div>
+      <div class="mg-in">
+        <ol class="mg-steps"><li data-k="read"><i></i><span id="mgS1">Reading your website</span></li><li data-k="find"><i></i><span>Finding startups that need you</span></li><li data-k="write"><i></i><span>Writing your first email</span></li></ol>
+        <div class="mg-grid">
+          <div class="mg-col"><div class="mg-me" id="mgMe"></div><div class="mg-cos" id="mgCos"></div></div>
+          <div class="mg-mail" id="mgMail"></div>
+        </div>
+      </div>
+    </div>
     <p class="mg-alt fx" id="mgAlt"><button type="button" id="mgNoSite">I don't have a website</button></p>
     <div class="mg-sell" id="mgSell" hidden><span>What do you sell?</span><div><button type="button" data-v="video">Video</button><button type="button" data-v="web">Websites</button><button type="button" data-v="brand">Branding</button><button type="button" data-v="dev">Development</button></div></div>
-    <div class="cta fx" id="mgCta"><a class="btn btn-mark" href="https://outreach.maded.studio/?signup">Start free</a><a class="btn btn-line" href="#plans">See plans</a></div>
-    <p class="small fx">Free plan, no card needed. Built by a studio that uses it to find its own clients.</p>
-  </div>
-  <div class="mg" id="mg" hidden aria-live="polite">
-    <ol class="mg-steps"><li data-k="read"><i></i><span id="mgS1">Reading your website</span></li><li data-k="find"><i></i><span>Finding startups that need you</span></li><li data-k="write"><i></i><span>Writing your first email</span></li></ol>
-    <div class="mg-grid">
-      <div class="mg-col"><div class="mg-me" id="mgMe"></div><div class="mg-cos" id="mgCos"></div></div>
-      <div class="mg-mail" id="mgMail"></div>
-    </div>
+    <p class="lead fx" id="mgLead">Outreach AI reads your site, finds startups that launched this week and need what you do, and writes the first email. You approve it, and it goes out from your Gmail.</p>
   </div>
 </div>
-
 
 <section class="blk" id="out">
   <h2><span class="ln"><span>From one search</span></span><span class="ln"><span>to a first email.</span></span></h2>
@@ -440,12 +606,25 @@ body.mg-on #mgCta{display:none}
     <p class="sx-note">Real startups from Y Combinator's Fall 2026 batch, shown as examples. These emails were not sent. Your results come from startups that launched this week.</p>
   </div>
 </section>
+<div class="night">
 <section class="blk" id="how">
   <div class="pr">
-    <div class="pr-vis fx" aria-hidden="true">
-      <img class="pr-bg" src="images/outreach-process.jpg" alt="" loading="lazy" width="1000" height="940">
-      <div class="pc" id="pc">
-        <div class="pc-h"><span class="pc-mk"></span><b>Outreach AI</b><span class="pc-st" id="pcSt">Step 1 of 4</span></div>
+    <div class="pr-head">
+      <h2><span class="ln"><span>From one search</span></span><span class="ln"><span>to your next client.</span></span></h2>
+      <p class="lead sub fx">Four steps from your website to an email in their inbox. You only do the third one.</p>
+    </div>
+    <div class="pr-wave fx" aria-hidden="true"><span class="pr-bars" id="prBars"></span><b id="prNum">01 / 04</b></div>
+    <div class="pr-body">
+      <ol class="pr-steps" id="prSteps">
+        <li class="on"><button type="button" data-i="0"><span class="pr-n">01</span><span><b>Tell it what you sell</b><small>Paste your website once. It learns your services and how you sound.</small></span></button></li>
+        <li><button type="button" data-i="1"><span class="pr-n">02</span><span><b>Find startups that need you</b><small>New launches, Y Combinator and fresh funding, with real business emails.</small></span></button></li>
+        <li><button type="button" data-i="2"><span class="pr-n">03</span><span><b>Approve the email</b><small>It researches each one and writes a short email about their launch, plus two follow-ups. Edit anything.</small></span></button></li>
+        <li><button type="button" data-i="3"><span class="pr-n">04</span><span><b>It sends, and stops on a reply</b><small>From your own Gmail, a few an hour. Follow-ups stop when they answer.</small></span></button></li>
+      </ol>
+      <div class="pr-vis fx" id="prVis" data-s="0" aria-hidden="true">
+        <span class="pr-m m1"></span><span class="pr-m m2"></span><span class="pr-m m3"></span>
+        <div class="pc" id="pc">
+        <div class="pc-h"><span class="mk-ld pc-ld" aria-hidden="true"></span><b>Outreach AI</b><span class="pc-st" id="pcSt">Step 1 of 4</span></div>
         <div class="pc-views">
           <div class="pc-v on" data-v="0"><div class="pc-in"><span class="pc-type" data-text="maded.studio"></span><i class="pc-caret"></i></div>
             <div class="pc-tags"><span>Launch films</span><span>App promos</span><span>Product animation</span></div></div>
@@ -460,18 +639,73 @@ body.mg-on #mgCta{display:none}
         </div>
         <div class="pc-f"><span class="pc-ok"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 8.4l2.6 2.5L12 5.2"/></svg></span><span><b id="pcOk">Knows what you sell</b><small id="pcSub">Services, clients and tone, from your site</small></span></div>
       </div>
-    </div>
-    <div class="pr-txt">
-      <h2><span class="ln"><span>From one search</span></span><span class="ln"><span>to your next client.</span></span></h2>
-      <ol class="pr-steps" id="prSteps">
-        <li class="on"><button type="button" data-i="0"><span class="pr-ic"><svg viewBox="0 0 24 24"><path d="M4 7V5h16v2M9 19h6M12 5v14"/></svg></span><span><b>Tell it what you sell</b><small>Paste your website once. It learns your services and how you sound.</small></span></button></li>
-        <li><button type="button" data-i="1"><span class="pr-ic"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-4-4"/></svg></span><span><b>Find startups that need you</b><small>New launches, Y Combinator and fresh funding, with real business emails.</small></span></button></li>
-        <li><button type="button" data-i="2"><span class="pr-ic"><svg viewBox="0 0 24 24"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z"/></svg></span><span><b>It researches, then writes</b><small>A short email about their launch, plus two follow-ups.</small></span></button></li>
-        <li><button type="button" data-i="3"><span class="pr-ic"><svg viewBox="0 0 24 24"><path d="M21 3 10 14M21 3l-7 18-4-7-7-4z"/></svg></span><span><b>Approve, and it sends</b><small>From your own Gmail. Follow-ups stop when they reply.</small></span></button></li>
-      </ol>
+      </div>
     </div>
   </div>
 </section>
+
+<section class="blk" id="all">
+  <div class="bn-head">
+    <h2><span class="ln"><span>Not a lead list.</span></span><span class="ln"><span>Your whole outreach.</span></span></h2>
+    <p class="lead sub fx">Everything between “who should I email?” and a reply in your inbox, in one place.</p>
+  </div>
+  <div class="bn">
+    <article class="bc w4 hi fx">
+      <div class="bv"><div class="gl bs">
+        <div class="bs-q"><span class="mk-ld" aria-hidden="true"></span><span>SaaS startups, launched this week</span><b><span data-roll="141">141</span> found</b></div>
+        <div class="bs-src"><span>Product Hunt</span><span>Show HN</span><span>BetaList</span><span>Y Combinator</span><span>Just raised</span><span>Hiring now</span></div>
+        <ul class="bs-rows">
+          <li><span class="bs-lg"><img src="https://bookface-images.s3.amazonaws.com/small_logos/932b2d47f36f3bce67a23cc2ce77599b9f364edd.png" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">S</span><span><b>Subvocal</b><small>Y Combinator, Fall 2026</small></span><em>Email found</em></li>
+          <li><span class="bs-lg"><img src="https://bookface-images.s3.amazonaws.com/small_logos/55429f385c4236607558b3361f53a3e2676a6d8b.png" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">B</span><span><b>Bayworks</b><small>Y Combinator, Fall 2026</small></span><em>Email found</em></li>
+        </ul>
+      </div></div>
+      <div class="bt"><h3>Outreach AI search</h3><p>Fresh launches, Y Combinator, and startups that just raised money or are hiring, filtered to your niche.</p></div>
+    </article>
+    <article class="bc w2 fx">
+      <div class="bv"><div class="gl bf">
+        <span class="bf-k">Looking on their own site</span>
+        <ul class="bf-src"><li>Home page</li><li>Contact page</li><li>Footer and team page</li></ul>
+        <div class="bf-hit"><span class="bf-at">@</span><span><b>hello@<i class="bf-mask"></i>.com</b><small>Business address, checked</small></span></div>
+      </div></div>
+      <div class="bt"><h3>Email finder</h3><p>A real business address from each company's own site, checked before you send.</p></div>
+    </article>
+    <article class="bc w2 fx">
+      <div class="bv"><div class="gl br">
+        <div class="br-r"><span>What they do</span><p><i class="br-sk"></i><em>An AI note-taker for clinics</em></p></div>
+        <div class="br-r"><span>What's missing</span><p><i class="br-sk"></i><em>No demo video on the home page</em></p></div>
+        <div class="br-r"><span>Your opening line</span><p><i class="br-sk"></i><em>Your launch post was the clearest one I read this week.</em></p></div>
+      </div></div>
+      <div class="bt"><h3>Deep research</h3><p>What they do, what's missing, and the best line to open with.</p></div>
+    </article>
+    <article class="bc w4 fx">
+      <div class="bv"><div class="gl bw">
+        <div class="bw-h"><span>To: the founders</span><span class="bw-tone">Your voice</span></div>
+        <b class="bw-sub">A 30-second film for your launch</b>
+        <p class="bw-body" data-type="Hi team, congrats on the launch. Your product is easy to use but hard to picture from text alone. I make short launch films that show it working in 30 seconds. Want a quick idea for yours?"></p>
+        <div class="bw-fu"><span>Follow-up 1, day 3</span><span>Follow-up 2, day 7</span></div>
+      </div></div>
+      <div class="bt"><h3>Writing in your voice</h3><p>A first email and two follow-ups for every lead, written about their launch. Edit anything before it goes.</p></div>
+    </article>
+    <article class="bc w3 fx">
+      <div class="bv"><div class="gl bd">
+        <div class="bd-top"><span>Sending from your Gmail</span><b><span data-roll="6">6</span> sent today</b></div>
+        <div class="bd-track"><i class="bd-now"></i><span style="--x:6%"></span><span style="--x:19%"></span><span style="--x:33%"></span><span style="--x:52%"></span><span style="--x:67%"></span><span style="--x:84%"></span></div>
+        <div class="bd-hrs"><span>9:00</span><span>11:00</span><span>13:00</span><span>15:00</span><span>17:00</span></div>
+      </div></div>
+      <div class="bt"><h3>Sending that stays safe</h3><p>A few emails an hour, only inside your hours, spaced out like a person would.</p></div>
+    </article>
+    <article class="bc w3 fx">
+      <div class="bv"><div class="gl bp">
+        <div class="bp-in">Looks interesting. Do you have examples?</div>
+        <span class="bp-st">Follow-ups stopped</span>
+        <div class="bp-out"><small>Draft for you</small><p data-type="Sure, here are two launch films I made this year. Happy to sketch an idea for yours." data-delay="2600"></p></div>
+      </div></div>
+      <div class="bt"><h3>Replies in one place</h3><p>Follow-ups stop on a reply, and the AI drafts your answer.</p></div>
+    </article>
+  </div>
+</section>
+</div>
+
 
 
 <section class="blk" id="who">
@@ -494,36 +728,21 @@ body.mg-on #mgCta{display:none}
     <div><b>Nothing new to learn</b><p>No CRM, no sequences to build. Search, approve, read replies. Export to CSV whenever you like.</p></div>
   </div>
 </section>
-<section class="blk" id="vs">
-  <div class="vs2 fx">
-    <div class="v-old"><span>Hiring someone to do this</span><b><s>$5,000+</s></b><small>a month for a full-time salesperson</small></div>
-    <i>vs</i>
-    <div class="v-new"><span>Outreach</span><b>$0</b><small>to start. Pro is $9 a month.</small></div>
-  </div>
-</section>
 
 
-<section class="blk" id="all">
-  <h2><span class="ln"><span>Not a lead list.</span></span><span class="ln"><span>Your whole outreach.</span></span></h2>
-  <ul class="all fx">
-    <li><b>Outreach AI search</b><span>Fresh launches, Y Combinator, startups that just raised money or are hiring, in your niche.</span></li>
-    <li><b>Email finder</b><span>A real business address from each company's own site, checked before you send.</span></li>
-    <li><b>Deep research</b><span>What they do, what's missing, and your best opening line.</span></li>
-    <li><b>Writing in your voice</b><span>A first email and two follow-ups for every lead. Edit anything.</span></li>
-    <li><b>Sending that stays safe</b><span>A few emails an hour, inside your hours, from your Gmail.</span></li>
-    <li><b>Replies in one place</b><span>Follow-ups stop on a reply, and the AI drafts your answer.</span></li>
-  </ul>
-</section>
+
+
 <section class="blk" id="plans">
   <h2><span class="ln"><span>Start free. Upgrade</span></span><span class="ln"><span>when it works for you.</span></span></h2>
+  <div class="per fx" role="group" aria-label="Billing"><button type="button" aria-pressed="true" data-per="m">Monthly</button><button type="button" aria-pressed="false" data-per="y">Yearly <em>Save 50%</em></button><i aria-hidden="true"></i></div>
   <div class="plans fx">
-    <div class="plan"><h3>Free</h3><div class="price">$0<small> forever</small></div><p class="for">To try it with real leads.</p>
+    <div class="plan"><h3>Free</h3><div class="price"><span data-roll="$0">$0</span><small> forever</small></div><p class="bill">&nbsp;</p><p class="for">To try it with real leads.</p>
       <ul><li>100 AI-written emails a month</li><li>100 email lookups a month</li><li>Up to 300 leads</li><li>Outreach AI: 30 companies per search</li><li>Replies with suggested answers</li></ul>
       <a class="btn btn-line" href="https://outreach.maded.studio/?signup">Start free</a></div>
-    <div class="plan pro"><span class="pop">Most popular</span><h3>Pro</h3><div class="price">$9<small> / month</small></div><p class="for">For steady outreach every week.</p>
+    <div class="plan pro"><span class="pop">Most popular</span><h3>Pro</h3><div class="price"><span data-roll="$9" data-m="$9" data-y="$4.50">$9</span><small> / month</small></div><p class="bill" data-m="Billed monthly" data-y="$54 billed once a year">Billed monthly</p><p class="for">For steady outreach every week.</p>
       <ul><li><b>3x more search</b> than Free: 100 companies each time</li><li>Unlocks Y Combinator, startups that just raised money and startups hiring now</li><li>Deep research on any company, 60 a month</li><li>1,000 AI-written emails a month</li><li>Cancel any time</li></ul>
       <a class="btn btn-mark" href="https://outreach.maded.studio/?signup">Start free, upgrade inside</a></div>
-    <div class="plan max"><h3>Max</h3><div class="price">$19<small> / month</small></div><p class="for">For agencies and big lists.</p>
+    <div class="plan max"><h3>Max</h3><div class="price"><span data-roll="$19" data-m="$19" data-y="$9.50">$19</span><small> / month</small></div><p class="bill" data-m="Billed monthly" data-y="$114 billed once a year">Billed monthly</p><p class="for">For agencies and big lists.</p>
       <ul><li><b>2.5x more search</b> than Pro: 250 companies each time</li><li>Every source unlocked</li><li>5x more deep research than Pro</li><li>3,000 AI-written emails a month</li><li>For agencies and big lists</li></ul>
       <a class="btn btn-mark" href="https://outreach.maded.studio/?signup">Start free, upgrade inside</a></div>
   </div>
@@ -545,7 +764,7 @@ body.mg-on #mgCta{display:none}
     <details><summary>Where do the leads come from?</summary><p>Public sources: new launches (Product Hunt, Show HN, BetaList and more), and on Pro and Max also Y Combinator and funding and hiring news. The email is the public business address on each company's own website. No scraping of LinkedIn, Instagram or X.</p></details>
     <details><summary>Can I pay yearly?</summary><p>Yes. Yearly plans are half price: Pro is $54 a year and Max $114 a year.</p></details>
     <details><summary>Is this spam?</summary><p>Each email is short, personal and about one company's real launch. Every email has an opt-out line, follow-ups stop when someone replies, and sending is limited per day. The <a href="https://outreach.maded.studio/terms.html" style="color:var(--blue)">terms</a> ask you to follow anti-spam laws.</p></details>
-    <details><summary>How do payments work?</summary><p>Pro and Max are billed monthly through Whop, which handles the payment, taxes and receipts. You can cancel or change plan from the app and keep your plan until the end of the month you paid for.</p></details>
+    <details><summary>How do payments work?</summary><p>Pro and Max are billed monthly or yearly through Whop, which handles the payment, taxes and receipts. You can cancel or change plan from the app and keep your plan until the end of the month you paid for.</p></details>
   </div>
 </section>
 
@@ -557,12 +776,17 @@ body.mg-on #mgCta{display:none}
       <h2><span class="ln"><span>Who's your</span></span><span class="ln"><span>next client?</span></span></h2>
       <div class="ctas fx"><a class="btn btn-mark" href="https://outreach.maded.studio/?signup">Start free</a><a class="btn btn-line" href="#plans">See plans</a></div>
     </div>
-    <div class="foot-mark" aria-hidden="true"><span class="mk"></span><span class="wm"><span>maded</span><span>studio</span></span></div>
-    <div class="foot-bot">
-      <span>&copy; <span data-year>2026</span> madedstudio. All rights reserved.</span>
-      <nav class="foot-links" aria-label="Footer"><a href="index.html">Studio</a><a href="quote">Instant estimate</a><a href="privacy">Privacy</a><a href="terms">Terms</a><button type="button" data-cookie-settings>Cookie settings</button></nav>
-      <div class="ft-social" data-social aria-label="Social media"></div>
+    <div class="foot-grid">
+      <div class="foot-brand">
+        <a class="foot-mark" href="index.html" aria-label="madedstudio home"><span class="mk"></span><span class="wm"><span>maded</span><span>studio</span></span></a>
+        <p>Outreach AI finds new startups that need your work and writes the first email from your Gmail. Made by madedstudio, a motion design studio that uses it to find its own clients.</p>
+        <div class="ft-social" data-social aria-label="Social media"></div>
+      </div>
+      <nav aria-label="Outreach"><h4>Outreach</h4><a href="#how">How it works</a><a href="#all">Features</a><a href="#plans">Plans</a><a href="#partners">Earn 20%</a><a href="#faq">Questions</a></nav>
+      <nav aria-label="Studio"><h4>Studio</h4><a href="index.html#work">Work</a><a href="index.html#pricing">Pricing</a><a href="quote">Instant estimate</a></nav>
+      <nav aria-label="Account"><h4>Account</h4><a href="https://outreach.maded.studio/">Log in</a><a href="https://outreach.maded.studio/?signup">Sign up free</a><a href="privacy">Privacy</a><a href="terms">Terms</a><button type="button" data-cookie-settings>Cookie settings</button></nav>
     </div>
+    <div class="foot-bot"><span>&copy; <span data-year>2026</span> madedstudio. All rights reserved.</span></div>
   </div>
 </footer>
 
@@ -601,62 +825,109 @@ tabs.forEach(function(t,i){t.onclick=function(){pick(i)}});pick(0)})();</script>
 
 
 
-<script>(function(){var box=document.querySelector(".pr");if(!box)return;var lis=[].slice.call(box.querySelectorAll(".pr-steps li")),views=[].slice.call(box.querySelectorAll(".pc-v")),vis=box.querySelector(".pr-vis");
-var reduce=matchMedia("(prefers-reduced-motion: reduce)").matches,k=0,t=null,live=false,hold=false,run=0;
+<script>(function(){var box=document.querySelector(".pr");if(!box)return;var lis=[].slice.call(box.querySelectorAll(".pr-steps li")),views=[].slice.call(box.querySelectorAll(".pc-v")),vis=document.getElementById("prVis"),pc=document.getElementById("pc");
+var reduce=matchMedia("(prefers-reduced-motion: reduce)").matches,k=0,t=null,live=false,hold=false,run=0,DUR=3600,t0=0,el=0;
 var OK=[["Knows what you sell","Services, clients and tone, from your site"],["3 startups with emails","From this week's new launches"],["Email ready to approve","Written about them, two follow-ups included"],["Sent from your Gmail","Follow-ups stop when they reply"]];
+// the wave: thin bars, a crest that travels with the progress
+var bw=document.getElementById("prBars"),N=innerWidth<700?56:110,bars=[],seed=[];for(var i=0;i<N;i++){var b=document.createElement("i");bw.appendChild(b);bars.push(b);seed.push(Math.random())}
+function wave(f){var h=f*N;for(var i=0;i<N;i++){var d=(i-h)/3.2,crest=Math.exp(-d*d)*24,tail=i<h?Math.exp(-(h-i)/9)*8:0;bars[i].style.height=(3+seed[i]*3+crest+tail*seed[i]).toFixed(1)+"px";bars[i].classList.toggle("p",i<=h)}}
+function frame(now){if(live&&!hold&&!reduce){el=Math.min(DUR,now-t0)}wave((k+el/DUR)/4);if(live)requestAnimationFrame(frame)}
 function wait(ms){return new Promise(function(r){setTimeout(r,ms)})}
-async function play(i){var id=++run,v=views[i];v.classList.remove("done");
+async function play(i){var id=++run,v=views[i];v.classList.remove("done");pc.classList.add("run");
+  setTimeout(function(){if(id===run)pc.classList.remove("run")},1700);
   if(i===0){var tp=v.querySelector(".pc-type");tp.textContent="";if(reduce){tp.textContent=tp.dataset.text;v.classList.add("done");return}await wait(350);for(var ch of tp.dataset.text){if(id!==run)return;tp.textContent+=ch;await wait(60)}await wait(250);if(id===run)v.classList.add("done")}
   else if(i===3){if(reduce){v.classList.add("done");return}await wait(1100);if(id!==run)return;var b=v.querySelector(".pc-btn");b.classList.add("press");await wait(140);b.classList.remove("press");if(id===run)v.classList.add("done")}}
-function show(i){k=i;lis.forEach(function(l,n){l.classList.toggle("on",n===i)});views.forEach(function(v,n){v.classList.toggle("on",n===i)});
+function show(i){k=i;el=0;t0=performance.now();vis.dataset.s=i;lis.forEach(function(l,n){l.classList.toggle("on",n===i)});views.forEach(function(v,n){v.classList.toggle("on",n===i)});
+  document.getElementById("prNum").textContent="0"+(i+1)+" / 04";
   document.getElementById("pcSt").textContent="Step "+(i+1)+" of 4";document.getElementById("pcOk").textContent=OK[i][0];document.getElementById("pcSub").textContent=OK[i][1];
-  lis[i].classList.remove("on");void lis[i].offsetWidth;lis[i].classList.add("on");play(i);clearTimeout(t);if(live&&!hold&&!reduce)t=setTimeout(function(){show((k+1)%4)},3600)}
+  lis[i].classList.remove("on");void lis[i].offsetWidth;lis[i].classList.add("on");play(i);clearTimeout(t);if(live&&!hold&&!reduce)t=setTimeout(function(){show((k+1)%4)},DUR)}
 lis.forEach(function(l,i){l.querySelector("button").onclick=function(){show(i)}});
 box.addEventListener("pointerenter",function(){hold=true;box.classList.add("paused");clearTimeout(t)});
-box.addEventListener("pointerleave",function(){hold=false;box.classList.remove("paused");clearTimeout(t);if(live&&!reduce)t=setTimeout(function(){show((k+1)%4)},1800)});
-new IntersectionObserver(function(es){var was=live;live=es[0].isIntersecting;if(live){vis.classList.add("on");if(!was)show(k)}else clearTimeout(t)},{threshold:.4}).observe(box)})();</script>
+box.addEventListener("pointerleave",function(){hold=false;box.classList.remove("paused");clearTimeout(t);t0=performance.now()-el;if(live&&!reduce)t=setTimeout(function(){show((k+1)%4)},DUR-el)});
+wave(.02);
+new IntersectionObserver(function(es){var was=live;live=es[0].isIntersecting;if(live){if(!was){show(k);requestAnimationFrame(frame)}}else clearTimeout(t)},{threshold:.3}).observe(box)})();</script>
 <script>(function(){var form=document.getElementById("mgForm");if(!form)return;
-var API=window.TRY_API||"https://outreach.maded.studio",inp=document.getElementById("mgSite"),panel=document.getElementById("mg"),alt=document.getElementById("mgAlt"),sell=document.getElementById("mgSell");
+var API=window.TRY_API||"https://outreach.maded.studio",inp=document.getElementById("mgSite"),panel=document.getElementById("mg"),alt=document.getElementById("mgAlt"),sell=document.getElementById("mgSell"),again=document.getElementById("mgAgain");
 var reduce=matchMedia("(prefers-reduced-motion: reduce)").matches,busy=false;
 function esc(t){return String(t==null?"":t).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
 function wait(ms){return new Promise(function(r){setTimeout(r,reduce?0:ms)})}
-function host(v){v=String(v||"").trim().replace(/^https?:\/\//i,"").replace(/^www\./i,"").split(/[/?#\s]/)[0].toLowerCase();return /^([a-z0-9-]+\.)+[a-z]{2,}$/.test(v)?v:""}
+function host(v){v=String(v||"").trim().replace(/^https?:\/\//i,"").replace(/^www\./i,"").split(/[?#\s]/)[0].replace(/\/+$/,"").toLowerCase();return /^([a-z0-9-]+\.)+[a-z]{2,}(\/[a-z0-9._~-]+)*$/.test(v)?v:""}
 function get(path){return fetch(API+path,{credentials:"omit"}).then(function(r){return r.json()})}
 var ref=(location.search.match(/[?&]ref=([a-z0-9]{5,8})\b/i)||[])[1];
-function signup(h){var u="https://outreach.maded.studio/?signup"+(h?"&site="+encodeURIComponent(h):"")+(ref?"&ref="+ref.toLowerCase():"");return u}
-// the box shows only when the app can answer (it lives on outreach.maded.studio)
+function signup(h){return "https://outreach.maded.studio/?signup"+(h?"&site="+encodeURIComponent(h):"")+(ref?"&ref="+ref.toLowerCase():"")}
+// the placeholder types example sites, like someone pasting theirs
+(function(){var EX=["maded.studio","yourstudio.com","behance.net/you","dribbble.com/you","yourname.design"],pre=innerWidth<560?"Your site, e.g. ":"Paste your website, e.g. ";
+  if(reduce){inp.placeholder=pre+EX[0];return}var ei=0,ci=0,del=false;
+  (function tick(){if(document.activeElement===inp||inp.value)return setTimeout(tick,700);var w=EX[ei];
+    if(!del){ci++;if(ci>w.length){del=true;return setTimeout(tick,1600)}}else{ci--;if(ci<=0){ci=0;del=false;ei=(ei+1)%EX.length;inp.placeholder=pre;return setTimeout(tick,350)}}
+    inp.placeholder=pre+w.slice(0,ci);setTimeout(tick,del?28:70+Math.random()*50)})()})();
 inp.addEventListener("input",function(){form.classList.remove("bad");form.classList.toggle("ok",!!host(inp.value))});
 var steps=function(){return [].slice.call(panel.querySelectorAll(".mg-steps li"))};
 function st(k,state){steps().forEach(function(li){if(li.dataset.k===k){li.classList.remove("run","ok");if(state)li.classList.add(state)}})}
 var SELL={video:"Launch films and product videos",web:"Websites and landing pages",brand:"Brand identities",dev:"Product development"};
-function start(h,kind){if(busy)return;busy=true;document.body.classList.add("mg-on");panel.hidden=false;steps().forEach(function(li){li.classList.remove("run","ok")});
-  ["mgMe","mgCos","mgMail"].forEach(function(id){document.getElementById(id).innerHTML=""});
-  document.getElementById("mgS1").textContent=h?"Reading "+h:"Learning what you sell";
-  panel.scrollIntoView({behavior:reduce?"auto":"smooth",block:"start"});
+// the box grows into the panel: same spot, same corners, then it opens up
+function morph(from){panel.hidden=false;document.body.classList.add("mg-on");if(reduce||!panel.animate||!from)return;
+  var pr=panel.getBoundingClientRect(),t=Math.max(0,from.top-pr.top),l=Math.max(0,from.left-pr.left),r=Math.max(0,pr.right-from.right),b=Math.max(0,pr.bottom-from.bottom);
+  panel.animate([{clipPath:"inset("+t+"px "+r+"px "+b+"px "+l+"px round 20px)"},{clipPath:"inset(0px 0px 0px 0px round 28px)"}],{duration:800,easing:"cubic-bezier(.23,1,.32,1)"});
+  panel.querySelector(".mg-in").animate([{opacity:0,transform:"translateY(-8px)"},{opacity:0,offset:.3},{opacity:1,transform:"none"}],{duration:800,easing:"cubic-bezier(.23,1,.32,1)"})}
+function start(h,kind){if(busy)return;busy=true;var from=(form.hidden?sell:form).getBoundingClientRect();if(!form.hidden)from=form.getBoundingClientRect();
+  form.hidden=true;alt.hidden=true;sell.hidden=true;again.hidden=true;panel.classList.remove("done");
+  steps().forEach(function(li){li.classList.remove("run","ok")});["mgMe","mgCos","mgMail"].forEach(function(id){document.getElementById(id).innerHTML=""});
+  document.getElementById("mgUrl").textContent=h||SELL[kind];document.getElementById("mgS1").textContent=h?"Reading "+h:"Learning what you sell";
+  morph(from);
+  var y=panel.getBoundingClientRect().top;if(y>innerHeight*.45)scrollTo({top:scrollY+y-110,behavior:reduce?"auto":"smooth"});
   var me={host:h||"yourstudio.com",title:"",desc:"",services:kind?[SELL[kind]]:[]};
   (async function(){try{
     st("read","run");
     if(h){var r=await get("/api/public/read?site="+encodeURIComponent(h));if(r.limit)throw r;
       if(r.ok){me.title=r.title||"";me.desc=r.description||"";me.services=(r.services||[]).slice(0,4)}}
-    await wait(500);st("read","ok");
+    await wait(600);st("read","ok");
     document.getElementById("mgMe").innerHTML="<span class='k' style='display:block;font-size:12.5px;font-weight:600;color:var(--mute);margin-bottom:6px'>What it learned</span><b>"+esc(me.host)+"</b>"+(me.title?"<small>"+esc(me.title)+"</small>":"")+(me.services.length?"<div class='mg-tags'>"+me.services.map(function(x){return "<span>"+esc(x)+"</span>"}).join("")+"</div>":(h?"<small>We couldn't read much from the site, so the email stays general.</small>":""));
     st("find","run");var t=await get("/api/public/try");if(t.limit)throw t;var ps=(t.picks||[]).slice(0,3);
-    await wait(400);st("find","ok");
+    await wait(450);st("find","ok");
     if(!ps.length){document.getElementById("mgCos").innerHTML="<p class='mg-msg'>No new launches in the last few hours. Try again soon.</p>";throw {quiet:true}}
     document.getElementById("mgCos").innerHTML=ps.map(function(p,i){var n=esc(p.name);return "<div class='mg-co"+(i===0?" pick":"")+"'><span class='mg-lg'>"+(p.thumb?"<img src='"+esc(p.thumb)+"' alt='' loading='lazy' referrerpolicy='no-referrer' onerror=\"this.remove()\">":"")+n.charAt(0).toUpperCase()+"</span><span style='min-width:0'><b>"+n+"</b><small>"+esc(p.tagline)+"</small><em>"+esc(p.why)+"</em></span></div>"}).join("");
     st("write","run");var c=ps[0];
     var w=await get("/api/public/write?host="+encodeURIComponent(me.host)+"&title="+encodeURIComponent(me.title)+"&desc="+encodeURIComponent(me.desc)+"&services="+encodeURIComponent(me.services.join(", "))+"&co="+encodeURIComponent(c.name)+"&tag="+encodeURIComponent(c.tagline||"")+"&why="+encodeURIComponent(c.why||""));
-    if(w.limit)throw w;if(!w.ok)throw w;st("write","ok");
+    if(w.limit||!w.ok)throw w;st("write","ok");
     var mail=document.getElementById("mgMail");
     mail.innerHTML="<div class='mg-to'><span><span class='k'>To</span><b>The "+esc(c.name)+" team</b></span><span class='mg-lock'>Their email: found after you sign up</span></div><h3>"+esc(w.subject||"Quick idea for "+c.name)+"</h3><div class='mg-body' id='mgBody'></div>"+
       "<div class='mg-end'><p>Sign up free to get their email, send this from your Gmail, and find more startups like these.</p><a class='btn btn-mark' href='"+signup(h)+"'>Sign up free to send it</a></div>";
     var body=document.getElementById("mgBody"),words=String(w.body).split(/(\s+)/);
     for(var i=0;i<words.length;i++){if(/^\s+$/.test(words[i])){body.appendChild(document.createTextNode(words[i]));continue}var sp=document.createElement("span");sp.className="w";sp.textContent=words[i];body.appendChild(sp);await wait(28)}
   }catch(e){if(!e||!e.quiet){var m=document.getElementById("mgMail");m.innerHTML="<p class='mg-msg'>"+esc((e&&e.error)||"Couldn't reach Outreach AI just now. Try again in a moment.")+"</p><div class='mg-end'><a class='btn btn-mark' href='"+signup(h)+"'>Sign up free</a></div>";steps().forEach(function(li){li.classList.remove("run")})}}
-  busy=false})()}
+  panel.classList.add("done");again.hidden=false;busy=false})()}
 form.addEventListener("submit",function(e){e.preventDefault();var h=host(inp.value);if(!h){form.classList.add("bad");inp.focus();return}start(h,"")});
 document.getElementById("mgNoSite").onclick=function(){sell.hidden=false;alt.hidden=true};
 sell.addEventListener("click",function(e){var b=e.target.closest("button");if(b)start("",b.dataset.v)});
+again.onclick=function(){panel.hidden=true;document.body.classList.remove("mg-on");form.hidden=false;alt.hidden=false;inp.value="";form.classList.remove("ok");inp.focus()};
+})();</script>
+<script>/* rolling numbers: every digit is a little reel that spins into place, the way a price counter does */
+(function(){var reduce=matchMedia("(prefers-reduced-motion: reduce)").matches;
+function build(el,txt){el.textContent="";var box=document.createElement("span");box.className="rl";box.setAttribute("aria-label",txt);var reels=[];
+  txt.split("").forEach(function(ch){if(/\d/.test(ch)){var rd=document.createElement("span");rd.className="rd";rd.setAttribute("aria-hidden","true");var col=document.createElement("span");
+      for(var r=0;r<3;r++)for(var d=0;d<10;d++){var c=document.createElement("span");c.textContent=d;col.appendChild(c)}rd.appendChild(col);box.appendChild(rd);reels.push([col,+ch])}
+    else{var s=document.createElement("span");s.setAttribute("aria-hidden","true");s.textContent=ch;box.appendChild(s)}});
+  el.appendChild(box);return reels}
+function roll(el,txt){var reels=build(el,txt);if(reduce){reels.forEach(function(x){x[0].style.transition="none";x[0].style.transform="translateY(-"+(20+x[1])+"em)"});return}
+  reels.forEach(function(x){x[0].style.transition="none";x[0].style.transform="translateY(0)";x[0].style.filter="blur(2px)"});void el.offsetWidth;
+  reels.forEach(function(x,i){x[0].style.transition="";x[0].style.transitionDelay=(i*.07)+"s";x[0].style.transform="translateY(-"+(20+x[1])+"em)";x[0].style.filter="blur(0)"})}
+window.mdRoll=roll;
+var els=[].slice.call(document.querySelectorAll("[data-roll]"));
+if(!("IntersectionObserver" in window)){return}
+var io=new IntersectionObserver(function(es){es.forEach(function(x){if(x.isIntersecting){roll(x.target,x.target.dataset.roll);io.unobserve(x.target)}})},{threshold:.6});
+els.forEach(function(e){io.observe(e)});
+// monthly / yearly
+var per=document.querySelector(".per");if(per)per.addEventListener("click",function(e){var b=e.target.closest("button");if(!b)return;var y=b.dataset.per==="y";
+  per.classList.toggle("y",y);[].forEach.call(per.querySelectorAll("button"),function(x){x.setAttribute("aria-pressed",String(x===b))});
+  [].forEach.call(document.querySelectorAll(".plans [data-m]"),function(el){var v=el.dataset[y?"y":"m"];if(el.hasAttribute("data-roll")){el.dataset.roll=v;roll(el,v)}else el.textContent=v})});
+// bento cards: start their loops when seen; type the email and the reply
+var reduceT=reduce;
+function typeIn(p){var txt=p.dataset.type,box=p.closest(".gl");if(reduceT){p.textContent=txt;box.classList.add("typed");return}
+  var run=function(){p.textContent="";box.classList.remove("typed");var i=0;(function step(){if(i>txt.length){box.classList.add("typed");return}p.textContent=txt.slice(0,i);i+=1+(Math.random()<.3?1:0);setTimeout(step,24+Math.random()*30)})()};
+  setTimeout(function(){run();setInterval(run,8000)},+(p.dataset.delay||300))}
+var bio=new IntersectionObserver(function(es){es.forEach(function(x){if(x.isIntersecting){x.target.classList.add("on");[].forEach.call(x.target.querySelectorAll("[data-type]"),typeIn);bio.unobserve(x.target)}})},{threshold:.35});
+[].forEach.call(document.querySelectorAll(".bc"),function(c){bio.observe(c)});
 })();</script>
 <script src="site.js" defer></script>
 <script>// Max plan card: a soft purple gradient that slowly drifts (the brand palette #190B2E → #F0E8FF), drawn with CSS only.
