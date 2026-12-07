@@ -91,8 +91,9 @@ section.blk{padding:clamp(60px,8vw,110px) 0 0}
 .go .ln>span{transform:translateY(105%)}
 .go .on .ln>span,.go .ln.on>span{transform:none;transition:transform 1.1s var(--ease)}
 .go .on .ln:nth-child(2)>span{transition-delay:.09s}
-.go .fx{opacity:0;transform:translateY(18px)}
-.go .fx.on{opacity:1;transform:none;transition:opacity .9s var(--ease) .2s,transform 1s var(--ease) .2s}
+.go .fx{opacity:0;transform:translateY(16px);filter:blur(2px)}
+.go .fx.on{opacity:1;transform:none;filter:none;transition:opacity .4s cubic-bezier(.23,1,.32,1) .1s,transform .7s cubic-bezier(.23,1,.32,1) .1s,filter .4s cubic-bezier(.23,1,.32,1) .1s}
+.go .hero h1 .ln>span{transform:none!important;transition:none!important}
 .go .hero .fx.on{transition-delay:.35s}.go .hero .pipe.on{transition-delay:.5s}
 .steps.on>div{animation:stepIn .9s var(--ease) both}.steps.on>div:nth-child(2){animation-delay:.08s}.steps.on>div:nth-child(3){animation-delay:.16s}
 .plans.on>.plan{animation:stepIn .9s var(--ease) both}.plans.on>.plan:nth-child(2){animation-delay:.08s}.plans.on>.plan:nth-child(3){animation-delay:.16s}
@@ -162,30 +163,74 @@ section.blk{padding:clamp(60px,8vw,110px) 0 0}
 .tr-msg{color:var(--mute);font-size:15px}
 @media (max-width:900px){.tr-list{grid-template-columns:1fr}}
 @media (prefers-reduced-motion:reduce){.tr-card,.tr-load .o,.tr-load .c{animation:none}.tr-load .o{stroke-dasharray:none}}
-/* demo panels: a cursor shows how each step works */
-.pl-r[data-demo]{position:relative}
-.cx-bar{display:flex;gap:8px;align-items:center;margin-bottom:14px}
-.tb .cx-bar{margin:0;padding:12px 14px;border-bottom:1px solid color-mix(in srgb,var(--ink) 6%,transparent)}
-.cx-field{flex:1;min-width:0;height:38px;display:flex;align-items:center;padding:0 12px;border-radius:10px;background:var(--surface);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--ink) 10%,transparent);font-size:14px;color:var(--ink);white-space:nowrap;overflow:hidden}
-.cx-url:empty::before{content:"yourstudio.com";color:var(--mute)}
-.cx-caret{width:1.5px;height:16px;background:var(--blue);margin-left:1px;opacity:0}.pl-r.typing .cx-caret{opacity:1;animation:cxBlink 1s steps(1) infinite}
-@keyframes cxBlink{50%{opacity:0}}
-.cx-btn{display:inline-flex;align-items:center;height:38px;padding:0 14px;border-radius:10px;background:var(--ink);color:var(--paper);font-size:13.5px;font-weight:600;white-space:nowrap;transition:transform .15s ease-out}
-.cx-btn.press{transform:scale(.94)}
-.pl-row .chk li{transition:opacity .5s}
-.tb .tr{transition:opacity .4s ease-out,transform .4s ease-out}.pl-row:not(.done) .tb .tr{opacity:0;transform:translateY(6px)}
-.pl-row.done .tb .tr:nth-child(4){transition-delay:.1s}.pl-row.done .tb .tr:nth-child(5){transition-delay:.2s}.pl-row.done .tb .tr:nth-child(6){transition-delay:.3s}.pl-row.done .tb .tr:nth-child(7){transition-delay:.4s}
-.pp .ok{transition:opacity .3s ease-out,transform .3s ease-out}.pl-r[data-demo=mail] .pp:not(.chk2) .ok{opacity:0;transform:scale(.9)}
-.pp{transition:box-shadow .3s}.pp.hot{box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--blue) 60%,transparent)}
-.mh .st{display:grid;justify-items:end}.st-a,.st-b{grid-area:1/1;transition:opacity .3s}.st-b{opacity:0}.pl-row.sent .st-a{opacity:0}.pl-row.sent .st-b{opacity:1}.st-a{color:var(--mute)}
-.mf .ap{height:32px;background:var(--blue);color:#fff}.mf-r{display:contents}
-.pl-row:not(.sent) .mf-r>*{opacity:0}.pl-row.sent .ap{display:none}.mf-r>*{transition:opacity .4s ease-out}.pl-row.replied .mf-r>*{opacity:1}.pl-row.sent:not(.replied) .mf-r>*{opacity:0}
-.cur{position:absolute;left:0;top:0;z-index:3;width:22px;height:22px;pointer-events:none;opacity:0;transition:transform .8s cubic-bezier(.45,0,.2,1),opacity .3s;filter:drop-shadow(0 2px 4px rgba(0,0,0,.3))}
-.cur svg{width:22px;height:22px}.cur.on{opacity:1}
-.cur i{position:absolute;left:-9px;top:-9px;width:22px;height:22px;border-radius:50%;background:color-mix(in srgb,var(--blue) 40%,transparent);opacity:0;transform:scale(.3)}
-.cur.click i{animation:cxClick .45s ease-out}
-@keyframes cxClick{0%{opacity:.9;transform:scale(.3)}100%{opacity:0;transform:scale(1.6)}}
-@media (prefers-reduced-motion:reduce){.cur{display:none}}
+/* how it works: a scroll story. Steps on the left, the real app screen on the right (Animate UI values: ease.out, 16px rise, 2px blur, press 0.97) */
+.story{display:grid;grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr);gap:clamp(30px,5vw,80px);margin-top:20px}
+.st-steps{list-style:none;margin:0;padding:0}
+.st{min-height:78vh;display:flex;flex-direction:column;justify-content:center;opacity:.32;transition:opacity .4s cubic-bezier(.23,1,.32,1)}
+.st.on{opacity:1}
+.st-n{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font:600 15px var(--display);background:var(--mist);color:var(--ink);transition:background .25s,color .25s}
+.st.on .st-n{background:var(--blue);color:#fff}
+.st h3{font-size:clamp(28px,3.2vw,42px);letter-spacing:-.045em;line-height:1.05;margin:18px 0 12px}
+.st p{color:var(--mute);max-width:40ch;font-size:16.5px;line-height:1.55}
+.st-scr{display:none}
+.st-frame{position:relative}
+.st-win{position:sticky;top:max(96px,calc(50vh - 250px));height:500px;border-radius:26px;background:#0b0b0d;color:#f5f5f7;overflow:hidden;box-shadow:0 0 0 1px #1f1f24,0 40px 90px -40px rgba(0,0,0,.55)}
+.st-bar{display:flex;align-items:center;gap:10px;height:52px;padding:0 20px;border-bottom:1px solid #1d1d22;font-size:14px}
+.st-mk{width:22px;height:14px;background:#fff;border-radius:2px 7px 7px 2px}
+.st-dots{margin-left:auto;display:flex;gap:6px}.st-dots i{width:22px;height:4px;border-radius:9px;background:#2a2a31;transition:background .3s}.st-dots i.on{background:#5b86ff}
+.st-view{position:relative;height:calc(100% - 52px)}
+.st-view .st-scr{display:block;position:absolute;inset:0;padding:22px 24px;opacity:0;transform:translateY(16px);filter:blur(2px);transition:opacity .3s cubic-bezier(.23,1,.32,1),transform .6s cubic-bezier(.23,1,.32,1),filter .3s cubic-bezier(.23,1,.32,1);pointer-events:none}
+.st-view .st-scr.show{opacity:1;transform:none;filter:none}
+/* the app screens */
+.st-scr{font-size:14px;--wc:#16161a;--wl:#26262c;--wm:#9b9ba3;--wb:#5b86ff}
+.w-h{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:18px}.w-h b{font:600 22px var(--display);letter-spacing:-.03em}.w-h span{color:var(--wm);font-size:13px}
+.w-k{display:block;color:var(--wm);font-size:12.5px;font-weight:600;margin-bottom:8px}
+.w-row{display:flex;gap:8px;margin-bottom:16px}
+.w-in{flex:1;min-width:0;height:44px;display:flex;align-items:center;padding:0 14px;border-radius:12px;background:var(--wc);box-shadow:inset 0 0 0 1px var(--wl);white-space:nowrap;overflow:hidden}
+.w-type:empty::before{content:"yourstudio.com";color:#6b6b74}
+.w-caret{width:1.5px;height:18px;background:var(--wb);margin-left:1px;opacity:0}.st-scr.typing .w-caret{opacity:1;animation:wBlink 1s steps(1) infinite}@keyframes wBlink{50%{opacity:0}}
+.w-btn{display:inline-flex;align-items:center;height:44px;padding:0 16px;border-radius:12px;background:#f5f5f7;color:#0b0b0d;font-weight:600;white-space:nowrap;transition:transform .12s cubic-bezier(.23,1,.32,1)}
+.w-btn.blue{background:var(--wb);color:#fff}.w-btn.press{transform:scale(.97)}
+.w-card,.w-mail,.w-res,.w-note{background:var(--wc);border-radius:16px;padding:16px;box-shadow:inset 0 0 0 1px var(--wl)}
+.w-tags{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}.w-tags span{padding:6px 11px;border-radius:999px;background:#1f2a4a;color:#c9d6ff;font-size:13px}
+.w-kv{display:flex;justify-content:space-between;padding:8px 0;border-top:1px solid var(--wl)}.w-kv span{color:var(--wm)}
+.w-ok svg,.w-sent svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.w-load{display:flex;align-items:center;gap:10px;color:var(--wm);height:0;opacity:0;overflow:hidden;transition:opacity .2s}
+.w-load svg{width:30px;height:18px;overflow:visible}.w-load .o{fill:none;stroke:#f5f5f7;stroke-width:3;stroke-linejoin:round;stroke-dasharray:110;animation:wDraw 1.6s cubic-bezier(.65,0,.35,1) infinite}.w-load .c{fill:var(--wb)}
+@keyframes wDraw{0%{stroke-dashoffset:110}60%,100%{stroke-dashoffset:0}}
+.w-list{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.w-list li{display:flex;align-items:center;gap:12px;padding:12px;border-radius:14px;background:var(--wc);box-shadow:inset 0 0 0 1px var(--wl)}
+.w-av{width:36px;height:36px;border-radius:10px;flex:none;display:grid;place-items:center;background:var(--c);color:#fff;font-weight:700}
+.w-t{flex:1;min-width:0}.w-t b{display:block;font-size:14.5px}.w-t small{display:block;color:var(--wm);font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.w-list em{font-style:normal;font-size:11.5px;font-weight:700;padding:3px 8px;border-radius:7px;background:#1f2a4a;color:#9db6ff}.w-list em.hot{background:#3a1d14;color:#ff9a6b}
+.w-ok{display:inline-flex;align-items:center;gap:5px;color:#30d158;font-size:12.5px;font-weight:600;white-space:nowrap}
+.w-res{display:flex;gap:16px;align-items:center;margin-bottom:12px}
+.w-fit{--p:0;width:58px;height:58px;border-radius:50%;flex:none;display:grid;place-items:center;background:conic-gradient(var(--wb) calc(var(--p)*1%),#26262c 0);transition:--p 1s}
+.w-fit b{width:46px;height:46px;border-radius:50%;background:var(--wc);display:grid;place-items:center;font:700 17px var(--display)}
+.w-res ul{list-style:none;margin:0;padding:0;display:grid;gap:6px}.w-res li{display:flex;gap:8px;align-items:center}.w-res li::before{content:"";width:7px;height:7px;border-radius:50%;background:#30d158}
+.w-mail b{display:block;font-size:16px;margin-bottom:8px}.w-mail p{margin:0;color:#d9d9de;line-height:1.6}.w-line{display:block}
+.w-act{display:flex;align-items:center;gap:10px;margin-top:14px}.w-sent{display:none;align-items:center;gap:6px;color:#30d158;font-weight:600}
+.w-note{display:flex;align-items:center;gap:12px;margin-top:12px}.w-stop{font-size:12px;color:var(--wm);white-space:nowrap}
+/* stages */
+.st-scr .w-a1,.st-scr .w-a2,.st-scr .w-list li,.st-scr .w-ok,.st-scr .w-line,.st-scr .w-note,.st-scr .w-res li{opacity:0;transform:translateY(16px);filter:blur(2px);transition:opacity .3s cubic-bezier(.23,1,.32,1),transform .6s cubic-bezier(.23,1,.32,1),filter .3s cubic-bezier(.23,1,.32,1)}
+.st-scr .w-ok{transform:none}
+.st-scr.s2 .w-a1,.st-scr[data-s=write].s1 .w-a1,.st-scr[data-s=write].s2 .w-a2,.st-scr.s2 .w-list li,.st-scr.s3 .w-ok,.st-scr.s2 .w-line,.st-scr.s2 .w-note,.st-scr.s1 .w-res li{opacity:1;transform:none;filter:none}
+.st-scr .w-list li:nth-child(2),.st-scr .w-line:nth-child(2),.st-scr .w-res li:nth-child(2){transition-delay:.09s}
+.st-scr .w-list li:nth-child(3),.st-scr .w-line:nth-child(3),.st-scr .w-res li:nth-child(3){transition-delay:.18s}.st-scr .w-list li:nth-child(4){transition-delay:.27s}
+.st-scr .w-tags span{opacity:0;transform:scale(.9);transition:opacity .3s cubic-bezier(.23,1,.32,1),transform .4s cubic-bezier(.34,1.2,.64,1)}.st-scr.s2 .w-tags span{opacity:1;transform:none}
+.st-scr.s2 .w-tags span:nth-child(2){transition-delay:.08s}.st-scr.s2 .w-tags span:nth-child(3){transition-delay:.16s}
+.st-scr[data-s=find].s1:not(.s2) .w-load{height:40px;opacity:1}
+.st-scr[data-s=find] .w-list li{margin:0}.st-scr[data-s=find]:not(.s2) .w-list{height:0;overflow:hidden}
+.st-scr[data-s=write].s1 .w-fit{--p:91}
+.st-scr[data-s=send].s1 .w-act .w-btn{display:none}.st-scr[data-s=send].s1 .w-sent{display:inline-flex;animation:wPop .4s cubic-bezier(.34,1.2,.64,1)}
+@keyframes wPop{from{opacity:0;transform:scale(.85)}}
+@property --p{syntax:"<number>";inherits:true;initial-value:0}
+.st-cur{position:absolute;left:0;top:0;z-index:3;width:22px;height:22px;pointer-events:none;opacity:0;transition:transform .8s cubic-bezier(.77,0,.175,1),opacity .3s;filter:drop-shadow(0 2px 4px rgba(0,0,0,.5))}
+.st-cur.on{opacity:1}.st-cur i{position:absolute;left:-9px;top:-9px;width:22px;height:22px;border-radius:50%;background:rgba(91,134,255,.45);opacity:0}
+.st-cur.click i{animation:wClick .45s cubic-bezier(.23,1,.32,1)}@keyframes wClick{0%{opacity:.9;transform:scale(.3)}100%{opacity:0;transform:scale(1.6)}}
+@media (max-width:999px){.story{grid-template-columns:minmax(0,1fr)}.st-steps{min-width:0}.w-ok{font-size:0;gap:0}.w-ok svg{width:16px;height:16px}.w-stop{display:none}.st-frame{display:none}.st{min-height:0;opacity:1;padding:26px 0}
+  .st-scr{display:block;margin-top:22px;background:#0b0b0d;color:#f5f5f7;border-radius:22px;padding:18px;box-shadow:0 0 0 1px #1f1f24}}
+@media (prefers-reduced-motion:reduce){.st-view .st-scr,.st-scr *{transition:none!important;animation:none!important}.st-cur{display:none}}
 /* outcome showcase */
 .blk .sub{margin-top:16px;max-width:52ch}
 .sx{margin-top:34px;background:var(--surface);border-radius:28px;padding:clamp(18px,3vw,30px);box-shadow:0 1px 2px rgba(0,0,0,.04),0 24px 50px -36px rgba(0,0,0,.35)}
@@ -402,26 +447,46 @@ section.blk{padding:clamp(60px,8vw,110px) 0 0}
   </div>
 </section>
 <section class="blk" id="how">
-  <h2><span class="ln"><span>Not just found.</span></span><span class="ln"><span>Researched and written.</span></span></h2>
-  <div class="pl">
-    <div class="pl-row fx"><div class="pl-l"><h3>AI learns what you sell</h3><p>Tell it about your business once. It uses your words in every email, so they sound like you wrote them.</p></div>
-      <div class="pl-r" data-demo="learn"><div class="pn"><div class="cx-bar"><span class="cx-field"><span class="cx-url"></span><i class="cx-caret"></i></span><span class="cx-btn">Read my site</span></div><b>maded.studio</b><p class="mu">Motion design studio. Launch films, app promos and product animations for startups.</p>
-        <div class="pn-sep"></div><ul class="chk"><li>Reading your website</li><li>Your services and past work</li><li>How you like to sound</li></ul></div></div></div>
-    <div class="pl-row fx"><div class="pl-l"><h3>AI finds who just launched</h3><p>New startups, from Product Hunt launches to Y Combinator and startups that just raised money, in the niche you pick. Fresh launches are the ones that need you now.</p></div>
-      <div class="pl-r" data-demo="find"><div class="pn tb"><div class="cx-bar in"><span class="cx-field">Video for SaaS startups</span><span class="cx-btn">Search</span></div><div class="th"><span>Launched this week</span><span>Fit</span></div>
-        <div class="tr"><span>Northwind <em>AI scheduling for clinics</em></span><i style="--w:92%"></i><b>92%</b></div>
-        <div class="tr"><span>Ledgerly <em>Bookkeeping, YC W25</em></span><i style="--w:88%"></i><b>88%</b></div>
-        <div class="tr"><span>Lumen <em>Analytics for creators</em></span><i style="--w:84%"></i><b>84%</b></div>
-        <div class="tr"><span>Orbit <em>Developer tools</em></span><i class="lo" style="--w:71%"></i><b>71%</b></div>
-        <div class="tr"><span>Pebble <em>Habit tracker</em></span><i class="lo" style="--w:63%"></i><b>63%</b></div></div></div></div>
-    <div class="pl-row fx"><div class="pl-l"><h3>AI finds the right email</h3><p>It reads each company's own site for a real business address and checks it can receive mail. No scraping of LinkedIn, Instagram or X.</p></div>
-      <div class="pl-r" data-demo="mail"><div class="ppl">
-        <div class="pp"><span class="av" style="background:#0a84ff">N</span><div><b>Northwind</b><small>Found on their contact page</small><em>hello@northwind.app</em></div><span class="ok">Can receive mail</span></div>
-        <div class="pp"><span class="av" style="background:#ff6a2b">L</span><div><b>Ledgerly</b><small>Linked in their launch post</small><em>founders@ledgerly.com</em></div><span class="ok">Can receive mail</span></div></div></div></div>
-    <div class="pl-row fx"><div class="pl-l"><h3>AI writes, sends and follows up</h3><p>Deep research reads their site first, so the email points at a real gap. It goes from your Gmail at a human pace once you approve it, and follow-ups stop the moment they reply.</p></div>
-      <div class="pl-r" data-demo="send"><div class="pn ml"><div class="mh"><span>To: hello@northwind.app</span><span class="st"><span class="st-a">Waiting for you</span><span class="st-b">Sent 9:42</span></span></div><b>Your launch video idea</b>
-        <p>Hi Sam, congrats on the launch. Your demo explains booking well. A 30-second film could show it in half the time. Want a quick concept?</p>
-        <div class="mf"><span class="cx-btn ap">Approve</span><span class="mf-r"><span class="dot g"></span>Replied in 2 hours<span class="sp"></span><span class="dot"></span>Follow-ups stopped</span></div></div></div></div>
+  <h2><span class="ln"><span>How it gets you</span></span><span class="ln"><span>your next client.</span></span></h2>
+  <div class="story">
+    <ol class="st-steps">
+      <li class="st" data-i="0"><span class="st-n">1</span><h3>Tell it what you sell</h3><p>Paste your website once. Outreach AI reads it and learns your services, your clients and how you sound.</p>
+        <div class="st-scr" data-s="learn">
+          <div class="w-h"><b>Your business</b><span>Step 1 of 4</span></div>
+          <label class="w-k">Your website</label>
+          <div class="w-row"><span class="w-in"><span class="w-type" data-text="maded.studio"></span><i class="w-caret"></i></span><span class="w-btn" data-cur>Read my site</span></div>
+          <div class="w-card w-a1"><span class="w-k">What it learned</span>
+            <div class="w-tags"><span>Launch films</span><span>App promos</span><span>Product animation</span></div>
+            <div class="w-kv"><span>Best clients</span><b>SaaS and AI startups</b></div><div class="w-kv"><span>Tone</span><b>Friendly, short</b></div></div>
+        </div></li>
+      <li class="st" data-i="1"><span class="st-n">2</span><h3>It finds startups that need you</h3><p>Fresh launches, Y Combinator and startups that just raised money. It finds the real business email on each company's own site.</p>
+        <div class="st-scr" data-s="find">
+          <div class="w-h"><b>Find leads</b><span>This week</span></div>
+          <div class="w-row"><span class="w-in">SaaS startups</span><span class="w-btn" data-cur>Search</span></div>
+          <div class="w-load"><svg viewBox="0 0 60 36" aria-hidden="true"><path class="o" d="M6 6h32a12 12 0 0 1 0 24H6z"/><path class="c" d="M14 13h22a5 5 0 0 1 0 10H14z"/></svg>Searching every source…</div>
+          <ul class="w-list">
+            <li><span class="w-av" style="--c:#2f6bff">N</span><span class="w-t"><b>Northwind</b><small>AI scheduling for clinics</small></span><em class="hot">Hot</em><span class="w-ok"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 8.4l2.6 2.5L12 5.2"/></svg>Email found</span></li>
+            <li><span class="w-av" style="--c:#ff6a2b">L</span><span class="w-t"><b>Ledgerly</b><small>Bookkeeping, Y Combinator</small></span><em>New</em><span class="w-ok"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 8.4l2.6 2.5L12 5.2"/></svg>Email found</span></li>
+            <li><span class="w-av" style="--c:#16a34a">K</span><span class="w-t"><b>Kitebook</b><small>Just raised a seed round</small></span><em>New</em><span class="w-ok"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 8.4l2.6 2.5L12 5.2"/></svg>Email found</span></li>
+            <li><span class="w-av" style="--c:#8e8e93">P</span><span class="w-t"><b>Payfold</b><small>Hiring four engineers</small></span><em>New</em><span class="w-ok"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 8.4l2.6 2.5L12 5.2"/></svg>Email found</span></li>
+          </ul>
+        </div></li>
+      <li class="st" data-i="2"><span class="st-n">3</span><h3>It researches, then writes</h3><p>It reads each company's site first, finds what's missing, and writes a short email about them, with two follow-ups.</p>
+        <div class="st-scr" data-s="write">
+          <div class="w-h"><b>Northwind</b><span>Deep research</span></div>
+          <div class="w-res w-a1"><span class="w-fit"><b>91</b></span><ul><li>Launched 3 days ago</li><li>No product video on the site</li><li>Two founders, no designer</li></ul></div>
+          <div class="w-mail w-a2"><span class="w-k">First email</span><b>A 30-second film for Northwind</b>
+            <p><span class="w-line">Hi Sam, congrats on the launch.</span><span class="w-line">Your page explains booking well, but a new visitor reads a lot before it clicks.</span><span class="w-line">I make 30-second launch films. Worth a quick look?</span></p></div>
+        </div></li>
+      <li class="st" data-i="3"><span class="st-n">4</span><h3>You approve. It sends and follows up.</h3><p>Nothing goes out until you approve it. It sends from your own Gmail at a human pace, and follow-ups stop when they reply.</p>
+        <div class="st-scr" data-s="send">
+          <div class="w-h"><b>Review</b><span>1 of 3</span></div>
+          <div class="w-mail"><span class="w-k">To hello@northwind.app</span><b>A 30-second film for Northwind</b><p>Hi Sam, congrats on the launch. Your page explains booking well…</p>
+            <div class="w-act"><span class="w-btn blue" data-cur>Approve</span><span class="w-sent"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 8.4l2.6 2.5L12 5.2"/></svg>Sent from your Gmail, 9:42</span></div></div>
+          <div class="w-note"><span class="w-av" style="--c:#2f6bff">N</span><span class="w-t"><b>Northwind replied</b><small>"Sounds good, can you share a price?"</small></span><span class="w-stop">Follow-ups stopped</span></div>
+        </div></li>
+    </ol>
+    <div class="st-frame" aria-hidden="true"><div class="st-win"><div class="st-bar"><span class="st-mk"></span><b>Outreach</b><span class="st-dots"><i></i><i></i><i></i><i></i></span></div><div class="st-view"></div></div></div>
   </div>
 </section>
 
@@ -557,25 +622,7 @@ function pick(i){var x=X[i];tabs.forEach(function(t,k){t.setAttribute("aria-sele
   document.getElementById("sxSub").textContent=x.sub;document.getElementById("sxBody").textContent=x.body;
   out.classList.remove("swap");void out.offsetWidth;out.classList.add("swap")}
 tabs.forEach(function(t,i){t.onclick=function(){pick(i)}});pick(0)})();</script>
-<script>(function(){var rows=[].slice.call(document.querySelectorAll(".pl-r[data-demo]"));if(!rows.length)return;
-var reduce=matchMedia("(prefers-reduced-motion: reduce)").matches;
-var ARROW='<svg viewBox="0 0 24 24"><path d="M5 3l14 8-6.2 1.6L10 19z" fill="#fff" stroke="#111" stroke-width="1.4" stroke-linejoin="round"/></svg><i></i>';
-function wait(ms){return new Promise(function(r){setTimeout(r,ms)})}
-rows.forEach(function(r){var row=r.closest(".pl-row"),kind=r.dataset.demo,cur=document.createElement("span"),live=false,busy=false;cur.className="cur";cur.innerHTML=ARROW;r.appendChild(cur);
-  if(reduce){row.classList.add("done","sent","replied");[].forEach.call(r.querySelectorAll(".pp"),function(p){p.classList.add("chk2")});var u=r.querySelector(".cx-url");if(u)u.textContent="maded.studio";return}
-  function at(el,dx,dy){var a=r.getBoundingClientRect(),b=el.getBoundingClientRect();cur.style.transform="translate("+(b.left-a.left+b.width*(dx==null?.5:dx))+"px,"+(b.top-a.top+b.height*(dy==null?.55:dy))+"px)";cur.classList.add("on");return wait(850)}
-  function click(el){cur.classList.remove("click");void cur.offsetWidth;cur.classList.add("click");if(el){el.classList.add("press");setTimeout(function(){el.classList.remove("press")},160)}return wait(300)}
-  function reset(){row.classList.remove("done","sent","replied","typing");[].forEach.call(r.querySelectorAll(".pp"),function(p){p.classList.remove("chk2","hot")});var u=r.querySelector(".cx-url");if(u)u.textContent=""}
-  async function play(){if(busy)return;busy=true;
-    while(live){reset();cur.style.transform="translate("+(r.clientWidth*.8)+"px,"+(r.clientHeight+10)+"px)";await wait(400);
-      if(kind==="learn"){var f=r.querySelector(".cx-field"),u=r.querySelector(".cx-url"),b=r.querySelector(".cx-btn");await at(f,.3);await click();row.classList.add("typing");
-        for(var c of "maded.studio"){if(!live)break;u.textContent+=c;await wait(70)}row.classList.remove("typing");await at(b);await click(b);row.classList.add("done");await wait(2600)}
-      else if(kind==="find"){var b2=r.querySelector(".cx-btn");await at(b2);await click(b2);row.classList.add("done");await wait(1200);var t=r.querySelectorAll(".tr")[0];if(t){await at(t,.3)}await wait(1800)}
-      else if(kind==="mail"){var ps=r.querySelectorAll(".pp");for(var i=0;i<ps.length&&live;i++){await at(ps[i],.5,.4);ps[i].classList.add("hot");await click();ps[i].classList.add("chk2");await wait(500);ps[i].classList.remove("hot")}await wait(1800)}
-      else if(kind==="send"){var ap=r.querySelector(".ap");await at(ap);await click(ap);row.classList.add("sent");await wait(1300);row.classList.add("replied");var st=r.querySelector(".mf");await at(st,.25);await wait(2000)}
-      cur.classList.remove("on");await wait(900)}
-    busy=false}
-  new IntersectionObserver(function(es){live=es[0].isIntersecting;if(live)play()},{threshold:.45}).observe(r)})})();</script>
+
 <script>(function(){var go=document.getElementById("trGo");if(!go)return;var out=document.getElementById("trOut");
 var API=window.TRY_API||"https://outreach.maded.studio";var pick={sell:"video",topic:""};
 document.querySelectorAll(".tr-ch").forEach(function(g){g.addEventListener("click",function(e){var b=e.target.closest("button");if(!b)return;pick[g.dataset.g]=b.dataset.v;
@@ -598,6 +645,38 @@ go.onclick=function(){go.disabled=true;out.innerHTML="<div class='tr-load' role=
         "<div class='tr-lk'><span>Their business email</span><b>Found after you sign up</b></div></div>"}).join("")+"</div>"+
       "<div class='tr-cta'><p>Sign up free to get their emails, the full message and more startups like these.</p><a class='btn btn-mark' href='"+SIGN+"'>Sign up free</a></div>"})
   .catch(function(){out.innerHTML="<p class='tr-msg'>Couldn't reach Outreach AI just now. Try again in a moment.</p>"}).then(function(){go.disabled=false;go.textContent="Find 3 more"})}})();</script>
+<script>(function(){var steps=[].slice.call(document.querySelectorAll(".story .st"));if(!steps.length)return;
+var reduce=matchMedia("(prefers-reduced-motion: reduce)").matches,wide=matchMedia("(min-width:1000px)");
+var view=document.querySelector(".st-view"),dots=[].slice.call(document.querySelectorAll(".st-dots i"));
+var cur=document.createElement("span");cur.className="st-cur";cur.innerHTML='<svg viewBox="0 0 24 24" width="22" height="22"><path d="M5 3l14 8-6.2 1.6L10 19z" fill="#fff" stroke="#111" stroke-width="1.4" stroke-linejoin="round"/></svg><i></i>';view.appendChild(cur);
+var big=[].map.call(steps,function(li){var c=li.querySelector(".st-scr").cloneNode(true);view.appendChild(c);return c});
+function wait(ms){return new Promise(function(r){setTimeout(r,ms)})}
+var run=0;
+function reset(sc){sc.classList.remove("s1","s2","s3","typing");var t=sc.querySelector(".w-type");if(t)t.textContent=""}
+function full(sc){sc.classList.add("s1","s2","s3");var t=sc.querySelector(".w-type");if(t)t.textContent=t.dataset.text}
+async function play(sc,useCur){var id=++run,alive=function(){return id===run};reset(sc);if(reduce){full(sc);return}
+  var box=sc.parentNode,at=function(el){if(!useCur||!el)return wait(500);var a=box.getBoundingClientRect(),b=el.getBoundingClientRect();cur.style.transform="translate("+(b.left-a.left+b.width*.55)+"px,"+(b.top-a.top+b.height*.6)+"px)";cur.classList.add("on");return wait(850)};
+  var press=function(el){if(useCur){cur.classList.remove("click");void cur.offsetWidth;cur.classList.add("click")}if(el){el.classList.add("press");setTimeout(function(){el.classList.remove("press")},140)}return wait(260)};
+  var k=sc.dataset.s,btn=sc.querySelector("[data-cur]");await wait(450);if(!alive())return;
+  if(k==="learn"){var t=sc.querySelector(".w-type");await at(sc.querySelector(".w-in"));if(!alive())return;sc.classList.add("typing");for(var ch of t.dataset.text){if(!alive())return;t.textContent+=ch;await wait(65)}sc.classList.remove("typing");await at(btn);if(!alive())return;await press(btn);sc.classList.add("s1","s2")}
+  else if(k==="find"){await at(btn);if(!alive())return;await press(btn);sc.classList.add("s1");await wait(1000);if(!alive())return;sc.classList.add("s2");await wait(900);if(!alive())return;sc.classList.add("s3")}
+  else if(k==="write"){sc.classList.add("s1");await wait(1100);if(!alive())return;sc.classList.add("s2")}
+  else if(k==="send"){await at(btn);if(!alive())return;await press(btn);sc.classList.add("s1");await wait(1100);if(!alive())return;sc.classList.add("s2")}
+  await wait(400);if(alive())cur.classList.remove("on")}
+var active=-1;
+function setActive(i){if(i===active)return;active=i;steps.forEach(function(s,k){s.classList.toggle("on",k===i)});dots.forEach(function(d,k){d.classList.toggle("on",k===i)});
+  big.forEach(function(sc,k){sc.classList.toggle("show",k===i)});cur.classList.remove("on");play(big[i],true)}
+var io=new IntersectionObserver(function(es){if(!wide.matches)return;es.forEach(function(e){if(e.isIntersecting)setActive(+e.target.dataset.i)})},{rootMargin:"-45% 0px -45% 0px"});
+steps.forEach(function(s){io.observe(s)});
+// phones: each step shows its own screen, played when it scrolls into view
+var seen=new IntersectionObserver(function(es){if(wide.matches)return;es.forEach(function(e){if(e.isIntersecting){seen.unobserve(e.target);playInline(e.target)}})},{threshold:.5});
+var inl=0;function playInline(sc){var id=++inl;reset(sc);if(reduce){full(sc);return}
+  var k=sc.dataset.s,btn=sc.querySelector("[data-cur]"),t=sc.querySelector(".w-type");
+  (async function(){await wait(300);if(k==="learn"){sc.classList.add("typing");for(var ch of t.dataset.text){t.textContent+=ch;await wait(65)}sc.classList.remove("typing");await wait(250)}
+    if(btn&&k!=="write"){btn.classList.add("press");await wait(140);btn.classList.remove("press")}
+    sc.classList.add("s1");await wait(k==="find"?1000:k==="learn"?0:900);sc.classList.add("s2");await wait(800);sc.classList.add("s3")})()}
+steps.forEach(function(s){seen.observe(s.querySelector(".st-scr"))});
+if(wide.matches)setActive(0)})();</script>
 <script src="site.js" defer></script>
 <script>// Max plan card: a soft purple gradient that slowly drifts (the brand palette #190B2E → #F0E8FF), drawn with CSS only.
 function silk(el){if(!el||el.querySelector(".mgrad"))return;var g=document.createElement("div");g.className="mgrad silk";g.setAttribute("aria-hidden","true");g.innerHTML="<i></i><i></i><i></i>";el.insertBefore(g,el.firstChild);el.classList.add("silked")}
