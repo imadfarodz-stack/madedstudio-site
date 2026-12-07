@@ -140,7 +140,7 @@ section.blk{padding:clamp(60px,8vw,110px) 0 0}
 .pc{position:absolute;left:50%;top:50%;width:min(400px,84%);transform:translate(-50%,-46%);background:var(--surface);color:var(--ink);border-radius:22px;padding:18px;box-shadow:0 1px 0 rgba(255,255,255,.04) inset,0 30px 70px -20px rgba(0,0,0,.55);border:1px solid transparent}
 .pc-h{display:flex;align-items:center;gap:9px;font-size:14.5px}.pc-mk{width:22px;height:14px;background:var(--ink);border-radius:2px 7px 7px 2px}
 .pc-st{margin-left:auto;font-size:12.5px;color:var(--mute);font-variant-numeric:tabular-nums}
-.pc-views{display:grid;margin:16px 0}
+.pc-views{display:grid;margin:16px 0;position:relative}.pc-v:not(.on){position:absolute;left:0;right:0;top:0}
 .pc-v{grid-area:1/1;opacity:0;transform:translateY(10px);filter:blur(2px);transition:opacity .3s cubic-bezier(.23,1,.32,1),transform .5s cubic-bezier(.23,1,.32,1),filter .3s cubic-bezier(.23,1,.32,1);pointer-events:none}
 .pc-v.on{opacity:1;transform:none;filter:none;transition-delay:.12s}
 .pc-v:not(.on){transition-duration:.12s,.12s,.12s;visibility:hidden;transition-property:opacity,transform,filter,visibility}
@@ -367,7 +367,7 @@ body.mg-on .hx{max-width:1000px}
 .mg-chips li{display:inline-flex;align-items:center;gap:7px;height:34px;padding:0 14px;border-radius:999px;background:var(--mist);font-size:14px;font-weight:500;color:var(--ink)}
 .mg-chips svg{width:14px;height:14px;fill:none;stroke:var(--blue);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
 .mg-form{margin-top:22px}
-#mgLead{margin-top:30px;max-width:600px;font-size:17px}
+#mgLead{margin-top:30px;max-width:600px;font-size:17px;text-wrap:balance}
 body.mg-on #mgLead,body.mg-on .mg-chips{display:none}
 /* our mark as the loader: the D shape with a light sweeping through it */
 .mk-ld{display:inline-block;width:24px;height:16px;flex:none;border-radius:3px 999px 999px 3px;background:linear-gradient(100deg,var(--ink) 35%,var(--blue) 50%,var(--ink) 65%) 0 0/300% 100%;animation:mkSweep 1.3s linear infinite}
@@ -522,7 +522,7 @@ body.mg-on #mgLead,body.mg-on .mg-chips{display:none}
 .plans{margin-top:26px}
 .bill{margin:2px 0 0;font-size:13.5px;color:var(--mute);min-height:1.4em}
 .plan.pro .bill,.plan.max .bill{color:inherit;opacity:.7}
-.rl{display:inline-flex;white-space:pre;align-items:flex-start}.rl>span{line-height:1;height:1em}.rl>.rd{height:1.2em;line-height:1.2}
+.rl{display:inline-flex;white-space:pre;align-items:flex-start}.rl>span{line-height:1;height:1em;letter-spacing:0}.rl>span:first-child:not(.rd){margin-right:.02em}.rl>.rd{height:1.2em;line-height:1.2}
 .rd{display:inline-block;height:1.2em;line-height:1.2;overflow:hidden;vertical-align:top;margin:-.1em 0}
 .rd>span{display:flex;flex-direction:column;transition:transform 1.3s cubic-bezier(.23,1,.32,1),filter 1.3s cubic-bezier(.23,1,.32,1)}
 .rd>span>span{height:1.2em;line-height:1.2}
@@ -546,14 +546,16 @@ body.mg-on #mgLead,body.mg-on .mg-chips{display:none}
 @media (max-width:860px){.foot-grid{grid-template-columns:1fr 1fr}.foot-brand{grid-column:1/-1}}
 
 /* process pinned on wide screens: the page scrolls, the steps change */
-@media (min-width:901px) and (min-height:620px){
+@media (min-width:901px) and (min-height:660px){
   .pr.scroll .pr-track{height:calc(100vh + 4 * 62vh)}
-  .pr.scroll .pr-track{margin-top:clamp(30px,4vw,48px)}
-  .pr.scroll .pr-pin{position:sticky;top:88px;height:calc(100vh - 100px);display:flex;flex-direction:column}
+  .pr.scroll .pr-pin{position:sticky;top:84px;height:calc(100vh - 96px);display:flex;flex-direction:column;padding-top:clamp(8px,2vh,22px)}
+  .pr.scroll .pr-head{flex:none}.pr.scroll .pr-head h2{font-size:clamp(28px,min(3.4vw,5.2vh),48px)}
+  .pr.scroll .pr-wave{margin-top:clamp(14px,2.6vh,30px)!important}
   .pr.scroll .pr-wave{margin:0 0 clamp(16px,2.4vh,28px);flex:none}
   .pr.scroll .pr-body{flex:1;min-height:0;align-items:stretch}
   .pr.scroll .pr-steps{align-self:center}
-  .pr.scroll .pr-vis{aspect-ratio:auto;height:100%;max-height:620px;align-self:center}
+  .pr.scroll .pr-vis{aspect-ratio:auto;height:100%;max-height:600px;align-self:center}
+  .pr.scroll .pr-steps li small{font-size:14.5px}
   .pr.scroll .pr-steps li::before{animation:none!important;transform:scaleY(var(--sp,0));transition:transform .15s linear}
   .pr.scroll .pr-steps li:not(.on)::before{transform:scaleY(0)}
 }
@@ -582,6 +584,7 @@ body.mg-on #mgLead,body.mg-on .mg-chips{display:none}
   -webkit-mask-image:linear-gradient(180deg,transparent 0,#000 18%,#000 72%,transparent 100%);mask-image:linear-gradient(180deg,transparent 0,#000 18%,#000 72%,transparent 100%)}
 .hx{position:relative;z-index:1}
 .mg-form input{background:var(--paper)}
+.price small{margin-left:.18em}
 </style>
 </head>
 <body>
@@ -623,7 +626,7 @@ body.mg-on #mgLead,body.mg-on .mg-chips{display:none}
     </div>
     <p class="mg-alt fx" id="mgAlt"><button type="button" id="mgNoSite">I don't have a website</button></p>
     <div class="mg-sell" id="mgSell" hidden><span>What do you sell?</span><div><button type="button" data-v="video">Video</button><button type="button" data-v="web">Websites</button><button type="button" data-v="brand">Branding</button><button type="button" data-v="dev">Development</button></div></div>
-    <p class="lead fx" id="mgLead">Outreach AI reads your site, finds startups that launched this week and need what you do, and writes the first email. You approve it, and it goes out from your Gmail.</p>
+    <p class="lead fx" id="mgLead">It reads your site, finds new startups that need you, and writes the first email.</p>
   </div>
 </div>
 
@@ -648,11 +651,11 @@ body.mg-on #mgLead,body.mg-on .mg-chips{display:none}
 <div class="night">
 <section class="blk" id="how">
   <div class="pr">
+    <div class="pr-track" id="prTrack"><div class="pr-pin">
     <div class="pr-head">
       <h2><span class="ln"><span>From one search</span></span><span class="ln"><span>to your next client.</span></span></h2>
       <p class="lead sub fx">Four steps from your website to an email in their inbox. You only do the third one.</p>
     </div>
-    <div class="pr-track" id="prTrack"><div class="pr-pin">
     <div class="pr-wave fx" aria-hidden="true"><span class="pr-bars" id="prBars"></span><b id="prNum">01 / 04</b></div>
     <div class="pr-body">
       <ol class="pr-steps" id="prSteps">
@@ -861,7 +864,7 @@ tabs.forEach(function(t,i){t.onclick=function(){pick(i)}});pick(0)})();</script>
 
 
 <script>(function(){var box=document.querySelector(".pr");if(!box)return;var lis=[].slice.call(box.querySelectorAll(".pr-steps li")),views=[].slice.call(box.querySelectorAll(".pc-v")),vis=document.getElementById("prVis"),pc=document.getElementById("pc");
-var reduce=matchMedia("(prefers-reduced-motion: reduce)").matches,k=0,t=null,live=false,hold=false,run=0,DUR=3600,t0=0,el=0,track=document.getElementById("prTrack"),SC=matchMedia("(min-width:901px) and (min-height:620px)").matches&&!reduce;if(SC)box.classList.add("scroll");
+var reduce=matchMedia("(prefers-reduced-motion: reduce)").matches,k=0,t=null,live=false,hold=false,run=0,DUR=3600,t0=0,el=0,track=document.getElementById("prTrack"),SC=matchMedia("(min-width:901px) and (min-height:660px)").matches&&!reduce;if(SC)box.classList.add("scroll");
 var OK=[["Knows what you sell","Services, clients and tone, from your site"],["3 startups with emails","From this week's new launches"],["Email ready to approve","Written about them, two follow-ups included"],["Sent from your Gmail","Follow-ups stop when they reply"]];
 // the wave: thin bars, a crest that travels with the progress
 var bw=document.getElementById("prBars"),N=innerWidth<700?56:110,bars=[],seed=[];for(var i=0;i<N;i++){var b=document.createElement("i");bw.appendChild(b);bars.push(b);seed.push(Math.random())}
@@ -950,7 +953,7 @@ function build(el,txt){el.textContent="";var box=document.createElement("span");
       for(var r=0;r<3;r++)for(var d=0;d<10;d++){var c=document.createElement("span");c.textContent=d;col.appendChild(c)}rd.appendChild(col);box.appendChild(rd);reels.push([col,+ch])}
     else{var s=document.createElement("span");s.setAttribute("aria-hidden","true");s.textContent=ch;box.appendChild(s)}});
   el.appendChild(box);
-  reels.forEach(function(x){var m=document.createElement("span");m.style.cssText="position:absolute;visibility:hidden";m.textContent=x[1];box.appendChild(m);x[0].parentNode.style.width=m.getBoundingClientRect().width+"px";m.remove()});
+  reels.forEach(function(x){var m=document.createElement("span");m.style.cssText="position:absolute;visibility:hidden;letter-spacing:0";m.textContent=x[1];box.appendChild(m);x[0].parentNode.style.width=m.getBoundingClientRect().width+"px";m.remove()});
   return reels}
 function roll(el,txt){var reels=build(el,txt);if(reduce){reels.forEach(function(x){x[0].style.transition="none";x[0].style.transform="translateY(-"+((20+x[1])*1.2)+"em)"});return}
   reels.forEach(function(x){x[0].style.transition="none";x[0].style.transform="translateY(0)";x[0].style.filter="blur(2px)"});void el.offsetWidth;
@@ -983,20 +986,20 @@ function rnd(i){var x=Math.sin(i*127.1+311.7)*43758.5453;return x-Math.floor(x)}
 function build(){var c=cv.getBoundingClientRect();dpr=Math.min(2,devicePixelRatio||1);W=c.width;H=c.height;cv.width=W*dpr;cv.height=H*dpr;ctx.setTransform(dpr,0,0,dpr,0,0);
   var n=W<700?5:W<1100?8:11;lines=[];
   for(var side=0;side<2;side++)for(var i=0;i<n;i++){var f=(i+.5)/n,id=side*50+i;
-    lines.push({side:side,y0:H*(.12+.82*f)+(rnd(id)-.5)*H*.05,spread:(f-.5)*18,bend:.18+rnd(id+7)*.22,
+    lines.push({side:side,y0:H*(.12+.82*f)+(rnd(id)-.5)*H*.05,spread:(f-.5)*40,bend:.18+rnd(id+7)*.22,
       ticks:[.18+rnd(id+3)*.15,.42+rnd(id+5)*.18],parts:[{t:rnd(id+9),v:.05+rnd(id+11)*.06,on:rnd(id+13)<.6}]})}}
-function pt(L,T,t){var sx=L.side?W:0,ex=L.side?T.r+4:T.l-4,ey=T.y+L.spread*.35,dir=L.side?-1:1;
+function pt(L,T,t){var sx=L.side?W:0,ex=L.side?T.r+2:T.l-2,ey=T.y+L.spread*1.15,dir=L.side?-1:1;
   var c1x=sx+dir*W*L.bend,c1y=L.y0,c2x=ex-dir*Math.min(W*.14,180),c2y=ey,u=1-t;
   return [u*u*u*sx+3*u*u*t*c1x+3*u*t*t*c2x+t*t*t*ex,u*u*u*L.y0+3*u*u*t*c1y+3*u*t*t*c2y+t*t*t*ey]}
-function mark(x,y,a,s){ctx.fillStyle="rgba(10,132,255,"+a+")";var w=s*1.45,h=s;ctx.beginPath();ctx.moveTo(x-w/2,y-h/2);ctx.lineTo(x+w/2-h/2,y-h/2);ctx.arc(x+w/2-h/2,y,h/2,-Math.PI/2,Math.PI/2);ctx.lineTo(x-w/2,y+h/2);ctx.closePath();ctx.fill()}
+function mark(x,y,a,s,ang){ctx.save();ctx.translate(x,y);ctx.rotate(ang);ctx.fillStyle="rgba(10,132,255,"+a+")";var w=s*1.45,h=s;ctx.beginPath();ctx.moveTo(-w/2,-h/2);ctx.lineTo(w/2-h/2,-h/2);ctx.arc(w/2-h/2,0,h/2,-Math.PI/2,Math.PI/2);ctx.lineTo(-w/2,h/2);ctx.closePath();ctx.fill();ctx.restore()}
 function draw(dt){ctx.clearRect(0,0,W,H);var T=target(),ok=form.classList.contains("ok"),on=document.body.classList.contains("mg-on");
   boost+=((on?3.2:ok?1.8:1)-boost)*Math.min(1,dt*3);glow+=((ok||on?1:0)-glow)*Math.min(1,dt*4);
-  var la=.07+.05*glow;
+  var la=.13+.07*glow;
   lines.forEach(function(L){ctx.beginPath();for(var k=0;k<=40;k++){var p=pt(L,T,k/40);k?ctx.lineTo(p[0],p[1]):ctx.moveTo(p[0],p[1])}
     ctx.strokeStyle="rgba("+ink+","+la+")";ctx.lineWidth=1;ctx.stroke();
-    L.ticks.forEach(function(t){var p=pt(L,T,t);ctx.fillStyle="rgba("+ink+",.16)";ctx.fillRect(p[0]-1.5,p[1]-1.5,3,3)});
+    L.ticks.forEach(function(t){var p=pt(L,T,t);ctx.fillStyle="rgba("+ink+",.22)";ctx.fillRect(p[0]-1.5,p[1]-1.5,3,3)});
     L.parts.forEach(function(P){if(!reduce)P.t+=P.v*boost*dt;if(P.t>1){P.t=0;P.on=Math.random()<.65}if(!P.on)return;
-      var p=pt(L,T,P.t),a=P.t<.1?P.t/.1:P.t>.9?(1-P.t)/.1:1;mark(p[0],p[1],(.85*a).toFixed(3),5)})})}
+      var p=pt(L,T,P.t),q=pt(L,T,Math.min(1,P.t+.01)),a=P.t<.1?P.t/.1:P.t>.92?(1-P.t)/.08:1;mark(p[0],p[1],(.95*a).toFixed(3),6,Math.atan2(q[1]-p[1],q[0]-p[0]))})})}
 function loop(now){var dt=Math.min(.05,(now-(last||now))/1000);last=now;if(live){draw(dt);if(!reduce)requestAnimationFrame(loop)}else last=0}
 inkRGB();build();
 new MutationObserver(inkRGB).observe(R,{attributes:true,attributeFilter:["data-theme"]});

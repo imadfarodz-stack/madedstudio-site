@@ -507,7 +507,7 @@ textarea.in{min-height:120px;resize:vertical}
 .foot-bot{justify-content:center}
 @media (max-width:860px){.foot-grid{grid-template-columns:1fr 1fr}.foot-brand{grid-column:1/-1}}
 /* rolling prices */
-.rl{display:inline-flex;white-space:pre;align-items:flex-start}.rl>span{line-height:1;height:1em}.rl>.rd{height:1.2em;line-height:1.2}.rd{display:inline-block;height:1.2em;line-height:1.2;overflow:hidden;vertical-align:top;margin:-.1em 0}
+.rl{display:inline-flex;white-space:pre;align-items:flex-start}.rl>span{line-height:1;height:1em;letter-spacing:0}.rl>span:first-child:not(.rd){margin-right:.02em}.rl>.rd{height:1.2em;line-height:1.2}.rd{display:inline-block;height:1.2em;line-height:1.2;overflow:hidden;vertical-align:top;margin:-.1em 0}
 .rd>span{display:flex;flex-direction:column;transition:transform 1.3s cubic-bezier(.23,1,.32,1),filter 1.3s cubic-bezier(.23,1,.32,1)}.rd>span>span{height:1.2em;line-height:1.2}
 .foot::before{display:none}
 .foot-glow{position:absolute;inset:0;z-index:-1;overflow:hidden;pointer-events:none;border-radius:inherit}
@@ -518,6 +518,7 @@ textarea.in{min-height:120px;resize:vertical}
 @keyframes fgA{to{transform:translate(-38%,-22%) scale(1.15)}}@keyframes fgB{to{transform:translate(55%,-12%) scale(.9)}}@keyframes fgC{to{transform:translate(-70%,-35%) scale(1.2)}}
 @media (prefers-reduced-motion:reduce){.foot-glow i{animation:none}}
 .rd{transition:width .5s cubic-bezier(.23,1,.32,1)}.rd>span{align-items:center}
+.price small{margin-left:.18em}
 </style>
 </head>
 <body>
@@ -1117,7 +1118,7 @@ addEventListener("scroll",function(){if(!busyS){busyS=1;requestAnimationFrame(on
 <script>(function(){var reduce=matchMedia("(prefers-reduced-motion: reduce)").matches;
 function roll(el,txt){el.textContent="";var box=document.createElement("span");box.className="rl";box.setAttribute("aria-label",txt);var reels=[];
   txt.split("").forEach(function(ch){if(/\d/.test(ch)){var rd=document.createElement("span");rd.className="rd";rd.setAttribute("aria-hidden","true");var col=document.createElement("span");for(var r=0;r<3;r++)for(var d=0;d<10;d++){var c=document.createElement("span");c.textContent=d;col.appendChild(c)}rd.appendChild(col);box.appendChild(rd);reels.push([col,+ch])}else{var s=document.createElement("span");s.setAttribute("aria-hidden","true");s.textContent=ch;box.appendChild(s)}});
-  el.appendChild(box);reels.forEach(function(x){var m=document.createElement("span");m.style.cssText="position:absolute;visibility:hidden";m.textContent=x[1];box.appendChild(m);x[0].parentNode.style.width=m.getBoundingClientRect().width+"px";m.remove()});reels.forEach(function(x){x[0].style.transition="none";x[0].style.transform=reduce?"translateY(-"+((20+x[1])*1.2)+"em)":"translateY(0)";if(!reduce)x[0].style.filter="blur(2px)"});if(reduce)return;void el.offsetWidth;
+  el.appendChild(box);reels.forEach(function(x){var m=document.createElement("span");m.style.cssText="position:absolute;visibility:hidden;letter-spacing:0";m.textContent=x[1];box.appendChild(m);x[0].parentNode.style.width=m.getBoundingClientRect().width+"px";m.remove()});reels.forEach(function(x){x[0].style.transition="none";x[0].style.transform=reduce?"translateY(-"+((20+x[1])*1.2)+"em)":"translateY(0)";if(!reduce)x[0].style.filter="blur(2px)"});if(reduce)return;void el.offsetWidth;
   reels.forEach(function(x,i){x[0].style.transition="";x[0].style.transitionDelay=(i*.07)+"s";x[0].style.transform="translateY(-"+((20+x[1])*1.2)+"em)";x[0].style.filter="blur(0)"})}
 if(!("IntersectionObserver" in window))return;var io=new IntersectionObserver(function(es){es.forEach(function(x){if(x.isIntersecting){roll(x.target,x.target.dataset.roll);io.unobserve(x.target)}})},{threshold:.6});
 [].forEach.call(document.querySelectorAll("[data-roll]"),function(e){io.observe(e)})})();</script>
