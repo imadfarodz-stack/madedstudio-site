@@ -548,11 +548,11 @@ body.mg-on #mgLead,body.mg-on .mg-chips{display:none}
 /* process pinned on wide screens: the page scrolls, the steps change */
 @media (min-width:901px) and (min-height:660px){
   .pr.scroll .pr-track{height:calc(100vh + 4 * 62vh)}
-  .pr.scroll .pr-pin{position:sticky;top:84px;height:calc(100vh - 96px);display:flex;flex-direction:column;padding-top:clamp(8px,2vh,22px)}
+  .pr.scroll .pr-pin{position:sticky;top:84px;height:calc(100vh - 96px);display:flex;flex-direction:column;justify-content:center;padding-bottom:clamp(8px,3vh,30px)}
   .pr.scroll .pr-head{flex:none}.pr.scroll .pr-head h2{font-size:clamp(28px,min(3.4vw,5.2vh),48px)}
   .pr.scroll .pr-wave{margin-top:clamp(14px,2.6vh,30px)!important}
   .pr.scroll .pr-wave{margin:0 0 clamp(16px,2.4vh,28px);flex:none}
-  .pr.scroll .pr-body{flex:1;min-height:0;align-items:stretch}
+  .pr.scroll .pr-body{flex:none;min-height:0;align-items:center}
   .pr.scroll .pr-steps{align-self:center}
   .pr.scroll .pr-vis{aspect-ratio:1.42/1;height:auto;width:min(100%,600px,calc((100vh - 330px) * 1.42));justify-self:end;align-self:center}
   .pr.scroll .pr-steps li small{font-size:14.5px}
@@ -1037,7 +1037,7 @@ function draw(dt){var T=target();
   lines.forEach(function(L){ctx.beginPath();for(var k2=0;k2<=40;k2++){var p=pt(L,S,k2/40);k2?ctx.lineTo(p[0],p[1]):ctx.moveTo(p[0],p[1])}
     ctx.strokeStyle="rgba("+ink+","+la.toFixed(3)+")";ctx.lineWidth=1;ctx.stroke();
     L.ticks.forEach(function(t){var p=pt(L,S,t);ctx.fillStyle="rgba("+ink+",.22)";ctx.fillRect(p[0]-1.5,p[1]-1.5,3,3)});
-    L.parts.forEach(function(P){if(!reduce)P.t+=P.v*boost*dt;if(P.t>1){P.t=0;P.on=Math.random()<.65}if(!P.on)return;
+    L.parts.forEach(function(P){if(!reduce)P.t+=P.v*2*boost*dt;if(P.t>1){P.t=0;P.on=Math.random()<.65}if(!P.on)return;
       var p=pt(L,S,P.t),q=pt(L,S,Math.min(1,P.t+.01)),a=P.t<.1?P.t/.1:P.t>.92?(1-P.t)/.08:1;mark(p[0],p[1],(.95*a).toFixed(3),6,Math.atan2(q[1]-p[1],q[0]-p[0]))})});
   // soft edges: fade the far ends, wherever the box is now
   ctx.save();ctx.globalCompositeOperation="destination-in";var g;
