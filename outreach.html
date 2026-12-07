@@ -133,6 +133,38 @@ section.blk{padding:clamp(60px,8vw,110px) 0 0}
 .vs2 small{color:var(--mute);font-size:14px}.vs2 s{color:var(--mute);text-decoration-thickness:4px;text-decoration-color:var(--bad)}.v-new b{color:var(--blue)}
 .vs2>i{font-style:normal;font-weight:700;background:var(--mist);border-radius:999px;padding:10px 14px}
 @media (max-width:700px){.vs2{grid-template-columns:1fr;text-align:center}.vs2>i{justify-self:center}}
+/* outcome showcase */
+.blk .sub{margin-top:16px;max-width:52ch}
+.sx{margin-top:34px;background:var(--surface);border-radius:28px;padding:clamp(18px,3vw,30px);box-shadow:0 1px 2px rgba(0,0,0,.04),0 24px 50px -36px rgba(0,0,0,.35)}
+.sx-tabs{display:flex;gap:6px;flex-wrap:wrap}
+.sx-tabs button{border:0;background:var(--mist);color:var(--ink);font:600 14.5px var(--body);height:40px;padding:0 16px;border-radius:999px;cursor:pointer;transition:background .2s,color .2s}
+.sx-tabs button[aria-selected=true]{background:var(--ink);color:var(--paper)}
+.sx-out{display:grid;grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr);gap:clamp(14px,3vw,34px);margin-top:22px}
+.sx-col{min-width:0}.sx-mail{background:var(--mist);border-radius:20px;padding:20px 22px}
+.sx-k{display:block;font-size:13px;font-weight:600;color:var(--mute);margin:0 0 6px}.sx-col .sx-k+*{margin-bottom:0}
+.sx-co{display:block;font:600 clamp(26px,3vw,34px)/1.1 var(--display);letter-spacing:-.04em}
+.sx-why{color:var(--mute);margin:6px 0 20px}
+.sx-sig{list-style:none;display:grid;gap:8px}.sx-sig li{display:flex;gap:10px;align-items:baseline;font-size:15px}
+.sx-sig li::before{content:"";width:7px;height:7px;border-radius:50%;background:#30d158;flex:none;transform:translateY(-2px)}
+.sx-mail b{display:block;font-size:17px;margin-bottom:10px}.sx-mail p{white-space:pre-line;line-height:1.6;font-size:15px}
+.sx-out.swap .sx-col{animation:sxIn .45s cubic-bezier(.2,.8,.2,1) both}.sx-out.swap .sx-mail{animation-delay:.08s}
+@keyframes sxIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.sx-note{margin-top:16px;font-size:13px;color:var(--mute)}
+@media (max-width:760px){.sx-out{grid-template-columns:1fr}}
+/* who it's for, keep your setup, the whole outreach */
+.who{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0;margin-top:40px;border-top:1px solid var(--line)}
+.who div{padding:24px 24px 26px 0;border-bottom:1px solid var(--line)}
+.who b{font:600 21px/1.2 var(--display);letter-spacing:-.03em}.who p{color:var(--mute);margin-top:8px;max-width:34ch;font-size:15.5px}
+.keep{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;margin-top:40px}
+.keep div{background:var(--surface);border-radius:24px;padding:26px;box-shadow:0 1px 2px rgba(0,0,0,.04),0 24px 50px -36px rgba(0,0,0,.35)}
+.keep b{font:600 22px/1.2 var(--display);letter-spacing:-.03em}.keep p{color:var(--mute);margin-top:10px;font-size:15.5px}
+.all{list-style:none;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:clamp(20px,4vw,60px);margin-top:36px;border-top:1px solid var(--line)}
+.all li{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:16px;padding:20px 0;border-bottom:1px solid var(--line)}
+.all b{font:600 18px/1.3 var(--display);letter-spacing:-.02em}.all span{color:var(--mute);font-size:15px}
+.plan li b{font-weight:600}
+@media (max-width:900px){.who{grid-template-columns:repeat(2,minmax(0,1fr))}.keep{grid-template-columns:1fr}.all{grid-template-columns:1fr}}
+@media (max-width:560px){.who{grid-template-columns:1fr}.all li{grid-template-columns:1fr;gap:4px}}
+@media (prefers-reduced-motion:reduce){.sx-out.swap .sx-col{animation:none}}
 /* partners */
 .aff{text-align:center;background:var(--surface);border-radius:30px;padding:clamp(34px,6vw,70px) clamp(22px,4vw,60px);box-shadow:0 1px 2px rgba(0,0,0,.04),0 24px 50px -36px rgba(0,0,0,.35)}
 .aff h2{margin:0 auto;max-width:none}.aff h2 .ln{text-align:center}
@@ -277,8 +309,27 @@ section.blk{padding:clamp(60px,8vw,110px) 0 0}
   </div>
 </div>
 
+
+<section class="blk" id="out">
+  <h2><span class="ln"><span>From one search</span></span><span class="ln"><span>to a first email.</span></span></h2>
+  <p class="lead fx sub">Tell it what you sell. It comes back with a startup that needs it, the reason why now, and the email to send.</p>
+  <div class="sx fx">
+    <div class="sx-tabs" role="tablist" aria-label="What you sell">
+      <button type="button" role="tab" aria-selected="true" data-sx="0">Motion design</button>
+      <button type="button" role="tab" aria-selected="false" data-sx="1">Web design</button>
+      <button type="button" role="tab" aria-selected="false" data-sx="2">Branding</button>
+      <button type="button" role="tab" aria-selected="false" data-sx="3">Dev studio</button>
+    </div>
+    <div class="sx-out" aria-live="polite">
+      <div class="sx-col"><span class="sx-k">The client</span><b class="sx-co" id="sxCo"></b><p class="sx-why" id="sxWhy"></p>
+        <span class="sx-k">Why now</span><ul class="sx-sig" id="sxSig"></ul></div>
+      <div class="sx-col sx-mail"><span class="sx-k">The email, ready to approve</span><b id="sxSub"></b><p id="sxBody"></p></div>
+    </div>
+    <p class="sx-note">Examples. Your results come from real startups that launched this week.</p>
+  </div>
+</section>
 <section class="blk" id="how">
-  <h2><span class="ln"><span>AI does the whole job.</span></span><span class="ln"><span>You just approve.</span></span></h2>
+  <h2><span class="ln"><span>Not just found.</span></span><span class="ln"><span>Researched and written.</span></span></h2>
   <div class="pl">
     <div class="pl-row fx"><div class="pl-l"><h3>AI learns what you sell</h3><p>Tell it about your business once. It uses your words in every email, so they sound like you wrote them.</p></div>
       <div class="pl-r"><div class="pn"><b>maded.studio</b><p class="mu">Motion design studio. Launch films, app promos and product animations for startups.</p>
@@ -294,13 +345,34 @@ section.blk{padding:clamp(60px,8vw,110px) 0 0}
       <div class="pl-r"><div class="ppl">
         <div class="pp"><span class="av" style="background:#0a84ff">N</span><div><b>Northwind</b><small>Found on their contact page</small><em>hello@northwind.app</em></div><span class="ok">Can receive mail</span></div>
         <div class="pp"><span class="av" style="background:#ff6a2b">L</span><div><b>Ledgerly</b><small>Linked in their launch post</small><em>founders@ledgerly.com</em></div><span class="ok">Can receive mail</span></div></div></div></div>
-    <div class="pl-row fx"><div class="pl-l"><h3>AI writes, sends and follows up</h3><p>A short email about their launch, sent from your Gmail at a human pace once you approve it. Follow-ups stop the moment they reply.</p></div>
+    <div class="pl-row fx"><div class="pl-l"><h3>AI writes, sends and follows up</h3><p>Deep research reads their site first, so the email points at a real gap. It goes from your Gmail at a human pace once you approve it, and follow-ups stop the moment they reply.</p></div>
       <div class="pl-r"><div class="pn ml"><div class="mh"><span>To: hello@northwind.app</span><span class="st">Sent 9:42</span></div><b>Your launch video idea</b>
         <p>Hi Sam, congrats on the launch. Your demo explains booking well. A 30-second film could show it in half the time. Want a quick concept?</p>
         <div class="mf"><span class="dot g"></span>Replied in 2 hours<span class="sp"></span><span class="dot"></span>Follow-ups stopped</div></div></div></div>
   </div>
 </section>
 
+
+<section class="blk" id="who">
+  <h2><span class="ln"><span>Built for anyone</span></span><span class="ln"><span>who sells to startups.</span></span></h2>
+  <div class="who fx">
+    <div><b>Motion designers</b><p>Launch films and product demos for startups with a launch page and no video.</p></div>
+    <div><b>Web designers</b><p>Sites for founders whose launch page undersells what they built.</p></div>
+    <div><b>Brand studios</b><p>Identities for startups that just raised and still look like a side project.</p></div>
+    <div><b>Developers and agencies</b><p>Build help for teams that are hiring faster than they can find people.</p></div>
+    <div><b>Copywriters</b><p>Clear homepage copy for products that are hard to explain in a sentence.</p></div>
+    <div><b>Freelancers of any kind</b><p>If a new startup needs what you do, Outreach finds it and writes the first email.</p></div>
+  </div>
+</section>
+
+<section class="blk" id="keep">
+  <h2><span class="ln"><span>Keep your Gmail.</span></span><span class="ln"><span>Change how you find work.</span></span></h2>
+  <div class="keep fx">
+    <div><b>Your own address</b><p>Emails go out from the Gmail you already use, so replies land in your inbox. No new domain to buy and warm up.</p></div>
+    <div><b>Your own words</b><p>It reads your website and what you tell it once, and every email speaks about your real work.</p></div>
+    <div><b>Nothing new to learn</b><p>No CRM, no sequences to build. Search, approve, read replies. Export to CSV whenever you like.</p></div>
+  </div>
+</section>
 <section class="blk" id="vs">
   <div class="vs2 fx">
     <div class="v-old"><span>Hiring someone to do this</span><b><s>$5,000+</s></b><small>a month for a full-time salesperson</small></div>
@@ -309,6 +381,18 @@ section.blk{padding:clamp(60px,8vw,110px) 0 0}
   </div>
 </section>
 
+
+<section class="blk" id="all">
+  <h2><span class="ln"><span>Not a lead list.</span></span><span class="ln"><span>Your whole outreach.</span></span></h2>
+  <ul class="all fx">
+    <li><b>Outreach AI search</b><span>Fresh launches, Y Combinator, startups that just raised money or are hiring, in your niche.</span></li>
+    <li><b>Email finder</b><span>A real business address from each company's own site, checked before you send.</span></li>
+    <li><b>Deep research</b><span>What they do, what's missing, and your best opening line.</span></li>
+    <li><b>Writing in your voice</b><span>A first email and two follow-ups for every lead. Edit anything.</span></li>
+    <li><b>Sending that stays safe</b><span>A few emails an hour, inside your hours, from your Gmail.</span></li>
+    <li><b>Replies in one place</b><span>Follow-ups stop on a reply, and the AI drafts your answer.</span></li>
+  </ul>
+</section>
 <section class="blk" id="plans">
   <h2><span class="ln"><span>Start free. Upgrade</span></span><span class="ln"><span>when it works for you.</span></span></h2>
   <div class="plans fx">
@@ -316,10 +400,10 @@ section.blk{padding:clamp(60px,8vw,110px) 0 0}
       <ul><li>100 AI-written emails a month</li><li>100 email lookups a month</li><li>Up to 300 leads</li><li>Outreach AI: 30 companies per search</li><li>Replies with suggested answers</li></ul>
       <a class="btn btn-line" href="https://outreach.maded.studio/">Start free</a></div>
     <div class="plan pro"><span class="pop">Most popular</span><h3>Pro</h3><div class="price">$9<small> / month</small></div><p class="for">For steady outreach every week.</p>
-      <ul><li>1,000 AI-written emails a month</li><li>1,000 email lookups a month</li><li>Up to 3,000 leads</li><li>Outreach AI: 100 companies per search</li><li>Everything in Free</li><li>Cancel any time</li></ul>
+      <ul><li><b>3x more search</b> than Free: 100 companies each time</li><li>Unlocks Y Combinator, startups that just raised money and startups hiring now</li><li>Deep research on any company, 60 a month</li><li>1,000 AI-written emails a month</li><li>Cancel any time</li></ul>
       <a class="btn btn-mark" href="https://outreach.maded.studio/">Start free, upgrade inside</a></div>
     <div class="plan max"><h3>Max</h3><div class="price">$19<small> / month</small></div><p class="for">For agencies and big lists.</p>
-      <ul><li>3,000 AI-written emails a month</li><li>3,000 email lookups a month</li><li>Up to 10,000 leads</li><li>Outreach AI: 250 companies per search</li><li>Everything in Pro</li><li>Cancel any time</li></ul>
+      <ul><li><b>2.5x more search</b> than Pro: 250 companies each time</li><li>Every source unlocked</li><li>5x more deep research than Pro</li><li>3,000 AI-written emails a month</li><li>For agencies and big lists</li></ul>
       <a class="btn btn-mark" href="https://outreach.maded.studio/">Start free, upgrade inside</a></div>
   </div>
 </section>
@@ -337,7 +421,8 @@ section.blk{padding:clamp(60px,8vw,110px) 0 0}
   <div class="faq fx">
     <details><summary>Does it send emails without asking me?</summary><p>No. Every email waits for your approval. Once approved, it goes out from your own Gmail during the hours you choose, a few minutes apart.</p></details>
     <details><summary>What do I need to start?</summary><p>Just a Gmail account. The AI is built in, so there's no key to find or paste. You can find clients and write emails right after you sign up; connecting Gmail to send takes about two minutes.</p></details>
-    <details><summary>Where do the leads come from?</summary><p>Public launches on Product Hunt and Hacker News, and the public business email on each company's own website. No scraping of LinkedIn, Instagram or X.</p></details>
+    <details><summary>Where do the leads come from?</summary><p>Public sources: new launches (Product Hunt, Show HN, BetaList and more), and on Pro and Max also Y Combinator and funding and hiring news. The email is the public business address on each company's own website. No scraping of LinkedIn, Instagram or X.</p></details>
+    <details><summary>Can I pay yearly?</summary><p>Yes. Yearly plans are 30% off: Pro is $75 a year and Max $159 a year.</p></details>
     <details><summary>Is this spam?</summary><p>Each email is short, personal and about one company's real launch. Every email has an opt-out line, follow-ups stop when someone replies, and sending is limited per day. The <a href="https://outreach.maded.studio/terms.html" style="color:var(--blue)">terms</a> ask you to follow anti-spam laws.</p></details>
     <details><summary>How do payments work?</summary><p>Pro and Max are billed monthly through Whop, which handles the payment, taxes and receipts. You can cancel or change plan from the app and keep your plan until the end of the month you paid for.</p></details>
   </div>
@@ -348,7 +433,7 @@ section.blk{padding:clamp(60px,8vw,110px) 0 0}
 <footer class="foot">
   <div class="wrap">
     <div class="foot-cta">
-      <h2><span class="ln"><span>Your next client</span></span><span class="ln"><span>launched today.</span></span></h2>
+      <h2><span class="ln"><span>Who's your</span></span><span class="ln"><span>next client?</span></span></h2>
       <div class="ctas fx"><a class="btn btn-mark" href="https://outreach.maded.studio/">Start free</a><a class="btn btn-line" href="#plans">See plans</a></div>
     </div>
     <div class="foot-mark" aria-hidden="true"><span class="mk"></span><span class="wm"><span>maded</span><span>studio</span></span></div>
@@ -379,6 +464,23 @@ function set(n){k=n;body.style.setProperty("--p",n<0?0:Math.min(1,n/(li.length-1
 function step(){if(!live)return;if(k>=li.length){set(-1);t=setTimeout(step,900);return}set(k+1);t=setTimeout(step,k>=li.length?3200:1700)}
 if(matchMedia("(prefers-reduced-motion: reduce)").matches){set(li.length);return}
 set(-1);new IntersectionObserver(function(es){var v=es[0].isIntersecting;if(v&&!live){live=true;t=setTimeout(step,400)}else if(!v&&live){live=false;clearTimeout(t)}},{threshold:.35}).observe(f)})();</script>
+<script>(function(){var tabs=[].slice.call(document.querySelectorAll("[data-sx]"));if(!tabs.length)return;
+var X=[
+ {co:"Northwind",why:"AI scheduling for clinics. Launched on Product Hunt this week.",sig:["Launched 3 days ago","Homepage has screenshots, no product video","Two founders, no designer listed"],
+  sub:"A 30-second film for Northwind",body:"Hi Sam,\n\nCongrats on the launch. Your page explains booking well, but a new visitor reads a lot before it clicks.\n\nI make short launch films that show a product in 30 seconds. Here's one for a health app: maded.studio\n\nWorth a quick look?\n\nBest,\nImad"},
+ {co:"Ledgerly",why:"Bookkeeping for small teams. In Y Combinator's newest batch.",sig:["Joined YC this season","Launch page built on a template","Hiring their first marketer"],
+  sub:"Ledgerly's homepage",body:"Hi Maya,\n\nSaw Ledgerly in the new YC batch. The product is sharp, but the homepage still reads like the template it started from.\n\nI design launch sites for early startups. One recent page: yoursite.com\n\nOpen to a quick idea?\n\nBest,\nAlex"},
+ {co:"Kitebook",why:"Family travel planner. Just raised a seed round.",sig:["Seed round announced this week","Logo is a font and a colour","Starting paid ads soon"],
+  sub:"Kitebook after the raise",body:"Hi Jordan,\n\nCongrats on the seed round. Before the paid ads start, the brand is the first thing new parents will judge.\n\nI build identities for startups at this stage: yourstudio.com\n\nWant to see a direction?\n\nBest,\nSara"},
+ {co:"Payfold",why:"Payroll for remote teams. Hiring four engineers right now.",sig:["Four open engineering roles","Shipped a new API last month","Small team, big backlog"],
+  sub:"Help while you hire",body:"Hi Payfold team,\n\nSaw the four engineering roles. Hiring takes months, and the backlog doesn't wait.\n\nMy studio ships features for teams in between hires: yourstudio.dev\n\nWorth a short call?\n\nBest,\nDan"}];
+var out=document.querySelector(".sx-out");
+function pick(i){var x=X[i];tabs.forEach(function(t,k){t.setAttribute("aria-selected",k===i)});
+  document.getElementById("sxCo").textContent=x.co;document.getElementById("sxWhy").textContent=x.why;
+  document.getElementById("sxSig").innerHTML=x.sig.map(function(t){return "<li>"+t+"</li>"}).join("");
+  document.getElementById("sxSub").textContent=x.sub;document.getElementById("sxBody").textContent=x.body;
+  out.classList.remove("swap");void out.offsetWidth;out.classList.add("swap")}
+tabs.forEach(function(t,i){t.onclick=function(){pick(i)}});pick(0)})();</script>
 <script src="site.js" defer></script>
 <script>// Max plan card: a soft purple gradient that slowly drifts (the brand palette #190B2E → #F0E8FF), drawn with CSS only.
 function silk(el){if(!el||el.querySelector(".mgrad"))return;var g=document.createElement("div");g.className="mgrad silk";g.setAttribute("aria-hidden","true");g.innerHTML="<i></i><i></i><i></i>";el.insertBefore(g,el.firstChild);el.classList.add("silked")}
