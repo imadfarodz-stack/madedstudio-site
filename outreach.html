@@ -589,7 +589,7 @@ body.mg-on #mgLead,body.mg-on .mg-chips{display:none}
 /* phones: the process pins too, with the card on top and only the current step under it */
 @media (max-width:900px) and (min-height:540px){
   .pr.scroll .pr-track{height:calc(100svh + 4 * 55svh)}
-  .pr.scroll .pr-pin{position:sticky;top:74px;height:calc(100svh - 82px);display:flex;flex-direction:column;justify-content:flex-start;gap:0;padding-top:clamp(10px,2.5svh,24px)}
+  .pr.scroll .pr-pin{position:sticky;top:74px;height:calc(100svh - 82px);display:flex;flex-direction:column;justify-content:center;gap:0;padding:0 0 clamp(6px,1.5svh,14px)}
   .pr.scroll .pr-head{flex:none}.pr.scroll .pr-head .sub{display:none}
   .pr.scroll .pr-head h2{font-size:clamp(26px,7.4vw,34px)}
   .pr.scroll .pr-wave{margin:clamp(20px,3.2svh,30px) 0 clamp(14px,2.4svh,22px)!important;flex:none}.pr.scroll .pr-bars{height:22px}
@@ -617,7 +617,7 @@ body.mg-on #mgLead,body.mg-on .mg-chips{display:none}
   .pr.scroll .pc-rows{gap:6px}.pr.scroll .pc-rows li{padding:7px 9px}.pr.scroll .pc-lg{width:28px;height:28px}
   .pr.scroll .pc-tags span{padding:6px 10px;font-size:12.5px}
 }
-@media (max-width:900px) and (max-height:700px){.pr.scroll .pr-vis .pc-f small{display:none}}
+@media (max-width:900px) and (max-height:700px){.pr.scroll .pr-vis .pc-f{display:none}.pr.scroll .pr-vis{height:auto;min-height:0;padding:14px 10px}.pr.scroll .pr-vis .pc-views{margin:10px 0 0}.pr.scroll .pr-steps small{font-size:15px}}
 @media (max-width:900px){.night{padding-top:clamp(40px,10vw,64px)}.night .blk:first-child{padding-top:0}}
 </style>
 </head>
