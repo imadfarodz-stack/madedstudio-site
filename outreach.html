@@ -544,6 +544,18 @@ body.mg-on #mgLead,body.mg-on .mg-chips{display:none}
 .cs-plan span{font:600 17px var(--display);letter-spacing:-.02em}
 .cs-plan small{font-size:14px;color:var(--mute)}
 @media (max-width:620px){.cs-plan{text-align:left}.cs-out{flex-direction:column;align-items:flex-start}}
+/* ===== the panel's edge glows while it works: a blue and white light circling the border ===== */
+@property --ga{syntax:"<angle>";inherits:false;initial-value:0deg}
+.mg{position:relative;isolation:isolate}
+.mg::before,.mg::after{content:"";position:absolute;pointer-events:none;border-radius:inherit;opacity:0;transition:opacity .6s ease;
+  background:conic-gradient(from var(--ga),transparent 0deg 62deg,color-mix(in srgb,var(--blue) 55%,transparent) 80deg,var(--blue) 94deg,#fff 102deg,var(--blue) 110deg,transparent 128deg 236deg,color-mix(in srgb,var(--blue) 45%,transparent) 254deg,#fff 266deg,var(--blue) 276deg,transparent 294deg);
+  -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0);
+  animation:gaSpin 2.6s linear infinite}
+.mg::before{inset:-1.5px;padding:1.5px;z-index:2}
+.mg::after{inset:-7px;padding:7px;border-radius:35px;filter:blur(6px);z-index:-1}
+.mg.work::before{opacity:1}.mg.work::after{opacity:.7}
+@keyframes gaSpin{to{--ga:360deg}}
+@media (prefers-reduced-motion:reduce){.mg::before,.mg::after{animation:none}}
 /* ===== plans: monthly / yearly, prices that roll ===== */
 .per{position:relative;display:inline-grid;grid-template-columns:1fr 1fr;margin-top:30px;padding:4px;border-radius:999px;background:var(--mist)}
 .per button{position:relative;z-index:1;height:40px;padding:0 20px;border:0;background:none;border-radius:999px;font:600 14.5px var(--body);color:var(--mute);cursor:pointer;transition:color .25s;white-space:nowrap}
@@ -1047,8 +1059,9 @@ function start(h,kind){if(busy)return;busy=true;var oi=document.querySelector(".
   form.hidden=true;alt.hidden=true;sell.hidden=true;again.hidden=true;panel.classList.remove("done");
   steps().forEach(function(li){li.classList.remove("run","ok")});["mgMe","mgCos","mgMail"].forEach(function(id){document.getElementById(id).innerHTML=""});
   document.getElementById("mgUrl").textContent=h||SELL[kind];document.getElementById("mgS1").textContent=h?"Reading "+h:"Learning what you sell";
-  morph(from);
-  var y=panel.getBoundingClientRect().top;if(!EXRUN&&y>innerHeight*.45)scrollTo({top:scrollY+y-110,behavior:reduce?"auto":"smooth"});
+  panel.classList.add("work");morph(from);
+  // keep the page exactly where it was: the box turns into the panel in place, nothing scrolls
+  var keepY=scrollY;requestAnimationFrame(function(){if(Math.abs(scrollY-keepY)>2)scrollTo(0,keepY)});setTimeout(function(){if(Math.abs(scrollY-keepY)>2&&!EXRUN)scrollTo(0,keepY)},60);
   var me={host:h||"yourstudio.com",title:"",desc:"",services:kind?[SELL[kind]]:[]};
   (async function(){try{
     st("read","run");var r=null;
@@ -1073,8 +1086,8 @@ function start(h,kind){if(busy)return;busy=true;var oi=document.querySelector(".
     for(var i=0;i<txt.length;){var n=1+(Math.random()<.35?1:0);tn.data+=txt.slice(i,i+n);i+=n;var ch=txt.charAt(i-1);await wait(ch==="\n"?160:/[.,?!]/.test(ch)?110:14+Math.random()*22)}
     mail.classList.remove("wait");setTimeout(function(){car.remove()},1600);
   }catch(e){if(!e||!e.quiet){var m=document.getElementById("mgMail");m.classList.remove("wait");m.innerHTML="<p class='mg-msg'>"+esc((e&&e.error)||"Couldn't reach Outreach AI just now. Try again in a moment.")+"</p><div class='mg-end'><a class='btn btn-mark' href='"+signup(h)+"'>Sign up free</a></div>";steps().forEach(function(li){li.classList.remove("run")})}}
-  panel.classList.add("done");again.hidden=false;busy=false})()}
-form.addEventListener("submit",function(e){e.preventDefault();var h=host(inp.value);if(!h){form.classList.add("bad");inp.focus();return}start(h,"")});
+  panel.classList.add("done");panel.classList.remove("work");again.hidden=false;busy=false})()}
+form.addEventListener("submit",function(e){e.preventDefault();if(document.activeElement===inp&&matchMedia("(hover:none)").matches)inp.blur();var h=host(inp.value);if(!h){form.classList.add("bad");inp.focus();return}start(h,"")});
 document.getElementById("mgNoSite").onclick=function(){sell.hidden=false;alt.hidden=true};
 sell.addEventListener("click",function(e){var b=e.target.closest("button");if(b)start("",b.dataset.v)});
 panel.addEventListener("click",function(e){if(e.target.closest("[data-mine]"))again.onclick()});
