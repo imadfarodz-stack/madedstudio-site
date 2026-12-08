@@ -1070,6 +1070,14 @@ var TPL={
   copy:[["{co}'s headline","Hi {co} team,\n\nSaw that {co} launched {when}. {P}\n\nPutting a product into one clear line on a homepage is harder than it looks, and that line decides who keeps reading.\n\nI work on {svc} at {brand}. I'd be glad to send three headline options for {co}. Free, and you keep them either way.\n\nBest,\n{brand}"]],
   growth:[["More people seeing {co}","Hi {co} team,\n\nSaw that {co} launched {when}. {P}\n\nThe first month after a launch is when attention is cheapest to get and easiest to lose. At {brand} I help startups with {svc}.\n\nWould a one-page plan for {co}'s next 30 days be useful? I'll send it over at no cost.\n\nBest,\n{brand}"]],
   any:[["Quick question about {co}","Hi {co} team,\n\nSaw that {co} launched {when}. {P}\n\nI run {brand}. We do {svc} for startups at your stage, so I wanted to reach out while things are moving.\n\nIs there anything on your list this month I could take off your plate?\n\nBest,\n{brand}"]]};
+// only real products: a short brand name with its own pitch and website, not a blog post title or a walkthrough
+function isProduct(p){var n=String(p.name||"").trim(),t=String(p.tagline||"").trim(),site=String(p.site||"");
+  if(!n||n.length>28||n.split(/\s+/).length>3)return false;
+  if(t&&t.toLowerCase().replace(/\W/g,"")===n.toLowerCase().replace(/\W/g,""))return false;
+  if(/^(i|we|my|how|why|what|show|ask|tell|launch)\b/i.test(n)||/[?!:]/.test(n))return false;
+  if(/walkthrough|tutorial|guide|thoughts on|lessons/i.test(n))return false;
+  if(/(^|\.)(github\.com|github\.io|medium\.com|substack\.com|youtube\.com|youtu\.be|reddit\.com|twitter\.com|x\.com|blogspot\.com|notion\.site)$/i.test(site))return false;
+  return true}
 function hashOf(x){var n=0;for(var i=0;i<x.length;i++)n=(n*31+x.charCodeAt(i))>>>0;return n}
 function lowFirst(x){return /^[A-Z][a-z]/.test(x)?x.charAt(0).toLowerCase()+x.slice(1):x}
 function compose(me,c){
@@ -1115,14 +1123,14 @@ function start(h,kind){if(busy)return;busy=true;var oi=document.querySelector(".
     var icon=EXRUN?"":(r&&r.icon)||(h?"https://www.google.com/s2/favicons?sz=128&domain="+encodeURIComponent(h.split("/")[0]):"");me.icon=icon;
     if(icon){var bar=document.querySelector(".mg-bar"),old=bar.querySelector(".mg-ic");if(old)old.remove();var im=new Image();im.className="mg-ic";im.alt="";im.referrerPolicy="no-referrer";
       im.onerror=function(){if(!im.dataset.f&&h){im.dataset.f=1;im.src="https://www.google.com/s2/favicons?sz=128&domain="+encodeURIComponent(h.split("/")[0])}else im.remove()};im.src=icon;bar.insertBefore(im,document.getElementById("mgUrl"))}
-    await wait(EXRUN?600:250);st("read","ok");
+    await wait(EXRUN?600:1300);st("read","ok");
     document.getElementById("mgMe").innerHTML="<span class='k' style='display:block;font-size:12.5px;font-weight:600;color:var(--mute);margin-bottom:8px'>What it learned</span><div class='mg-who'>"+(me.icon?"<img class='mg-ic' src='"+esc(me.icon)+"' alt='' referrerpolicy='no-referrer' onerror=\"this.remove()\">":"")+"<span style='min-width:0'><b>"+esc(me.host)+"</b>"+(me.title?"<small>"+esc(me.title)+"</small>":"")+"</span></div>"+(me.services.length?"<div class='mg-tags'>"+me.services.map(function(x){return "<span>"+esc(x)+"</span>"}).join("")+"</div>":(h?"<small>We couldn't read much from the site, so the email stays general.</small>":""));
-    st("find","run");var t;try{t=EXRUN?await gx("/api/public/try"):await tryList()}catch(_){t={}}TRYP=null;if(t.limit)throw t;var ps=(t.picks||[]).slice(0,3);
+    st("find","run");var t;try{t=EXRUN?await gx("/api/public/try"):await tryList()}catch(_){t={}}TRYP=null;if(t.limit)throw t;var ps=(t.picks||[]).filter(isProduct).sort(function(a,b){return (b.thumb?1:0)-(a.thumb?1:0)}).slice(0,3);
     if(!ps.length)ps=BACKUP.slice().sort(function(){return Math.random()-.5}).slice(0,3);   // can't reach the list right now: show examples instead of stopping
-    await wait(EXRUN?450:200);st("find","ok");
+    await wait(EXRUN?450:1400);st("find","ok");
     document.getElementById("mgCos").innerHTML=ps.map(function(p,i){var n=esc(p.name);return "<div class='mg-co"+(i===0?" pick":"")+"'><span class='mg-lg'>"+(p.thumb?"<img src='"+esc(p.thumb)+"' alt='' loading='lazy' referrerpolicy='no-referrer' onerror=\"this.remove()\">":"")+n.charAt(0).toUpperCase()+"</span><span style='min-width:0'><b>"+n+"</b><small>"+esc(p.tagline)+"</small><em>"+esc(p.why)+"</em></span></div>"}).join("");
     st("write","run");var c=ps[0];
-    var w=EXRUN?await gx("/api/public/write"):compose(me,c);await wait(EXRUN?0:300);DEMO_ID="";st("write","ok");
+    var w=EXRUN?await gx("/api/public/write"):compose(me,c);await wait(EXRUN?0:1200);DEMO_ID="";st("write","ok");
     var mail=document.getElementById("mgMail");
     mail.innerHTML="<div class='mg-to'><span><span class='k'>To</span><b>The "+esc(c.name)+" team</b></span><span class='mg-lock'>Their email: found after you sign up</span></div><h3>"+esc(w.subject||"Quick idea for "+c.name)+"</h3><div class='mg-body' id='mgBody'></div>"+
       (EXRUN?"<div class='mg-end'><p>This was an example. Sign up free to find startups that need your work and send emails like this from your Gmail.</p><a class='btn btn-mark mg-send' href='"+signup("")+"'><svg viewBox='0 0 24 24' aria-hidden='true'><path d='M21 3 10 14M21 3l-7 18-4-7-7-4z'/></svg>Send this email</a><small>Free account, no card needed.</small></div>":"<div class='mg-end'><p>Their email comes with your free account. It sends from your own Gmail, and you can find more startups like these.</p><a class='btn btn-mark mg-send' href='"+signup(h)+"'><svg viewBox='0 0 24 24' aria-hidden='true'><path d='M21 3 10 14M21 3l-7 18-4-7-7-4z'/></svg>Send this email</a><small>Free account, no card needed.</small></div>");
