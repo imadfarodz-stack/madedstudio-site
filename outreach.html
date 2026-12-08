@@ -1148,7 +1148,7 @@ function draw(dt){var T=target();
   lines.forEach(function(L){ctx.beginPath();for(var k2=0;k2<=40;k2++){var p=pt(L,S,k2/40);k2?ctx.lineTo(p[0],p[1]):ctx.moveTo(p[0],p[1])}
     ctx.strokeStyle="rgba("+ink+","+la.toFixed(3)+")";ctx.lineWidth=1;ctx.stroke();
     L.ticks.forEach(function(t){var p=pt(L,S,t);ctx.fillStyle="rgba("+ink+",.22)";ctx.fillRect(p[0]-1.5,p[1]-1.5,3,3)});
-    L.parts.forEach(function(P){if(!reduce)P.t+=P.v*2*boost*dt;if(P.t>1){P.t=0;P.on=Math.random()<.65}if(!P.on)return;
+    L.parts.forEach(function(P){if(!reduce)P.t+=P.v*4*boost*dt;if(P.t>1){P.t=0;P.on=Math.random()<.65}if(!P.on)return;
       var tt=V?1-P.t:P.t,p=pt(L,S,tt),q=V?pt(L,S,Math.max(0,tt-.01)):pt(L,S,Math.min(1,tt+.01)),a=P.t<.1?P.t/.1:P.t>.92?(1-P.t)/.08:1;mark(p[0],p[1],(.95*a).toFixed(3),6,Math.atan2(q[1]-p[1],q[0]-p[0]))})});
   // soft edges: fade the far ends, wherever the box is now
   ctx.save();ctx.globalCompositeOperation="destination-in";var g;
