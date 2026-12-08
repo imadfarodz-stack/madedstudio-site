@@ -1030,8 +1030,11 @@ function esc(t){return String(t==null?"":t).replace(/[&<>"']/g,function(c){retur
 function wait(ms){return new Promise(function(r){setTimeout(r,reduce?0:ms)})}
 function host(v){v=String(v||"").trim().replace(/^https?:\/\//i,"").replace(/^www\./i,"").split(/[?#\s]/)[0].replace(/\/+$/,"").toLowerCase();return /^([a-z0-9-]+\.)+[a-z]{2,}(\/[a-z0-9._~-]+)*$/.test(v)?v:""}
 // one quiet retry: a cold server or a dropped connection shouldn't end the demo
-function get(path,again){return fetch(API+path,{credentials:"omit"}).then(function(r){if(r.status>=500&&!again)throw new Error("retry");return r.json()})
-  .catch(function(e){if(again)throw e;return new Promise(function(ok){setTimeout(ok,1200)}).then(function(){return get(path,true)})})}
+function get(path,again,ms){var ac=window.AbortController?new AbortController():null,tm=ac?setTimeout(function(){ac.abort()},ms||7000):0;
+  return fetch(API+path,{credentials:"omit",signal:ac?ac.signal:undefined}).then(function(r){clearTimeout(tm);if(r.status>=500&&!again)throw new Error("server "+r.status);return r.json()})
+  .catch(function(e){clearTimeout(tm);if(window.console)console.warn("Outreach demo:",path.split("?")[0],e&&e.message);if(again||(e&&e.name==="AbortError"))throw e;return new Promise(function(ok){setTimeout(ok,500)}).then(function(){return get(path,true,ms)})})}
+// start loading new startups as soon as someone touches the box, so the list is ready by the time they press Enter
+var TRYP=null;function tryList(){if(!TRYP)TRYP=get("/api/public/try",false,8000).catch(function(){return {}});return TRYP}
 /* example run: when someone hasn't typed anything, show what happens with a made-up studio, clearly marked as an example (no real calls) */
 var EXRUN=false,EXDATA={
   read:{ok:true,title:"Northlight, a small motion design studio",description:"",services:["Launch films","App promos","Product animation"]},
@@ -1056,15 +1059,15 @@ var KINDS=[
   ["copy",/copy|content|writ|\bseo\b|blog|newsletter/i,"clear website copy"],
   ["growth",/marketing|\bads\b|growth|social media|ppc|paid|lead gen|outreach/i,"growth and marketing"]];
 var TPL={
-  video:[["A launch video for {co}","Hi {co} team,\n\nI saw that {co} launched {when}, congrats.{tag}\n\nA short video can show what it does in 30 seconds, so visitors get it before they leave the page. That's what I do at {brand}: {svc}.\n\nWould a rough idea for a {co} launch video be useful? Happy to sketch one, no strings.\n\nBest,\n{brand}"],
-         ["{co} in 30 seconds","Hi {co} team,\n\nCongrats on launching {co} {when}.{tag}\n\nMost people decide in a few seconds whether a product is for them, and a short film makes that easy. I make {svc} at {brand}, mostly for new startups.\n\nIf it helps, I can send a quick outline of a 30-second film for {co}. Worth a look?\n\nBest,\n{brand}"]],
-  web:[["A sharper homepage for {co}","Hi {co} team,\n\nI saw that {co} launched {when} and liked the idea.{tag}\n\nNew products often lose visitors on the first screen, before the value is clear. At {brand} I do {svc}, built to turn visits into sign-ups.\n\nWant three quick ideas for your homepage? No cost, just ideas.\n\nBest,\n{brand}"],
-       ["Quick idea for the {co} site","Hi {co} team,\n\nCongrats on the launch {when}.{tag}\n\nI had a look at your site and see a couple of easy wins that could make the first screen clearer. I do {svc} at {brand}.\n\nShall I send a short list? Takes you two minutes to read.\n\nBest,\n{brand}"]],
-  brand:[["A brand that matches what {co} built","Hi {co} team,\n\nI saw that {co} launched {when}, congrats.{tag}\n\nThe product sounds strong, and a clear brand helps people trust it at first sight. At {brand} I work on {svc} for new startups.\n\nWould a few early directions for {co} be useful? No strings.\n\nBest,\n{brand}"]],
-  dev:[["Extra build hands for {co}","Hi {co} team,\n\nCongrats on launching {co} {when}.{tag}\n\nRight after a launch the to-do list usually grows faster than the team. At {brand} I help with {svc}, from small features to full builds.\n\nIf you could use an extra pair of hands this month, happy to talk.\n\nBest,\n{brand}"]],
-  copy:[["Homepage words for {co}","Hi {co} team,\n\nI saw that {co} launched {when}.{tag}\n\nGreat products are often hard to explain in one sentence, and that first sentence decides who stays. I write {svc} at {brand}.\n\nWant me to send two or three headline ideas for {co}? Free, no strings.\n\nBest,\n{brand}"]],
-  growth:[["More eyes on {co}","Hi {co} team,\n\nCongrats on launching {co} {when}.{tag}\n\nThe weeks after a launch are the best time to get noticed. At {brand} I help startups with {svc}.\n\nWould a short plan for {co}'s next month be useful? Happy to share a few ideas.\n\nBest,\n{brand}"]],
-  any:[["Quick idea for {co}","Hi {co} team,\n\nI saw that {co} launched {when}, congrats.{tag}\n\nI run {brand}, and we help new startups with {svc}. I think there's a good fit with what you're building.\n\nWould a short call or a few ideas by email be useful?\n\nBest,\n{brand}"]]};
+  video:[["{co} in 30 seconds","Hi {co} team,\n\nSaw that {co} went live {when}. {P} That's easy to get once you see it working, and much harder to get from a block of text.\n\nI work on {svc} at {brand}. A 30-second video of {co} in action would sit at the top of your homepage and do that job for you.\n\nIf you're open to it, I'll send a rough script for free. No call needed.\n\nBest,\n{brand}"],
+         ["A video for the {co} launch","Hi {co} team,\n\nI found {co} {when} and spent a few minutes on the site. {P}\n\nOne thing I'd add is a short product video. Most visitors give a new tool about ten seconds, and a clip says more in ten seconds than a paragraph does.\n\nThat's my work at {brand}: {svc} for early startups. Want me to sketch how yours could open?\n\nBest,\n{brand}"]],
+  web:[["Your first screen","Hi {co} team,\n\nI found {co} {when}. {P}\n\nThe first screen is where most visitors decide to stay or leave, so the headline and the first image have to explain {co} on their own.\n\nI work on {svc} at {brand}. Happy to send two or three quick changes for that first screen, free. Use them or don't.\n\nBest,\n{brand}"],
+       ["One idea for the {co} site","Hi {co} team,\n\nSaw that {co} went live {when}. {P}\n\nI had one idea for your homepage that I think would get more people to sign up, and it's a small change.\n\nI work on {svc} at {brand}. Want me to send it over? It's a two-minute read.\n\nBest,\n{brand}"]],
+  brand:[["{co}'s look","Hi {co} team,\n\nSaw that {co} went live {when}. {P}\n\nAt launch the brand often lags behind the product, and that's the moment people decide whether to trust a new name.\n\nI work on {svc} at {brand}, mostly with startups at your stage. I can send a few quick directions this week, no strings.\n\nBest,\n{brand}"]],
+  dev:[["An extra pair of hands for {co}","Hi {co} team,\n\nSaw that {co} launched {when}. {P}\n\nRight after a launch the feature list usually grows faster than the team. I help with {svc} at {brand}, on short projects or ongoing.\n\nIf something is stuck in your backlog, tell me what it is and I'll come back with a time and price estimate.\n\nBest,\n{brand}"]],
+  copy:[["{co}'s headline","Hi {co} team,\n\nSaw that {co} launched {when}. {P}\n\nPutting a product into one clear line on a homepage is harder than it looks, and that line decides who keeps reading.\n\nI work on {svc} at {brand}. I'd be glad to send three headline options for {co}. Free, and you keep them either way.\n\nBest,\n{brand}"]],
+  growth:[["More people seeing {co}","Hi {co} team,\n\nSaw that {co} launched {when}. {P}\n\nThe first month after a launch is when attention is cheapest to get and easiest to lose. At {brand} I help startups with {svc}.\n\nWould a one-page plan for {co}'s next 30 days be useful? I'll send it over at no cost.\n\nBest,\n{brand}"]],
+  any:[["Quick question about {co}","Hi {co} team,\n\nSaw that {co} launched {when}. {P}\n\nI run {brand}. We do {svc} for startups at your stage, so I wanted to reach out while things are moving.\n\nIs there anything on your list this month I could take off your plate?\n\nBest,\n{brand}"]]};
 function hashOf(x){var n=0;for(var i=0;i<x.length;i++)n=(n*31+x.charCodeAt(i))>>>0;return n}
 function lowFirst(x){return /^[A-Z][a-z]/.test(x)?x.charAt(0).toLowerCase()+x.slice(1):x}
 function compose(me,c){
@@ -1072,10 +1075,11 @@ function compose(me,c){
   var kind=k?k[0]:"any",svc=(me.services||[]).slice(0,2).map(lowFirst).join(" and ")||(k?k[2]:"design and video");
   var brand=String(me.title||"").split(/\s[-–—|:·]\s|,/)[0].trim();if(!brand||brand.length>32)brand=String(me.host||"my studio").replace(/^www\./,"");
   var m=String(c.why||"").match(/today|yesterday|\d+ days ago/),when=m?m[0]:"recently";
-  var tg=String(c.tagline||"").trim().replace(/[.!]+$/,""),hs=hashOf(c.name),tag=tg?' "'+tg.charAt(0).toUpperCase()+tg.slice(1)+'." '+["Smart idea.","Love the idea.","That's a clear pitch."][hs%3]:"";
-  if(tg.length>90)tag=" Love the idea behind it.";
-  var list=TPL[kind],t=list[hashOf(me.host+c.name)%list.length],fill=function(x){return x.replace(/\{co\}/g,c.name).replace(/\{when\}/g,when).replace(/\{tag\}/g,tag).replace(/\{svc\}/g,svc).replace(/\{brand\}/g,brand)};
-  return {ok:true,subject:fill(t[0]),body:fill(t[1])}}
+  var tg=String(c.tagline||"").trim().replace(/[.!]+$/,""),fw=tg.split(" ")[0]||"",P="";
+  if(tg&&tg.length<=110){if(/^[A-Z][a-z]+s$/.test(fw)&&!/ss$/.test(fw))P="It "+fw.toLowerCase()+tg.slice(fw.length)+".";   // "Lets teams test…" -> "Patchwork lets teams test…"
+    else P='Your one-liner, "'+tg+'", made it clear right away.'}
+  var list=TPL[kind],t=list[hashOf(me.host+c.name)%list.length],fill=function(x){return x.replace(/\{co\}/g,c.name).replace(/\{when\}/g,when).replace(/\{P\} /g,P?P+" ":"").replace(/\{P\}/g,P).replace(/\{svc\}/g,svc).replace(/\{brand\}/g,brand)};
+  return {ok:true,subject:fill(t[0]),body:fill(t[1]).replace(/ +\n/g,"\n")}}
 function gx(path){if(!EXRUN)return get(path);var k=/read/.test(path)?"read":/try/.test(path)?"try":"write";return new Promise(function(r){setTimeout(function(){r(EXDATA[k])},k==="read"?900:600)})}
 var ref=(location.search.match(/[?&]ref=([a-z0-9]{5,8})\b/i)||[])[1];
 var DEMO_ID="";function signup(h){return "https://outreach.maded.studio/?signup"+(h?"&site="+encodeURIComponent(h):"")+(DEMO_ID?"&demo="+DEMO_ID:"")+(ref?"&ref="+ref.toLowerCase():"")}
@@ -1103,20 +1107,20 @@ function start(h,kind){if(busy)return;busy=true;var oi=document.querySelector(".
   var keepY=scrollY;requestAnimationFrame(function(){if(Math.abs(scrollY-keepY)>2)scrollTo(0,keepY)});setTimeout(function(){if(Math.abs(scrollY-keepY)>2&&!EXRUN)scrollTo(0,keepY)},60);
   var me={host:h||"yourstudio.com",title:"",desc:"",services:kind?[SELL[kind]]:[]};
   (async function(){try{
-    st("read","run");var r=null;
-    if(h){try{r=await gx("/api/public/read?site="+encodeURIComponent(h))}catch(_){r={ok:false}}if(r.limit)throw r;
+    st("read","run");var r=null;if(!EXRUN)tryList();
+    if(h){try{r=EXRUN?await gx("/api/public/read"):await get("/api/public/read?site="+encodeURIComponent(h),false,6000)}catch(_){r={ok:false}}if(r.limit)throw r;
       if(r.ok){me.title=r.title||"";me.desc=r.description||"";me.services=(r.services||[]).slice(0,4)}}
     var icon=EXRUN?"":(r&&r.icon)||(h?"https://www.google.com/s2/favicons?sz=128&domain="+encodeURIComponent(h.split("/")[0]):"");me.icon=icon;
     if(icon){var bar=document.querySelector(".mg-bar"),old=bar.querySelector(".mg-ic");if(old)old.remove();var im=new Image();im.className="mg-ic";im.alt="";im.referrerPolicy="no-referrer";
       im.onerror=function(){if(!im.dataset.f&&h){im.dataset.f=1;im.src="https://www.google.com/s2/favicons?sz=128&domain="+encodeURIComponent(h.split("/")[0])}else im.remove()};im.src=icon;bar.insertBefore(im,document.getElementById("mgUrl"))}
-    await wait(600);st("read","ok");
+    await wait(EXRUN?600:250);st("read","ok");
     document.getElementById("mgMe").innerHTML="<span class='k' style='display:block;font-size:12.5px;font-weight:600;color:var(--mute);margin-bottom:8px'>What it learned</span><div class='mg-who'>"+(me.icon?"<img class='mg-ic' src='"+esc(me.icon)+"' alt='' referrerpolicy='no-referrer' onerror=\"this.remove()\">":"")+"<span style='min-width:0'><b>"+esc(me.host)+"</b>"+(me.title?"<small>"+esc(me.title)+"</small>":"")+"</span></div>"+(me.services.length?"<div class='mg-tags'>"+me.services.map(function(x){return "<span>"+esc(x)+"</span>"}).join("")+"</div>":(h?"<small>We couldn't read much from the site, so the email stays general.</small>":""));
-    st("find","run");var t;try{t=await gx("/api/public/try")}catch(_){t={}}if(t.limit)throw t;var ps=(t.picks||[]).slice(0,3);
+    st("find","run");var t;try{t=EXRUN?await gx("/api/public/try"):await tryList()}catch(_){t={}}TRYP=null;if(t.limit)throw t;var ps=(t.picks||[]).slice(0,3);
     if(!ps.length)ps=BACKUP.slice().sort(function(){return Math.random()-.5}).slice(0,3);   // can't reach the list right now: show examples instead of stopping
-    await wait(450);st("find","ok");
+    await wait(EXRUN?450:200);st("find","ok");
     document.getElementById("mgCos").innerHTML=ps.map(function(p,i){var n=esc(p.name);return "<div class='mg-co"+(i===0?" pick":"")+"'><span class='mg-lg'>"+(p.thumb?"<img src='"+esc(p.thumb)+"' alt='' loading='lazy' referrerpolicy='no-referrer' onerror=\"this.remove()\">":"")+n.charAt(0).toUpperCase()+"</span><span style='min-width:0'><b>"+n+"</b><small>"+esc(p.tagline)+"</small><em>"+esc(p.why)+"</em></span></div>"}).join("");
     st("write","run");var c=ps[0];
-    var w=EXRUN?await gx("/api/public/write"):compose(me,c);await wait(EXRUN?0:500);DEMO_ID="";st("write","ok");
+    var w=EXRUN?await gx("/api/public/write"):compose(me,c);await wait(EXRUN?0:300);DEMO_ID="";st("write","ok");
     var mail=document.getElementById("mgMail");
     mail.innerHTML="<div class='mg-to'><span><span class='k'>To</span><b>The "+esc(c.name)+" team</b></span><span class='mg-lock'>Their email: found after you sign up</span></div><h3>"+esc(w.subject||"Quick idea for "+c.name)+"</h3><div class='mg-body' id='mgBody'></div>"+
       (EXRUN?"<div class='mg-end'><p>This was an example. Sign up free to find startups that need your work and send emails like this from your Gmail.</p><a class='btn btn-mark mg-send' href='"+signup("")+"'><svg viewBox='0 0 24 24' aria-hidden='true'><path d='M21 3 10 14M21 3l-7 18-4-7-7-4z'/></svg>Send this email</a><small>Free account, no card needed.</small></div>":"<div class='mg-end'><p>Their email comes with your free account. It sends from your own Gmail, and you can find more startups like these.</p><a class='btn btn-mark mg-send' href='"+signup(h)+"'><svg viewBox='0 0 24 24' aria-hidden='true'><path d='M21 3 10 14M21 3l-7 18-4-7-7-4z'/></svg>Send this email</a><small>Free account, no card needed.</small></div>");
@@ -1125,6 +1129,7 @@ function start(h,kind){if(busy)return;busy=true;var oi=document.querySelector(".
     mail.classList.remove("wait");setTimeout(function(){car.remove()},1600);
   }catch(e){if(!e||!e.quiet){var m=document.getElementById("mgMail");m.classList.remove("wait");m.innerHTML="<p class='mg-msg'>"+esc((e&&e.error)||"Something went wrong. Try again in a moment.")+(e&&!e.error&&e.message?"<small class='mg-why'>("+esc(String(e.message).slice(0,80))+")</small>":"")+"</p><div class='mg-end'><a class='btn btn-mark' href='"+signup(h)+"'>Sign up free</a></div>";steps().forEach(function(li){li.classList.remove("run")})}}
   panel.classList.add("done");panel.classList.remove("work");again.hidden=false;busy=false})()}
+inp.addEventListener("focus",function(){if(!EXRUN)tryList()},{once:true});
 form.addEventListener("submit",function(e){e.preventDefault();if(document.activeElement===inp&&matchMedia("(hover:none)").matches)inp.blur();var h=host(inp.value);if(!h){form.classList.add("bad");inp.focus();return}start(h,"")});
 document.getElementById("mgNoSite").onclick=function(){sell.hidden=false;alt.hidden=true};
 sell.addEventListener("click",function(e){var b=e.target.closest("button");if(b)start("",b.dataset.v)});
