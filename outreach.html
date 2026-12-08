@@ -8,7 +8,7 @@
 <meta name="description" content="Find startups that just launched, get their business email, and send short personal emails from your own Gmail. Free to start.">
 <link rel="canonical" href="https://maded.studio/outreach">
 <meta property="og:title" content="madedstudio Outreach AI – find your next client">
-<meta property="og:description" content="New launches from Product Hunt and Hacker News, their business emails, and personal emails sent from your Gmail.">
+<meta property="og:description" content="New startups, their business emails, and personal emails sent from your Gmail.">
 <meta property="og:url" content="https://maded.studio/outreach">
 <meta property="og:image" content="https://maded.studio/images/og-cover.png?v=3">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23fff'/%3E%3Cpath d='M8 18h30a16 16 0 0 1 0 28H8z' fill='%23000'/%3E%3C/svg%3E">
@@ -155,12 +155,12 @@ section.blk{padding:clamp(60px,8vw,110px) 0 0}
 .pc-rows em{font-style:normal;display:inline-flex;align-items:center;gap:4px;color:#1f9d45;font-size:12px;font-weight:600;white-space:nowrap}
 .pc-lg{width:32px;height:32px;border-radius:9px;overflow:hidden;flex:none;background:#fff;outline:1px solid rgba(0,0,0,.1);outline-offset:-1px}.pc-lg img,.pc-lg b{width:100%;height:100%;display:grid;place-items:center;object-fit:cover;color:#fff;font-size:14px}
 .pc svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-.pc-res{display:flex;gap:12px;align-items:center;margin-bottom:10px}.pc-res b{display:block;font-size:14px}.pc-res small{color:var(--mute);font-size:12.5px}
+.pc-res{display:flex;gap:12px;align-items:center;margin-bottom:10px}.pc-res .pc-lg{width:36px;height:36px;flex:none;display:grid;place-items:center}.pc-res b{display:block;font-size:14px}.pc-res small{color:var(--mute);font-size:12.5px}
 .pc-fit{--p:0;width:46px;height:46px;border-radius:50%;flex:none;display:grid;place-items:center;background:conic-gradient(var(--blue) calc(var(--p)*1%),var(--mist) 0);transition:--p 1.1s cubic-bezier(.23,1,.32,1)}
 .pc-fit b{width:36px;height:36px;border-radius:50%;background:var(--surface);display:grid;place-items:center;font:700 14px var(--display)}.pc-v.on .pc-fit{--p:91}
 @property --p{syntax:"<number>";inherits:true;initial-value:0}
 .pc-mail{background:var(--mist);border-radius:12px;padding:12px 14px}.pc-mail b{display:block;font-size:14px;margin-bottom:4px}.pc-mail p{margin:0;color:var(--mute);font-size:13px;line-height:1.5}
-.pc-send{display:flex;align-items:center;gap:10px;margin-top:12px}
+.pc-send{display:flex;flex-direction:row-reverse;justify-content:space-between;align-items:center;gap:10px;margin-top:12px}
 .pc-btn{display:inline-flex;align-items:center;height:40px;padding:0 16px;border-radius:999px;background:var(--ink);color:var(--paper);font-size:13.5px;font-weight:600;transition:transform .12s cubic-bezier(.23,1,.32,1)}.pc-btn.press{transform:scale(.97)}
 .pc-sent{display:none;align-items:center;gap:6px;color:#1f9d45;font-weight:600;font-size:13.5px}.pc-v.done .pc-btn{display:none}.pc-v.done .pc-sent{display:inline-flex;animation:pcPop .4s cubic-bezier(.34,1.2,.64,1)}@keyframes pcPop{from{opacity:0;transform:scale(.85)}}
 .pc-f{display:flex;gap:10px;align-items:center;padding-top:14px;border-top:1px solid var(--line)}.pc-f b{display:block;font-size:14px;color:#1f9d45}.pc-f small{color:var(--mute);font-size:12.5px}
@@ -676,7 +676,7 @@ body.mg-on #mgLead,body.mg-on .mg-chips{display:none}
     <div class="pr-body">
       <ol class="pr-steps" id="prSteps">
         <li class="on"><button type="button" data-i="0"><span class="pr-n">01</span><span><b>Tell it what you sell</b><small>Paste your website once. It learns your services and how you sound.</small></span></button></li>
-        <li><button type="button" data-i="1"><span class="pr-n">02</span><span><b>Find startups that need you</b><small>New launches, Y Combinator and fresh funding, with real business emails.</small></span></button></li>
+        <li><button type="button" data-i="1"><span class="pr-n">02</span><span><b>Find startups that need you</b><small>New startups, ones that just raised money, and ones hiring now, each with a real email.</small></span></button></li>
         <li><button type="button" data-i="2"><span class="pr-n">03</span><span><b>Approve the email</b><small>It researches each one and writes a short email about their launch, plus two follow-ups. Edit anything.</small></span></button></li>
         <li><button type="button" data-i="3"><span class="pr-n">04</span><span><b>It sends, and stops on a reply</b><small>From your own Gmail, a few an hour. Follow-ups stop when they answer.</small></span></button></li>
       </ol>
@@ -688,11 +688,11 @@ body.mg-on #mgLead,body.mg-on .mg-chips{display:none}
           <div class="pc-v on" data-v="0"><div class="pc-in"><span class="pc-type" data-text="maded.studio"></span><i class="pc-caret"></i></div>
             <div class="pc-tags"><span>Launch films</span><span>App promos</span><span>Product animation</span></div></div>
           <div class="pc-v" data-v="1"><ul class="pc-rows">
-            <li><span class="pc-lg"><img src="https://bookface-images.s3.amazonaws.com/small_logos/932b2d47f36f3bce67a23cc2ce77599b9f364edd.png" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.replaceWith(Object.assign(document.createElement('b'),{textContent:'S',style:'background:#18181b'}))"></span><span><b>Subvocal</b><small>Y Combinator, Fall 2026</small></span><em><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 8.4l2.6 2.5L12 5.2"/></svg>New in YC</em></li>
-            <li><span class="pc-lg"><img src="https://bookface-images.s3.amazonaws.com/small_logos/55429f385c4236607558b3361f53a3e2676a6d8b.png" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.replaceWith(Object.assign(document.createElement('b'),{textContent:'B',style:'background:#2f6bff'}))"></span><span><b>Bayworks</b><small>Y Combinator, Fall 2026</small></span><em><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 8.4l2.6 2.5L12 5.2"/></svg>New in YC</em></li>
-            <li><span class="pc-lg"><img src="https://bookface-images.s3.amazonaws.com/small_logos/0c26b23f13ac476851e47d174fee73ffad833321.png" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.replaceWith(Object.assign(document.createElement('b'),{textContent:'V',style:'background:#16a34a'}))"></span><span><b>Volaren</b><small>Y Combinator, Fall 2026</small></span><em><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 8.4l2.6 2.5L12 5.2"/></svg>New in YC</em></li></ul></div>
-          <div class="pc-v" data-v="2"><div class="pc-res"><span class="pc-fit"><b>91</b></span><span><b>Subvocal is a strong fit</b><small>Hiring now, team of 3, new in YC</small></span></div>
-            <div class="pc-mail"><b>A 30-second film for Subvocal</b><p>Hi Subvocal team, congrats on joining Y Combinator. Talking to a computer without a sound is hard to picture from text alone…</p></div></div>
+            <li><span class="pc-lg"><img src="https://bookface-images.s3.amazonaws.com/small_logos/932b2d47f36f3bce67a23cc2ce77599b9f364edd.png" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.replaceWith(Object.assign(document.createElement('b'),{textContent:'S',style:'background:#18181b'}))"></span><span><b>Subvocal</b><small>New startup, this fall</small></span><em><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 8.4l2.6 2.5L12 5.2"/></svg>Just launched</em></li>
+            <li><span class="pc-lg"><img src="https://bookface-images.s3.amazonaws.com/small_logos/55429f385c4236607558b3361f53a3e2676a6d8b.png" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.replaceWith(Object.assign(document.createElement('b'),{textContent:'B',style:'background:#2f6bff'}))"></span><span><b>Bayworks</b><small>New startup, this fall</small></span><em><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 8.4l2.6 2.5L12 5.2"/></svg>Just launched</em></li>
+            <li><span class="pc-lg"><img src="https://bookface-images.s3.amazonaws.com/small_logos/0c26b23f13ac476851e47d174fee73ffad833321.png" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.replaceWith(Object.assign(document.createElement('b'),{textContent:'V',style:'background:#16a34a'}))"></span><span><b>Volaren</b><small>New startup, this fall</small></span><em><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 8.4l2.6 2.5L12 5.2"/></svg>Just launched</em></li></ul></div>
+          <div class="pc-v" data-v="2"><div class="pc-res"><span class="pc-lg"><img src="https://bookface-images.s3.amazonaws.com/small_logos/932b2d47f36f3bce67a23cc2ce77599b9f364edd.png" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.replaceWith(Object.assign(document.createElement('b'),{textContent:'S',style:'background:#18181b'}))"></span><span style="flex:1;min-width:0"><b>Subvocal is a strong fit</b><small>Hiring now, team of 3</small></span><span class="pc-fit"><b>91</b></span></div>
+            <div class="pc-mail"><b>A 30-second film for Subvocal</b><p>Hi Subvocal team, congrats on the launch. Talking to a computer without a sound is hard to picture from text alone…</p></div></div>
           <div class="pc-v" data-v="3"><div class="pc-mail"><b>A 30-second film for Subvocal</b><p>To the Subvocal team, from your own Gmail</p></div>
             <div class="pc-send"><span class="pc-btn">Approve and send</span><span class="pc-sent"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 8.4l2.6 2.5L12 5.2"/></svg>Sent 9:42</span></div></div>
         </div>
@@ -713,13 +713,13 @@ body.mg-on #mgLead,body.mg-on .mg-chips{display:none}
     <article class="bc w4 hi fx">
       <div class="bv"><div class="gl bs">
         <div class="bs-q"><span class="mk-ld" aria-hidden="true"></span><span>SaaS startups, launched this week</span><b><span data-roll="141">141</span> found</b></div>
-        <div class="bs-src"><span>Product Hunt</span><span>Show HN</span><span>BetaList</span><span>Y Combinator</span><span>Just raised</span><span>Hiring now</span></div>
+        <div class="bs-src"><span>Just launched</span><span>New this week</span><span>Startup programs</span><span>Just raised money</span><span>Hiring now</span></div>
         <ul class="bs-rows">
-          <li><span class="bs-lg"><img src="https://bookface-images.s3.amazonaws.com/small_logos/932b2d47f36f3bce67a23cc2ce77599b9f364edd.png" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">S</span><span><b>Subvocal</b><small>Y Combinator, Fall 2026</small></span><em>New in YC</em></li>
-          <li><span class="bs-lg"><img src="https://bookface-images.s3.amazonaws.com/small_logos/55429f385c4236607558b3361f53a3e2676a6d8b.png" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">B</span><span><b>Bayworks</b><small>Y Combinator, Fall 2026</small></span><em>New in YC</em></li>
+          <li><span class="bs-lg"><img src="https://bookface-images.s3.amazonaws.com/small_logos/932b2d47f36f3bce67a23cc2ce77599b9f364edd.png" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">S</span><span><b>Subvocal</b><small>New startup, this fall</small></span><em>Just launched</em></li>
+          <li><span class="bs-lg"><img src="https://bookface-images.s3.amazonaws.com/small_logos/55429f385c4236607558b3361f53a3e2676a6d8b.png" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">B</span><span><b>Bayworks</b><small>New startup, this fall</small></span><em>Just launched</em></li>
         </ul>
       </div></div>
-      <div class="bt"><h3>Outreach AI search</h3><p>Fresh launches, Y Combinator, and startups that just raised money or are hiring, filtered to your niche.</p></div>
+      <div class="bt"><h3>Outreach AI search</h3><p>New startups, ones that just raised money and ones hiring now, only in your field.</p></div>
     </article>
     <article class="bc w2 fx">
       <div class="bv"><div class="gl bf">
@@ -780,7 +780,7 @@ body.mg-on #mgLead,body.mg-on .mg-chips{display:none}
         <span class="sx-k">Why now</span><ul class="sx-sig" id="sxSig"></ul></div>
       <div class="sx-col sx-mail"><span class="sx-k">The email, ready to approve</span><b id="sxSub"></b><p id="sxBody"></p></div>
     </div>
-    <p class="sx-note">Real startups from Y Combinator's Fall 2026 batch, shown as examples. These emails were not sent. Your results come from startups that launched this week.</p>
+    <p class="sx-note">Real new startups, shown as examples. These emails were not sent. Your results come from startups that launched this week.</p>
   </div>
 </section>
 
@@ -811,7 +811,7 @@ body.mg-on #mgLead,body.mg-on .mg-chips{display:none}
       <ul><li>100 AI-written emails a month</li><li>100 email lookups a month</li><li>Up to 300 leads</li><li>Outreach AI: 30 companies per search</li><li>Replies with suggested answers</li></ul>
       <a class="btn btn-line" href="https://outreach.maded.studio/?signup">Start free</a></div>
     <div class="plan pro"><span class="pop">Most popular</span><h3>Pro</h3><div class="price"><span data-roll="$9" data-m="$9" data-y="$4.50">$9</span><small> / month</small></div><p class="bill" data-m="Billed monthly" data-y="$54 billed once a year">Billed monthly</p><p class="for">For steady outreach every week.</p>
-      <ul><li><b>3x more search</b> than Free: 100 companies each time</li><li>Unlocks Y Combinator, startups that just raised money and startups hiring now</li><li>Deep research on any company, 60 a month</li><li>1,000 AI-written emails a month</li><li>Cancel any time</li></ul>
+      <ul><li><b>3x more search</b> than Free: 100 companies each time</li><li>Unlocks more places to search: startup programs, startups that just raised money and startups hiring now</li><li>Deep research on any company, 60 a month</li><li>1,000 AI-written emails a month</li><li>Cancel any time</li></ul>
       <a class="btn btn-mark" href="https://outreach.maded.studio/?signup">Start free, upgrade inside</a></div>
     <div class="plan max"><h3>Max</h3><div class="price"><span data-roll="$19" data-m="$19" data-y="$9.50">$19</span><small> / month</small></div><p class="bill" data-m="Billed monthly" data-y="$114 billed once a year">Billed monthly</p><p class="for">For agencies and big lists.</p>
       <ul><li><b>2.5x more search</b> than Pro: 250 companies each time</li><li>Every source unlocked</li><li>5x more deep research than Pro</li><li>3,000 AI-written emails a month</li><li>For agencies and big lists</li></ul>
@@ -832,7 +832,7 @@ body.mg-on #mgLead,body.mg-on .mg-chips{display:none}
   <div class="faq fx">
     <details><summary>Does it send emails without asking me?</summary><p>No. Every email waits for your approval. Once approved, it goes out from your own Gmail during the hours you choose, a few minutes apart.</p></details>
     <details><summary>What do I need to start?</summary><p>Just a Gmail account. The AI is built in, so there's no key to find or paste. You can find clients and write emails right after you sign up; connecting Gmail to send takes about two minutes.</p></details>
-    <details><summary>Where do the leads come from?</summary><p>Public sources: new launches (Product Hunt, Show HN, BetaList and more), and on Pro and Max also Y Combinator and funding and hiring news. The email is the public business address on each company's own website. No scraping of LinkedIn, Instagram or X.</p></details>
+    <details><summary>Where do the leads come from?</summary><p>Public places where new startups announce themselves: launch sites and tech forums, and on Pro and Max also startup programs and news about funding and hiring. The email is the public business address on each company's own website. No scraping of LinkedIn, Instagram or X.</p></details>
     <details><summary>Can I pay yearly?</summary><p>Yes. Yearly plans are half price: Pro is $54 a year and Max $114 a year.</p></details>
     <details><summary>Is this spam?</summary><p>Each email is short, personal and about one company's real launch. Every email has an opt-out line, follow-ups stop when someone replies, and sending is limited per day. The <a href="https://outreach.maded.studio/terms.html" style="color:var(--blue)">terms</a> ask you to follow anti-spam laws.</p></details>
     <details><summary>How do payments work?</summary><p>Pro and Max are billed monthly or yearly through Whop, which handles the payment, taxes and receipts. You can cancel or change plan from the app and keep your plan until the end of the month you paid for.</p></details>
@@ -876,13 +876,13 @@ document.querySelectorAll('a[href^="https://outreach.maded.studio"]').forEach(fu
 
 <script>(function(){var tabs=[].slice.call(document.querySelectorAll("[data-sx]"));if(!tabs.length)return;
 var X=[
- {co:"Subvocal",why:"Talk to your computer without making a sound.",sig:["Y Combinator, Fall 2026 batch","Hiring right now","Team of 3"],
-  sub:"A 30-second film for Subvocal",body:"Hi Subvocal team,\n\nCongrats on joining Y Combinator. Talking to a computer without making a sound is hard to picture from text alone.\n\nI make 30-second films that show a product working: maded.studio\n\nWorth a quick look?\n\nBest,\nImad"},
- {co:"Bayworks",why:"Intelligence that keeps America's vehicles running.",sig:["Y Combinator, Fall 2026 batch","Hiring right now","Team of 2"],
-  sub:"Bayworks' launch page",body:"Hi Bayworks team,\n\nCongrats on the YC batch. Keeping vehicles running is a big promise, and the launch page is where buyers decide if they believe it.\n\nI design launch sites for early startups: yoursite.com\n\nOpen to a quick idea?\n\nBest,\nAlex"},
- {co:"Volaren",why:"Personal agent for retail investors.",sig:["Y Combinator, Fall 2026 batch","Hiring right now","Team of 3"],
-  sub:"Volaren's first impression",body:"Hi Volaren team,\n\nCongrats on the YC batch. Investors trust what looks established, and that first impression starts before the product.\n\nI build identities for startups at this stage: yourstudio.com\n\nWant to see a direction?\n\nBest,\nSara"},
- {co:"Simantic",why:"Firmware simulation for AI agents.",sig:["Y Combinator, Fall 2026 batch","Hiring right now","Team of 4"],
+ {co:"Subvocal",why:"Talk to your computer without making a sound.",sig:["Just launched this fall","Hiring right now","Team of 3"],
+  sub:"A 30-second film for Subvocal",body:"Hi Subvocal team,\n\nCongrats on the launch. Talking to a computer without making a sound is hard to picture from text alone.\n\nI make 30-second films that show a product working: maded.studio\n\nWorth a quick look?\n\nBest,\nImad"},
+ {co:"Bayworks",why:"Intelligence that keeps America's vehicles running.",sig:["Just launched this fall","Hiring right now","Team of 2"],
+  sub:"Bayworks' launch page",body:"Hi Bayworks team,\n\nCongrats on the launch. Keeping vehicles running is a big promise, and the launch page is where buyers decide if they believe it.\n\nI design launch sites for early startups: yoursite.com\n\nOpen to a quick idea?\n\nBest,\nAlex"},
+ {co:"Volaren",why:"Personal agent for retail investors.",sig:["Just launched this fall","Hiring right now","Team of 3"],
+  sub:"Volaren's first impression",body:"Hi Volaren team,\n\nCongrats on the launch. Investors trust what looks established, and that first impression starts before the product.\n\nI build identities for startups at this stage: yourstudio.com\n\nWant to see a direction?\n\nBest,\nSara"},
+ {co:"Simantic",why:"Firmware simulation for AI agents.",sig:["Just launched this fall","Hiring right now","Team of 4"],
   sub:"Help while you hire",body:"Hi Simantic team,\n\nSaw you're hiring. A roadmap like yours moves faster with a few extra hands while you find the right people.\n\nMy studio ships features for teams in between hires: yourstudio.dev\n\nWorth a short call?\n\nBest,\nDan"}];
 var out=document.querySelector(".sx-out"),LG={"Subvocal": "<img src=\"https://bookface-images.s3.amazonaws.com/small_logos/932b2d47f36f3bce67a23cc2ce77599b9f364edd.png\" alt=\"\" loading=\"lazy\" referrerpolicy=\"no-referrer\" onerror=\"this.replaceWith(Object.assign(document.createElement('span'),{textContent:'S',style:'background:#18181b;width:100%;height:100%;display:grid;place-items:center'}))\">", "Bayworks": "<img src=\"https://bookface-images.s3.amazonaws.com/small_logos/55429f385c4236607558b3361f53a3e2676a6d8b.png\" alt=\"\" loading=\"lazy\" referrerpolicy=\"no-referrer\" onerror=\"this.replaceWith(Object.assign(document.createElement('span'),{textContent:'B',style:'background:#2f6bff;width:100%;height:100%;display:grid;place-items:center'}))\">", "Volaren": "<img src=\"https://bookface-images.s3.amazonaws.com/small_logos/0c26b23f13ac476851e47d174fee73ffad833321.png\" alt=\"\" loading=\"lazy\" referrerpolicy=\"no-referrer\" onerror=\"this.replaceWith(Object.assign(document.createElement('span'),{textContent:'V',style:'background:#16a34a;width:100%;height:100%;display:grid;place-items:center'}))\">", "Simantic": "<img src=\"https://bookface-images.s3.amazonaws.com/small_logos/12eef74104b6e57636a6f0d2305e3a2d18d5c2e5.png\" alt=\"\" loading=\"lazy\" referrerpolicy=\"no-referrer\" onerror=\"this.replaceWith(Object.assign(document.createElement('span'),{textContent:'S',style:'background:#ff6a2b;width:100%;height:100%;display:grid;place-items:center'}))\">"};
 var gl=document.querySelector(".sx-glide");
