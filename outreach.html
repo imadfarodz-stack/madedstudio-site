@@ -1028,7 +1028,9 @@ var reduce=matchMedia("(prefers-reduced-motion: reduce)").matches,busy=false;
 function esc(t){return String(t==null?"":t).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
 function wait(ms){return new Promise(function(r){setTimeout(r,reduce?0:ms)})}
 function host(v){v=String(v||"").trim().replace(/^https?:\/\//i,"").replace(/^www\./i,"").split(/[?#\s]/)[0].replace(/\/+$/,"").toLowerCase();return /^([a-z0-9-]+\.)+[a-z]{2,}(\/[a-z0-9._~-]+)*$/.test(v)?v:""}
-function get(path){return fetch(API+path,{credentials:"omit"}).then(function(r){return r.json()})}
+// one quiet retry: a cold server or a dropped connection shouldn't end the demo
+function get(path,again){return fetch(API+path,{credentials:"omit"}).then(function(r){if(r.status>=500&&!again)throw new Error("retry");return r.json()})
+  .catch(function(e){if(again)throw e;return new Promise(function(ok){setTimeout(ok,1200)}).then(function(){return get(path,true)})})}
 /* example run: when someone hasn't typed anything, show what happens with a made-up studio, clearly marked as an example (no real calls) */
 var EXRUN=false,EXDATA={
   read:{ok:true,title:"Northlight, a small motion design studio",description:"",services:["Launch films","App promos","Product animation"]},
