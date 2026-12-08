@@ -657,13 +657,6 @@ html,body{overflow-x:clip;max-width:100%}
 .aff .small{margin-top:14px}
 @media (max-width:600px){.aff{border-radius:24px;padding:36px 22px}.aff .btn{width:100%;justify-content:center}}
 .mg-ex{flex:none;font-style:normal;font-size:12px;font-weight:700;color:var(--blue);background:color-mix(in srgb,var(--blue) 12%,transparent);padding:3px 8px;border-radius:99px;margin-left:6px;vertical-align:2px}
-/* phones: a slim Start free bar once the hero is out of view */
-.sbar{position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));z-index:60;display:none;align-items:center;justify-content:space-between;gap:12px;padding:10px 10px 10px 16px;border-radius:18px;background:rgba(10,10,12,.92);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);color:#fff;box-shadow:0 14px 34px -14px rgba(0,0,0,.6);transform:translateY(140%);transition:transform .45s cubic-bezier(.23,1,.32,1)}
-.sbar b{font:600 15px/1.2 var(--display);letter-spacing:-.01em}.sbar small{display:block;color:rgba(255,255,255,.6);font-size:12px;margin-top:2px}
-.sbar a{flex:none;height:42px;padding:0 18px;border-radius:12px;background:#fff;color:#000;font:600 14.5px/42px var(--body);text-decoration:none}
-.sbar.on{transform:none}
-@media (max-width:759px){.sbar{display:flex}}
-@media (prefers-reduced-motion:reduce){.sbar{transition:none}}
 </style>
 </head>
 <body>
@@ -883,7 +876,6 @@ html,body{overflow-x:clip;max-width:100%}
 
 </main>
 
-<div class="sbar" id="sbar" aria-hidden="true"><span><b>Find your next client</b><small>Free plan, no card</small></span><a href="https://outreach.maded.studio/?signup" tabindex="-1">Start free</a></div>
 <footer class="foot">
   <div class="foot-glow" aria-hidden="true"><i></i><i></i><i></i></div>
   <div class="wrap">
@@ -1127,12 +1119,6 @@ if(reduce){draw(0);addEventListener("scroll",function(){draw(0)},{passive:true})
 <script>(function(){var n=document.getElementById("bsN");if(!n||!("IntersectionObserver" in window))return;var R=matchMedia("(prefers-reduced-motion: reduce)").matches;
 function run(){if(R)return;var t0=performance.now(),D=1400;(function f(t){var k=Math.min(1,(t-t0)/D),e=1-Math.pow(1-k,3);n.textContent=Math.round(141*e);if(k<1)requestAnimationFrame(f)})(t0)}
 var io=new IntersectionObserver(function(es){if(es[0].isIntersecting){run();setInterval(run,8000);io.disconnect()}},{threshold:.5});io.observe(n)})();</script>
-<script>(function(){var bar=document.getElementById("sbar");if(!bar||!("IntersectionObserver" in window))return;var hero=document.querySelector(".hero"),foot=document.querySelector(".foot"),past=false,atEnd=false;
-function upd(){var on=past&&!atEnd;bar.classList.toggle("on",on);bar.setAttribute("aria-hidden",String(!on));bar.querySelector("a").tabIndex=on?0:-1}
-new IntersectionObserver(function(es){past=!es[0].isIntersecting&&es[0].boundingClientRect.top<0;upd()}).observe(hero);
-new IntersectionObserver(function(es){atEnd=es[0].isIntersecting;upd()}).observe(foot);
-var plans=document.getElementById("plans");if(plans)new IntersectionObserver(function(es){bar.style.opacity=es[0].isIntersecting?"0":"";bar.style.pointerEvents=es[0].isIntersecting?"none":""},{threshold:.2}).observe(plans);
-var ref=(location.search.match(/[?&]ref=([a-z0-9]{5,8})\b/i)||[])[1];if(ref)bar.querySelector("a").href+="&ref="+ref.toLowerCase()})();</script>
 <script src="site.js" defer></script>
 <script>// Max plan card: a soft purple gradient that slowly drifts (the brand palette #190B2E → #F0E8FF), drawn with CSS only.
 function silk(el){if(!el||el.querySelector(".mgrad"))return;var g=document.createElement("div");g.className="mgrad silk";g.setAttribute("aria-hidden","true");g.innerHTML="<i></i><i></i><i></i>";el.insertBefore(g,el.firstChild);el.classList.add("silked")}
