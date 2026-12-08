@@ -22,7 +22,7 @@
 <meta property="og:image:alt" content="madedstudio – Motion that converts.">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:image" content="https://maded.studio/images/og-cover.png?v=3">
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"Organization","name":"madedstudio","url":"https://maded.studio/","email":"imadfarodz@gmail.com","logo":"https://maded.studio/images/maded.studio.png","slogan":"Motion that converts.","sameAs":["https://www.linkedin.com/in/imadeddine-mesrati","https://www.youtube.com/@madeffectae"]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Organization","name":"madedstudio","url":"https://maded.studio/","email":"madedstudio@gmail.com","logo":"https://maded.studio/images/maded.studio.png","slogan":"Motion that converts.","sameAs":["https://www.linkedin.com/in/imadeddine-mesrati","https://www.youtube.com/@madeffectae"]}</script>
 <script>
 window.NX=window.NX||{cal:"madeffect/30min"};
 (function(){var R=document.documentElement,t;try{t=localStorage.getItem("md-theme")}catch(e){}
@@ -728,7 +728,7 @@ textarea.in{min-height:120px;resize:vertical}
         <div class="skel" aria-hidden="true"><div class="g"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><span>Loading available times…</span></div>
         <div id="cal-inline"></div>
       </div>
-      <p class="book-foot">Prefer writing? <a href="#brief">Send a brief</a><a href="mailto:imadfarodz@gmail.com">imadfarodz@gmail.com</a></p>
+      <p class="book-foot">Prefer writing? <a href="#brief">Send a brief</a><a href="mailto:madedstudio@gmail.com">madedstudio@gmail.com</a></p>
     </div>
   </div>
 </section>
@@ -740,7 +740,7 @@ textarea.in{min-height:120px;resize:vertical}
       <h2>Tell us what needs to move.</h2>
       <p class="lead" style="margin-top:20px">Specifics get a better first answer. If something is undecided, give your best guess.</p>
       <ul><li>No obligation to go ahead</li><li>Goes straight to the studio</li><li>Reply within 2 hours</li></ul>
-      <a class="mail" href="mailto:imadfarodz@gmail.com">imadfarodz@gmail.com</a>
+      <a class="mail" href="mailto:madedstudio@gmail.com">madedstudio@gmail.com</a>
     </div>
     <div class="form">
       <div class="done" id="briefDone" hidden>
@@ -795,7 +795,7 @@ textarea.in{min-height:120px;resize:vertical}
 <!-- FAQ -->
 <section class="sec" id="faq" style="border-top:1px solid var(--line)">
   <div class="wrap faq-grid">
-    <div><h2>Common questions</h2><p class="lead" style="margin-top:20px">Something else on your mind? Email <a href="mailto:imadfarodz@gmail.com" style="color:var(--blue);font-weight:600">imadfarodz@gmail.com</a>.</p></div>
+    <div><h2>Common questions</h2><p class="lead" style="margin-top:20px">Something else on your mind? Email <a href="mailto:madedstudio@gmail.com" style="color:var(--blue);font-weight:600">madedstudio@gmail.com</a>.</p></div>
     <div id="faqList">
       <div class="qa"><button type="button" aria-expanded="false">What kind of videos do you make?<i></i></button><div class="a"><div><p>Product demos, product explainers, launch films and short video ads, mostly for SaaS, AI and crypto products. Every video comes with original sound design, and we can also edit footage you already have.</p></div></div></div>
       <div class="qa"><button type="button" aria-expanded="false">How long does a project take?<i></i></button><div class="a"><div><p>Most videos take 2 to 7 days, depending on the 3D work and sound design involved. Rush delivery is available when the schedule allows.</p></div></div></div>
@@ -1060,7 +1060,7 @@ bf.addEventListener("submit",function(e){
   var F={Name:name.value.trim(),Contact:con.value.trim(),Services:svc,Budget:bud.value,Length:$("#fLen").value.trim()||"Not specified",Deadline:$("#fDue").value||"Flexible",Description:desc.value.trim()};
   if(via==="whatsapp"){waOpen("*New project brief*\n*Name:* "+F.Name+"\n*Contact:* "+F.Contact+"\n*Services:* "+F.Services+"\n*Budget:* "+F.Budget+"\n*Length:* "+F.Length+"\n*Deadline:* "+F.Deadline+"\n\n*Description:* "+F.Description);track("brief_whatsapp");return}
   var subject="New project brief from "+F.Name+" ("+F.Budget+")",btn=e.submitter||bf.querySelector(".btn-blue");
-  if(!mailOk()){err.innerHTML='Email sending isn’t loaded. <a href="mailto:imadfarodz@gmail.com">Email us directly</a> or use WhatsApp.';err.hidden=false;return}
+  if(!mailOk()){err.innerHTML='Email sending isn’t loaded. <a href="mailto:madedstudio@gmail.com">Email us directly</a> or use WhatsApp.';err.hidden=false;return}
   busy(btn,true);
   window.mdSendEmail(F,subject).then(function(){bf.hidden=true;var dn=$("#briefDone");dn.hidden=false;$("#briefDoneP").textContent="It’s in our inbox. We’ll reply to "+F.Contact+" within 2 hours.";dn.scrollIntoView({behavior:RM?"auto":"smooth",block:"center"});track("brief_email")})
   .catch(function(){err.innerHTML='Your brief didn’t send. <a href="'+window.mdMailto(F,subject)+'">Open it in your email app</a> or send it on WhatsApp.';err.hidden=false})
@@ -1081,7 +1081,7 @@ pf.addEventListener("submit",function(e){
   var subject="Package request: "+pack+" from "+F.Name;
   if(via==="whatsapp"){waOpen("New project request\nPackage: "+F.Package+"\nName: "+F.Name+"\nContact: "+F.Contact+"\nDeadline: "+F.Deadline+"\nBrief: "+F.Brief);
     $("#pDoneT").textContent="WhatsApp is open";$("#pDoneP").textContent="Press send in WhatsApp and we’ll reply within 2 hours.";pBox.classList.add("sent");pf.reset();track("pack_whatsapp",{pack:pack});return}
-  if(!mailOk()){err.innerHTML='Email sending isn’t loaded. <a href="mailto:imadfarodz@gmail.com">Email us directly</a>.';err.hidden=false;return}
+  if(!mailOk()){err.innerHTML='Email sending isn’t loaded. <a href="mailto:madedstudio@gmail.com">Email us directly</a>.';err.hidden=false;return}
   var btn=e.submitter||pf.querySelector(".btn-blue");busy(btn,true);
   window.mdSendEmail(F,subject).then(function(){$("#pDoneT").textContent="Request sent";$("#pDoneP").textContent="It’s in our inbox. We’ll reply to "+F.Contact+" within 2 hours.";pBox.classList.add("sent");pf.reset();track("pack_email",{pack:pack})})
   .catch(function(){err.innerHTML='Your request didn’t send. <a href="'+window.mdMailto(F,subject)+'">Open it in your email app</a> or use WhatsApp.';err.hidden=false})

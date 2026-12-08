@@ -9,7 +9,7 @@
 (function () {
   /* ---------- EDIT HERE ---------- */
   var SITE = {
-    email: "imadfarodz@gmail.com",  // shown as the fallback address
+    email: "madedstudio@gmail.com",  // shown as the fallback address
     web3formsKey: "03747bba-af3c-44f6-a63a-7d5aadabe8b4", // Web3Forms public access key (delivers briefs to your inbox)
     ga: "",          // Google Analytics 4 ID, e.g. "G-XXXXXXX" (leave empty if unused)
     plausible: "",   // Plausible domain, e.g. "maded.studio" (leave empty if unused)
@@ -20,7 +20,7 @@
       linkedin: "https://www.linkedin.com/in/imadeddine-mesrati",
       youtube: "https://www.youtube.com/@madeffectae",
       whatsapp: "https://wa.me/213556622466",
-      email: "mailto:imadfarodz@gmail.com"
+      email: "mailto:madedstudio@gmail.com"
     }
   };
   /* -------------------------------- */
