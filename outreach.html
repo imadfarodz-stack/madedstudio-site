@@ -1184,11 +1184,12 @@ function whole(x){return "$"+(x%1?x.toFixed(2):x.toFixed(0))}
 function tween(to){cancelAnimationFrame(anim);if(reduce){shown=to;pE.textContent=money(to);return}
   var from=shown,t0=performance.now();(function f(now){var k=Math.min(1,(now-t0)/380),e=1-Math.pow(1-k,3);shown=from+(to-from)*e;pE.textContent=money(k<1?shown:to);if(k<1)anim=requestAnimationFrame(f)})(t0)}
 function up(){var v=+r.value,n=Math.max(100,Math.min(3000,emails(v))),y=yearly();
-  var plan=n<=100?["Free",0]:n<=1000?["Pro",y?4.5:9]:["Max",y?9.5:19],per=plan[1]/n*100,each=plan[1]/n;
+  // the plan's own rate: its price spread over all the emails it includes, so the number stays the same inside a plan
+  var plan=n<=100?["Free",0,100]:n<=1000?["Pro",y?4.5:9,1000]:["Max",y?9.5:19,3000],per=plan[1]/plan[2]*100,each=plan[1]/plan[2];
   document.getElementById("csFill").style.setProperty("--k",v/1000);nE.textContent=n.toLocaleString("en-US");
   tween(per);
   plE.textContent=plan[1]?plan[0]+", "+whole(plan[1])+" a month"+(y?" billed yearly":""):"Free plan, nothing to pay";
-  eE.textContent=plan[1]?(each<0.01?"Less than 1 cent per email.":"About "+Math.round(each*100)+" cents per email."):"Up to 100 emails a month.";
+  eE.textContent=plan[1]?plan[2].toLocaleString("en-US")+" emails included. Less than 1 cent each.":"Up to 100 emails a month.";
   r.setAttribute("aria-valuetext",n+" emails a month, "+money(per)+" per 100 emails");
   ticks.forEach(function(s){s.classList.toggle("on",s.textContent===plan[0])})}
 r.addEventListener("input",up);
