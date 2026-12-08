@@ -1040,6 +1040,42 @@ var EXRUN=false,EXDATA={
     {name:"Bayworks",tagline:"Keeps vehicle fleets running.",site:"",thumb:"https://bookface-images.s3.amazonaws.com/small_logos/55429f385c4236607558b3361f53a3e2676a6d8b.png",why:"Just launched"},
     {name:"Volaren",tagline:"Software for small airlines.",site:"",thumb:"",why:"Hiring now"}]},
   write:{ok:true,subject:"A 30-second film for Subvocal",body:"Hi Subvocal team,\n\nTalking to your computer without a sound is a big idea, and it's hard to picture from text alone.\n\nI'm Sam, I run Northlight. We make short launch films that show a product working in 30 seconds.\n\nWould a quick concept for your launch be useful?"}};
+// ---------------------------------------------------------------- the email, written from templates (no AI): what they do decides the template,
+// their site and the startup fill it in. Same site + same startup always gives the same email.
+var BACKUP=[
+  {name:"Fernway",tagline:"Plans group trips without the endless chat threads.",site:"",thumb:"",why:"Example"},
+  {name:"Ledgerly",tagline:"Bookkeeping that runs itself for small shops.",site:"",thumb:"",why:"Example"},
+  {name:"Quietdesk",tagline:"Turns support emails into answers in seconds.",site:"",thumb:"",why:"Example"},
+  {name:"Patchwork",tagline:"Lets teams test app changes before they ship.",site:"",thumb:"",why:"Example"},
+  {name:"Greenroom",tagline:"Booking software for small music venues.",site:"",thumb:"",why:"Example"}];
+var KINDS=[
+  ["video",/video|motion|animat|film|explainer|\b3d\b|editing|editor|reel|youtube|commercial/i,"short launch videos"],
+  ["web",/web ?site|web design|landing page|webflow|framer|wordpress|shopify|\bux\b|\bui\b|front-?end/i,"websites and landing pages"],
+  ["brand",/brand|logo|identity|packaging|graphic|illustrat|visual design/i,"brand identities"],
+  ["dev",/develop|software|engineer|\bapps?\b|\bmvp\b|mobile|code|backend|full-?stack/i,"product development"],
+  ["copy",/copy|content|writ|\bseo\b|blog|newsletter/i,"clear website copy"],
+  ["growth",/marketing|\bads\b|growth|social media|ppc|paid|lead gen|outreach/i,"growth and marketing"]];
+var TPL={
+  video:[["A launch video for {co}","Hi {co} team,\n\nI saw that {co} launched {when}, congrats.{tag}\n\nA short video can show what it does in 30 seconds, so visitors get it before they leave the page. That's what I do at {brand}: {svc}.\n\nWould a rough idea for a {co} launch video be useful? Happy to sketch one, no strings.\n\nBest,\n{brand}"],
+         ["{co} in 30 seconds","Hi {co} team,\n\nCongrats on launching {co} {when}.{tag}\n\nMost people decide in a few seconds whether a product is for them, and a short film makes that easy. I make {svc} at {brand}, mostly for new startups.\n\nIf it helps, I can send a quick outline of a 30-second film for {co}. Worth a look?\n\nBest,\n{brand}"]],
+  web:[["A sharper homepage for {co}","Hi {co} team,\n\nI saw that {co} launched {when} and liked the idea.{tag}\n\nNew products often lose visitors on the first screen, before the value is clear. At {brand} I do {svc}, built to turn visits into sign-ups.\n\nWant three quick ideas for your homepage? No cost, just ideas.\n\nBest,\n{brand}"],
+       ["Quick idea for the {co} site","Hi {co} team,\n\nCongrats on the launch {when}.{tag}\n\nI had a look at your site and see a couple of easy wins that could make the first screen clearer. I do {svc} at {brand}.\n\nShall I send a short list? Takes you two minutes to read.\n\nBest,\n{brand}"]],
+  brand:[["A brand that matches what {co} built","Hi {co} team,\n\nI saw that {co} launched {when}, congrats.{tag}\n\nThe product sounds strong, and a clear brand helps people trust it at first sight. At {brand} I work on {svc} for new startups.\n\nWould a few early directions for {co} be useful? No strings.\n\nBest,\n{brand}"]],
+  dev:[["Extra build hands for {co}","Hi {co} team,\n\nCongrats on launching {co} {when}.{tag}\n\nRight after a launch the to-do list usually grows faster than the team. At {brand} I help with {svc}, from small features to full builds.\n\nIf you could use an extra pair of hands this month, happy to talk.\n\nBest,\n{brand}"]],
+  copy:[["Homepage words for {co}","Hi {co} team,\n\nI saw that {co} launched {when}.{tag}\n\nGreat products are often hard to explain in one sentence, and that first sentence decides who stays. I write {svc} at {brand}.\n\nWant me to send two or three headline ideas for {co}? Free, no strings.\n\nBest,\n{brand}"]],
+  growth:[["More eyes on {co}","Hi {co} team,\n\nCongrats on launching {co} {when}.{tag}\n\nThe weeks after a launch are the best time to get noticed. At {brand} I help startups with {svc}.\n\nWould a short plan for {co}'s next month be useful? Happy to share a few ideas.\n\nBest,\n{brand}"]],
+  any:[["Quick idea for {co}","Hi {co} team,\n\nI saw that {co} launched {when}, congrats.{tag}\n\nI run {brand}, and we help new startups with {svc}. I think there's a good fit with what you're building.\n\nWould a short call or a few ideas by email be useful?\n\nBest,\n{brand}"]]};
+function hashOf(x){var n=0;for(var i=0;i<x.length;i++)n=(n*31+x.charCodeAt(i))>>>0;return n}
+function lowFirst(x){return /^[A-Z][a-z]/.test(x)?x.charAt(0).toLowerCase()+x.slice(1):x}
+function compose(me,c){
+  var text=[me.title,me.desc].concat(me.services||[]).join(" "),k=KINDS.filter(function(x){return x[1].test(text)})[0];
+  var kind=k?k[0]:"any",svc=(me.services||[]).slice(0,2).map(lowFirst).join(" and ")||(k?k[2]:"design and video");
+  var brand=String(me.title||"").split(/\s[-–—|:·]\s|,/)[0].trim();if(!brand||brand.length>32)brand=String(me.host||"my studio").replace(/^www\./,"");
+  var m=String(c.why||"").match(/today|yesterday|\d+ days ago/),when=m?m[0]:"recently";
+  var tg=String(c.tagline||"").trim().replace(/[.!]+$/,""),hs=hashOf(c.name),tag=tg?' "'+tg.charAt(0).toUpperCase()+tg.slice(1)+'." '+["Smart idea.","Love the idea.","That's a clear pitch."][hs%3]:"";
+  if(tg.length>90)tag=" Love the idea behind it.";
+  var list=TPL[kind],t=list[hashOf(me.host+c.name)%list.length],fill=function(x){return x.replace(/\{co\}/g,c.name).replace(/\{when\}/g,when).replace(/\{tag\}/g,tag).replace(/\{svc\}/g,svc).replace(/\{brand\}/g,brand)};
+  return {ok:true,subject:fill(t[0]),body:fill(t[1])}}
 function gx(path){if(!EXRUN)return get(path);var k=/read/.test(path)?"read":/try/.test(path)?"try":"write";return new Promise(function(r){setTimeout(function(){r(EXDATA[k])},k==="read"?900:600)})}
 var ref=(location.search.match(/[?&]ref=([a-z0-9]{5,8})\b/i)||[])[1];
 var DEMO_ID="";function signup(h){return "https://outreach.maded.studio/?signup"+(h?"&site="+encodeURIComponent(h):"")+(DEMO_ID?"&demo="+DEMO_ID:"")+(ref?"&ref="+ref.toLowerCase():"")}
@@ -1068,27 +1104,26 @@ function start(h,kind){if(busy)return;busy=true;var oi=document.querySelector(".
   var me={host:h||"yourstudio.com",title:"",desc:"",services:kind?[SELL[kind]]:[]};
   (async function(){try{
     st("read","run");var r=null;
-    if(h){r=await gx("/api/public/read?site="+encodeURIComponent(h));if(r.limit)throw r;
+    if(h){try{r=await gx("/api/public/read?site="+encodeURIComponent(h))}catch(_){r={ok:false}}if(r.limit)throw r;
       if(r.ok){me.title=r.title||"";me.desc=r.description||"";me.services=(r.services||[]).slice(0,4)}}
     var icon=EXRUN?"":(r&&r.icon)||(h?"https://www.google.com/s2/favicons?sz=128&domain="+encodeURIComponent(h.split("/")[0]):"");me.icon=icon;
     if(icon){var bar=document.querySelector(".mg-bar"),old=bar.querySelector(".mg-ic");if(old)old.remove();var im=new Image();im.className="mg-ic";im.alt="";im.referrerPolicy="no-referrer";
       im.onerror=function(){if(!im.dataset.f&&h){im.dataset.f=1;im.src="https://www.google.com/s2/favicons?sz=128&domain="+encodeURIComponent(h.split("/")[0])}else im.remove()};im.src=icon;bar.insertBefore(im,document.getElementById("mgUrl"))}
     await wait(600);st("read","ok");
     document.getElementById("mgMe").innerHTML="<span class='k' style='display:block;font-size:12.5px;font-weight:600;color:var(--mute);margin-bottom:8px'>What it learned</span><div class='mg-who'>"+(me.icon?"<img class='mg-ic' src='"+esc(me.icon)+"' alt='' referrerpolicy='no-referrer' onerror=\"this.remove()\">":"")+"<span style='min-width:0'><b>"+esc(me.host)+"</b>"+(me.title?"<small>"+esc(me.title)+"</small>":"")+"</span></div>"+(me.services.length?"<div class='mg-tags'>"+me.services.map(function(x){return "<span>"+esc(x)+"</span>"}).join("")+"</div>":(h?"<small>We couldn't read much from the site, so the email stays general.</small>":""));
-    st("find","run");var t=await gx("/api/public/try");if(t.limit)throw t;var ps=(t.picks||[]).slice(0,3);
+    st("find","run");var t;try{t=await gx("/api/public/try")}catch(_){t={}}if(t.limit)throw t;var ps=(t.picks||[]).slice(0,3);
+    if(!ps.length)ps=BACKUP.slice().sort(function(){return Math.random()-.5}).slice(0,3);   // can't reach the list right now: show examples instead of stopping
     await wait(450);st("find","ok");
-    if(!ps.length){document.getElementById("mgCos").innerHTML="<p class='mg-msg'>No new launches in the last few hours. Try again soon.</p>";throw {quiet:true}}
     document.getElementById("mgCos").innerHTML=ps.map(function(p,i){var n=esc(p.name);return "<div class='mg-co"+(i===0?" pick":"")+"'><span class='mg-lg'>"+(p.thumb?"<img src='"+esc(p.thumb)+"' alt='' loading='lazy' referrerpolicy='no-referrer' onerror=\"this.remove()\">":"")+n.charAt(0).toUpperCase()+"</span><span style='min-width:0'><b>"+n+"</b><small>"+esc(p.tagline)+"</small><em>"+esc(p.why)+"</em></span></div>"}).join("");
     st("write","run");var c=ps[0];
-    var w=await gx("/api/public/write?host="+encodeURIComponent(me.host)+"&title="+encodeURIComponent(me.title)+"&desc="+encodeURIComponent(me.desc)+"&services="+encodeURIComponent(me.services.join(", "))+"&co="+encodeURIComponent(c.name)+"&tag="+encodeURIComponent(c.tagline||"")+"&why="+encodeURIComponent(c.why||"")+"&cosite="+encodeURIComponent(c.site||""));
-    if(w.limit||!w.ok)throw w;DEMO_ID=w.demo_id||"";st("write","ok");
+    var w=EXRUN?await gx("/api/public/write"):compose(me,c);await wait(EXRUN?0:500);DEMO_ID="";st("write","ok");
     var mail=document.getElementById("mgMail");
     mail.innerHTML="<div class='mg-to'><span><span class='k'>To</span><b>The "+esc(c.name)+" team</b></span><span class='mg-lock'>Their email: found after you sign up</span></div><h3>"+esc(w.subject||"Quick idea for "+c.name)+"</h3><div class='mg-body' id='mgBody'></div>"+
       (EXRUN?"<div class='mg-end'><p>This was an example. Sign up free to find startups that need your work and send emails like this from your Gmail.</p><a class='btn btn-mark mg-send' href='"+signup("")+"'><svg viewBox='0 0 24 24' aria-hidden='true'><path d='M21 3 10 14M21 3l-7 18-4-7-7-4z'/></svg>Send this email</a><small>Free account, no card needed.</small></div>":"<div class='mg-end'><p>Their email comes with your free account. It sends from your own Gmail, and you can find more startups like these.</p><a class='btn btn-mark mg-send' href='"+signup(h)+"'><svg viewBox='0 0 24 24' aria-hidden='true'><path d='M21 3 10 14M21 3l-7 18-4-7-7-4z'/></svg>Send this email</a><small>Free account, no card needed.</small></div>");
     mail.classList.add("wait");var body=document.getElementById("mgBody"),txt=String(w.body),tn=document.createTextNode(""),car=document.createElement("i");car.className="tw-car";body.appendChild(tn);body.appendChild(car);
     for(var i=0;i<txt.length;){var n=1+(Math.random()<.35?1:0);tn.data+=txt.slice(i,i+n);i+=n;var ch=txt.charAt(i-1);await wait(ch==="\n"?160:/[.,?!]/.test(ch)?110:14+Math.random()*22)}
     mail.classList.remove("wait");setTimeout(function(){car.remove()},1600);
-  }catch(e){if(!e||!e.quiet){var m=document.getElementById("mgMail");m.classList.remove("wait");m.innerHTML="<p class='mg-msg'>"+esc((e&&e.error)||"Couldn't reach Outreach AI just now. Try again in a moment.")+(e&&!e.error&&e.message?"<small class='mg-why'>("+esc(String(e.message).slice(0,80))+")</small>":"")+"</p><div class='mg-end'><a class='btn btn-mark' href='"+signup(h)+"'>Sign up free</a></div>";steps().forEach(function(li){li.classList.remove("run")})}}
+  }catch(e){if(!e||!e.quiet){var m=document.getElementById("mgMail");m.classList.remove("wait");m.innerHTML="<p class='mg-msg'>"+esc((e&&e.error)||"Something went wrong. Try again in a moment.")+(e&&!e.error&&e.message?"<small class='mg-why'>("+esc(String(e.message).slice(0,80))+")</small>":"")+"</p><div class='mg-end'><a class='btn btn-mark' href='"+signup(h)+"'>Sign up free</a></div>";steps().forEach(function(li){li.classList.remove("run")})}}
   panel.classList.add("done");panel.classList.remove("work");again.hidden=false;busy=false})()}
 form.addEventListener("submit",function(e){e.preventDefault();if(document.activeElement===inp&&matchMedia("(hover:none)").matches)inp.blur();var h=host(inp.value);if(!h){form.classList.add("bad");inp.focus();return}start(h,"")});
 document.getElementById("mgNoSite").onclick=function(){sell.hidden=false;alt.hidden=true};
