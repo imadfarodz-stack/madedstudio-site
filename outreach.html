@@ -619,6 +619,12 @@ body.mg-on #mgLead,body.mg-on .mg-chips{display:none}
 }
 @media (max-width:900px) and (max-height:700px){.pr.scroll .pr-vis .pc-f{display:none}.pr.scroll .pr-vis{height:auto;min-height:0;padding:14px 10px}.pr.scroll .pr-vis .pc-views{margin:10px 0 0}.pr.scroll .pr-steps small{font-size:15px}}
 @media (max-width:900px){.night{padding-top:clamp(40px,10vw,64px)}.night .blk:first-child{padding-top:0}}
+
+/* typewriter caret */
+.tw-car{display:inline-block;width:2px;height:1.05em;margin-left:1px;vertical-align:-.15em;background:var(--blue);border-radius:2px;animation:twB 1s steps(1) infinite}
+@keyframes twB{50%{opacity:0}}
+/* phones: less white space between the hero and the dark section */
+@media (max-width:759px){.hero{padding-bottom:70px!important}.night{margin-top:24px}}
 </style>
 </head>
 <body>
@@ -885,14 +891,18 @@ var X=[
  {co:"Simantic",why:"Firmware simulation for AI agents.",sig:["Just launched this fall","Hiring right now","Team of 4"],
   sub:"Help while you hire",body:"Hi Simantic team,\n\nSaw you're hiring. A roadmap like yours moves faster with a few extra hands while you find the right people.\n\nMy studio ships features for teams in between hires: yourstudio.dev\n\nWorth a short call?\n\nBest,\nDan"}];
 var out=document.querySelector(".sx-out"),LG={"Subvocal": "<img src=\"https://bookface-images.s3.amazonaws.com/small_logos/932b2d47f36f3bce67a23cc2ce77599b9f364edd.png\" alt=\"\" loading=\"lazy\" referrerpolicy=\"no-referrer\" onerror=\"this.replaceWith(Object.assign(document.createElement('span'),{textContent:'S',style:'background:#18181b;width:100%;height:100%;display:grid;place-items:center'}))\">", "Bayworks": "<img src=\"https://bookface-images.s3.amazonaws.com/small_logos/55429f385c4236607558b3361f53a3e2676a6d8b.png\" alt=\"\" loading=\"lazy\" referrerpolicy=\"no-referrer\" onerror=\"this.replaceWith(Object.assign(document.createElement('span'),{textContent:'B',style:'background:#2f6bff;width:100%;height:100%;display:grid;place-items:center'}))\">", "Volaren": "<img src=\"https://bookface-images.s3.amazonaws.com/small_logos/0c26b23f13ac476851e47d174fee73ffad833321.png\" alt=\"\" loading=\"lazy\" referrerpolicy=\"no-referrer\" onerror=\"this.replaceWith(Object.assign(document.createElement('span'),{textContent:'V',style:'background:#16a34a;width:100%;height:100%;display:grid;place-items:center'}))\">", "Simantic": "<img src=\"https://bookface-images.s3.amazonaws.com/small_logos/12eef74104b6e57636a6f0d2305e3a2d18d5c2e5.png\" alt=\"\" loading=\"lazy\" referrerpolicy=\"no-referrer\" onerror=\"this.replaceWith(Object.assign(document.createElement('span'),{textContent:'S',style:'background:#ff6a2b;width:100%;height:100%;display:grid;place-items:center'}))\">"};
-var gl=document.querySelector(".sx-glide");
+var gl=document.querySelector(".sx-glide"),SXT=0,SXR=matchMedia("(prefers-reduced-motion: reduce)").matches;
+function sxType(txt){var p=document.getElementById("sxBody"),id=++SXT;p.style.minHeight=p.offsetHeight+"px";if(SXR){p.textContent=txt;return}
+  p.textContent="";var tn=document.createTextNode(""),car=document.createElement("i");car.className="tw-car";p.appendChild(tn);p.appendChild(car);var i=0;
+  (function step(){if(id!==SXT)return;if(i>=txt.length){p.style.minHeight="";setTimeout(function(){if(id===SXT)car.remove()},1400);return}
+    var n=1+(Math.random()<.4?1:0);tn.data+=txt.slice(i,i+n);i+=n;var ch=txt.charAt(i-1);setTimeout(step,ch==="\n"?140:/[.,?!]/.test(ch)?90:12+Math.random()*18)})()}
 function glide(i){var t=tabs[i],bar=t.parentNode;gl.style.width=t.offsetWidth+"px";gl.style.transform="translate("+t.offsetLeft+"px,"+t.offsetTop+"px)";   // offsets move with the row when it scrolls sideways
   if(bar.scrollWidth>bar.clientWidth)bar.scrollTo({left:Math.max(0,t.offsetLeft-(bar.clientWidth-t.offsetWidth)/2),behavior:"smooth"})}
 addEventListener("resize",function(){var k=tabs.findIndex(function(t){return t.getAttribute("aria-selected")==="true"});if(k>=0)glide(k)});
 function pick(i){var x=X[i];tabs.forEach(function(t,k){t.setAttribute("aria-selected",k===i)});glide(i);
   document.getElementById("sxCo").textContent=x.co;document.getElementById("sxLg").innerHTML=LG[x.co]||"";document.getElementById("sxWhy").textContent=x.why;
   document.getElementById("sxSig").innerHTML=x.sig.map(function(t){return "<li>"+t+"</li>"}).join("");
-  document.getElementById("sxSub").textContent=x.sub;document.getElementById("sxBody").textContent=x.body;
+  document.getElementById("sxSub").textContent=x.sub;sxType(x.body);
   out.classList.remove("swap");void out.offsetWidth;out.classList.add("swap")}
 tabs.forEach(function(t,i){t.onclick=function(){pick(i)}});pick(0)})();</script>
 
@@ -972,8 +982,9 @@ function start(h,kind){if(busy)return;busy=true;var oi=document.querySelector(".
     var mail=document.getElementById("mgMail");
     mail.innerHTML="<div class='mg-to'><span><span class='k'>To</span><b>The "+esc(c.name)+" team</b></span><span class='mg-lock'>Their email: found after you sign up</span></div><h3>"+esc(w.subject||"Quick idea for "+c.name)+"</h3><div class='mg-body' id='mgBody'></div>"+
       "<div class='mg-end'><p>Their email comes with your free account. It sends from your own Gmail, and you can find more startups like these.</p><a class='btn btn-mark mg-send' href='"+signup(h)+"'><svg viewBox='0 0 24 24' aria-hidden='true'><path d='M21 3 10 14M21 3l-7 18-4-7-7-4z'/></svg>Send this email</a><small>Free account, no card needed.</small></div>";
-    var body=document.getElementById("mgBody"),words=String(w.body).split(/(\s+)/);
-    for(var i=0;i<words.length;i++){if(/^\s+$/.test(words[i])){body.appendChild(document.createTextNode(words[i]));continue}var sp=document.createElement("span");sp.className="w";sp.textContent=words[i];body.appendChild(sp);await wait(28)}
+    var body=document.getElementById("mgBody"),txt=String(w.body),tn=document.createTextNode(""),car=document.createElement("i");car.className="tw-car";body.appendChild(tn);body.appendChild(car);
+    for(var i=0;i<txt.length;){var n=1+(Math.random()<.35?1:0);tn.data+=txt.slice(i,i+n);i+=n;var ch=txt.charAt(i-1);await wait(ch==="\n"?160:/[.,?!]/.test(ch)?110:14+Math.random()*22)}
+    setTimeout(function(){car.remove()},1600);
   }catch(e){if(!e||!e.quiet){var m=document.getElementById("mgMail");m.innerHTML="<p class='mg-msg'>"+esc((e&&e.error)||"Couldn't reach Outreach AI just now. Try again in a moment.")+"</p><div class='mg-end'><a class='btn btn-mark' href='"+signup(h)+"'>Sign up free</a></div>";steps().forEach(function(li){li.classList.remove("run")})}}
   panel.classList.add("done");again.hidden=false;busy=false})()}
 form.addEventListener("submit",function(e){e.preventDefault();var h=host(inp.value);if(!h){form.classList.add("bad");inp.focus();return}start(h,"")});
