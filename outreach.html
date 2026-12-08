@@ -645,6 +645,10 @@ html[data-theme=dark] .dusk{background:linear-gradient(180deg,transparent,#03040
 html,body{overflow-x:clip;max-width:100%}
 .pr-vis{overflow:hidden;overflow:clip}
 @media (max-width:900px){.dusk{margin-left:calc(50% - 50vw);margin-right:calc(50% - 50vw)}.night{margin-left:calc(50% - 50vw);margin-right:calc(50% - 50vw);padding-left:calc(50vw - 50%);padding-right:calc(50vw - 50%);border-radius:0}}
+.bs-n{display:flex;align-items:center;gap:14px;margin:16px 2px 14px}
+.bs-n b{font:700 clamp(46px,6vw,60px)/1 var(--display);letter-spacing:-.04em;color:#fff;flex:none;font-variant-numeric:tabular-nums}
+.bs-n span{font-size:14px;line-height:1.35;color:rgba(255,255,255,.78)}
+.bs-rows em{padding:4px 9px;border-radius:999px;background:rgba(134,239,172,.14)}
 </style>
 </head>
 <body>
@@ -739,11 +743,11 @@ html,body{overflow-x:clip;max-width:100%}
   <div class="bn">
     <article class="bc w4 hi fx">
       <div class="bv"><div class="gl bs">
-        <div class="bs-q"><span class="mk-ld" aria-hidden="true"></span><span>SaaS startups, launched this week</span><b><span data-roll="141">141</span> found</b></div>
-        <div class="bs-src"><span>Just launched</span><span>New this week</span><span>Startup programs</span><span>Just raised money</span><span>Hiring now</span></div>
+        <div class="bs-q"><span class="mk-ld" aria-hidden="true"></span><span>SaaS startups, this week</span></div>
+        <div class="bs-n"><b id="bsN">141</b><span>startups found<br>that could need you</span></div>
         <ul class="bs-rows">
-          <li><span class="bs-lg"><img src="https://bookface-images.s3.amazonaws.com/small_logos/932b2d47f36f3bce67a23cc2ce77599b9f364edd.png" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">S</span><span><b>Subvocal</b><small>New startup, this fall</small></span><em>Just launched</em></li>
-          <li><span class="bs-lg"><img src="https://bookface-images.s3.amazonaws.com/small_logos/55429f385c4236607558b3361f53a3e2676a6d8b.png" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">B</span><span><b>Bayworks</b><small>New startup, this fall</small></span><em>Just launched</em></li>
+          <li><span class="bs-lg"><img src="https://bookface-images.s3.amazonaws.com/small_logos/932b2d47f36f3bce67a23cc2ce77599b9f364edd.png" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">S</span><span><b>Subvocal</b><small>Talk to your computer silently</small></span><em>New</em></li>
+          <li><span class="bs-lg"><img src="https://bookface-images.s3.amazonaws.com/small_logos/55429f385c4236607558b3361f53a3e2676a6d8b.png" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">B</span><span><b>Bayworks</b><small>Keeps vehicles running</small></span><em>New</em></li>
         </ul>
       </div></div>
       <div class="bt"><h3>Outreach AI search</h3><p>New startups, ones that just raised money and ones hiring now, only in your field.</p></div>
@@ -1087,6 +1091,9 @@ if("ResizeObserver" in window)new ResizeObserver(function(){var keep=S;build();S
 if("IntersectionObserver" in window)new IntersectionObserver(function(es){var was=live;live=es[0].isIntersecting&&!document.hidden;if(live&&!was&&!reduce)requestAnimationFrame(loop)}).observe(hero);
 document.addEventListener("visibilitychange",function(){var was=live;live=!document.hidden;if(live&&!was&&!reduce)requestAnimationFrame(loop)});
 if(reduce){draw(0);addEventListener("scroll",function(){draw(0)},{passive:true})}else requestAnimationFrame(loop)})();</script>
+<script>(function(){var n=document.getElementById("bsN");if(!n||!("IntersectionObserver" in window))return;var R=matchMedia("(prefers-reduced-motion: reduce)").matches;
+function run(){if(R)return;var t0=performance.now(),D=1400;(function f(t){var k=Math.min(1,(t-t0)/D),e=1-Math.pow(1-k,3);n.textContent=Math.round(141*e);if(k<1)requestAnimationFrame(f)})(t0)}
+var io=new IntersectionObserver(function(es){if(es[0].isIntersecting){run();setInterval(run,8000);io.disconnect()}},{threshold:.5});io.observe(n)})();</script>
 <script src="site.js" defer></script>
 <script>// Max plan card: a soft purple gradient that slowly drifts (the brand palette #190B2E → #F0E8FF), drawn with CSS only.
 function silk(el){if(!el||el.querySelector(".mgrad"))return;var g=document.createElement("div");g.className="mgrad silk";g.setAttribute("aria-hidden","true");g.innerHTML="<i></i><i></i><i></i>";el.insertBefore(g,el.firstChild);el.classList.add("silked")}
