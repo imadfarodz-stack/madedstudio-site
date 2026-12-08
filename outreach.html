@@ -7,10 +7,13 @@
 <title>Outreach AI – find your next client | madedstudio</title>
 <meta name="description" content="Find startups that just launched, get their business email, and send short personal emails from your own Gmail. Free to start.">
 <link rel="canonical" href="https://maded.studio/outreach">
-<meta property="og:title" content="madedstudio Outreach AI – find your next client">
-<meta property="og:description" content="New startups, their business emails, and personal emails sent from your Gmail.">
+<meta property="og:title" content="Find your next client. | Outreach AI by madedstudio">
+<meta property="og:description" content="Paste your website. It finds new startups that need you and writes the first email, sent from your own Gmail.">
 <meta property="og:url" content="https://maded.studio/outreach">
-<meta property="og:image" content="https://maded.studio/images/og-cover.png?v=3">
+<meta property="og:image" content="https://maded.studio/images/og-outreach.png?v=1">
+<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:type" content="website">
+<meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="Find your next client. | Outreach AI by madedstudio">
+<meta name="twitter:description" content="Paste your website. It finds new startups that need you and writes the first email."><meta name="twitter:image" content="https://maded.studio/images/og-outreach.png?v=1">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23fff'/%3E%3Cpath d='M8 18h30a16 16 0 0 1 0 28H8z' fill='%23000'/%3E%3C/svg%3E">
 <script>(function(){var R=document.documentElement,t;try{t=localStorage.getItem("md-theme")}catch(e){}if(t!=="dark")t="light";R.setAttribute("data-theme",t);if(!matchMedia("(prefers-reduced-motion: reduce)").matches)R.classList.add("go")})();</script>
 <link rel="preload" href="fonts/inter-tight-latin-600-normal.woff2" as="font" type="font/woff2" crossorigin>
@@ -653,6 +656,14 @@ html,body{overflow-x:clip;max-width:100%}
 .aff .lead{max-width:46ch;margin:18px auto 28px;font-size:clamp(15.5px,1.6vw,18px);text-wrap:balance}
 .aff .small{margin-top:14px}
 @media (max-width:600px){.aff{border-radius:24px;padding:36px 22px}.aff .btn{width:100%;justify-content:center}}
+.mg-ex{flex:none;font-style:normal;font-size:12px;font-weight:700;color:var(--blue);background:color-mix(in srgb,var(--blue) 12%,transparent);padding:3px 8px;border-radius:99px;margin-left:6px;vertical-align:2px}
+/* phones: a slim Start free bar once the hero is out of view */
+.sbar{position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));z-index:60;display:none;align-items:center;justify-content:space-between;gap:12px;padding:10px 10px 10px 16px;border-radius:18px;background:rgba(10,10,12,.92);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);color:#fff;box-shadow:0 14px 34px -14px rgba(0,0,0,.6);transform:translateY(140%);transition:transform .45s cubic-bezier(.23,1,.32,1)}
+.sbar b{font:600 15px/1.2 var(--display);letter-spacing:-.01em}.sbar small{display:block;color:rgba(255,255,255,.6);font-size:12px;margin-top:2px}
+.sbar a{flex:none;height:42px;padding:0 18px;border-radius:12px;background:#fff;color:#000;font:600 14.5px/42px var(--body);text-decoration:none}
+.sbar.on{transform:none}
+@media (max-width:759px){.sbar{display:flex}}
+@media (prefers-reduced-motion:reduce){.sbar{transition:none}}
 </style>
 </head>
 <body>
@@ -872,6 +883,7 @@ html,body{overflow-x:clip;max-width:100%}
 
 </main>
 
+<div class="sbar" id="sbar" aria-hidden="true"><span><b>Find your next client</b><small>Free plan, no card</small></span><a href="https://outreach.maded.studio/?signup" tabindex="-1">Start free</a></div>
 <footer class="foot">
   <div class="foot-glow" aria-hidden="true"><i></i><i></i><i></i></div>
   <div class="wrap">
@@ -964,6 +976,15 @@ function esc(t){return String(t==null?"":t).replace(/[&<>"']/g,function(c){retur
 function wait(ms){return new Promise(function(r){setTimeout(r,reduce?0:ms)})}
 function host(v){v=String(v||"").trim().replace(/^https?:\/\//i,"").replace(/^www\./i,"").split(/[?#\s]/)[0].replace(/\/+$/,"").toLowerCase();return /^([a-z0-9-]+\.)+[a-z]{2,}(\/[a-z0-9._~-]+)*$/.test(v)?v:""}
 function get(path){return fetch(API+path,{credentials:"omit"}).then(function(r){return r.json()})}
+/* example run: when someone hasn't typed anything, show what happens with a made-up studio, clearly marked as an example (no real calls) */
+var EXRUN=false,EXDATA={
+  read:{ok:true,title:"Northlight, a small motion design studio",description:"",services:["Launch films","App promos","Product animation"]},
+  try:{ok:true,picks:[
+    {name:"Subvocal",tagline:"Talk to your computer without making a sound.",site:"",thumb:"https://bookface-images.s3.amazonaws.com/small_logos/932b2d47f36f3bce67a23cc2ce77599b9f364edd.png",why:"Just launched"},
+    {name:"Bayworks",tagline:"Keeps vehicle fleets running.",site:"",thumb:"https://bookface-images.s3.amazonaws.com/small_logos/55429f385c4236607558b3361f53a3e2676a6d8b.png",why:"Just launched"},
+    {name:"Volaren",tagline:"Software for small airlines.",site:"",thumb:"",why:"Hiring now"}]},
+  write:{ok:true,subject:"A 30-second film for Subvocal",body:"Hi Subvocal team,\n\nTalking to your computer without a sound is a big idea, and it's hard to picture from text alone.\n\nI'm Sam, I run Northlight. We make short launch films that show a product working in 30 seconds.\n\nWould a quick concept for your launch be useful?"}};
+function gx(path){if(!EXRUN)return get(path);var k=/read/.test(path)?"read":/try/.test(path)?"try":"write";return new Promise(function(r){setTimeout(function(){r(EXDATA[k])},k==="read"?900:600)})}
 var ref=(location.search.match(/[?&]ref=([a-z0-9]{5,8})\b/i)||[])[1];
 var DEMO_ID="";function signup(h){return "https://outreach.maded.studio/?signup"+(h?"&site="+encodeURIComponent(h):"")+(DEMO_ID?"&demo="+DEMO_ID:"")+(ref?"&ref="+ref.toLowerCase():"")}
 // the placeholder types example sites, like someone pasting theirs
@@ -986,27 +1007,27 @@ function start(h,kind){if(busy)return;busy=true;var oi=document.querySelector(".
   steps().forEach(function(li){li.classList.remove("run","ok")});["mgMe","mgCos","mgMail"].forEach(function(id){document.getElementById(id).innerHTML=""});
   document.getElementById("mgUrl").textContent=h||SELL[kind];document.getElementById("mgS1").textContent=h?"Reading "+h:"Learning what you sell";
   morph(from);
-  var y=panel.getBoundingClientRect().top;if(y>innerHeight*.45)scrollTo({top:scrollY+y-110,behavior:reduce?"auto":"smooth"});
+  var y=panel.getBoundingClientRect().top;if(!EXRUN&&y>innerHeight*.45)scrollTo({top:scrollY+y-110,behavior:reduce?"auto":"smooth"});
   var me={host:h||"yourstudio.com",title:"",desc:"",services:kind?[SELL[kind]]:[]};
   (async function(){try{
     st("read","run");var r=null;
-    if(h){r=await get("/api/public/read?site="+encodeURIComponent(h));if(r.limit)throw r;
+    if(h){r=await gx("/api/public/read?site="+encodeURIComponent(h));if(r.limit)throw r;
       if(r.ok){me.title=r.title||"";me.desc=r.description||"";me.services=(r.services||[]).slice(0,4)}}
-    var icon=(r&&r.icon)||(h?"https://www.google.com/s2/favicons?sz=128&domain="+encodeURIComponent(h.split("/")[0]):"");me.icon=icon;
+    var icon=EXRUN?"":(r&&r.icon)||(h?"https://www.google.com/s2/favicons?sz=128&domain="+encodeURIComponent(h.split("/")[0]):"");me.icon=icon;
     if(icon){var bar=document.querySelector(".mg-bar"),old=bar.querySelector(".mg-ic");if(old)old.remove();var im=new Image();im.className="mg-ic";im.alt="";im.referrerPolicy="no-referrer";
       im.onerror=function(){if(!im.dataset.f&&h){im.dataset.f=1;im.src="https://www.google.com/s2/favicons?sz=128&domain="+encodeURIComponent(h.split("/")[0])}else im.remove()};im.src=icon;bar.insertBefore(im,document.getElementById("mgUrl"))}
     await wait(600);st("read","ok");
     document.getElementById("mgMe").innerHTML="<span class='k' style='display:block;font-size:12.5px;font-weight:600;color:var(--mute);margin-bottom:8px'>What it learned</span><div class='mg-who'>"+(me.icon?"<img class='mg-ic' src='"+esc(me.icon)+"' alt='' referrerpolicy='no-referrer' onerror=\"this.remove()\">":"")+"<span style='min-width:0'><b>"+esc(me.host)+"</b>"+(me.title?"<small>"+esc(me.title)+"</small>":"")+"</span></div>"+(me.services.length?"<div class='mg-tags'>"+me.services.map(function(x){return "<span>"+esc(x)+"</span>"}).join("")+"</div>":(h?"<small>We couldn't read much from the site, so the email stays general.</small>":""));
-    st("find","run");var t=await get("/api/public/try");if(t.limit)throw t;var ps=(t.picks||[]).slice(0,3);
+    st("find","run");var t=await gx("/api/public/try");if(t.limit)throw t;var ps=(t.picks||[]).slice(0,3);
     await wait(450);st("find","ok");
     if(!ps.length){document.getElementById("mgCos").innerHTML="<p class='mg-msg'>No new launches in the last few hours. Try again soon.</p>";throw {quiet:true}}
     document.getElementById("mgCos").innerHTML=ps.map(function(p,i){var n=esc(p.name);return "<div class='mg-co"+(i===0?" pick":"")+"'><span class='mg-lg'>"+(p.thumb?"<img src='"+esc(p.thumb)+"' alt='' loading='lazy' referrerpolicy='no-referrer' onerror=\"this.remove()\">":"")+n.charAt(0).toUpperCase()+"</span><span style='min-width:0'><b>"+n+"</b><small>"+esc(p.tagline)+"</small><em>"+esc(p.why)+"</em></span></div>"}).join("");
     st("write","run");var c=ps[0];
-    var w=await get("/api/public/write?host="+encodeURIComponent(me.host)+"&title="+encodeURIComponent(me.title)+"&desc="+encodeURIComponent(me.desc)+"&services="+encodeURIComponent(me.services.join(", "))+"&co="+encodeURIComponent(c.name)+"&tag="+encodeURIComponent(c.tagline||"")+"&why="+encodeURIComponent(c.why||"")+"&cosite="+encodeURIComponent(c.site||""));
+    var w=await gx("/api/public/write?host="+encodeURIComponent(me.host)+"&title="+encodeURIComponent(me.title)+"&desc="+encodeURIComponent(me.desc)+"&services="+encodeURIComponent(me.services.join(", "))+"&co="+encodeURIComponent(c.name)+"&tag="+encodeURIComponent(c.tagline||"")+"&why="+encodeURIComponent(c.why||"")+"&cosite="+encodeURIComponent(c.site||""));
     if(w.limit||!w.ok)throw w;DEMO_ID=w.demo_id||"";st("write","ok");
     var mail=document.getElementById("mgMail");
     mail.innerHTML="<div class='mg-to'><span><span class='k'>To</span><b>The "+esc(c.name)+" team</b></span><span class='mg-lock'>Their email: found after you sign up</span></div><h3>"+esc(w.subject||"Quick idea for "+c.name)+"</h3><div class='mg-body' id='mgBody'></div>"+
-      "<div class='mg-end'><p>Their email comes with your free account. It sends from your own Gmail, and you can find more startups like these.</p><a class='btn btn-mark mg-send' href='"+signup(h)+"'><svg viewBox='0 0 24 24' aria-hidden='true'><path d='M21 3 10 14M21 3l-7 18-4-7-7-4z'/></svg>Send this email</a><small>Free account, no card needed.</small></div>";
+      (EXRUN?"<div class='mg-end'><p>That was an example run. Paste your own website and it finds startups that need you.</p><button type='button' class='btn btn-mark' data-mine>Try it with my site</button></div>":"<div class='mg-end'><p>Their email comes with your free account. It sends from your own Gmail, and you can find more startups like these.</p><a class='btn btn-mark mg-send' href='"+signup(h)+"'><svg viewBox='0 0 24 24' aria-hidden='true'><path d='M21 3 10 14M21 3l-7 18-4-7-7-4z'/></svg>Send this email</a><small>Free account, no card needed.</small></div>");
     mail.classList.add("wait");var body=document.getElementById("mgBody"),txt=String(w.body),tn=document.createTextNode(""),car=document.createElement("i");car.className="tw-car";body.appendChild(tn);body.appendChild(car);
     for(var i=0;i<txt.length;){var n=1+(Math.random()<.35?1:0);tn.data+=txt.slice(i,i+n);i+=n;var ch=txt.charAt(i-1);await wait(ch==="\n"?160:/[.,?!]/.test(ch)?110:14+Math.random()*22)}
     mail.classList.remove("wait");setTimeout(function(){car.remove()},1600);
@@ -1015,7 +1036,16 @@ function start(h,kind){if(busy)return;busy=true;var oi=document.querySelector(".
 form.addEventListener("submit",function(e){e.preventDefault();var h=host(inp.value);if(!h){form.classList.add("bad");inp.focus();return}start(h,"")});
 document.getElementById("mgNoSite").onclick=function(){sell.hidden=false;alt.hidden=true};
 sell.addEventListener("click",function(e){var b=e.target.closest("button");if(b)start("",b.dataset.v)});
-again.onclick=function(){panel.hidden=true;document.body.classList.remove("mg-on");form.hidden=false;alt.hidden=false;inp.value="";form.classList.remove("ok");inp.focus()};
+panel.addEventListener("click",function(e){if(e.target.closest("[data-mine]"))again.onclick()});
+// start the example run if the visitor hasn't touched the box after a few seconds, once per visit
+(function(){var touched=false,done=false;try{done=sessionStorage.getItem("mgEx")==="1"}catch(e){}if(done||reduce)return;
+  ["focus","input","pointerdown"].forEach(function(ev){inp.addEventListener(ev,function(){touched=true})});
+  document.getElementById("mgNoSite").addEventListener("click",function(){touched=true});
+  setTimeout(function(){var r=form.getBoundingClientRect();if(touched||busy||inp.value||form.hidden||r.bottom<0||r.top>innerHeight)return;
+    try{sessionStorage.setItem("mgEx","1")}catch(e){}
+    var t="northlight.studio",i=0;(function ty(){if(touched){inp.value="";form.classList.remove("ok");return}if(i<=t.length){inp.value=t.slice(0,i++);form.classList.toggle("ok",i>t.length);return setTimeout(ty,70)}
+      setTimeout(function(){if(touched)return;EXRUN=true;start(t,"");var u=document.getElementById("mgUrl"),x=document.createElement("em");x.className="mg-ex";x.textContent="Example";u.after(x)},400)})()},6500)})();
+again.onclick=function(){EXRUN=false;var ex=document.querySelector(".mg-bar .mg-ex");if(ex)ex.remove();panel.hidden=true;document.body.classList.remove("mg-on");form.hidden=false;alt.hidden=false;inp.value="";form.classList.remove("ok");inp.focus()};
 })();</script>
 <script>/* rolling numbers: every digit is a little reel that spins into place, the way a price counter does */
 (function(){var reduce=matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -1097,6 +1127,12 @@ if(reduce){draw(0);addEventListener("scroll",function(){draw(0)},{passive:true})
 <script>(function(){var n=document.getElementById("bsN");if(!n||!("IntersectionObserver" in window))return;var R=matchMedia("(prefers-reduced-motion: reduce)").matches;
 function run(){if(R)return;var t0=performance.now(),D=1400;(function f(t){var k=Math.min(1,(t-t0)/D),e=1-Math.pow(1-k,3);n.textContent=Math.round(141*e);if(k<1)requestAnimationFrame(f)})(t0)}
 var io=new IntersectionObserver(function(es){if(es[0].isIntersecting){run();setInterval(run,8000);io.disconnect()}},{threshold:.5});io.observe(n)})();</script>
+<script>(function(){var bar=document.getElementById("sbar");if(!bar||!("IntersectionObserver" in window))return;var hero=document.querySelector(".hero"),foot=document.querySelector(".foot"),past=false,atEnd=false;
+function upd(){var on=past&&!atEnd;bar.classList.toggle("on",on);bar.setAttribute("aria-hidden",String(!on));bar.querySelector("a").tabIndex=on?0:-1}
+new IntersectionObserver(function(es){past=!es[0].isIntersecting&&es[0].boundingClientRect.top<0;upd()}).observe(hero);
+new IntersectionObserver(function(es){atEnd=es[0].isIntersecting;upd()}).observe(foot);
+var plans=document.getElementById("plans");if(plans)new IntersectionObserver(function(es){bar.style.opacity=es[0].isIntersecting?"0":"";bar.style.pointerEvents=es[0].isIntersecting?"none":""},{threshold:.2}).observe(plans);
+var ref=(location.search.match(/[?&]ref=([a-z0-9]{5,8})\b/i)||[])[1];if(ref)bar.querySelector("a").href+="&ref="+ref.toLowerCase()})();</script>
 <script src="site.js" defer></script>
 <script>// Max plan card: a soft purple gradient that slowly drifts (the brand palette #190B2E → #F0E8FF), drawn with CSS only.
 function silk(el){if(!el||el.querySelector(".mgrad"))return;var g=document.createElement("div");g.className="mgrad silk";g.setAttribute("aria-hidden","true");g.innerHTML="<i></i><i></i><i></i>";el.insertBefore(g,el.firstChild);el.classList.add("silked")}
