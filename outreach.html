@@ -1081,6 +1081,9 @@ function isProduct(p){var n=String(p.name||"").trim(),t=String(p.tagline||"").tr
   if(/^(i|we|my|how|why|what|show|ask|tell|launch)\b/i.test(n)||/[?!:]/.test(n))return false;
   if(/walkthrough|tutorial|guide|thoughts on|lessons/i.test(n))return false;
   if(/(^|\.)(github\.com|github\.io|medium\.com|substack\.com|youtube\.com|youtu\.be|reddit\.com|twitter\.com|x\.com|blogspot\.com|notion\.site)$/i.test(site))return false;
+  /* companies only: no game mods or cheats, no code libraries or kits, no personal photos as the logo */
+  if(/\b(mods?|mod menu|trainer|cheats?|hacks?|cracked|exploit|aimbot|gta|roblox|minecraft|fortnite|ui kit|ui library|component library|library|framework|sdk|cli|npm|package|dotfiles|boilerplate|template|starter kit|awesome|self[- ]hosted|homelab|wrapper|bindings|portfolio)\b/i.test(n+" "+t))return false;
+  if(/avatars\.githubusercontent\.com|gravatar\.com|githubassets\.com/i.test(String(p.thumb||"")))return false;
   return true}
 function hashOf(x){var n=0;for(var i=0;i<x.length;i++)n=(n*31+x.charCodeAt(i))>>>0;return n}
 function lowFirst(x){return /^[A-Z][a-z]/.test(x)?x.charAt(0).toLowerCase()+x.slice(1):x}
