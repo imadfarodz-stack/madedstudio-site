@@ -347,6 +347,10 @@ section.blk{padding:clamp(60px,8vw,110px) 0 0}
 .mg-cos{display:grid;gap:8px}
 .mg-co{display:flex;gap:12px;align-items:center;padding:12px;border-radius:16px;background:var(--mist);animation:mgRise .5s cubic-bezier(.23,1,.32,1) both;border:1.5px solid transparent}
 .mg-co:nth-child(2){animation-delay:.09s}.mg-co:nth-child(3){animation-delay:.18s}.mg-co.pick{border-color:var(--blue)}
+.mg-co{position:relative;transition:border-color .15s,background .15s,opacity .4s,transform .15s}
+.mg-co.eye{border-color:color-mix(in srgb,var(--blue) 70%,transparent);background:color-mix(in srgb,var(--blue) 7%,var(--mist));transform:scale(1.01)}
+.mg-co.pass{opacity:.55}.mg-co.pick{padding-right:86px}
+.mg-best{position:absolute;top:10px;right:10px;font-size:11.5px;font-weight:700;color:#fff;background:var(--blue);padding:3px 9px;border-radius:99px;animation:mgRise .35s cubic-bezier(.23,1,.32,1) both}
 @keyframes mgRise{from{opacity:0;transform:translateY(12px);filter:blur(2px)}}
 .mg-lg{width:40px;height:40px;border-radius:11px;flex:none;overflow:hidden;display:grid;place-items:center;background:var(--ink);color:var(--paper);font:600 17px var(--display);outline:1px solid rgba(0,0,0,.1);outline-offset:-1px}.mg-lg img{width:100%;height:100%;object-fit:cover;background:#fff}
 .mg-co b{display:block;font-size:15px}.mg-co small{display:block;color:var(--mute);font-size:13px;line-height:1.35}.mg-co em{display:block;font-style:normal;font-size:12.5px;font-weight:600;color:#1f9d45;margin-top:2px}
@@ -1128,8 +1132,15 @@ function start(h,kind){if(busy)return;busy=true;var oi=document.querySelector(".
     document.getElementById("mgMe").innerHTML="<span class='k' style='display:block;font-size:12.5px;font-weight:600;color:var(--mute);margin-bottom:8px'>What it learned</span><div class='mg-who'>"+(me.icon?"<img class='mg-ic' src='"+esc(me.icon)+"' alt='' referrerpolicy='no-referrer' onerror=\"this.remove()\">":"")+"<span style='min-width:0'><b>"+esc(me.host)+"</b>"+(me.title?"<small>"+esc(me.title)+"</small>":"")+"</span></div>"+(me.services.length?"<div class='mg-tags'>"+me.services.map(function(x){return "<span>"+esc(x)+"</span>"}).join("")+"</div>":(h&&!(r&&r.limited)?"<small>We couldn't read much from the site, so the email stays general.</small>":""));
     st("find","run");var t;try{t=EXRUN?await gx("/api/public/try"):await tryList()}catch(_){t={}}TRYP=null;if(t.limit)t={};/* over today's limit: example startups */var ps=(t.picks||[]).filter(isProduct).sort(function(a,b){return (b.thumb?1:0)-(a.thumb?1:0)}).slice(0,3);
     if(!ps.length)ps=BACKUP.slice().sort(function(){return Math.random()-.5}).slice(0,3);   // can't reach the list right now: show examples instead of stopping
-    await wait(EXRUN?450:1400);st("find","ok");
-    document.getElementById("mgCos").innerHTML=ps.map(function(p,i){var n=esc(p.name);return "<div class='mg-co"+(i===0?" pick":"")+"'><span class='mg-lg'>"+(p.thumb?"<img src='"+esc(p.thumb)+"' alt='' loading='lazy' referrerpolicy='no-referrer' onerror=\"this.remove()\">":"")+n.charAt(0).toUpperCase()+"</span><span style='min-width:0'><b>"+n+"</b><small>"+esc(p.tagline)+"</small><em>"+esc(p.why)+"</em></span></div>"}).join("");
+    document.getElementById("mgCos").innerHTML=ps.map(function(p,i){var n=esc(p.name);return "<div class='mg-co"+""+"'><span class='mg-lg'>"+(p.thumb?"<img src='"+esc(p.thumb)+"' alt='' loading='lazy' referrerpolicy='no-referrer' onerror=\"this.remove()\">":"")+n.charAt(0).toUpperCase()+"</span><span style='min-width:0'><b>"+n+"</b><small>"+esc(p.tagline)+"</small><em>"+esc(p.why)+"</em></span></div>"}).join("");
+    // it weighs the three: a highlight hops between them, slows down, and lands on the best fit
+    var cos=[].slice.call(document.querySelectorAll("#mgCos .mg-co"));
+    if(!reduce&&cos.length>1){await wait(500);var seq=[0,1,2,1,0,1,2,2,1,0].filter(function(x){return x<cos.length}),gaps=[150,150,160,170,190,220,260,310,380,460];
+      for(var q=0;q<seq.length;q++){cos.forEach(function(el,x){el.classList.toggle("eye",x===seq[q])});await wait(gaps[q]||300)}
+      cos.forEach(function(el){el.classList.remove("eye")})}else await wait(EXRUN?450:800);
+    if(cos[0]){cos[0].classList.add("pick");var tag=document.createElement("span");tag.className="mg-best";tag.textContent="Best fit";cos[0].appendChild(tag)}
+    cos.slice(1).forEach(function(el){el.classList.add("pass")});
+    await wait(350);st("find","ok");
     st("write","run");var c=ps[0];
     var w=EXRUN?await gx("/api/public/write"):compose(me,c);await wait(EXRUN?0:1200);DEMO_ID="";st("write","ok");
     var mail=document.getElementById("mgMail");
