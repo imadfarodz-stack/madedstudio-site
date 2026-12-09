@@ -324,6 +324,12 @@ section.blk{padding:clamp(60px,8vw,110px) 0 0}
 .mg-form.ok button{background:var(--blue);color:#fff}.mg-form button:active{transform:scale(.97)}
 .mg-form button svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
 .mg-form.bad input{border-color:var(--bad)}
+.mg-sug{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:8px;margin-top:12px}
+.mg-sug small{font:500 13px var(--body);color:var(--mute,#6e6e73);margin-right:2px}
+#mgSug button{position:static;width:auto;height:36px;padding:0 14px;border-radius:999px;border:1px solid var(--line,#e3e3e8);background:var(--surface,#fff);color:var(--ink);font:500 14px var(--body);display:inline-flex;align-items:center;cursor:pointer;transition:border-color .15s,background .15s}
+#mgSug button:hover{border-color:var(--blue)}#mgSug button:active{transform:scale(.97)}
+#mgSug button b{font-weight:600}
+
 .mg-alt{margin-top:12px}.mg-alt button{border:0;background:none;color:var(--mute);font:500 14px var(--body);cursor:pointer;text-decoration:underline;text-underline-offset:3px}
 .mg-sell[hidden],.mg[hidden],.mg-alt[hidden]{display:none}
 .mg-sell{margin-top:16px;display:grid;justify-items:center;gap:10px}.mg-sell span{font-weight:600;font-size:15px}.mg-sell div{display:flex;flex-wrap:wrap;justify-content:center;gap:8px}
@@ -727,9 +733,10 @@ html,body{overflow-x:clip;max-width:100%}
   <canvas class="hero-lines" id="heroLines" aria-hidden="true"></canvas>
   <div class="hx">
     <h1><span class="ln"><span>Find your</span></span><span class="ln"><span>next client.</span></span></h1>
-    <form class="mg-form fx" id="mgForm" autocomplete="off" novalidate>
+    <form class="mg-form fx" id="mgForm" autocomplete="on" novalidate>
       <label class="sr" for="mgSite">Your website</label>
-      <input id="mgSite" type="text" inputmode="url" placeholder="Paste your website, e.g. maded.studio" spellcheck="false" autocapitalize="off">
+      <input id="mgSite" name="url" type="text" inputmode="url" autocomplete="url" placeholder="Paste your website, e.g. maded.studio" spellcheck="false" autocapitalize="off">
+      <div class="mg-sug" id="mgSug" hidden></div>
       <button type="submit" id="mgGo" aria-label="Show me"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
     </form>
     <div class="mg" id="mg" hidden aria-live="polite">
@@ -1278,5 +1285,29 @@ function up(){var v=+r.value,n=Math.max(100,Math.min(3000,emails(v))),y=yearly()
 r.addEventListener("input",up);
 var per=document.querySelector(".per");if(per)per.addEventListener("click",function(){setTimeout(up,0)});
 up()})();</script>
+<script>
+/* Website suggestions under the box: sites tried before on this device, and endings for a typed name (imad -> imad.com) */
+(function(){
+var form=document.getElementById("mgForm"),inp=document.getElementById("mgSite"),box=document.getElementById("mgSug");if(!form||!inp||!box)return;
+var K="mg-sites",ENDS=[".com",".studio",".io",".co",".design"];
+function load(){try{return JSON.parse(localStorage.getItem(K)||"[]").filter(function(x){return typeof x==="string"}).slice(0,3)}catch(e){return[]}}
+function clean(v){return String(v||"").trim().toLowerCase().replace(/^https?:\/\//,"").replace(/^www\./,"").replace(/[\/?#].*$/,"").replace(/\.+$/,"")}
+function esc(t){return t.replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+function pick(site){inp.value=site;box.hidden=true;inp.dispatchEvent(new Event("input",{bubbles:true}));if(form.requestSubmit)form.requestSubmit();else form.dispatchEvent(new Event("submit",{cancelable:true}))}
+function show(){
+  var v=clean(inp.value),list=[],label="";
+  if(!v){list=load();label="Your sites"}
+  else if(/^[a-z0-9][a-z0-9-]{1,40}$/.test(v)){list=ENDS.map(function(e){return v+e});label="Did you mean"}
+  else{var m=v.match(/^([a-z0-9][a-z0-9-]{1,40})\.([a-z]{0,8})$/);if(m)list=ENDS.filter(function(e){return e.slice(1).indexOf(m[2])===0&&e.slice(1)!==m[2]}).map(function(e){return m[1]+e});label="Did you mean"}
+  if(!list.length){box.hidden=true;box.innerHTML="";return}
+  box.innerHTML="<small>"+label+"</small>"+list.map(function(x){var d=x.indexOf(".");return '<button type="button" data-s="'+esc(x)+'"><b>'+esc(x.slice(0,d))+'</b>'+esc(x.slice(d))+'</button>'}).join("");
+  box.hidden=false}
+box.addEventListener("pointerdown",function(e){if(e.target.closest("button"))e.preventDefault()});
+box.addEventListener("click",function(e){var b=e.target.closest("button[data-s]");if(b)pick(b.getAttribute("data-s"))});
+inp.addEventListener("input",show);inp.addEventListener("focus",show);
+inp.addEventListener("blur",function(){setTimeout(function(){if(document.activeElement!==inp)box.hidden=true},150)});
+form.addEventListener("submit",function(){var v=clean(inp.value);box.hidden=true;if(!/\.[a-z]{2,}$/.test(v))return;var a=load().filter(function(x){return x!==v});a.unshift(v);try{localStorage.setItem(K,JSON.stringify(a.slice(0,3)))}catch(e){}});
+})();
+</script>
 </body>
 </html>
