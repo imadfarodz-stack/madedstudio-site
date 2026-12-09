@@ -557,6 +557,7 @@ body.mg-on #mgLead,body.mg-on .mg-chips{display:none}
 .mg::after{inset:-7px;padding:7px;border-radius:35px;filter:blur(6px);z-index:-1}
 .mg.work::before{opacity:1}.mg.work::after{opacity:.7}
 @keyframes gaSpin{to{--ga:360deg}}
+@media (max-width:760px),(hover:none){.mg::after{display:none}}
 @media (prefers-reduced-motion:reduce){.mg::before,.mg::after{animation:none}}
 .mg-why{display:block;margin-top:6px;font-size:12px;color:var(--mute)}
 /* ===== plans: monthly / yearly, prices that roll ===== */
@@ -1135,7 +1136,11 @@ function start(h,kind){if(busy)return;busy=true;var oi=document.querySelector(".
     mail.innerHTML="<div class='mg-to'><span><span class='k'>To</span><b>The "+esc(c.name)+" team</b></span><span class='mg-lock'>Their email: found after you sign up</span></div><h3>"+esc(w.subject||"Quick idea for "+c.name)+"</h3><div class='mg-body' id='mgBody'></div>"+
       (EXRUN?"<div class='mg-end'><p>This was an example. Sign up free to find startups that need your work and send emails like this from your Gmail.</p><a class='btn btn-mark mg-send' href='"+signup("")+"'><svg viewBox='0 0 24 24' aria-hidden='true'><path d='M21 3 10 14M21 3l-7 18-4-7-7-4z'/></svg>Send this email</a><small>Free account, no card needed.</small></div>":"<div class='mg-end'><p>Their email comes with your free account. It sends from your own Gmail, and you can find more startups like these.</p><a class='btn btn-mark mg-send' href='"+signup(h)+"'><svg viewBox='0 0 24 24' aria-hidden='true'><path d='M21 3 10 14M21 3l-7 18-4-7-7-4z'/></svg>Send this email</a><small>Free account, no card needed.</small></div>");
     mail.classList.add("wait");var body=document.getElementById("mgBody"),txt=String(w.body),tn=document.createTextNode(""),car=document.createElement("i");car.className="tw-car";body.appendChild(tn);body.appendChild(car);
-    for(var i=0;i<txt.length;){var n=1+(Math.random()<.35?1:0);tn.data+=txt.slice(i,i+n);i+=n;var ch=txt.charAt(i-1);await wait(ch==="\n"?160:/[.,?!]/.test(ch)?110:14+Math.random()*22)}
+    // typed by the clock, one paint per frame: smooth on phones too (about 70 letters a second, short pauses at full stops)
+    await new Promise(function(done){var i=0,carry=0,last=performance.now(),pause=0,CPS=matchMedia("(max-width:760px)").matches?80:65;
+      (function step(now){var dt=Math.min(100,now-last);last=now;if(pause>0){pause-=dt;requestAnimationFrame(step);return}
+        carry+=dt*CPS/1000;var n=Math.floor(carry);if(n>0){carry-=n;var chunk=txt.slice(i,i+n);i+=n;tn.data+=chunk;var ch=chunk.charAt(chunk.length-1);if(ch==="\n")pause=120;else if(/[.?!]/.test(ch))pause=90}
+        if(i<txt.length)requestAnimationFrame(step);else done()})(last)});
     mail.classList.remove("wait");setTimeout(function(){car.remove()},1600);
   }catch(e){if(!e||!e.quiet){var m=document.getElementById("mgMail");m.classList.remove("wait");m.innerHTML="<p class='mg-msg'>"+esc((e&&e.error)||"Something went wrong. Try again in a moment.")+(e&&!e.error&&e.message?"<small class='mg-why'>("+esc(String(e.message).slice(0,80))+")</small>":"")+"</p><div class='mg-end'><a class='btn btn-mark' href='"+signup(h)+"'>Sign up free</a></div>";steps().forEach(function(li){li.classList.remove("run")})}}
   panel.classList.add("done");panel.classList.remove("work");again.hidden=false;busy=false})()}
@@ -1206,7 +1211,7 @@ function pt(L,T,t){var u=1-t;
   var sx=L.side?W:0,y0=T.y+L.dy,ex=L.side?T.r+2:T.l-2,ey=T.y+L.spread*1.15,dir=L.side?-1:1,gap=Math.max(40,Math.abs(ex-sx)),c1x=sx+dir*gap*L.bend*1.5,c2x=ex-dir*Math.min(gap*.35,180);   // controls stay inside the gap, so no loops
   return [u*u*u*sx+3*u*u*t*c1x+3*u*t*t*c2x+t*t*t*ex,u*u*u*y0+3*u*u*t*y0+3*u*t*t*ey+t*t*t*ey]}
 function mark(x,y,a,sz,ang){ctx.save();ctx.translate(x,y);ctx.rotate(ang);ctx.fillStyle="rgba(10,132,255,"+a+")";var w=sz*1.45,h=sz;ctx.beginPath();ctx.moveTo(-w/2,-h/2);ctx.lineTo(w/2-h/2,-h/2);ctx.arc(w/2-h/2,0,h/2,-Math.PI/2,Math.PI/2);ctx.lineTo(-w/2,h/2);ctx.closePath();ctx.fill();ctx.restore()}
-function draw(dt){var T=target();
+var TC=null,TCt=0;function draw(dt){var nowT=performance.now();if(!TC||nowT-TCt>160){TC=target();TCt=nowT}var T=TC;
   if(!S)S={l:T.l,r:T.r,y:T.y,b:T.b};else{var k=Math.min(1,dt*5);S.l+=(T.l-S.l)*k;S.r+=(T.r-S.r)*k;S.y+=(T.y-S.y)*k;S.b+=(T.b-S.b)*k}   // glide when the box moves or grows
   var on=document.body.classList.contains("mg-on"),busy=on&&!document.getElementById("mg").classList.contains("done");
   var want=(hot||busy)?2.2:1;boost+=(want-boost)*Math.min(1,dt*2.5);
