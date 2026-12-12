@@ -234,6 +234,103 @@ body.mg-on #mgLead{display:none}
 .foot-bot{display:flex;justify-content:space-between;gap:18px;flex-wrap:wrap;padding-top:22px;border-top:1px solid var(--line);font-size:14px;color:var(--mute)}
 @media (max-width:860px){.foot-grid{grid-template-columns:1fr 1fr}.foot-brand{grid-column:1/-1}}
 html,body{overflow-x:clip;max-width:100%}
+/* product windows (shared) */
+.win{border:1px solid var(--line);border-radius:20px;background:var(--surface);overflow:hidden;box-shadow:0 1px 2px rgba(0,0,0,.04),0 24px 48px -32px rgba(0,0,0,.18)}
+.win-top{display:flex;align-items:center;gap:10px;padding:14px 20px;border-bottom:1px solid var(--line);font-size:14px}
+.win-top b{font:600 14px var(--display);letter-spacing:-.01em}
+.win-mk{width:11px;height:13px;background:var(--ink);border-radius:2px 999px 999px 2px}
+.win-top small{margin-left:auto;font-size:12px;color:var(--mute);border:1px solid var(--line);border-radius:999px;padding:3px 10px}
+.wk{display:block;font-size:12.5px;font-weight:600;color:var(--mute);margin:0 0 10px}
+.lg{width:34px;height:34px;flex:none;border-radius:9px;background:var(--mist);color:var(--ink);display:inline-grid;place-items:center;font:600 15px var(--display);font-style:normal}
+/* how it works: tabs + window */
+.tour{display:grid;grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr);gap:clamp(28px,4vw,64px);margin-top:48px;align-items:start}
+.tour-tabs{display:flex;flex-direction:column}
+.tour-tabs button{position:relative;display:flex;gap:16px;text-align:left;padding:22px 0;border:0;border-top:1px solid var(--line);background:none;color:var(--mute);font:inherit;cursor:pointer;transition:color .3s}
+.tour-tabs button:last-child{border-bottom:1px solid var(--line)}
+.tour-tabs .tn{font:600 15px var(--display);font-variant-numeric:tabular-nums;width:18px;flex:none;padding-top:2px}
+.tour-tabs b{display:block;font:600 20px/1.25 var(--display);letter-spacing:-.03em}
+.tour-tabs .tt>span{display:block;font-size:15px;line-height:1.55;max-height:0;opacity:0;overflow:hidden;transition:max-height .45s var(--ease),opacity .3s,margin .3s}
+.tour-tabs button.on{color:var(--ink)}
+.tour-tabs button.on .tt>span{max-height:120px;opacity:1;margin-top:8px;color:var(--mute)}
+.tbar{position:absolute;left:0;top:-1px;height:2px;width:0;background:var(--ink)}
+.tour-tabs button.on .tbar{width:100%}
+.tour.auto .tour-tabs button.on .tbar{width:0;animation:tbar 5.5s linear forwards}
+@keyframes tbar{to{width:100%}}
+@media (hover:hover){.tour-tabs button:not(.on):hover{color:var(--ink)}}
+.tour-tabs button:focus-visible{outline:2px solid var(--blue);outline-offset:4px;border-radius:4px}
+.tour-win{position:sticky;top:110px}
+.win-body{position:relative;padding:clamp(22px,3vw,32px);min-height:380px}
+.tv>*{opacity:0;transform:translateY(8px)}
+.tv.on>*{opacity:1;transform:none;transition:opacity .5s var(--ease),transform .5s var(--ease)}
+.tv.on>*:nth-child(2){transition-delay:.06s}.tv.on>*:nth-child(3){transition-delay:.12s}.tv.on>*:nth-child(4){transition-delay:.18s}.tv.on>*:nth-child(5){transition-delay:.24s}.tv.on>*:nth-child(6){transition-delay:.3s}
+.w-url{display:flex;align-items:center;justify-content:space-between;height:54px;padding:0 8px 0 18px;border:1px solid var(--ink);border-radius:14px;margin-bottom:26px;font-size:16px}
+.w-url em{font-style:normal;font-size:13px;font-weight:600;background:var(--ink);color:var(--paper);border-radius:10px;padding:8px 14px}
+.w-chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:26px}
+.w-chips span{border:1px solid var(--line);border-radius:999px;padding:7px 14px;font-size:14.5px;background:var(--mist)}
+.w-tone span{background:none;color:var(--mute)}
+.w-tone span.on{border-color:var(--ink);color:var(--ink)}
+.w-list{list-style:none}
+.w-list li{display:flex;align-items:center;gap:14px;padding:14px 0;border-top:1px solid var(--line)}
+.w-list li:last-child{border-bottom:1px solid var(--line)}
+.w-list li>div{flex:1;min-width:0}
+.w-list b{display:block;font:600 16px var(--display);letter-spacing:-.02em}
+.w-list p{color:var(--mute);font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tag{flex:none;font-size:12.5px;border:1px solid var(--line);border-radius:999px;padding:4px 10px;color:var(--mute)}
+.w-foot{margin-top:16px;font-size:14px;color:var(--mute);display:flex;align-items:center;gap:8px}
+.dot{width:7px;height:7px;border-radius:50%;background:var(--blue);flex:none}
+.w-mail{background:var(--mist);border-radius:16px;padding:20px 22px}
+.w-mail b{display:block;font:600 17px var(--display);letter-spacing:-.02em;margin-bottom:12px}
+.w-mail p{font-size:15px;line-height:1.6}
+.w-mail p+p{margin-top:10px}
+.w-act{display:flex;justify-content:flex-end;gap:8px;margin-top:16px}
+.w-btn{font-size:14px;font-weight:600;border:1px solid var(--line);border-radius:999px;padding:9px 18px}
+.w-go{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.tv.on .w-go{animation:press 1.2s 1.4s var(--ease) both}
+@keyframes press{0%,100%{transform:none}40%{transform:scale(.94)}55%{transform:none;background:var(--blue);border-color:var(--blue);color:#fff}100%{background:var(--blue);border-color:var(--blue);color:#fff}}
+.w-time{list-style:none;position:relative;padding-left:22px}
+.w-time::before{content:"";position:absolute;left:3px;top:8px;bottom:8px;width:1px;background:var(--line)}
+.w-time li{position:relative;display:grid;grid-template-columns:56px 1fr;gap:4px 12px;padding:12px 0}
+.w-time li::before{content:"";position:absolute;left:-22px;top:19px;width:7px;height:7px;border-radius:50%;background:var(--surface);border:1px solid var(--mute)}
+.w-time time{font-size:13.5px;color:var(--mute);font-variant-numeric:tabular-nums;padding-top:1px}
+.w-time b{font-weight:600;font-size:15.5px}
+.w-time p{grid-column:2;font-size:14px;color:var(--mute)}
+.w-time li.rep::before{background:var(--blue);border-color:var(--blue)}
+.w-time li.rep{margin-top:6px;border-top:1px dashed var(--line)}
+@media (max-width:860px){.tour{grid-template-columns:1fr}.tour-win{position:relative;top:0;order:-1}.win-body{min-height:340px}}
+/* what's included: leads table */
+.leads{margin-top:44px}
+.w-tab{width:100%;border-collapse:collapse;font-size:15px}
+.w-tab th{text-align:left;font-size:12.5px;font-weight:600;color:var(--mute);padding:14px 20px;border-bottom:1px solid var(--line)}
+.w-tab td{padding:14px 20px;border-bottom:1px solid var(--line);white-space:nowrap}
+.w-tab tr:last-child td{border-bottom:0}
+.w-tab td:first-child{display:flex;align-items:center;gap:12px;font-weight:600}
+.w-tab .lg{width:28px;height:28px;font-size:13px;border-radius:8px}
+.w-tab .c-em{color:var(--mute)}
+.w-tab .c-em::before{content:"";display:inline-block;width:10px;height:6px;border:solid currentColor;border-width:0 0 1.5px 1.5px;transform:rotate(-45deg) translateY(-3px);margin-right:9px}
+.st{display:inline-flex;align-items:center;gap:8px;font-size:14px}
+.st::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--line)}
+.st-rep{font-weight:600}.st-rep::before{background:var(--blue)}
+.st-q::before{background:var(--mute)}
+.st-d::before{background:var(--ink)}
+.leads tbody tr{opacity:0;transform:translateY(6px);transition:opacity .5s var(--ease),transform .5s var(--ease)}
+.leads.in tbody tr,html:not(.go) .leads tbody tr{opacity:1;transform:none}
+.leads.in tbody tr:nth-child(2){transition-delay:.08s}.leads.in tbody tr:nth-child(3){transition-delay:.16s}.leads.in tbody tr:nth-child(4){transition-delay:.24s}.leads.in tbody tr:nth-child(5){transition-delay:.32s}
+@media (max-width:760px){.w-tab .c-why,.w-tab .c-em{display:none}.w-tab th,.w-tab td{padding:13px 16px}}
+.feat{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:32px clamp(24px,4vw,56px);margin-top:48px}
+.feat b{display:block;font:600 17.5px/1.35 var(--display);letter-spacing:-.02em;margin-bottom:6px}
+.feat p{color:var(--mute);font-size:15.5px}
+@media (max-width:900px){.feat{grid-template-columns:1fr 1fr}}
+@media (max-width:540px){.feat{grid-template-columns:1fr;gap:24px}}
+/* who it's for: picker */
+.who{margin-top:40px;border-top:1px solid var(--line);padding-top:32px}
+.who-chips{display:flex;flex-wrap:wrap;gap:10px}
+.who-chips button{font:500 15px var(--body);color:var(--ink);background:none;border:1px solid var(--line);border-radius:999px;padding:10px 18px;cursor:pointer;transition:background .25s,color .25s,border-color .25s}
+.who-chips button[aria-selected="true"]{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+@media (hover:hover){.who-chips button[aria-selected="false"]:hover{border-color:var(--ink)}}
+.who-chips button:focus-visible{outline:2px solid var(--blue);outline-offset:3px}
+.who-out{margin-top:36px;font:600 clamp(26px,3.4vw,44px)/1.12 var(--display);letter-spacing:-.04em;max-width:24ch;min-height:2.3em;transition:opacity .25s}
+.who-out.sw{opacity:0}
+@media (prefers-reduced-motion:reduce){.tv>*,.leads tbody tr{opacity:1!important;transform:none!important}.tour.auto .tbar{animation:none}.tv.on .w-go{animation:none}}
 </style>
 </head>
 <body>
@@ -281,12 +378,56 @@ html,body{overflow-x:clip;max-width:100%}
 <section class="blk" id="how">
   <h2>How it works</h2>
   <p class="lead sub">Four steps from your website to an email in their inbox. You only do the third one.</p>
-  <ol class="steps">
-    <li><b>Tell it what you sell</b><p>Paste your website once. It learns your services and how you write.</p></li>
-    <li><b>It finds startups that need you</b><p>New startups, ones that just raised money and ones hiring now, each with a real business email.</p></li>
-    <li><b>You approve the email</b><p>It writes a short email about their launch, plus two follow-ups. Change anything you like.</p></li>
-    <li><b>It sends, and stops on a reply</b><p>From your own Gmail, a few an hour. Follow-ups stop as soon as they answer.</p></li>
-  </ol>
+  <div class="tour" id="tour">
+    <div class="tour-tabs" role="tablist" aria-label="Steps">
+      <button type="button" role="tab" id="tb1" aria-controls="tv1" aria-selected="true" class="on"><span class="tn">1</span><span class="tt"><b>Tell it what you sell</b><span>Paste your website once. It learns your services and how you write.</span></span><i class="tbar"></i></button>
+      <button type="button" role="tab" id="tb2" aria-controls="tv2" aria-selected="false" tabindex="-1"><span class="tn">2</span><span class="tt"><b>It finds startups that need you</b><span>New startups, ones that just raised money and ones hiring now, each with a real business email.</span></span><i class="tbar"></i></button>
+      <button type="button" role="tab" id="tb3" aria-controls="tv3" aria-selected="false" tabindex="-1"><span class="tn">3</span><span class="tt"><b>You approve the email</b><span>It writes a short email about their launch, plus two follow-ups. Change anything you like.</span></span><i class="tbar"></i></button>
+      <button type="button" role="tab" id="tb4" aria-controls="tv4" aria-selected="false" tabindex="-1"><span class="tn">4</span><span class="tt"><b>It sends, and stops on a reply</b><span>From your own Gmail, a few an hour. Follow-ups stop as soon as they answer.</span></span><i class="tbar"></i></button>
+    </div>
+    <div class="win tour-win">
+      <div class="win-top"><span class="win-mk" aria-hidden="true"></span><b>Outreach AI</b><small>Example</small></div>
+      <div class="win-body">
+        <div class="tv on" id="tv1" role="tabpanel" aria-labelledby="tb1">
+          <span class="wk">Your website</span>
+          <div class="w-url"><span>northlight.studio</span><em>Read</em></div>
+          <span class="wk">What you sell</span>
+          <div class="w-chips"><span>Launch films</span><span>App promos</span><span>Product animation</span></div>
+          <span class="wk">How you write</span>
+          <div class="w-chips w-tone"><span class="on">Short</span><span class="on">Friendly</span><span>Formal</span></div>
+        </div>
+        <div class="tv" id="tv2" role="tabpanel" aria-labelledby="tb2" hidden>
+          <span class="wk">Found for you today</span>
+          <ul class="w-list">
+            <li><i class="lg">S</i><div><b>Subvocal</b><p>Talk to your computer without making a sound.</p></div><span class="tag">Just launched</span></li>
+            <li><i class="lg">B</i><div><b>Bayworks</b><p>Keeps vehicle fleets running.</p></div><span class="tag">Just launched</span></li>
+            <li><i class="lg">V</i><div><b>Volaren</b><p>Software for small airlines.</p></div><span class="tag">Hiring now</span></li>
+          </ul>
+          <p class="w-foot"><span class="dot"></span>A business email was found for all 3</p>
+        </div>
+        <div class="tv" id="tv3" role="tabpanel" aria-labelledby="tb3" hidden>
+          <span class="wk">To Subvocal</span>
+          <div class="w-mail">
+            <b>A 30-second film for Subvocal</b>
+            <p>Hi Subvocal team,</p>
+            <p>Congrats on the launch. Talking to a computer without making a sound is hard to picture from text alone.</p>
+            <p>We make 30-second films that show a product working. Worth a quick look?</p>
+          </div>
+          <div class="w-act"><span class="w-btn">Edit</span><span class="w-btn w-go">Approve</span></div>
+          <p class="w-foot">Two follow-ups are written too, for day 3 and day 7.</p>
+        </div>
+        <div class="tv" id="tv4" role="tabpanel" aria-labelledby="tb4" hidden>
+          <span class="wk">Sending from your Gmail</span>
+          <ul class="w-time">
+            <li><time>09:12</time><b>Sent to Subvocal</b></li>
+            <li><time>09:34</time><b>Sent to Bayworks</b></li>
+            <li><time>09:58</time><b>Sent to Volaren</b></li>
+            <li class="rep"><time>11:20</time><b>Subvocal replied</b><p>Follow-ups stopped. A suggested answer is ready for you.</p></li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
 </section>
 
 <section class="blk" id="example">
@@ -322,7 +463,21 @@ Imad</p>
 
 <section class="blk" id="all">
   <h2>What's included</h2>
-  <div class="rows">
+  <p class="lead sub">Everything from finding the startup to reading the reply, in one list.</p>
+  <div class="win leads">
+    <div class="win-top"><span class="win-mk" aria-hidden="true"></span><b>Leads</b><small>Example</small></div>
+    <table class="w-tab">
+      <thead><tr><th>Startup</th><th class="c-why">Why now</th><th class="c-em">Email</th><th>Where it stands</th></tr></thead>
+      <tbody>
+        <tr><td><i class="lg">S</i>Subvocal</td><td class="c-why">Just launched</td><td class="c-em">Checked</td><td><span class="st st-rep">Replied</span></td></tr>
+        <tr><td><i class="lg">B</i>Bayworks</td><td class="c-why">Just launched</td><td class="c-em">Checked</td><td><span class="st">Follow-up 1 sent</span></td></tr>
+        <tr><td><i class="lg">V</i>Volaren</td><td class="c-why">Hiring now</td><td class="c-em">Checked</td><td><span class="st">Sent</span></td></tr>
+        <tr><td><i class="lg">F</i>Fernway</td><td class="c-why">Raised money</td><td class="c-em">Checked</td><td><span class="st st-q">Sends at 14:00</span></td></tr>
+        <tr><td><i class="lg">L</i>Ledgerly</td><td class="c-why">Just launched</td><td class="c-em">Checked</td><td><span class="st st-d">Ready to approve</span></td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="feat">
     <div><b>Outreach AI search</b><p>New startups, ones that just raised money and ones hiring now, only in your field.</p></div>
     <div><b>Email finder</b><p>A real business address from each company's own website, checked before you send.</p></div>
     <div><b>Research</b><p>What they do, what's missing, and the best line to open with.</p></div>
@@ -334,14 +489,17 @@ Imad</p>
 
 <section class="blk" id="who">
   <h2>Who it's for</h2>
-  <p class="lead sub">Anyone who sells a service to startups.</p>
-  <div class="rows">
-    <div><b>Motion designers</b><p>Launch films and product demos for startups with a launch page and no video.</p></div>
-    <div><b>Web designers</b><p>Sites for founders whose launch page undersells what they built.</p></div>
-    <div><b>Brand studios</b><p>Identities for startups that just raised and still look like a side project.</p></div>
-    <div><b>Developers and agencies</b><p>Build help for teams that are hiring faster than they can find people.</p></div>
-    <div><b>Copywriters</b><p>Clear homepage copy for products that are hard to explain in a sentence.</p></div>
-    <div><b>Any freelancer</b><p>If a new startup needs what you do, Outreach finds it and writes the first email.</p></div>
+  <p class="lead sub">Anyone who sells a service to startups. Pick yours.</p>
+  <div class="who" id="whoPick">
+    <div class="who-chips" role="tablist" aria-label="What you do">
+      <button type="button" role="tab" aria-selected="true" data-t="Launch films and product demos for startups with a launch page and no video.">Motion designers</button>
+      <button type="button" role="tab" aria-selected="false" data-t="Sites for founders whose launch page undersells what they built.">Web designers</button>
+      <button type="button" role="tab" aria-selected="false" data-t="Identities for startups that just raised and still look like a side project.">Brand studios</button>
+      <button type="button" role="tab" aria-selected="false" data-t="Build help for teams that are hiring faster than they can find people.">Developers and agencies</button>
+      <button type="button" role="tab" aria-selected="false" data-t="Clear homepage copy for products that are hard to explain in a sentence.">Copywriters</button>
+      <button type="button" role="tab" aria-selected="false" data-t="If a new startup needs what you do, Outreach finds it and writes the first email.">Any freelancer</button>
+    </div>
+    <p class="who-out" id="whoTxt" role="tabpanel" aria-live="polite">Launch films and product demos for startups with a launch page and no video.</p>
   </div>
 </section>
 
@@ -625,6 +783,24 @@ if("ResizeObserver" in window)new ResizeObserver(function(){var keep=S;build();S
 if("IntersectionObserver" in window)new IntersectionObserver(function(es){var was=live;live=es[0].isIntersecting&&!document.hidden;if(live&&!was&&!reduce)requestAnimationFrame(loop)}).observe(hero);
 document.addEventListener("visibilitychange",function(){var was=live;live=!document.hidden;if(live&&!was&&!reduce)requestAnimationFrame(loop)});
 if(reduce){draw(0);addEventListener("scroll",function(){draw(0)},{passive:true})}else requestAnimationFrame(loop)})();</script>
+<script>(function(){var reduce=matchMedia("(prefers-reduced-motion: reduce)").matches;
+var tour=document.getElementById("tour");if(tour){var tabs=[].slice.call(tour.querySelectorAll("[role=tab]")),i=0,timer=null,user=false,seen=false;
+ function show(n,focus){i=(n+tabs.length)%tabs.length;tabs.forEach(function(t,k){var on=k===i,p=document.getElementById(t.getAttribute("aria-controls"));
+   t.classList.toggle("on",on);t.setAttribute("aria-selected",String(on));t.tabIndex=on?0:-1;
+   if(on){p.hidden=false;p.classList.remove("on");void p.offsetWidth;p.classList.add("on")}else{p.hidden=true;p.classList.remove("on")}});
+   if(focus)tabs[i].focus()}
+ function stop(){user=true;tour.classList.remove("auto");clearTimeout(timer)}
+ function tick(){if(user)return;clearTimeout(timer);timer=setTimeout(function(){show(i+1);tick()},5500)}
+ tabs.forEach(function(t,k){t.addEventListener("click",function(){stop();show(k)});
+   t.addEventListener("keydown",function(e){var d=e.key==="ArrowDown"||e.key==="ArrowRight"?1:e.key==="ArrowUp"||e.key==="ArrowLeft"?-1:0;if(d){e.preventDefault();stop();show(i+d,true)}})});
+ if(!reduce&&"IntersectionObserver" in window){new IntersectionObserver(function(es){es.forEach(function(e){
+   if(e.isIntersecting&&!user){if(!seen){seen=true;show(0)}tour.classList.add("auto");tick()}else{tour.classList.remove("auto");clearTimeout(timer)}})},{threshold:.35}).observe(tour)}}
+var leads=document.querySelector(".leads");if(leads){if(reduce||!("IntersectionObserver" in window))leads.classList.add("in");else new IntersectionObserver(function(es,o){es.forEach(function(e){if(e.isIntersecting){leads.classList.add("in");o.disconnect()}})},{threshold:.3}).observe(leads)}
+var who=document.getElementById("whoPick");if(who){var out=document.getElementById("whoTxt"),bs=[].slice.call(who.querySelectorAll("button"));
+ bs.forEach(function(b){b.addEventListener("click",function(){if(b.getAttribute("aria-selected")==="true")return;bs.forEach(function(x){x.setAttribute("aria-selected",String(x===b))});
+   if(reduce){out.textContent=b.dataset.t;return}out.classList.add("sw");setTimeout(function(){out.textContent=b.dataset.t;out.classList.remove("sw")},220)})})}
+})();</script>
+
 <script src="site.js" defer></script>
 <script>/* cost slider: drag how many emails a month; the cheapest plan that covers it, what 100 emails cost on it,
    and a reply estimate. Follows the Monthly / Yearly switch in the plans below. */
