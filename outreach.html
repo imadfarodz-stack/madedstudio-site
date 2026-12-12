@@ -684,13 +684,17 @@ function morph(from){panel.hidden=false;document.body.classList.add("mg-on");if(
   var pr=panel.getBoundingClientRect(),t=Math.max(0,from.top-pr.top),l=Math.max(0,from.left-pr.left),r=Math.max(0,pr.right-from.right),b=Math.max(0,pr.bottom-from.bottom);
   panel.animate([{clipPath:"inset("+t+"px "+r+"px "+b+"px "+l+"px round 20px)"},{clipPath:"inset(0px 0px 0px 0px round 28px)"}],{duration:800,easing:"cubic-bezier(.23,1,.32,1)"});
   panel.querySelector(".mg-in").animate([{opacity:0,transform:"translateY(-8px)"},{opacity:0,offset:.3},{opacity:1,transform:"none"}],{duration:800,easing:"cubic-bezier(.23,1,.32,1)"})}
+var PH=matchMedia("(max-width:760px)"),follow=false,TOP=92;
+// a visitor's own swipe always wins: stop following as soon as they scroll themselves
+["touchmove","wheel"].forEach(function(ev){addEventListener(ev,function(){follow=false},{passive:true})});
+function toView(el,instant){if(!follow||!el)return;var r=el.getBoundingClientRect(),dy=Math.min(r.bottom-(innerHeight-24),r.top-TOP);if(dy>4)scrollBy({top:dy,behavior:instant||reduce?"auto":"smooth"})}
 function start(h,kind){if(busy)return;busy=true;var oi=document.querySelector(".mg-bar .mg-ic");if(oi)oi.remove();var from=(form.hidden?sell:form).getBoundingClientRect();if(!form.hidden)from=form.getBoundingClientRect();
   form.hidden=true;alt.hidden=true;sell.hidden=true;again.hidden=true;panel.classList.remove("done");
   steps().forEach(function(li){li.classList.remove("run","ok")});["mgMe","mgCos","mgMail"].forEach(function(id){document.getElementById(id).innerHTML=""});
   document.getElementById("mgUrl").textContent=h||SELL[kind];document.getElementById("mgS1").textContent=h?"Reading "+h:"Learning what you sell";
   panel.classList.add("work");morph(from);
-  // keep the page exactly where it was: the box turns into the panel in place, nothing scrolls
-  var keepY=scrollY;requestAnimationFrame(function(){if(Math.abs(scrollY-keepY)>2)scrollTo(0,keepY)});setTimeout(function(){if(Math.abs(scrollY-keepY)>2&&!EXRUN)scrollTo(0,keepY)},60);
+  // the box turns into the panel in place; on a phone the page then glides down to it and follows the work as it appears
+  var keepY=scrollY;follow=PH.matches&&!EXRUN;if(follow)setTimeout(function(){if(follow)scrollTo({top:scrollY+panel.getBoundingClientRect().top-TOP,behavior:reduce?"auto":"smooth"})},350);requestAnimationFrame(function(){if(Math.abs(scrollY-keepY)>2)scrollTo(0,keepY)});setTimeout(function(){if(Math.abs(scrollY-keepY)>2&&!EXRUN)scrollTo(0,keepY)},60);
   var me={host:h||"yourstudio.com",title:"",desc:"",services:kind?[SELL[kind]]:[]};
   (async function(){try{
     st("read","run");var r=null;if(!EXRUN)tryList();
@@ -701,9 +705,11 @@ function start(h,kind){if(busy)return;busy=true;var oi=document.querySelector(".
       im.onerror=function(){if(!im.dataset.f&&h){im.dataset.f=1;im.src="https://www.google.com/s2/favicons?sz=128&domain="+encodeURIComponent(h.split("/")[0])}else im.remove()};im.src=icon;bar.insertBefore(im,document.getElementById("mgUrl"))}
     await wait(EXRUN?600:1300);st("read","ok");
     document.getElementById("mgMe").innerHTML="<span class='k' style='display:block;font-size:12.5px;font-weight:600;color:var(--mute);margin-bottom:8px'>What it learned</span><div class='mg-who'>"+(me.icon?"<img class='mg-ic' src='"+esc(me.icon)+"' alt='' referrerpolicy='no-referrer' onerror=\"this.remove()\">":"")+"<span style='min-width:0'><b>"+esc(me.host)+"</b>"+(me.title?"<small>"+esc(me.title)+"</small>":"")+"</span></div>"+(me.services.length?"<div class='mg-tags'>"+me.services.map(function(x){return "<span>"+esc(x)+"</span>"}).join("")+"</div>":(h&&!(r&&r.limited)?"<small>We couldn't read much from the site, so the email stays general.</small>":""));
+    toView(document.getElementById("mgMe"));
     st("find","run");var t;try{t=EXRUN?await gx("/api/public/try"):await tryList()}catch(_){t={}}TRYP=null;if(t.limit)t={};/* over today's limit: example startups */var ps=(t.picks||[]).filter(isProduct).sort(function(a,b){return (b.thumb?1:0)-(a.thumb?1:0)}).slice(0,3);
     if(!ps.length)ps=BACKUP.slice().sort(function(){return Math.random()-.5}).slice(0,3);   // can't reach the list right now: show examples instead of stopping
     document.getElementById("mgCos").innerHTML=ps.map(function(p,i){var n=esc(p.name);return "<div class='mg-co"+""+"'><span class='mg-lg'>"+(p.thumb?"<img src='"+esc(p.thumb)+"' alt='' loading='lazy' referrerpolicy='no-referrer' onerror=\"this.remove()\">":"")+n.charAt(0).toUpperCase()+"</span><span style='min-width:0'><b>"+n+"</b><small>"+esc(p.tagline)+"</small><em>"+esc(p.why)+"</em></span></div>"}).join("");
+    setTimeout(function(){toView(document.getElementById("mgCos"))},60);
     // it weighs the three: a highlight hops between them, slows down, and lands on the best fit
     var cos=[].slice.call(document.querySelectorAll("#mgCos .mg-co"));
     if(!reduce&&cos.length>1){await wait(500);var seq=[0,1,2,1,0,1,2,2,1,0].filter(function(x){return x<cos.length}),gaps=[150,150,160,170,190,220,260,310,380,460];
@@ -717,15 +723,15 @@ function start(h,kind){if(busy)return;busy=true;var oi=document.querySelector(".
     var mail=document.getElementById("mgMail");
     mail.innerHTML="<div class='mg-to'><span><span class='k'>To</span><b>The "+esc(c.name)+" team</b></span><span class='mg-lock'>Their email: found after you sign up</span></div><h3>"+esc(w.subject||"Quick idea for "+c.name)+"</h3><div class='mg-body' id='mgBody'></div>"+
       (EXRUN?"<div class='mg-end'><p>This was an example. Sign up free to find startups that need your work and send emails like this from your Gmail.</p><a class='btn btn-mark mg-send' href='"+signup("")+"'><svg viewBox='0 0 24 24' aria-hidden='true'><path d='M21 3 10 14M21 3l-7 18-4-7-7-4z'/></svg>Send this email</a><small>Free account, no card needed.</small></div>":"<div class='mg-end'><p>Their email comes with your free account. It sends from your own Gmail, and you can find more startups like these.</p><a class='btn btn-mark mg-send' href='"+signup(h)+"'><svg viewBox='0 0 24 24' aria-hidden='true'><path d='M21 3 10 14M21 3l-7 18-4-7-7-4z'/></svg>Send this email</a><small>Free account, no card needed.</small></div>");
-    mail.classList.add("wait");var body=document.getElementById("mgBody"),txt=String(w.body),tn=document.createTextNode(""),car=document.createElement("i");car.className="tw-car";body.appendChild(tn);body.appendChild(car);
+    mail.classList.add("wait");toView(mail.querySelector("h3"));var body=document.getElementById("mgBody"),txt=String(w.body),tn=document.createTextNode(""),car=document.createElement("i");car.className="tw-car";body.appendChild(tn);body.appendChild(car);
     // typed by the clock, one paint per frame: smooth on phones too (about 70 letters a second, short pauses at full stops)
     await new Promise(function(done){var i=0,carry=0,last=performance.now(),pause=0,CPS=matchMedia("(max-width:760px)").matches?80:65;
       (function step(now){var dt=Math.min(100,now-last);last=now;if(pause>0){pause-=dt;requestAnimationFrame(step);return}
-        carry+=dt*CPS/1000;var n=Math.floor(carry);if(n>0){carry-=n;var chunk=txt.slice(i,i+n);i+=n;tn.data+=chunk;var ch=chunk.charAt(chunk.length-1);if(ch==="\n")pause=120;else if(/[.?!]/.test(ch))pause=90}
+        carry+=dt*CPS/1000;var n=Math.floor(carry);if(n>0){carry-=n;var chunk=txt.slice(i,i+n);i+=n;tn.data+=chunk;var ch=chunk.charAt(chunk.length-1);if(ch==="\n"){pause=120;toView(car,true)}else if(/[.?!]/.test(ch))pause=90}
         if(i<txt.length)requestAnimationFrame(step);else done()})(last)});
-    mail.classList.remove("wait");setTimeout(function(){car.remove()},1600);
+    mail.classList.remove("wait");setTimeout(function(){car.remove()},1600);toView(mail.querySelector(".mg-end")||mail);
   }catch(e){if(!e||!e.quiet){var m=document.getElementById("mgMail");m.classList.remove("wait");m.innerHTML="<p class='mg-msg'>"+esc((e&&e.error)||"Something went wrong. Try again in a moment.")+(e&&!e.error&&e.message?"<small class='mg-why'>("+esc(String(e.message).slice(0,80))+")</small>":"")+"</p><div class='mg-end'><a class='btn btn-mark' href='"+signup(h)+"'>Sign up free</a></div>";steps().forEach(function(li){li.classList.remove("run")})}}
-  panel.classList.add("done");panel.classList.remove("work");again.hidden=false;busy=false})()}
+  panel.classList.add("done");panel.classList.remove("work");again.hidden=false;busy=false;setTimeout(function(){follow=false},900)})()}
 inp.addEventListener("focus",function(){if(!EXRUN)tryList()},{once:true});
 form.addEventListener("submit",function(e){e.preventDefault();if(document.activeElement===inp&&matchMedia("(hover:none)").matches)inp.blur();var h=host(inp.value);if(!h){form.classList.add("bad");inp.focus();return}start(h,"")});
 document.getElementById("mgNoSite").onclick=function(){sell.hidden=false;alt.hidden=true};
