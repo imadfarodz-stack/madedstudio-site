@@ -800,7 +800,7 @@ var tour=document.getElementById("tour");if(tour){var tabs=[].slice.call(tour.qu
    t.classList.toggle("on",on);t.classList.toggle("done",k<=i);t.setAttribute("aria-selected",String(on));t.tabIndex=on?0:-1;
    if(on){p.hidden=false;p.classList.remove("on");void p.offsetWidth;p.classList.add("on")}else{p.hidden=true;p.classList.remove("on")}})}
  /* the line a step has to cross to become the current one: middle of the screen, or just under the window on phones */
- function line(){var vh=innerHeight;return mq.matches?Math.min(vh*.86,win.getBoundingClientRect().bottom+vh*.12):vh*.5}
+ function line(){var vh=innerHeight;if(!mq.matches)return vh*.5;var wb=win.getBoundingClientRect().bottom;return wb+(vh-wb)*.7}
  function size(){var a=tabs[0],z=tabs[tabs.length-1];rail.style.top=(a.offsetTop+15)+"px";rail.style.height=(z.offsetTop-a.offsetTop)+"px"}
  function update(){ticking=false;var L=line(),tops=tabs.map(function(t){return t.getBoundingClientRect().top}),n=0;
    tops.forEach(function(t,k){if(t<=L)n=k});show(n);
