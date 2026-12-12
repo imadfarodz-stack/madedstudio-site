@@ -164,7 +164,7 @@ body.mg-on #mgLead{display:none}
 .cs-bub{font:600 15px var(--body);color:var(--mute)}
 .cs-slide{margin-top:14px}
 .cs-fill{display:none}
-.cs input[type=range]{width:100%;height:28px;accent-color:var(--ink);cursor:pointer;margin:0}
+.cs input[type=range]{width:100%;height:28px;accent-color:var(--blue);cursor:pointer;margin:0}
 .cs-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));margin-top:28px;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
 .cs-c{padding:20px 20px 20px 0}
 .cs-c+.cs-c{padding-left:20px;border-left:1px solid var(--line)}
@@ -181,7 +181,12 @@ body.mg-on #mgLead{display:none}
 .per em{font-style:normal;font-weight:500;margin-left:6px;opacity:.75}
 .plans{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:28px}
 .plan{display:flex;flex-direction:column;border:1px solid var(--line);border-radius:20px;padding:28px;background:var(--surface)}
-.plan.pro{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
+.plan.pro{--ink:#fff;--paper:#0a84ff;--mute:rgba(255,255,255,.8);--line:rgba(255,255,255,.3);background:#0a84ff;border-color:#0a84ff;color:#fff}
+.plan.pro .btn-mark:hover{background:#0b0b0f;color:#fff}
+.plan.max{--ink:#fff;--paper:#0b0b0f;--mute:#a1a1aa;--line:#2b2b32;background:#0b0b0f;border-color:#2b2b32;color:#fff}
+.plan.max li::before{border-color:#0a84ff}
+.plan.max .btn-mark{background:#0a84ff;color:#fff}.plan.max .btn-mark:hover{background:#fff;color:#0b0b0f}
+@media (hover:hover){.plan{transition:transform .35s var(--ease)}.plan:hover{transform:translateY(-4px)}}
 .plan h3{font-size:22px;letter-spacing:-.03em}
 .plan .price{font:600 48px/1 var(--display);letter-spacing:-.05em;margin:18px 0 6px;font-variant-numeric:tabular-nums}
 .plan .price small{font:400 15px var(--body);color:var(--mute);letter-spacing:0}
@@ -244,21 +249,20 @@ html,body{overflow-x:clip;max-width:100%}
 .lg{width:34px;height:34px;flex:none;border-radius:9px;background:var(--mist);color:var(--ink);display:inline-grid;place-items:center;font:600 15px var(--display);font-style:normal}
 /* how it works: tabs + window */
 .tour{display:grid;grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr);gap:clamp(28px,4vw,64px);margin-top:48px;align-items:start}
-.tour-tabs{display:flex;flex-direction:column}
-.tour-tabs button{position:relative;display:flex;gap:16px;text-align:left;padding:22px 0;border:0;border-top:1px solid var(--line);background:none;color:var(--mute);font:inherit;cursor:pointer;transition:color .3s}
-.tour-tabs button:last-child{border-bottom:1px solid var(--line)}
-.tour-tabs .tn{font:600 15px var(--display);font-variant-numeric:tabular-nums;width:18px;flex:none;padding-top:2px}
-.tour-tabs b{display:block;font:600 20px/1.25 var(--display);letter-spacing:-.03em}
-.tour-tabs .tt>span{display:block;font-size:15px;line-height:1.55;max-height:0;opacity:0;overflow:hidden;transition:max-height .45s var(--ease),opacity .3s,margin .3s}
-.tour-tabs button.on{color:var(--ink)}
-.tour-tabs button.on .tt>span{max-height:120px;opacity:1;margin-top:8px;color:var(--mute)}
-.tbar{position:absolute;left:0;top:-1px;height:2px;width:0;background:var(--ink)}
-.tour-tabs button.on .tbar{width:100%}
-.tour.auto .tour-tabs button.on .tbar{width:0;animation:tbar 5.5s linear forwards}
-@keyframes tbar{to{width:100%}}
-@media (hover:hover){.tour-tabs button:not(.on):hover{color:var(--ink)}}
+/* steps play as you scroll: each step gets its own stretch of page, the window stays put and changes with it */
+.tour-tabs{position:relative;display:flex;flex-direction:column;padding-left:48px}
+.tour-rail{position:absolute;left:14px;top:0;height:0;width:2px;background:var(--line);border-radius:2px}
+.tour-rail i{position:absolute;inset:0;background:var(--blue);border-radius:2px;transform-origin:top;transform:scaleY(var(--p,0))}
+.tour-tabs button{position:relative;display:flex;align-items:flex-start;text-align:left;min-height:64vh;padding:4px 0 40px;border:0;background:none;color:var(--ink);font:inherit;cursor:pointer;opacity:.3;transition:opacity .45s var(--ease)}
+.tour-tabs button:last-child{min-height:46vh}
+.tour-tabs button.on{opacity:1}
+.tour-tabs .tn{position:absolute;left:-48px;top:0;width:30px;height:30px;border-radius:50%;border:1.5px solid var(--line);background:var(--paper);display:grid;place-items:center;font:600 13px var(--display);font-variant-numeric:tabular-nums;color:var(--mute);transition:background .35s,border-color .35s,color .35s}
+.tour-tabs button.done .tn{background:var(--blue);border-color:var(--blue);color:#fff}
+.tour-tabs b{display:block;font:600 clamp(22px,2.3vw,28px)/1.2 var(--display);letter-spacing:-.035em}
+.tour-tabs .tt>span{display:block;margin-top:10px;font-size:16px;line-height:1.55;color:var(--mute);max-width:36ch}
+@media (hover:hover){.tour-tabs button:not(.on):hover{opacity:.6}}
 .tour-tabs button:focus-visible{outline:2px solid var(--blue);outline-offset:4px;border-radius:4px}
-.tour-win{position:sticky;top:110px}
+.tour-win{position:sticky;top:calc(50vh - 230px)}
 .win-body{position:relative;padding:clamp(22px,3vw,32px);min-height:380px}
 .tv>*{opacity:0;transform:translateY(8px)}
 .tv.on>*{opacity:1;transform:none;transition:opacity .5s var(--ease),transform .5s var(--ease)}
@@ -296,7 +300,9 @@ html,body{overflow-x:clip;max-width:100%}
 .w-time p{grid-column:2;font-size:14px;color:var(--mute)}
 .w-time li.rep::before{background:var(--blue);border-color:var(--blue)}
 .w-time li.rep{margin-top:6px;border-top:1px dashed var(--line)}
-@media (max-width:860px){.tour{grid-template-columns:1fr}.tour-win{position:relative;top:0;order:-1}.win-body{min-height:340px}}
+@media (max-width:860px){.tour{grid-template-columns:1fr;gap:28px}.tour-win{top:84px;order:-1;z-index:2;box-shadow:0 -96px 0 0 var(--paper),0 24px 40px -28px rgba(0,0,0,.25)}
+ .win-body{min-height:330px;padding:20px}.tour-tabs button{min-height:42vh;padding-bottom:28px}.tour-tabs button:last-child{min-height:30vh}
+ .tour-tabs b{font-size:21px}.tour-tabs .tt>span{font-size:15px}.w-mail{padding:16px 18px}.w-mail p{font-size:14px;line-height:1.5}.w-url{margin-bottom:20px}.w-chips{margin-bottom:20px}}
 /* what's included: leads table */
 .leads{margin-top:44px}
 .w-tab{width:100%;border-collapse:collapse;font-size:15px}
@@ -325,12 +331,17 @@ html,body{overflow-x:clip;max-width:100%}
 .who{margin-top:40px;border-top:1px solid var(--line);padding-top:32px}
 .who-chips{display:flex;flex-wrap:wrap;gap:10px}
 .who-chips button{font:500 15px var(--body);color:var(--ink);background:none;border:1px solid var(--line);border-radius:999px;padding:10px 18px;cursor:pointer;transition:background .25s,color .25s,border-color .25s}
-.who-chips button[aria-selected="true"]{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.who-chips button[aria-selected="true"]{background:var(--blue);color:#fff;border-color:var(--blue)}
 @media (hover:hover){.who-chips button[aria-selected="false"]:hover{border-color:var(--ink)}}
 .who-chips button:focus-visible{outline:2px solid var(--blue);outline-offset:3px}
 .who-out{margin-top:36px;font:600 clamp(26px,3.4vw,44px)/1.12 var(--display);letter-spacing:-.04em;max-width:24ch;min-height:2.3em;transition:opacity .25s}
 .who-out.sw{opacity:0}
-@media (prefers-reduced-motion:reduce){.tv>*,.leads tbody tr{opacity:1!important;transform:none!important}.tour.auto .tbar{animation:none}.tv.on .w-go{animation:none}}
+@media (prefers-reduced-motion:reduce){.tv>*,.leads tbody tr{opacity:1!important;transform:none!important}.tv.on .w-go{animation:none}}
+/* sections rise in as you scroll to them */
+html.go .rv{opacity:0;transform:translateY(32px);transition:opacity .8s var(--ease),transform .8s var(--ease);transition-delay:var(--d,0s)}
+html.go .rv.rv-in{opacity:1;transform:none}
+html.go .plan.rv{transform:translateY(48px)}html.go .plan.rv.rv-in{transform:none}
+@media (prefers-reduced-motion:reduce){html.go .rv{opacity:1;transform:none;transition:none}}
 </style>
 </head>
 <body>
@@ -379,11 +390,11 @@ html,body{overflow-x:clip;max-width:100%}
   <h2>How it works</h2>
   <p class="lead sub">Four steps from your website to an email in their inbox. You only do the third one.</p>
   <div class="tour" id="tour">
-    <div class="tour-tabs" role="tablist" aria-label="Steps">
-      <button type="button" role="tab" id="tb1" aria-controls="tv1" aria-selected="true" class="on"><span class="tn">1</span><span class="tt"><b>Tell it what you sell</b><span>Paste your website once. It learns your services and how you write.</span></span><i class="tbar"></i></button>
-      <button type="button" role="tab" id="tb2" aria-controls="tv2" aria-selected="false" tabindex="-1"><span class="tn">2</span><span class="tt"><b>It finds startups that need you</b><span>New startups, ones that just raised money and ones hiring now, each with a real business email.</span></span><i class="tbar"></i></button>
-      <button type="button" role="tab" id="tb3" aria-controls="tv3" aria-selected="false" tabindex="-1"><span class="tn">3</span><span class="tt"><b>You approve the email</b><span>It writes a short email about their launch, plus two follow-ups. Change anything you like.</span></span><i class="tbar"></i></button>
-      <button type="button" role="tab" id="tb4" aria-controls="tv4" aria-selected="false" tabindex="-1"><span class="tn">4</span><span class="tt"><b>It sends, and stops on a reply</b><span>From your own Gmail, a few an hour. Follow-ups stop as soon as they answer.</span></span><i class="tbar"></i></button>
+    <div class="tour-tabs" role="tablist" aria-label="Steps"><span class="tour-rail" aria-hidden="true"><i></i></span>
+      <button type="button" role="tab" id="tb1" aria-controls="tv1" aria-selected="true" class="on done"><span class="tn">1</span><span class="tt"><b>Tell it what you sell</b><span>Paste your website once. It learns your services and how you write.</span></span></button>
+      <button type="button" role="tab" id="tb2" aria-controls="tv2" aria-selected="false" tabindex="-1"><span class="tn">2</span><span class="tt"><b>It finds startups that need you</b><span>New startups, ones that just raised money and ones hiring now, each with a real business email.</span></span></button>
+      <button type="button" role="tab" id="tb3" aria-controls="tv3" aria-selected="false" tabindex="-1"><span class="tn">3</span><span class="tt"><b>You approve the email</b><span>It writes a short email about their launch, plus two follow-ups. Change anything you like.</span></span></button>
+      <button type="button" role="tab" id="tb4" aria-controls="tv4" aria-selected="false" tabindex="-1"><span class="tn">4</span><span class="tt"><b>It sends, and stops on a reply</b><span>From your own Gmail, a few an hour. Follow-ups stop as soon as they answer.</span></span></button>
     </div>
     <div class="win tour-win">
       <div class="win-top"><span class="win-mk" aria-hidden="true"></span><b>Outreach AI</b><small>Example</small></div>
@@ -532,7 +543,7 @@ Imad</p>
       <a class="btn btn-mark" href="https://outreach.maded.studio/?signup">Start free, upgrade inside</a></div>
     <div class="plan max"><h3>Max</h3><div class="price"><span data-m="$19" data-y="$9.50">$19</span><small> / month</small></div><p class="bill" data-m="Billed monthly" data-y="$114 billed once a year">Billed monthly</p><p class="for">For agencies and big lists.</p>
       <ul><li><b>2.5x more search</b> than Pro: 250 companies each time</li><li>Every source unlocked</li><li>5x more deep research than Pro</li><li>3,000 AI-written emails a month</li><li>Cancel any time</li></ul>
-      <a class="btn btn-line" href="https://outreach.maded.studio/?signup">Start free, upgrade inside</a></div>
+      <a class="btn btn-mark" href="https://outreach.maded.studio/?signup">Start free, upgrade inside</a></div>
   </div>
 </section>
 
@@ -784,17 +795,27 @@ if("IntersectionObserver" in window)new IntersectionObserver(function(es){var wa
 document.addEventListener("visibilitychange",function(){var was=live;live=!document.hidden;if(live&&!was&&!reduce)requestAnimationFrame(loop)});
 if(reduce){draw(0);addEventListener("scroll",function(){draw(0)},{passive:true})}else requestAnimationFrame(loop)})();</script>
 <script>(function(){var reduce=matchMedia("(prefers-reduced-motion: reduce)").matches;
-var tour=document.getElementById("tour");if(tour){var tabs=[].slice.call(tour.querySelectorAll("[role=tab]")),i=0,timer=null,user=false,seen=false;
- function show(n,focus){i=(n+tabs.length)%tabs.length;tabs.forEach(function(t,k){var on=k===i,p=document.getElementById(t.getAttribute("aria-controls"));
-   t.classList.toggle("on",on);t.setAttribute("aria-selected",String(on));t.tabIndex=on?0:-1;
-   if(on){p.hidden=false;p.classList.remove("on");void p.offsetWidth;p.classList.add("on")}else{p.hidden=true;p.classList.remove("on")}});
-   if(focus)tabs[i].focus()}
- function stop(){user=true;tour.classList.remove("auto");clearTimeout(timer)}
- function tick(){if(user)return;clearTimeout(timer);timer=setTimeout(function(){show(i+1);tick()},5500)}
- tabs.forEach(function(t,k){t.addEventListener("click",function(){stop();show(k)});
-   t.addEventListener("keydown",function(e){var d=e.key==="ArrowDown"||e.key==="ArrowRight"?1:e.key==="ArrowUp"||e.key==="ArrowLeft"?-1:0;if(d){e.preventDefault();stop();show(i+d,true)}})});
- if(!reduce&&"IntersectionObserver" in window){new IntersectionObserver(function(es){es.forEach(function(e){
-   if(e.isIntersecting&&!user){if(!seen){seen=true;show(0)}tour.classList.add("auto");tick()}else{tour.classList.remove("auto");clearTimeout(timer)}})},{threshold:.35}).observe(tour)}}
+var tour=document.getElementById("tour");if(tour){var tabs=[].slice.call(tour.querySelectorAll("[role=tab]")),rail=tour.querySelector(".tour-rail"),win=tour.querySelector(".tour-win"),i=-1,mq=matchMedia("(max-width:860px)"),ticking=false;
+ function show(n){if(n===i)return;i=n;tabs.forEach(function(t,k){var on=k===i,p=document.getElementById(t.getAttribute("aria-controls"));
+   t.classList.toggle("on",on);t.classList.toggle("done",k<=i);t.setAttribute("aria-selected",String(on));t.tabIndex=on?0:-1;
+   if(on){p.hidden=false;p.classList.remove("on");void p.offsetWidth;p.classList.add("on")}else{p.hidden=true;p.classList.remove("on")}})}
+ /* the line a step has to cross to become the current one: middle of the screen, or just under the window on phones */
+ function line(){var vh=innerHeight;return mq.matches?Math.min(vh*.86,win.getBoundingClientRect().bottom+vh*.12):vh*.5}
+ function size(){var a=tabs[0],z=tabs[tabs.length-1];rail.style.top=(a.offsetTop+15)+"px";rail.style.height=(z.offsetTop-a.offsetTop)+"px"}
+ function update(){ticking=false;var L=line(),tops=tabs.map(function(t){return t.getBoundingClientRect().top}),n=0;
+   tops.forEach(function(t,k){if(t<=L)n=k});show(n);
+   var p=(L-tops[0])/(tops[tops.length-1]-tops[0]);rail.style.setProperty("--p",Math.max(0,Math.min(1,p)).toFixed(4))}
+ function go(k){var y=scrollY+tabs[k].getBoundingClientRect().top-line()+2;scrollTo({top:y,behavior:reduce?"auto":"smooth"})}
+ tabs.forEach(function(t,k){t.addEventListener("click",function(){go(k)});
+   t.addEventListener("keydown",function(e){var d=e.key==="ArrowDown"||e.key==="ArrowRight"?1:e.key==="ArrowUp"||e.key==="ArrowLeft"?-1:0;if(d){e.preventDefault();var n=Math.max(0,Math.min(tabs.length-1,i+d));tabs[n].focus();go(n)}})});
+ addEventListener("scroll",function(){if(!ticking){ticking=true;requestAnimationFrame(update)}},{passive:true});
+ addEventListener("resize",function(){size();update()});size();update()}
+/* rise-in for each block below the hero; items side by side come in one after another */
+var rvs=document.querySelectorAll(".blk>h2,.blk>.sub,.ex>div,.leads,.feat>div,.who,.cs,.per,.plan,.aff>div,.faq details");
+if(reduce||!("IntersectionObserver" in window))[].forEach.call(rvs,function(el){el.classList.add("rv-in")});
+else{var rio=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.classList.add("rv-in");rio.unobserve(e.target)}})},{rootMargin:"0px 0px -8% 0px",threshold:.08});
+ [].forEach.call(rvs,function(el){var sib=[].filter.call(el.parentNode.children,function(c){return c.matches&&c.matches(".ex>div,.feat>div,.plan,.aff>div,.faq details")}),k=sib.indexOf(el);
+   if(k>0)el.style.setProperty("--d",Math.min(k*.09,.45)+"s");el.classList.add("rv");rio.observe(el)})}
 var leads=document.querySelector(".leads");if(leads){if(reduce||!("IntersectionObserver" in window))leads.classList.add("seen");else new IntersectionObserver(function(es,o){es.forEach(function(e){if(e.isIntersecting){leads.classList.add("seen");o.disconnect()}})},{threshold:.3}).observe(leads)}
 var who=document.getElementById("whoPick");if(who){var out=document.getElementById("whoTxt"),bs=[].slice.call(who.querySelectorAll("button"));
  bs.forEach(function(b){b.addEventListener("click",function(){if(b.getAttribute("aria-selected")==="true")return;bs.forEach(function(x){x.setAttribute("aria-selected",String(x===b))});
