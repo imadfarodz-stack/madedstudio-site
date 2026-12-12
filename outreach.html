@@ -306,15 +306,15 @@ html,body{overflow-x:clip;max-width:100%}
 .w-tab td:first-child{display:flex;align-items:center;gap:12px;font-weight:600}
 .w-tab .lg{width:28px;height:28px;font-size:13px;border-radius:8px}
 .w-tab .c-em{color:var(--mute)}
-.w-tab .c-em::before{content:"";display:inline-block;width:10px;height:6px;border:solid currentColor;border-width:0 0 1.5px 1.5px;transform:rotate(-45deg) translateY(-3px);margin-right:9px}
+.w-tab td.c-em::before{content:"";display:inline-block;width:10px;height:6px;border:solid currentColor;border-width:0 0 1.5px 1.5px;transform:rotate(-45deg) translateY(-3px);margin-right:9px}
 .st{display:inline-flex;align-items:center;gap:8px;font-size:14px}
 .st::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--line)}
 .st-rep{font-weight:600}.st-rep::before{background:var(--blue)}
 .st-q::before{background:var(--mute)}
 .st-d::before{background:var(--ink)}
 .leads tbody tr{opacity:0;transform:translateY(6px);transition:opacity .5s var(--ease),transform .5s var(--ease)}
-.leads.in tbody tr,html:not(.go) .leads tbody tr{opacity:1;transform:none}
-.leads.in tbody tr:nth-child(2){transition-delay:.08s}.leads.in tbody tr:nth-child(3){transition-delay:.16s}.leads.in tbody tr:nth-child(4){transition-delay:.24s}.leads.in tbody tr:nth-child(5){transition-delay:.32s}
+.leads.seen tbody tr,html:not(.go) .leads tbody tr{opacity:1;transform:none}
+.leads.seen tbody tr:nth-child(2){transition-delay:.08s}.leads.seen tbody tr:nth-child(3){transition-delay:.16s}.leads.seen tbody tr:nth-child(4){transition-delay:.24s}.leads.seen tbody tr:nth-child(5){transition-delay:.32s}
 @media (max-width:760px){.w-tab .c-why,.w-tab .c-em{display:none}.w-tab th,.w-tab td{padding:13px 16px}}
 .feat{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:32px clamp(24px,4vw,56px);margin-top:48px}
 .feat b{display:block;font:600 17.5px/1.35 var(--display);letter-spacing:-.02em;margin-bottom:6px}
@@ -795,7 +795,7 @@ var tour=document.getElementById("tour");if(tour){var tabs=[].slice.call(tour.qu
    t.addEventListener("keydown",function(e){var d=e.key==="ArrowDown"||e.key==="ArrowRight"?1:e.key==="ArrowUp"||e.key==="ArrowLeft"?-1:0;if(d){e.preventDefault();stop();show(i+d,true)}})});
  if(!reduce&&"IntersectionObserver" in window){new IntersectionObserver(function(es){es.forEach(function(e){
    if(e.isIntersecting&&!user){if(!seen){seen=true;show(0)}tour.classList.add("auto");tick()}else{tour.classList.remove("auto");clearTimeout(timer)}})},{threshold:.35}).observe(tour)}}
-var leads=document.querySelector(".leads");if(leads){if(reduce||!("IntersectionObserver" in window))leads.classList.add("in");else new IntersectionObserver(function(es,o){es.forEach(function(e){if(e.isIntersecting){leads.classList.add("in");o.disconnect()}})},{threshold:.3}).observe(leads)}
+var leads=document.querySelector(".leads");if(leads){if(reduce||!("IntersectionObserver" in window))leads.classList.add("seen");else new IntersectionObserver(function(es,o){es.forEach(function(e){if(e.isIntersecting){leads.classList.add("seen");o.disconnect()}})},{threshold:.3}).observe(leads)}
 var who=document.getElementById("whoPick");if(who){var out=document.getElementById("whoTxt"),bs=[].slice.call(who.querySelectorAll("button"));
  bs.forEach(function(b){b.addEventListener("click",function(){if(b.getAttribute("aria-selected")==="true")return;bs.forEach(function(x){x.setAttribute("aria-selected",String(x===b))});
    if(reduce){out.textContent=b.dataset.t;return}out.classList.add("sw");setTimeout(function(){out.textContent=b.dataset.t;out.classList.remove("sw")},220)})})}
