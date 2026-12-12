@@ -18,7 +18,7 @@
       tiktok: "",
       x: "",
       linkedin: "https://www.linkedin.com/in/imadeddine-mesrati",
-      youtube: "https://www.youtube.com/@madeffectae",
+      youtube: "https://www.youtube.com/@madedstudio",
       whatsapp: "https://wa.me/213556622466",
       email: "mailto:madedstudio@gmail.com"
     }
