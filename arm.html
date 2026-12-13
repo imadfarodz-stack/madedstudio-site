@@ -227,8 +227,13 @@ canvas.chart{width:100%;height:170px;display:block;border-radius:10px;background
   .cams button{height:28px;padding:0 10px;font-size:11.5px;border-radius:9px}
   .keys,.desk-only{display:none!important}
   .stagepill{top:52px;bottom:auto;font-size:12px;padding:6px 12px}
-  .pads{grid-template-columns:minmax(0,1fr) 80px}
-  .stick{max-width:176px}
+  .pads{grid-template-columns:minmax(0,1fr) 72px;gap:10px}
+  .stick{max-width:150px}
+  .stick.v{min-height:0;height:150px;border-radius:36px}
+  .knob{width:46px;height:46px;margin:-23px 0 0 -23px}
+  .plab{margin-top:6px}
+  #p-jog .sec:first-child h3{margin-bottom:8px}
+  #p-jog .grid2{margin-top:10px!important}
   .big{height:50px}
   .jr{grid-template-columns:72px minmax(0,1fr) 48px;gap:8px}
   .seg button{height:36px}
@@ -1182,7 +1187,7 @@ function takeManual(){ if(A.on){stopAuto();toast('Auto paused for manual control
 function makeStick(el,vertical){
   const knob=el.querySelector('.knob'),s={x:0,y:0,on:false,id:null};
   const move=e=>{const r=el.getBoundingClientRect();const cx=r.left+r.width/2,cy=r.top+r.height/2;
-    const rx=vertical?0:r.width/2-26, ry=r.height/2-26;
+    const kr=(knob.offsetWidth||52)/2, rx=vertical?0:r.width/2-kr, ry=r.height/2-kr;
     let dx=vertical?0:(e.clientX-cx), dy=e.clientY-cy;
     if(!vertical){const m=Math.hypot(dx,dy);if(m>rx){dx*=rx/m;dy*=rx/m;}} else dy=clamp(dy,-ry,ry);
     s.x=vertical?0:dx/rx; s.y=dy/(vertical?ry:rx);
