@@ -364,8 +364,8 @@ svg.wire{width:100%;height:auto;display:block;background:#0b0c0e;border-radius:1
   .wbanner #wBanTxt{flex:1;min-width:0}
   .wbanner .btn{flex:none;height:32px}
   .wb-long{display:none}
-  .toast{top:calc(var(--head) + env(safe-area-inset-top) + 10px);bottom:auto;transform:translate(-50%,-14px);font-size:12.5px;padding:8px 14px;max-width:calc(100vw - 40px)}
-  .toast.on{transform:translate(-50%,0)}
+  .toast{top:calc(var(--head) + env(safe-area-inset-top) + 10px);bottom:auto;left:0;right:0;margin:0 auto;width:max-content;transform:translateY(-14px);font-size:12.5px;padding:8px 14px;max-width:calc(100vw - 40px)}
+  .toast.on{transform:translateY(0)}
   .pane{padding-bottom:28px}
   svg.wire [font-size="8"]{font-size:9px}
   svg.wire [font-size="8.5"]{font-size:9.5px}
