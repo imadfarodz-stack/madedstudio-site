@@ -301,16 +301,16 @@ svg.wire{width:100%;height:auto;display:block;background:#0b0c0e;border-radius:1
 .btag.warn{border-color:rgba(251,191,36,.55)}.btag.warn i{background:var(--warn);color:#2a1d00}
 .btag.hl{border-color:var(--accent);box-shadow:0 0 0 3px rgba(255,106,43,.3)}
 .plabs{position:absolute;inset:0;pointer-events:none;overflow:hidden;z-index:2}
-.plab{position:absolute;left:0;top:0;padding:1px 4px;border-radius:4px;background:rgba(13,14,17,.8);border:1px solid rgba(255,255,255,.13);font:600 9.5px/1.25 var(--mono);color:#cfd4da;white-space:nowrap;will-change:transform}
-.plab.used{border-color:rgba(255,255,255,.4);color:#fff}
-.plab.cand{border-color:rgba(45,212,191,.75);color:#c7f7ef}
-.plab.near{background:var(--accent);border-color:var(--accent);color:#1b0d05;font-size:11px;padding:2px 6px;z-index:2}
-.plab.bad{background:rgba(60,12,22,.92);border-color:rgba(244,63,94,.8);color:#ffb4c0;font-size:11px;padding:2px 6px;z-index:2}
+.pinlab{position:absolute;left:0;top:0;padding:1px 4px;border-radius:4px;background:rgba(13,14,17,.8);border:1px solid rgba(255,255,255,.13);font:600 9.5px/1.25 var(--mono);color:#cfd4da;white-space:nowrap;will-change:transform}
+.pinlab.used{border-color:rgba(255,255,255,.4);color:#fff}
+.pinlab.cand{border-color:rgba(45,212,191,.75);color:#c7f7ef}
+.pinlab.near{background:var(--accent);border-color:var(--accent);color:#1b0d05;font-size:11px;padding:2px 6px;z-index:2}
+.pinlab.bad{background:rgba(60,12,22,.92);border-color:rgba(244,63,94,.8);color:#ffb4c0;font-size:11px;padding:2px 6px;z-index:2}
 .plug{position:absolute;left:0;top:0;margin-top:-6px;padding:3px 8px 3px 7px;border-radius:999px;background:rgba(13,14,17,.9);border:1px solid var(--line2);font:600 10.5px/1.3 var(--sans);color:var(--text);white-space:nowrap;will-change:transform}
 .plug b{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:6px}
 .plug.off{border-color:rgba(244,63,94,.6);color:#ffb4c0}
 .plug.act{border-color:var(--accent);box-shadow:0 0 0 3px rgba(255,106,43,.25)}
-.plab[hidden],.plug[hidden]{display:none}
+.pinlab[hidden],.plug[hidden]{display:none}
 .simnote small{display:block;margin-top:2px;color:var(--text);font-size:11.5px}
 .simnote{position:absolute;left:50%;top:14px;transform:translateX(-50%);padding:6px 12px;font-size:11.5px;color:var(--mute);z-index:3;white-space:nowrap}
 .rcard{position:absolute;right:14px;top:14px;padding:10px 12px;width:min(300px,calc(100% - 28px));z-index:3}
@@ -3185,7 +3185,7 @@ addEventListener('keydown',e=>{if(e.key==='Escape'&&PD.k){plugCancel();toast('Pu
 
 /* ---------- pin labels and plug names over the 3D view ---------- */
 const plabBox=$('#plabs'),plabEl=[],plugEl={};
-for(const L0 of PLAB){const d=document.createElement('div');d.className='plab';d.textContent=L0.txt;d.hidden=true;plabBox.appendChild(d);plabEl.push(d);}
+for(const L0 of PLAB){const d=document.createElement('div');d.className='pinlab';d.textContent=L0.txt;d.hidden=true;plabBox.appendChild(d);plabEl.push(d);}
 for(const k of PLUG_KEYS){const d=document.createElement('div');d.className='plug';d.hidden=true;plabBox.appendChild(d);plugEl[k]=d;}
 function groupPx(g){const a=LG[g];if(!a||a.length<2)return 0;const p=pxW(a[0]),q=pxW(a[1]);if(p[2]>1||q[2]>1)return 0;return Math.hypot(p[0]-q[0],p[1]-q[1]);}
 const PLAB_MIN=13;
@@ -3204,7 +3204,7 @@ function updatePlugs(){
     if(!gOk[L0.g]&&!isNear){d.hidden=true;return;}
     const [x,y,z]=pxW(L0.p);if(z>1||x<-20||y<-20||x>W2+20||y>H2+20){d.hidden=true;return;}
     d.hidden=false;d.style.transform=`translate(${x.toFixed(1)}px,${y.toFixed(1)}px) translate(-50%,-50%)`;
-    const cls='plab'+(isNear?(near.why?' bad':' near'):held&&L0.id&&SOCK[L0.id]&&!plugWhy(held,SOCK[L0.id])?' cand':L0.id&&used.has(L0.id)?' used':'');
+    const cls='pinlab'+(isNear?(near.why?' bad':' near'):held&&L0.id&&SOCK[L0.id]&&!plugWhy(held,SOCK[L0.id])?' cand':L0.id&&used.has(L0.id)?' used':'');
     if(d.className!==cls)d.className=cls;
     const txt=isNear&&!near.why?`${L0.txt} · let go to plug in`:L0.txt;if(d.textContent!==txt)d.textContent=txt;
   });
