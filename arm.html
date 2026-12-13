@@ -8,7 +8,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <title>MS ARM Studio · Digital twin</title>
-<meta name="claude:search" content="A 3D digital twin of a desktop robot arm with a conveyor belt and three color bins. You drive the arm with joysticks, sliders, keys, a gamepad or phone tilt, run an automatic pick and sort, record and replay move programs, and send live servo commands to a real Arduino arm over USB or Bluetooth. Dark workshop look with an orange accent, similar to an industrial robot control pendant.">
+<meta name="claude:search" content="A 3D digital twin of a desktop robot arm with a conveyor belt and three color bins. You drive the arm with joysticks, sliders, keys, a gamepad or phone tilt, run an automatic pick and sort, teach moves or write a short arm script, get the Arduino code, study a joint step response with a PID control lab, follow a parts and wiring guide, set speeds, and send live servo commands to a real Arduino arm over USB or Bluetooth. Dark workshop look with an orange accent, similar to an industrial robot control pendant.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet">
@@ -240,7 +240,67 @@ canvas.chart{width:100%;height:170px;display:block;border-radius:10px;background
   .toast{bottom:calc(92px + env(safe-area-inset-bottom))}
 }
 @media (pointer:coarse){.touch-only{display:flex}}
+
+/* sub tabs, settings, code, lab, build */
+.hbtn{width:34px;height:34px;border-radius:50%;border:1px solid var(--line);background:var(--panel2);color:var(--mute);display:grid;place-items:center;flex:none;padding:0}
+.hbtn:hover{color:var(--text)}
+.hbtn svg{width:18px;height:18px}
+.subseg{margin-bottom:12px}
+.subseg button,.qspeed button{flex:1}
+.sub{display:none}.sub.on{display:block}
+.sheet-bg{position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:40}
+.sheet{position:fixed;z-index:41;top:12px;right:12px;bottom:12px;width:min(400px,calc(100vw - 24px));display:flex;flex-direction:column;background:var(--panel);border:1px solid var(--line2);border-radius:18px;box-shadow:0 20px 60px rgba(0,0,0,.6)}
+.sheet[hidden],.sheet-bg[hidden]{display:none}
+.sheet-h{display:flex;align-items:center;justify-content:space-between;padding:12px 12px 12px 18px;border-bottom:1px solid var(--line)}
+.sheet-h b{font-size:15px;font-weight:650}
+.sheet-b{flex:1;overflow:auto;padding:14px;overscroll-behavior:contain}
+.editor{display:grid;grid-template-columns:36px minmax(0,1fr);height:250px;border:1px solid var(--line2);border-radius:10px;background:#0b0c0e;overflow:hidden}
+.gut{overflow:hidden;padding:10px 8px 10px 0;text-align:right;font:500 11px/20px var(--mono);color:var(--dim);user-select:none;border-right:1px solid var(--line)}
+.gut div.cur{color:#1a0d06;background:var(--accent);border-radius:0 5px 5px 0}
+.gut div.err{color:#fff;background:var(--err);border-radius:0 5px 5px 0}
+.editor textarea{resize:none;border:0;background:transparent;color:var(--text);font:500 12.5px/20px var(--mono);padding:10px 10px 10px 10px;white-space:pre;overflow:auto;outline:none;width:100%;height:100%;tab-size:2}
+.out{margin-top:10px;min-height:40px;max-height:140px;overflow:auto;background:#0b0c0e;border:1px solid var(--line);border-radius:10px;padding:8px 10px;font:500 11.5px/1.55 var(--mono);color:#a8adb5;white-space:pre-wrap}
+.out .er{color:#ff9aab}.out .ok{color:#9fe6c5}
+.ref{display:grid;grid-template-columns:auto minmax(0,1fr);gap:7px 12px;font-size:12.5px;align-items:baseline}
+.ref code,.ref span code{font:600 11.5px var(--mono);color:var(--accent2);white-space:nowrap}
+.ref span{color:var(--mute)}
+pre.code{max-height:330px;overflow:auto;background:#0b0c0e;border:1px solid var(--line);border-radius:10px;padding:10px 12px;font:500 11.5px/1.55 var(--mono);color:#c9ced6;white-space:pre;margin:10px 0}
+canvas.chart.lab{height:200px}
+canvas.chart.poles{height:150px;margin-top:10px}
+.texrow{display:grid;grid-template-columns:92px minmax(0,1fr);gap:10px;align-items:center;padding:7px 0;border-top:1px solid var(--line)}
+.texrow:first-of-type{border-top:0}
+.texrow>span{font-size:11.5px;color:var(--mute);font-weight:550}
+div.tex{overflow-x:auto;overflow-y:hidden;color:var(--text);font-size:13px;padding:2px 0}
+.tex .katex{font-size:1.06em}
+.jr label .tex{font-size:14px}
+.jr.off{opacity:.38;pointer-events:none}
+.bar{height:6px;border-radius:6px;background:var(--panel3);overflow:hidden;margin-bottom:4px}
+.bar i{display:block;height:100%;width:0;background:var(--ok);border-radius:6px;transition:width .3s}
+.parts .grp{font:650 11px var(--sans);letter-spacing:.06em;text-transform:uppercase;color:var(--dim);margin:14px 0 2px}
+.part{display:grid;grid-template-columns:24px 34px minmax(0,1fr);gap:8px;align-items:start;padding:9px 0;border-top:1px solid var(--line);font-size:12.5px;cursor:pointer}
+.part input{display:none}
+.part i{width:20px;height:20px;border-radius:6px;border:1.5px solid var(--line2);display:grid;place-items:center;margin-top:1px;transition:background .15s}
+.part input:checked+i{background:var(--ok);border-color:var(--ok)}
+.part input:checked+i::after{content:"";width:9px;height:5px;border-left:2px solid #062a1c;border-bottom:2px solid #062a1c;transform:rotate(-45deg) translate(1px,-1px)}
+.part em{font:600 11px var(--mono);font-style:normal;color:var(--accent2);padding-top:3px}
+.part b{font-weight:600}.part small{display:block;color:var(--mute);font-size:11.5px}
+.part.have b{color:var(--mute)}
+svg.wire{width:100%;height:auto;display:block;background:#0b0c0e;border-radius:10px;border:1px solid var(--line)}
+.pins{width:100%;border-collapse:collapse;font-size:12px}
+.pins th{font-weight:550;color:var(--mute);text-align:left;padding:0 6px 6px 0;font-size:11px}
+.pins td{padding:6px 6px 6px 0;border-top:1px solid var(--line);vertical-align:top}
+.pins td:first-child{font-weight:600}
+.tips{margin:0;padding-left:18px;color:var(--mute);font-size:12.5px}
+.tips li{margin:0 0 7px}
+@media (max-width:860px){
+  .sheet{top:auto;left:0;right:0;bottom:0;width:auto;max-height:86vh;max-height:86dvh;border-radius:22px 22px 0 0;padding-bottom:env(safe-area-inset-bottom)}
+  .hbtn{width:32px;height:32px}
+  .texrow{grid-template-columns:78px minmax(0,1fr)}
+  .editor{height:230px}
+}
 </style>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js" onload="window.__texReady&&window.__texReady()"></script>
 <script type="importmap">
 {"imports":{
   "three":"https://cdn.jsdelivr.net/npm/three@0.165.0/build/three.module.js",
@@ -260,6 +320,7 @@ canvas.chart{width:100%;height:170px;display:block;border-radius:10px;background
   <div class="hsp"></div>
   <span class="chip" id="modeChip"><span class="dot ok" id="modeDot"></span><span id="modeTxt">Manual</span></span>
   <span class="chip" id="linkChip" title="Connection to the real arm"><span class="dot" id="linkDot"></span><span id="linkTxt">Sim</span><span class="lbl-long" id="linkTxt2">only</span></span>
+  <button type="button" class="hbtn" id="btnSet" aria-label="Settings" title="Settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg></button>
   <button class="estop" id="estop" type="button" aria-pressed="false"><i></i><span id="estopTxt">STOP</span></button>
 </header>
 
@@ -293,9 +354,9 @@ canvas.chart{width:100%;height:170px;display:block;border-radius:10px;background
     <nav class="tabs" role="tablist">
       <button type="button" class="on" data-tab="jog"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/></svg>Control</button>
       <button type="button" data-tab="auto"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 17h16M7 17l2-6h6l2 6M9 11V7h6v4"/></svg>Auto</button>
-      <button type="button" data-tab="prog"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01"/></svg>Program</button>
-      <button type="button" data-tab="link"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M7 7l10 10-5 5V2l5 5L7 17"/></svg>Connect</button>
-      <button type="button" data-tab="data"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 17l5-6 4 3 5-7 4 4"/></svg>Data</button>
+      <button type="button" data-tab="code"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 8l-4 4 4 4M16 8l4 4-4 4M13.5 6l-3 12"/></svg>Code</button>
+      <button type="button" data-tab="lab"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 20h18M4 20V4M4 17c3 0 4-11 7-11s3 5 5 5 3-2 5-2"/></svg>Lab</button>
+      <button type="button" data-tab="build"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.6 2.6-2.4-.6-.6-2.4z"/></svg>Build</button>
     </nav>
 
     <!-- CONTROL -->
@@ -325,7 +386,8 @@ canvas.chart{width:100%;height:170px;display:block;border-radius:10px;background
         <div class="jr"><label>Shoulder<small>S · J2</small></label><input type="range" id="sS" min="30" max="150" step="1"><output id="oS">0°</output></div>
         <div class="jr"><label>Elbow<small>E · J3</small></label><input type="range" id="sE" min="-80" max="40" step="1"><output id="oE">0°</output></div>
         <div class="jr"><label>Gripper<small>G · J4</small></label><input type="range" id="sG" min="0" max="100" step="1"><output id="oG">0%</output></div>
-        <div class="jr" style="margin-bottom:0"><label>Speed<small>servo rate</small></label><input type="range" id="sV" min="10" max="100" step="5" value="60"><output id="oV">60%</output></div>
+        <div class="jr" style="margin-bottom:8px"><label>Speed<small>servo rate</small></label><input type="range" id="sV" min="10" max="100" step="5" value="60"><output id="oV">60%</output></div>
+        <div class="seg qspeed"><button type="button" data-q="25">Slow</button><button type="button" data-q="60">Normal</button><button type="button" data-q="100">Fast</button><button type="button" data-open-set>More</button></div>
       </div>
 
       <div class="sec">
@@ -376,78 +438,149 @@ canvas.chart{width:100%;height:170px;display:block;border-radius:10px;background
       </div>
     </div>
 
-    <!-- PROGRAM -->
-    <div class="pane" id="p-prog">
-      <div class="sec">
-        <h3>Steps <small id="progCount">0 steps</small></h3>
-        <div class="steps" id="steps"></div>
-        <div class="grid2" style="margin-top:12px">
-          <button type="button" class="btn pri" id="btnAdd">Add this pose</button>
-          <button type="button" class="btn" id="btnDemo">Load a demo</button>
-        </div>
-        <p class="hint">Move the arm, set the gripper, then add the pose. Each step waits the seconds you set before the next one.</p>
+    <!-- CODE -->
+    <div class="pane" id="p-code">
+      <div class="seg subseg" data-group="code">
+        <button type="button" class="on" data-sub="teach">Teach</button>
+        <button type="button" data-sub="script">Script</button>
+        <button type="button" data-sub="ino">Arduino</button>
       </div>
-      <div class="sec">
-        <h3>Run</h3>
-        <div class="grid3">
-          <button type="button" class="btn pri" id="btnPlay">Play</button>
-          <button type="button" class="btn" id="btnLoop">Loop off</button>
-          <button type="button" class="btn" id="btnStopP">Stop</button>
+
+      <div class="sub on" data-group="code" data-sub="teach">
+        <div class="sec">
+          <h3>Steps <small id="progCount">0 steps</small></h3>
+          <div class="steps" id="steps"></div>
+          <div class="grid2" style="margin-top:12px">
+            <button type="button" class="btn pri" id="btnAdd">Add this pose</button>
+            <button type="button" class="btn" id="btnDemo">Load a demo</button>
+          </div>
+          <p class="hint">Move the arm, set the gripper, then add the pose. Each step waits the seconds you set before the next one.</p>
         </div>
-        <div class="row" style="margin-top:10px">
-          <button type="button" class="btn sm" id="btnExport">Save to file</button>
-          <label class="btn sm" style="cursor:pointer">Open file<input type="file" id="fileImp" accept=".json,application/json" hidden></label>
-          <button type="button" class="btn sm ghost danger" id="btnClearP">Clear all</button>
+        <div class="sec">
+          <h3>Run</h3>
+          <div class="grid3">
+            <button type="button" class="btn pri" id="btnPlay">Play</button>
+            <button type="button" class="btn" id="btnLoop">Loop off</button>
+            <button type="button" class="btn" id="btnStopP">Stop</button>
+          </div>
+          <div class="row" style="margin-top:10px">
+            <button type="button" class="btn sm" id="btnExport">Save to file</button>
+            <label class="btn sm" style="cursor:pointer">Open file<input type="file" id="fileImp" accept=".json,application/json" hidden></label>
+            <button type="button" class="btn sm" id="btnToIno">Make Arduino code</button>
+            <button type="button" class="btn sm ghost danger" id="btnClearP">Clear all</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="sub" data-group="code" data-sub="script">
+        <div class="sec">
+          <h3>Arm script <small id="scState">ready</small></h3>
+          <div class="editor"><div class="gut" id="scGut"></div><textarea id="scText" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" wrap="off" aria-label="Arm script"></textarea></div>
+          <div class="grid3" style="margin-top:10px">
+            <button type="button" class="btn pri" id="scRun">Run</button>
+            <button type="button" class="btn" id="scStop">Stop</button>
+            <button type="button" class="btn" id="scEx">Example</button>
+          </div>
+          <div class="out" id="scOut"></div>
+        </div>
+        <div class="sec">
+          <h3>Commands <small>one per line</small></h3>
+          <div class="ref">
+            <code>home</code><span>Go to the home pose. Also <code>rest</code> and <code>ready</code></span>
+            <code>move 30 110 -20</code><span>Base, shoulder and elbow angles in degrees</span>
+            <code>base 45</code><span>Move one joint. Also <code>shoulder</code> and <code>elbow</code></span>
+            <code>goto 250 -120 150</code><span>Move the tool to x, y, z in millimetres</span>
+            <code>grip open</code><span>Open or <code>close</code> the gripper, or a number from 0 to 100</span>
+            <code>speed 70</code><span>Servo speed in percent</span>
+            <code>wait 0.5</code><span>Pause in seconds</span>
+            <code>cube red</code><span>Put a red, green or blue cube on the pick point</span>
+            <code>pick</code><span>Pick the cube from the belt</span>
+            <code>drop green</code><span>Drop what the gripper holds in that bin</span>
+            <code>belt on</code><span>Start or stop the belt</span>
+            <code>repeat 3</code><span>Run the lines up to <code>end</code> that many times</span>
+            <code>print hello</code><span>Write a line in the output</span>
+            <code># note</code><span>Anything after # is ignored</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="sub" data-group="code" data-sub="ino">
+        <div class="sec">
+          <h3>Arduino code</h3>
+          <div class="seg" id="inoSeg">
+            <button type="button" class="on" data-ino="recv" style="flex:1">Receiver</button>
+            <button type="button" data-ino="steps" style="flex:1">From my steps</button>
+          </div>
+          <p class="hint" id="inoHint"></p>
+          <pre class="code" id="inoCode">Loading…</pre>
+          <div class="grid2">
+            <button type="button" class="btn" id="inoCopy">Copy</button>
+            <button type="button" class="btn" id="inoDl">Download</button>
+          </div>
         </div>
       </div>
     </div>
 
-    <!-- LINK -->
-    <div class="pane" id="p-link">
-      <div class="note info" id="linkNote" hidden></div>
+    <!-- LAB -->
+    <div class="pane" id="p-lab">
       <div class="sec">
-        <h3>Real arm</h3>
-        <div class="seg" id="tSeg" style="margin-bottom:12px">
-          <button type="button" data-t="usb" class="on" style="flex:1">USB cable</button>
-          <button type="button" data-t="ble" style="flex:1">Bluetooth</button>
+        <h3>Step response <small id="labTag">shoulder</small></h3>
+        <div class="seg" id="labJoint" style="margin-bottom:10px">
+          <button type="button" data-j="yaw" style="flex:1">Base</button>
+          <button type="button" data-j="sh" class="on" style="flex:1">Shoulder</button>
+          <button type="button" data-j="el" style="flex:1">Elbow</button>
         </div>
-        <div class="field" id="baudF"><label>Baud rate</label>
-          <select class="inp" id="baud"><option>9600</option><option>57600</option><option selected>115200</option></select></div>
-        <button type="button" class="btn pri big" id="btnConn" style="width:100%">Connect</button>
-        <p class="hint" id="connInfo">Not connected. The arm on screen still works on its own.</p>
-        <p class="hint">Arduino side: <a href="/files/ms_arm_link.ino" download style="color:var(--accent2)">ms_arm_link.ino</a> reads these commands over USB and an HM-10 module.</p>
-        <label class="sw" style="margin-top:8px"><span>Send moves to the arm<small>The real arm copies the one on screen</small></span><input type="checkbox" id="mirror"><i></i></label>
-        <div class="jr" style="margin:6px 0 0"><label>Rate<small>commands</small></label><input type="range" id="rate" min="5" max="40" step="5" value="20"><output id="oRate">20/s</output></div>
-      </div>
-      <div class="sec">
-        <h3>Command <small>sent as one line</small></h3>
-        <div class="field"><label>Format ({B} {S} {E} {G} are servo degrees)</label><input class="inp" id="tpl" value="B{B} S{S} E{E} G{G}" spellcheck="false"></div>
-        <div class="cmdline" id="cmdline2">B90 S100 E80 G30</div>
-      </div>
-      <div class="sec">
-        <h3>Servo calibration</h3>
-        <table class="cal">
-          <thead><tr><th>Servo</th><th>Offset</th><th>Dir</th><th>Min</th><th>Max</th></tr></thead>
-          <tbody id="calBody"></tbody>
-        </table>
-        <div class="grid2" style="margin-top:10px">
-          <div class="field" style="margin:0"><label>Gripper open (°)</label><input class="inp" id="gOpen" type="number" min="0" max="180"></div>
-          <div class="field" style="margin:0"><label>Gripper closed (°)</label><input class="inp" id="gClosed" type="number" min="0" max="180"></div>
+        <canvas class="chart lab" id="labChart"></canvas>
+        <div class="legend"><span><i class="sw4" style="background:#8d929b"></i>Target</span><span><i class="sw4" style="background:#ff6a2b"></i>Joint angle</span><span><i class="sw4" style="background:#a78bfa"></i>Motor command</span><span id="lg3d" hidden><i class="sw4" style="background:#60a5fa"></i>3D arm</span></div>
+        <div class="stats" style="margin-top:12px">
+          <div class="stat"><span>Rise time</span><b id="mRise">–</b></div>
+          <div class="stat"><span>Overshoot</span><b id="mOs">–</b></div>
+          <div class="stat"><span>Settling</span><b id="mTs">–</b></div>
+          <div class="stat"><span>Peak at</span><b id="mTp">–</b></div>
+          <div class="stat"><span>Steady error</span><b id="mEss">–</b></div>
+          <div class="stat"><span>Stable</span><b id="mStab">–</b></div>
         </div>
-        <p class="hint">Servo = offset + dir × joint angle, kept between min and max. Check each servo with the arm's power off first, then with power on at a slow speed.</p>
+        <p class="hint" id="labNote"></p>
+        <button type="button" class="btn pri big" id="labTry" style="width:100%;margin-top:12px">Try it on the 3D arm</button>
+        <p class="hint">The 3D joint makes the same step with this controller, and its real path is drawn in blue on the chart.</p>
       </div>
       <div class="sec">
-        <h3>Console <button type="button" class="btn sm ghost" id="logClr">Clear</button></h3>
-        <div class="log" id="log"></div>
-        <div class="row" style="margin-top:8px;flex-wrap:nowrap">
-          <input class="inp" id="raw" placeholder="Type a line to send" spellcheck="false" autocomplete="off">
-          <button type="button" class="btn" id="rawSend">Send</button>
+        <h3>Controller</h3>
+        <div class="seg" id="labCtl" style="margin-bottom:12px">
+          <button type="button" data-c="P" style="flex:1">P</button>
+          <button type="button" data-c="PI" style="flex:1">PI</button>
+          <button type="button" data-c="PD" class="on" style="flex:1">PD</button>
+          <button type="button" data-c="PID" style="flex:1">PID</button>
         </div>
+        <div class="jr" id="rKp"><label><span class="tex" data-tex="K_p">Kp</span><small>push</small></label><input type="range" id="lKp" min="0.5" max="60" step="0.5"><output id="oKp"></output></div>
+        <div class="jr" id="rKi"><label><span class="tex" data-tex="K_i">Ki</span><small>add up</small></label><input type="range" id="lKi" min="0" max="80" step="1"><output id="oKi"></output></div>
+        <div class="jr" id="rKd"><label><span class="tex" data-tex="K_d">Kd</span><small>brake</small></label><input type="range" id="lKd" min="0" max="1.5" step="0.05"><output id="oKd"></output></div>
+        <div class="poses" style="grid-template-columns:repeat(2,1fr);margin-top:4px">
+          <button type="button" class="btn sm" data-preset="gentle">Gentle</button>
+          <button type="button" class="btn sm" data-preset="fast">Fast and calm</button>
+          <button type="button" class="btn sm" data-preset="shaky">Too much push</button>
+          <button type="button" class="btn sm" data-preset="load">Holds a load</button>
+        </div>
+        <p class="hint"><span class="tex" data-tex="K_p">Kp</span> pushes harder the further the joint is from the target. <span class="tex" data-tex="K_i">Ki</span> adds up the error over time, so a load can't leave the joint short. <span class="tex" data-tex="K_d">Kd</span> brakes when the joint moves fast, which calms the overshoot.</p>
       </div>
-    </div>
-
-    <!-- DATA -->
-    <div class="pane" id="p-data">
+      <div class="sec">
+        <h3>Motor and load</h3>
+        <div class="jr"><label>Step<small>size</small></label><input type="range" id="lStep" min="5" max="60" step="1"><output id="oStep"></output></div>
+        <div class="jr"><label><span class="tex" data-tex="\tau">tau</span><small>motor lag</small></label><input type="range" id="lTau" min="20" max="300" step="5"><output id="oTau"></output></div>
+        <label class="sw"><span>Speed limit<small id="satTxt">The motor can't turn faster than its top speed</small></span><input type="checkbox" id="lSat"><i></i></label>
+        <label class="sw"><span>Load at 1.5 s<small>A steady push, like the weight of a cube</small></span><input type="checkbox" id="lDist"><i></i></label>
+        <div class="jr" id="dszRow" style="margin-bottom:0"><label>Load<small>size</small></label><input type="range" id="lDsz" min="5" max="60" step="1"><output id="oDsz"></output></div>
+      </div>
+      <div class="sec">
+        <h3>The math</h3>
+        <div class="texrow"><span>Motor</span><div class="tex" id="texG"></div></div>
+        <div class="texrow"><span>Controller</span><div class="tex" id="texC"></div></div>
+        <div class="texrow"><span>Closed loop</span><div class="tex" id="texCh"></div></div>
+        <div class="texrow"><span>With your numbers</span><div class="tex" id="texNum"></div></div>
+        <div class="texrow"><span>Behaviour</span><div class="tex" id="texPar"></div></div>
+        <canvas class="chart poles" id="poleChart"></canvas>
+        <p class="hint">Each × is a pole of the closed loop. Poles left of the dashed line are stable. Further left settles faster, and further from the middle line swings more.</p>
+      </div>
       <div class="sec">
         <h3>Joint angles <small>last 10 s</small></h3>
         <canvas class="chart" id="chart"></canvas>
@@ -465,24 +598,214 @@ canvas.chart{width:100%;height:170px;display:block;border-radius:10px;background
         </div>
         <p class="hint">Distances are in millimetres, measured from the centre of the base on the table.</p>
       </div>
-      <div class="sec">
-        <h3>Parts list</h3>
-        <div class="bom">
-          <div><em>1×</em><span><b>Arduino Uno R3</b><small>ATmega328P, 50 Hz servo signals</small></span></div>
-          <div><em>3×</em><span><b>MG996R servo</b><small>Base, shoulder and elbow · 11 kg·cm, metal gears</small></span></div>
-          <div><em>1×</em><span><b>MG90S micro servo</b><small>Gripper · 2.2 kg·cm, pin D9</small></span></div>
-          <div><em>1×</em><span><b>EEZYbotARM MK2 parts</b><small>PLA+ 3D print, 0.2 mm layers</small></span></div>
-          <div><em>1×</em><span><b>5 V 5 A power supply</b><small>25 W for the servos</small></span></div>
-          <div><em>1×</em><span><b>TCS3200 color sensor</b><small>Reads the cube color at the pick point</small></span></div>
-          <div><em>1×</em><span><b>12 V conveyor gearmotor</b><small>60 rpm belt drive</small></span></div>
-          <div><em>1×</em><span><b>HM-10 Bluetooth LE module</b><small>Only needed for phone control</small></span></div>
-          <div><em>kit</em><span><b>608ZZ bearings, M3 screws, 1000 µF capacitor</b><small>Turntable and power smoothing</small></span></div>
+    </div>
+
+    <!-- BUILD -->
+    <div class="pane" id="p-build">
+      <div class="seg subseg" data-group="build">
+        <button type="button" class="on" data-sub="parts">Parts</button>
+        <button type="button" data-sub="wire">Wiring</button>
+        <button type="button" data-sub="conn">Connect</button>
+      </div>
+
+      <div class="sub on" data-group="build" data-sub="parts">
+        <div class="sec">
+          <h3>What you need <small id="partsCount">0 ready</small></h3>
+          <div class="bar"><i id="partsBar"></i></div>
+          <div class="parts" id="parts"></div>
+          <p class="hint">Tick each part when you have it. The list stays on this phone.</p>
+        </div>
+      </div>
+
+      <div class="sub" data-group="build" data-sub="wire">
+        <div class="sec">
+          <h3>Wiring <small>matches the receiver code</small></h3>
+          <svg class="wire" viewBox="0 0 360 330" role="img" aria-label="Wiring diagram: four servos on pins D3, D5, D6 and D9, HM-10 on D10 and D11, servos powered by a 5 V 5 A supply with a shared ground">
+            <g font-family="Inter,system-ui,sans-serif" font-size="9.5" fill="#8d929b">
+              <!-- arduino -->
+              <rect x="14" y="96" width="116" height="176" rx="10" fill="#0f4b55" stroke="#1d6e7b"/>
+              <text x="24" y="116" fill="#e9ebee" font-size="12" font-weight="600">Arduino Uno</text>
+              <text x="24" y="130" font-size="9">power from USB</text>
+              <g fill="#cfe9ee" font-family="JetBrains Mono,monospace" font-size="9" text-anchor="end">
+                <text x="124" y="123">D3</text><text x="124" y="143">D5</text><text x="124" y="163">D6</text><text x="124" y="183">D9</text>
+                <text x="124" y="215">D10</text><text x="124" y="235">D11</text>
+              </g>
+              <g fill="#cfe9ee" font-family="JetBrains Mono,monospace" font-size="9"><text x="46" y="266">5V</text><text x="84" y="266">GND</text></g>
+              <!-- supply -->
+              <rect x="236" y="10" width="114" height="36" rx="8" fill="#2a1d14" stroke="#5a3a22"/>
+              <text x="246" y="26" fill="#e9ebee" font-size="11" font-weight="600">5 V 5 A supply</text>
+              <text x="246" y="39" font-size="8.5">servos only</text>
+              <g font-family="JetBrains Mono,monospace" font-size="9"><text x="315" y="58" fill="#ef4444">+</text><text x="340" y="58" fill="#9aa0a8">−</text></g>
+              <!-- rails -->
+              <path d="M322 46V268" stroke="#ef4444" stroke-width="2.4" fill="none"/>
+              <path d="M336 46V314" stroke="#9aa0a8" stroke-width="2.4" fill="none"/>
+              <path d="M322 66h4M330 66h6" stroke="#e9ebee" stroke-width="1.4"/><path d="M326 61v10M330 61v10" stroke="#e9ebee" stroke-width="1.6"/>
+              <text x="262" y="69" font-size="8.5">1000 µF</text>
+              <!-- servos -->
+              <g font-size="10.5" fill="#e9ebee" font-weight="600">
+                <rect x="196" y="72" width="104" height="26" rx="6" fill="#1b2533" stroke="#2f4566"/><text x="204" y="89">Base</text>
+                <rect x="196" y="112" width="104" height="26" rx="6" fill="#1b2533" stroke="#2f4566"/><text x="204" y="129">Shoulder</text>
+                <rect x="196" y="152" width="104" height="26" rx="6" fill="#1b2533" stroke="#2f4566"/><text x="204" y="169">Elbow</text>
+                <rect x="196" y="192" width="104" height="26" rx="6" fill="#1b2533" stroke="#2f4566"/><text x="204" y="209">Gripper</text>
+              </g>
+              <g font-size="8" text-anchor="end"><text x="294" y="89">MG996R</text><text x="294" y="129">MG996R</text><text x="294" y="169">MG996R</text><text x="294" y="209">MG90S</text></g>
+              <!-- servo signals -->
+              <g stroke="#ff8a55" stroke-width="2" fill="none" stroke-linejoin="round">
+                <path d="M130 120H148V85H196"/><path d="M130 140H156V125H196"/><path d="M130 160H164V165H196"/><path d="M130 180H172V205H196"/>
+              </g>
+              <!-- servo power stubs -->
+              <g stroke-width="2" fill="none">
+                <path d="M300 80H322M300 120H322M300 160H322M300 200H322" stroke="#ef4444"/>
+                <path d="M300 90H336M300 130H336M300 170H336M300 210H336" stroke="#9aa0a8"/>
+              </g>
+              <!-- HM-10 -->
+              <rect x="196" y="246" width="104" height="36" rx="6" fill="#1a2a24" stroke="#2c5a49"/>
+              <text x="204" y="262" fill="#e9ebee" font-size="10.5" font-weight="600">HM-10</text>
+              <text x="204" y="275" font-size="8">Bluetooth LE</text>
+              <g fill="none" stroke-width="2" stroke-linejoin="round">
+                <path d="M130 212H180V256H196" stroke="#60a5fa"/>
+                <path d="M130 232H170V272H196" stroke="#a78bfa"/>
+                <path d="M300 256H322" stroke="#ef4444"/><path d="M300 272H336" stroke="#9aa0a8"/>
+              </g>
+              <text x="140" y="296" font-size="8.5">TX → D10 · RX ← D11 via 1k/2k</text>
+              <!-- common ground -->
+              <path d="M96 272V314H336" stroke="#9aa0a8" stroke-width="2" fill="none"/>
+              <text x="140" y="326" font-size="8.5">all grounds joined</text>
+            </g>
+          </svg>
+          <div class="legend"><span><i class="sw4" style="background:#ff8a55"></i>Signal</span><span><i class="sw4" style="background:#ef4444"></i>5 V</span><span><i class="sw4" style="background:#9aa0a8"></i>Ground</span><span><i class="sw4" style="background:#60a5fa"></i>Bluetooth</span></div>
+        </div>
+        <div class="sec">
+          <h3>Pins</h3>
+          <table class="pins">
+            <thead><tr><th>Part</th><th>Wire</th><th>Goes to</th></tr></thead>
+            <tbody>
+              <tr><td>Base servo</td><td>signal</td><td class="mono">D3</td></tr>
+              <tr><td>Shoulder servo</td><td>signal</td><td class="mono">D5</td></tr>
+              <tr><td>Elbow servo</td><td>signal</td><td class="mono">D6</td></tr>
+              <tr><td>Gripper servo</td><td>signal</td><td class="mono">D9</td></tr>
+              <tr><td>All servos</td><td>red</td><td>Supply +5 V</td></tr>
+              <tr><td>All servos</td><td>brown</td><td>Supply −</td></tr>
+              <tr><td>HM-10</td><td>TX</td><td class="mono">D10</td></tr>
+              <tr><td>HM-10</td><td>RX</td><td><span class="mono">D11</span> through 1 kΩ, with 2 kΩ to ground</td></tr>
+              <tr><td>HM-10</td><td>VCC, GND</td><td>5 V and ground</td></tr>
+              <tr><td>Arduino</td><td>GND</td><td>Supply − (shared ground)</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="sec">
+          <h3>Power tips</h3>
+          <ul class="tips">
+            <li>Never run the servos from the Arduino 5 V pin. Three MG996R can pull over 2 A together, and the board will reset.</li>
+            <li>Join every ground: supply, Arduino and HM-10. Without a shared ground the servos twitch.</li>
+            <li>Put the 1000 µF capacitor across the servo supply, close to the servos, with its stripe on ground.</li>
+            <li>Upload the code with the servo supply off, then switch it on.</li>
+            <li>The color sensor and the belt motor need their own code. The receiver drives the four servos and Bluetooth only.</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="sub" data-group="build" data-sub="conn">
+        <div class="note info" id="linkNote" hidden></div>
+        <div class="sec">
+          <h3>Real arm</h3>
+          <div class="seg" id="tSeg" style="margin-bottom:12px">
+            <button type="button" data-t="usb" class="on" style="flex:1">USB cable</button>
+            <button type="button" data-t="ble" style="flex:1">Bluetooth</button>
+          </div>
+          <div class="field" id="baudF"><label>Baud rate</label>
+            <select class="inp" id="baud"><option>9600</option><option>57600</option><option selected>115200</option></select></div>
+          <button type="button" class="btn pri big" id="btnConn" style="width:100%">Connect</button>
+          <p class="hint" id="connInfo">Not connected. The arm on screen still works on its own.</p>
+          <p class="hint">Arduino side: the Receiver code in the Code tab reads these commands over USB and an HM-10 module.</p>
+          <label class="sw" style="margin-top:8px"><span>Send moves to the arm<small>The real arm copies the one on screen</small></span><input type="checkbox" id="mirror"><i></i></label>
+          <div class="jr" style="margin:6px 0 0"><label>Rate<small>commands</small></label><input type="range" id="rate" min="5" max="40" step="5" value="20"><output id="oRate">20/s</output></div>
+        </div>
+        <div class="sec">
+          <h3>Command <small>sent as one line</small></h3>
+          <div class="field"><label>Format ({B} {S} {E} {G} are servo degrees)</label><input class="inp" id="tpl" value="B{B} S{S} E{E} G{G}" spellcheck="false"></div>
+          <div class="cmdline" id="cmdline2">B90 S100 E80 G30</div>
+        </div>
+        <div class="sec">
+          <h3>Servo calibration</h3>
+          <table class="cal">
+            <thead><tr><th>Servo</th><th>Offset</th><th>Dir</th><th>Min</th><th>Max</th></tr></thead>
+            <tbody id="calBody"></tbody>
+          </table>
+          <div class="grid2" style="margin-top:10px">
+            <div class="field" style="margin:0"><label>Gripper open (°)</label><input class="inp" id="gOpen" type="number" min="0" max="180"></div>
+            <div class="field" style="margin:0"><label>Gripper closed (°)</label><input class="inp" id="gClosed" type="number" min="0" max="180"></div>
+          </div>
+          <p class="hint">Servo = offset + dir × joint angle, kept between min and max. Check each servo with the arm's power off first, then with power on at a slow speed.</p>
+        </div>
+        <div class="sec">
+          <h3>Console <button type="button" class="btn sm ghost" id="logClr">Clear</button></h3>
+          <div class="log" id="log"></div>
+          <div class="row" style="margin-top:8px;flex-wrap:nowrap">
+            <input class="inp" id="raw" placeholder="Type a line to send" spellcheck="false" autocomplete="off">
+            <button type="button" class="btn" id="rawSend">Send</button>
+          </div>
         </div>
       </div>
     </div>
   </aside>
 </main>
 </div>
+
+<!-- SETTINGS -->
+<div class="sheet-bg" id="setBg" hidden></div>
+<div class="sheet" id="sheet" hidden role="dialog" aria-modal="true" aria-label="Settings">
+  <div class="sheet-h"><b>Settings</b><button type="button" class="ib" id="setClose" aria-label="Close settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+  <div class="sheet-b">
+    <div class="sec">
+      <h3>Speed</h3>
+      <div class="seg qspeed" style="margin-bottom:12px">
+        <button type="button" data-q="25">Slow</button><button type="button" data-q="60">Normal</button><button type="button" data-q="100">Fast</button>
+      </div>
+      <div class="jr"><label>Overall<small>all joints</small></label><input type="range" id="setSpeed" min="10" max="100" step="5"><output id="oSetSpeed"></output></div>
+      <div class="jr"><label>Pick up<small>acceleration</small></label><input type="range" id="setAcc" min="1" max="10" step="0.5"><output id="oSetAcc"></output></div>
+      <p class="hint">The real arm copies the arm on screen, so these speeds also set how fast the real servos move.</p>
+    </div>
+    <div class="sec">
+      <h3>Top speed per joint <small>at 100 %</small></h3>
+      <div class="jr"><label>Base<small>B</small></label><input type="range" id="vYaw" min="20" max="180" step="5"><output id="oVYaw"></output></div>
+      <div class="jr"><label>Shoulder<small>S</small></label><input type="range" id="vSh" min="20" max="180" step="5"><output id="oVSh"></output></div>
+      <div class="jr"><label>Elbow<small>E</small></label><input type="range" id="vEl" min="20" max="180" step="5"><output id="oVEl"></output></div>
+      <div class="jr" style="margin-bottom:0"><label>Gripper<small>G</small></label><input type="range" id="vGrip" min="20" max="400" step="10"><output id="oVGrip"></output></div>
+    </div>
+    <div class="sec">
+      <h3>Motion style</h3>
+      <div class="seg" id="motSeg">
+        <button type="button" data-m="smooth" style="flex:1">Smooth</button>
+        <button type="button" data-m="sync" style="flex:1">Synced</button>
+        <button type="button" data-m="pid" style="flex:1">PID</button>
+      </div>
+      <p class="hint" id="motHint"></p>
+    </div>
+    <div class="sec">
+      <h3>Joysticks</h3>
+      <div class="jr"><label>Jog speed<small>sticks, keys</small></label><input type="range" id="setJog" min="30" max="200" step="10"><output id="oSetJog"></output></div>
+      <div class="seg" id="stickSeg" style="margin:4px 0 8px">
+        <button type="button" data-s="fine" style="flex:1">Fine near centre</button>
+        <button type="button" data-s="linear" style="flex:1">Straight</button>
+      </div>
+      <label class="sw"><span>Vibration<small>Short buzz on taps and stops</small></span><input type="checkbox" id="setHap"><i></i></label>
+    </div>
+    <div class="sec">
+      <h3>Graphics</h3>
+      <div class="seg" id="qualSeg" style="margin-bottom:8px">
+        <button type="button" data-g="battery" style="flex:1">Battery</button>
+        <button type="button" data-g="balanced" style="flex:1">Balanced</button>
+        <button type="button" data-g="sharp" style="flex:1">Sharp</button>
+      </div>
+      <label class="sw"><span>Shadows</span><input type="checkbox" id="setShadow"><i></i></label>
+      <label class="sw"><span>Tool trail</span><input type="checkbox" id="setTrail"><i></i></label>
+      <label class="sw"><span>Reach rings</span><input type="checkbox" id="setRings"><i></i></label>
+    </div>
+    <button type="button" class="btn" id="setReset" style="width:100%">Reset to defaults</button>
+  </div>
+</div>
+
 <div class="toast" id="toast"></div>
 
 <script>
@@ -566,12 +889,21 @@ const st = {
   held:null, cubes:[], cam:'iso', time:0,
 };
 
+/* ---------- settings (saved on this device) ---------- */
+const SKEY='msarm.settings.v1';
+const CFG_DEF={speed:60,v:{yaw:95,sh:80,el:80,grip:160},acc:4,motion:'smooth',jog:100,stick:'fine',haptics:true,quality:'balanced',shadows:true,trail:true,rings:true};
+const CFG=JSON.parse(JSON.stringify(CFG_DEF));
+try{const s=JSON.parse(localStorage.getItem(SKEY)||'null');if(s&&typeof s==='object')for(const k in CFG_DEF){if(k==='v'){if(s.v&&typeof s.v==='object')for(const j in CFG.v)if(isFinite(s.v[j]))CFG.v[j]=+s.v[j];}else if(k in s&&typeof s[k]===typeof CFG_DEF[k])CFG[k]=s[k];}}catch{}
+const saveCfg=()=>{try{localStorage.setItem(SKEY,JSON.stringify(CFG))}catch{}};
+st.speed=clamp(+CFG.speed||60,10,100)/100;
+const PR={battery:1,balanced:isPhone()?1.75:1.5,sharp:2};
+
 /* =========================================================================
    Renderer, scene, lights
    ========================================================================= */
 const canvas=$('#c'), view=$('#view');
 const renderer=new THREE.WebGLRenderer({canvas,antialias:true,powerPreference:'high-performance'});
-renderer.setPixelRatio(Math.min(devicePixelRatio,isPhone()?1.75:2));
+renderer.setPixelRatio(Math.min(devicePixelRatio,PR[CFG.quality]||1.5));
 renderer.outputColorSpace=THREE.SRGBColorSpace;
 renderer.toneMapping=THREE.ACESFilmicToneMapping;
 renderer.toneMappingExposure=1.05;
@@ -601,7 +933,7 @@ const shadowRes=isPhone()?1024:2048;
 key.shadow.mapSize.set(shadowRes,shadowRes);
 Object.assign(key.shadow.camera,{left:-6,right:6,top:6,bottom:-6,near:1,far:22});
 key.shadow.bias=-0.0004;key.shadow.normalBias=0.02;key.shadow.radius=4;
-scene.add(key);
+scene.add(key);key.castShadow=!!CFG.shadows;
 const rim=new THREE.DirectionalLight(0xff8a55,1.1);rim.position.set(-6,4,-5);scene.add(rim);
 const fill=new THREE.DirectionalLight(0x8fb4ff,0.45);fill.position.set(-3,2,6);scene.add(fill);
 
@@ -852,7 +1184,7 @@ const trailGeo=new THREE.BufferGeometry();trailGeo.setAttribute('position',new T
 const trail=new THREE.Line(trailGeo,new THREE.LineBasicMaterial({vertexColors:true,transparent:true,opacity:0.9}));trail.frustumCulled=false;scene.add(trail);
 let trailInit=false;
 function reachRing(r,op){const m=new THREE.Mesh(new THREE.RingGeometry(r-0.008,r+0.008,128,1,-Math.PI/2,Math.PI),new THREE.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:op,depthWrite:false}));m.rotation.x=-Math.PI/2;m.position.y=0.004;scene.add(m);return m;}
-reachRing(L1+L2+GX-0.15,0.08);reachRing(1.1,0.05);
+const rings=[reachRing(L1+L2+GX-0.15,0.08),reachRing(1.1,0.05)];
 
 /* =========================================================================
    Cubes
@@ -919,23 +1251,51 @@ function updateCubes(dt){
 /* =========================================================================
    Motion: every joint behaves like a servo with a speed and acceleration limit
    ========================================================================= */
-const VMAX={yaw:95,sh:80,el:80,grip:1.6};   // at 100 % speed (deg/s, grip fraction/s)
+const VMAX={yaw:95,sh:80,el:80,grip:1.6};   // top speed at 100 % (deg/s, grip fraction/s), set in Settings
+const ARMJ=['yaw','sh','el'];
+const PIDI={yaw:0,sh:0,el:0};   // integral of each joint's error, for the PID motion style
+function smoothJoint(k,dt,vmax,amax){
+  const err=st.tgt[k]-st.cur[k];
+  const vDes=clamp(err*5,-vmax,vmax);
+  st.vel[k]+=clamp(vDes-st.vel[k],-amax*dt,amax*dt);
+  let next=st.cur[k]+st.vel[k]*dt;
+  if((err>0&&next>st.tgt[k])||(err<0&&next<st.tgt[k])){next=st.tgt[k];st.vel[k]=0;}
+  st.cur[k]=next;
+}
+// PID motion: each joint is a motor with lag tau driven by the Lab controller, 1 ms steps
+function pidJoints(dt){
+  const g=labGains(),n=Math.max(1,Math.ceil(dt/0.001)),h=dt/n;
+  for(const k of ARMJ){
+    const umax=LAB.sat?VMAX[k]*st.speed:5000,lim=LIM[k];
+    let x=st.cur[k],v=st.vel[k],I=PIDI[k];
+    for(let i=0;i<n;i++){
+      const e=st.tgt[k]-x;I+=e*h;
+      let u=g.kp*e+g.ki*I-g.kd*v;
+      if(Math.abs(u)>umax){u=Math.sign(u)*umax;I-=e*h;}
+      v+=(u-v)/g.tau*h;x+=v*h;
+      if(x<lim[0]){x=lim[0];v=Math.max(v,0);} if(x>lim[1]){x=lim[1];v=Math.min(v,0);}
+    }
+    if(g.ki>0)I=clamp(I,-umax/g.ki,umax/g.ki);
+    st.cur[k]=x;st.vel[k]=v;PIDI[k]=I;
+  }
+}
 function stepServos(dt){
   if(st.estop) {for(const k in st.vel) st.vel[k]=0; return;}
-  for(const k of ['yaw','sh','el','grip']){
-    const vmax=VMAX[k]*st.speed, amax=vmax*4;
-    const err=st.tgt[k]-st.cur[k];
-    const vDes=clamp(err*5,-vmax,vmax);
-    const dv=clamp(vDes-st.vel[k],-amax*dt,amax*dt);
-    st.vel[k]+=dv;
-    let next=st.cur[k]+st.vel[k]*dt;
-    if((err>0&&next>st.tgt[k])||(err<0&&next<st.tgt[k])){next=st.tgt[k];st.vel[k]=0;}
-    st.cur[k]=next;
+  if(CFG.motion==='pid') pidJoints(dt);
+  else {
+    let T=0;   // synced: every joint takes as long as the slowest one
+    if(CFG.motion==='sync') for(const k of ARMJ) T=Math.max(T,Math.abs(st.tgt[k]-st.cur[k])/(VMAX[k]*st.speed));
+    for(const k of ARMJ){
+      const full=VMAX[k]*st.speed;
+      const vm=T>0.02?Math.max(Math.abs(st.tgt[k]-st.cur[k])/T,0.5):full;
+      smoothJoint(k,dt,vm,full*CFG.acc);
+    }
   }
+  smoothJoint('grip',dt,VMAX.grip*st.speed,VMAX.grip*st.speed*CFG.acc);
   // gripper holding a cube can't close past it
   if(st.held) st.cur.grip=Math.max(st.cur.grip,(CUBE/2-0.035)/(0.33-0.035));
 }
-const reached=(tol=0.8)=>Math.abs(st.tgt.yaw-st.cur.yaw)<tol&&Math.abs(st.tgt.sh-st.cur.sh)<tol&&Math.abs(st.tgt.el-st.cur.el)<tol&&(st.held?true:Math.abs(st.tgt.grip-st.cur.grip)<0.03);
+const reached=(tol=0.8)=>ARMJ.every(k=>Math.abs(st.tgt[k]-st.cur[k])<tol&&Math.abs(st.vel[k])<15)&&(st.held?true:Math.abs(st.tgt.grip-st.cur.grip)<0.03);
 
 // keep the tool above whatever is under it
 function safe(j){
@@ -972,7 +1332,7 @@ function poseFor(name){
   if(name==='ready') return {...cyc(0,BELT.x,BELT.top+0.95),grip:1};
   if(name.startsWith('bin')){const b=BINS[+name.slice(3)];return {...cyc(b.yaw,b.r,b.h+0.75),grip:st.tgt.grip};}
 }
-function goPose(name){if(st.estop)return;stopAuto();stopProg();const p=poseFor(name);if(p)setTarget(p,true);}
+function goPose(name){if(st.estop)return;stopAuto();stopProg();stopScript();const p=poseFor(name);if(p)setTarget(p,true);}
 
 /* =========================================================================
    Auto: pick from the belt, sort into bins
@@ -982,7 +1342,7 @@ const STAGE_TXT={idle:'Waiting for a cube',above:'Moving over the cube',down:'Lo
 function autoTarget(yaw,r,y,grip){const j=ik(yaw,r,y);if(!j)return false;st.tgt={...j,grip};return true;}
 function startAuto(){
   if(st.estop){toast('Release the stop first');return;}
-  stopProg();A.on=true;A.stage='back';A.t=0;st.belt=true;A.spawnT=99;if(!A.startT)A.startT=st.time;
+  stopProg();stopScript();A.on=true;A.stage='back';A.t=0;st.belt=true;A.spawnT=99;if(!A.startT)A.startT=st.time;
   if(st.held)release();
   autoTarget(0,BELT.x,BELT.top+0.95,1);
   syncUI();
@@ -1035,7 +1395,7 @@ function demoProg(){
 function playProg(){
   if(st.estop){toast('Release the stop first');return;}
   if(!P.steps.length){toast('Add a step first');return;}
-  stopAuto();P.playing=true;P.i=0;P.wait=-1;st.belt=false;setTarget(P.steps[0],true);syncUI();renderSteps();
+  stopAuto();stopScript();P.playing=true;P.i=0;P.wait=-1;st.belt=false;setTarget(P.steps[0],true);syncUI();renderSteps();
 }
 function stopProg(){if(!P.playing)return;P.playing=false;syncUI();renderSteps();}
 function updateProg(dt){
@@ -1178,10 +1538,10 @@ function updateLink(dt){
 /* =========================================================================
    Inputs
    ========================================================================= */
-function haptic(ms){try{navigator.vibrate&&navigator.vibrate(ms)}catch{}}
+function haptic(ms){if(!CFG.haptics)return;try{navigator.vibrate&&navigator.vibrate(ms)}catch{}}
 let toastT;
 function toast(msg){const t=$('#toast');t.textContent=msg;t.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('on'),2200);}
-function takeManual(){ if(A.on){stopAuto();toast('Auto paused for manual control');} if(P.playing)stopProg(); }
+function takeManual(){ if(A.on){stopAuto();toast('Auto paused for manual control');} if(P.playing)stopProg(); if(SC.on){stopScript('Stopped: you took manual control');} }
 
 // virtual sticks
 function makeStick(el,vertical){
@@ -1199,7 +1559,7 @@ function makeStick(el,vertical){
   return s;
 }
 const sL=makeStick($('#stickL'),false), sR=makeStick($('#stickR'),true);
-const shape=v=>Math.sign(v)*Math.pow(Math.abs(v),1.6);   // fine control near the centre
+const shape=v=>Math.sign(v)*Math.pow(Math.abs(v),CFG.stick==='linear'?1:1.6);   // fine control near the centre
 
 // keyboard
 const keys=new Set();
@@ -1237,7 +1597,7 @@ function readPad(){
 
 function manualInput(dt){
   let yawV=0,rV=0,yV=0;
-  const sp=st.speed;
+  const sp=st.speed*CFG.jog/100;
   if(sL.on){yawV+=-shape(sL.x);rV+=-shape(sL.y);}
   if(sR.on){yV+=-shape(sR.y);}
   if(keys.has('KeyA')||keys.has('ArrowLeft'))yawV+=1; if(keys.has('KeyD')||keys.has('ArrowRight'))yawV-=1;
@@ -1301,7 +1661,7 @@ for(const [k,r] of Object.entries(sl)){
   });
   r.addEventListener('change',()=>dragging=null);
 }
-$('#sV').addEventListener('input',e=>{st.speed=+e.target.value/100;$('#oV').textContent=e.target.value+'%';fillRange(e.target);});
+$('#sV').addEventListener('input',e=>setSpeed(e.target.value));
 $('#btnGrip').onclick=toggleGrip;
 $('#btnHome').onclick=()=>goPose('home');
 $$('[data-pose]').forEach(b=>b.onclick=()=>goPose(b.dataset.pose));
@@ -1322,7 +1682,6 @@ $('#btnExport').onclick=()=>{const txt=JSON.stringify({app:'MS ARM Studio',versi
 $('#fileImp').addEventListener('change',e=>{const f=e.target.files[0];if(!f)return;f.text().then(t=>{const j=JSON.parse(t);const s=(j.steps||j).filter(x=>x&&isFinite(x.yaw)&&isFinite(x.sh)&&isFinite(x.el));if(!s.length)throw 0;P.steps=s.map(x=>({yaw:+x.yaw,sh:+x.sh,el:+x.el,grip:clamp(+x.grip||0,0,1),wait:clamp(+x.wait||0,0,20)}));saveProg();renderSteps();toast(P.steps.length+' steps opened');}).catch(()=>toast('That file is not an MS ARM program'));e.target.value='';});
 
 // tabs
-$$('.tabs button').forEach(b=>b.onclick=()=>{$$('.tabs button').forEach(x=>x.classList.toggle('on',x===b));$$('.pane').forEach(p=>p.classList.toggle('on',p.id==='p-'+b.dataset.tab));if(b.dataset.tab==='data')sizeChart();});
 $$('#cams button').forEach(b=>b.onclick=()=>setCam(b.dataset.cam));
 
 // link panel
@@ -1357,7 +1716,7 @@ $('#calBody').addEventListener('change',e=>{const {k,f}=e.target.dataset;if(!k)r
 // stop button
 function toggleEstop(){
   st.estop=!st.estop;
-  if(st.estop){stopAuto();stopProg();st.tgt={...st.cur};st.belt=false;haptic([40,40,40]);toast('Stopped. Nothing moves until you release it.');}
+  if(st.estop){stopAuto();stopProg();stopScript('Stopped by the stop button');st.tgt={...st.cur};st.belt=false;haptic([40,40,40]);toast('Stopped. Nothing moves until you release it.');}
   else{toast('Released');}
   syncUI();
 }
@@ -1366,7 +1725,8 @@ $('#estop').onclick=toggleEstop;
 function syncUI(){
   const e=st.estop;
   $('#estop').classList.toggle('on',e);$('#estop').setAttribute('aria-pressed',e);$('#estopTxt').textContent=e?'RELEASE':'STOP';
-  const mode=e?['err','Stopped']:A.on?['run','Auto']:P.playing?['run','Program']:['ok','Manual'];
+  const mode=e?['err','Stopped']:A.on?['run','Auto']:P.playing?['run','Program']:SC.on?['run','Script']:['ok','Manual'];
+  $('#scRun').textContent=SC.on?'Running':'Run';$('#scRun').classList.toggle('on',SC.on);$('#scState').textContent=SC.on?'running':'ready';
   $('#modeDot').className='dot '+mode[0];$('#modeTxt').textContent=mode[1];
   $('#btnAuto').textContent=A.on?'Pause':'Start';$('#btnAuto').classList.toggle('pri',!A.on);
   $('#autoState').textContent=A.on?'running':'stopped';
@@ -1386,7 +1746,7 @@ function syncUI(){
 const chart=$('#chart'),cg=chart.getContext('2d'),HIST=300,hist=[];
 function sizeChart(){const r=chart.getBoundingClientRect();if(!r.width)return;chart.width=r.width*devicePixelRatio;chart.height=r.height*devicePixelRatio;}
 function drawChart(){
-  if(!$('#p-data').classList.contains('on'))return;
+  if(!$('#p-lab').classList.contains('on'))return;
   const w=chart.width,h=chart.height;if(!w)return sizeChart();
   cg.clearRect(0,0,w,h);
   cg.strokeStyle='rgba(255,255,255,0.06)';cg.lineWidth=1;
@@ -1410,9 +1770,10 @@ function frame(now){
   requestAnimationFrame(frame);
   const dt=clamp((now-last)/1000,0,0.05);last=now;st.time+=dt;fps=lerp(fps,1/Math.max(dt,1e-3),0.05);
   if(!st.estop){
-    if(A.on)updateAuto(dt); else if(P.playing)updateProg(dt); else manualInput(dt);
+    if(A.on)updateAuto(dt); else if(P.playing)updateProg(dt); else if(SC.on)updateScript(dt); else manualInput(dt);
   }
   stepServos(dt);
+  const lv=LAB.live;if(lv&&!lv.done){lv.t+=dt;lv.pts.push([lv.t,(st.cur[lv.k]-lv.start)*lv.dir]);if(lv.t>=3){lv.done=true;}}
   applyPose(st.cur);
   updateCubes(dt);
   updateLink(dt);
@@ -1434,7 +1795,7 @@ function frame(now){
   updateCam(dt);
   renderer.render(scene,camera);
   histT+=dt;if(histT>1/30){histT=0;hist.push({...st.cur});if(hist.length>HIST)hist.shift();}
-  uiT+=dt;if(uiT>1/15){uiT=0;updateReadouts(t);drawChart();}
+  uiT+=dt;if(uiT>1/15){uiT=0;updateReadouts(t);drawChart();if(lv&&$('#p-lab').classList.contains('on')&&(lv.t<3.2))drawLab();}
 }
 function updateReadouts(t){
   // scene units → mm, x forward, y sideways, z up
@@ -1451,22 +1812,509 @@ function updateReadouts(t){
   $('#oB').textContent=Math.round(j.yaw)+'°';$('#oS').textContent=Math.round(j.sh)+'°';$('#oE').textContent=Math.round(j.el)+'°';$('#oG').textContent=Math.round(j.grip*100)+'%';
   $('#dB').textContent=Math.round(j.yaw)+'°';$('#dS').textContent=Math.round(j.sh)+'°';$('#dE').textContent=Math.round(j.el)+'°';$('#dG').textContent=Math.round(j.grip*100)+'%';
   $('#dR').textContent=Math.round(fk(j).r*100);$('#dF').textContent=Math.round(fps);
-  const pill=$('#stagePill');pill.hidden=!(A.on||P.playing);
+  const pill=$('#stagePill');pill.hidden=!(A.on||P.playing||SC.on);
+  if(SC.on)$('#stageTxt').textContent=`Script line ${SC.line}`;
   if(A.on)$('#stageTxt').textContent=STAGE_TXT[A.stage]||'';
   else if(P.playing)$('#stageTxt').textContent=`Step ${P.i+1} of ${P.steps.length}`;
   if(A.on)syncUI();
 }
 
+/* =========================================================================
+   Speed and settings sheet
+   ========================================================================= */
+function applyMotionCfg(){
+  VMAX.yaw=clamp(+CFG.v.yaw||95,20,180);VMAX.sh=clamp(+CFG.v.sh||80,20,180);VMAX.el=clamp(+CFG.v.el||80,20,180);
+  VMAX.grip=clamp(+CFG.v.grip||160,20,400)/100;CFG.acc=clamp(+CFG.acc||4,1,10);
+}
+function applyGraphics(){
+  renderer.setPixelRatio(Math.min(devicePixelRatio,PR[CFG.quality]||1.5));resize();
+  key.castShadow=!!CFG.shadows;trail.visible=!!CFG.trail;rings.forEach(r=>r.visible=!!CFG.rings);
+}
+function setSpeed(v){
+  v=clamp(Math.round(+v||60),10,100);st.speed=v/100;CFG.speed=v;saveCfg();
+  $('#sV').value=v;$('#oV').textContent=v+'%';fillRange($('#sV'));
+  $('#setSpeed').value=v;$('#oSetSpeed').textContent=v+'%';fillRange($('#setSpeed'));
+  $$('.qspeed button').forEach(b=>b.classList.toggle('on',+b.dataset.q===v));
+  if(typeof labUpdate==='function')labUpdate();
+}
+const MOT_HINT={smooth:'Each joint speeds up, cruises and slows down on its own.',
+  sync:'All joints start and finish together, so the tool takes a calmer, straighter path.',
+  pid:'Each joint is driven by the PID controller from the Lab tab. Change the gains there and watch the arm react.'};
+function setMotion(m){
+  if(!MOT_HINT[m])m='smooth';CFG.motion=m;saveCfg();
+  for(const k of ARMJ)PIDI[k]=0;
+  $$('#motSeg button').forEach(b=>b.classList.toggle('on',b.dataset.m===m));$('#motHint').textContent=MOT_HINT[m];
+}
+function syncSettingsUI(){
+  const set=(id,v,txt)=>{const r=$('#'+id);r.value=v;fillRange(r);if(txt!=null)$('#o'+id[0].toUpperCase()+id.slice(1)).textContent=txt;};
+  setSpeed(CFG.speed);
+  set('setAcc',CFG.acc,CFG.acc+'×');
+  set('vYaw',CFG.v.yaw,CFG.v.yaw+'°/s');set('vSh',CFG.v.sh,CFG.v.sh+'°/s');set('vEl',CFG.v.el,CFG.v.el+'°/s');set('vGrip',CFG.v.grip,CFG.v.grip+'%/s');
+  set('setJog',CFG.jog,CFG.jog+'%');
+  setMotion(CFG.motion);
+  $$('#stickSeg button').forEach(b=>b.classList.toggle('on',b.dataset.s===CFG.stick));
+  $$('#qualSeg button').forEach(b=>b.classList.toggle('on',b.dataset.g===CFG.quality));
+  $('#setHap').checked=!!CFG.haptics;$('#setShadow').checked=!!CFG.shadows;$('#setTrail').checked=!!CFG.trail;$('#setRings').checked=!!CFG.rings;
+}
+function openSettings(on){$('#sheet').hidden=!on;$('#setBg').hidden=!on;if(on)syncSettingsUI();}
+$('#btnSet').onclick=()=>openSettings(true);
+$('#setClose').onclick=()=>openSettings(false);$('#setBg').onclick=()=>openSettings(false);
+$$('[data-open-set]').forEach(b=>b.onclick=()=>openSettings(true));
+$$('.qspeed').forEach(seg=>seg.addEventListener('click',e=>{const b=e.target.closest('button[data-q]');if(b)setSpeed(+b.dataset.q);}));
+$('#setSpeed').addEventListener('input',e=>setSpeed(e.target.value));
+$('#setAcc').addEventListener('input',e=>{CFG.acc=+e.target.value;applyMotionCfg();saveCfg();$('#oSetAcc').textContent=CFG.acc+'×';fillRange(e.target);});
+for(const [id,k,u] of [['vYaw','yaw','°/s'],['vSh','sh','°/s'],['vEl','el','°/s'],['vGrip','grip','%/s']]){
+  $('#'+id).addEventListener('input',e=>{CFG.v[k]=+e.target.value;applyMotionCfg();saveCfg();$('#o'+id[0].toUpperCase()+id.slice(1)).textContent=e.target.value+u;fillRange(e.target);labUpdate();});
+}
+$('#motSeg').addEventListener('click',e=>{const b=e.target.closest('button[data-m]');if(b){setMotion(b.dataset.m);toast(b.textContent+' motion');}});
+$('#setJog').addEventListener('input',e=>{CFG.jog=+e.target.value;saveCfg();$('#oSetJog').textContent=CFG.jog+'%';fillRange(e.target);});
+$('#stickSeg').addEventListener('click',e=>{const b=e.target.closest('button[data-s]');if(!b)return;CFG.stick=b.dataset.s;saveCfg();syncSettingsUI();});
+$('#qualSeg').addEventListener('click',e=>{const b=e.target.closest('button[data-g]');if(!b)return;CFG.quality=b.dataset.g;saveCfg();applyGraphics();syncSettingsUI();});
+$('#setHap').addEventListener('change',e=>{CFG.haptics=e.target.checked;saveCfg();});
+$('#setShadow').addEventListener('change',e=>{CFG.shadows=e.target.checked;saveCfg();applyGraphics();});
+$('#setTrail').addEventListener('change',e=>{CFG.trail=e.target.checked;saveCfg();applyGraphics();});
+$('#setRings').addEventListener('change',e=>{CFG.rings=e.target.checked;saveCfg();applyGraphics();});
+$('#setReset').onclick=()=>{Object.assign(CFG,JSON.parse(JSON.stringify(CFG_DEF)));saveCfg();applyMotionCfg();applyGraphics();syncSettingsUI();toast('Settings back to defaults');};
+
+/* =========================================================================
+   Tabs and sub tabs
+   ========================================================================= */
+function openTab(name){
+  $$('.tabs button').forEach(x=>x.classList.toggle('on',x.dataset.tab===name));
+  $$('.pane').forEach(p=>p.classList.toggle('on',p.id==='p-'+name));
+  if(name==='lab'){sizeChart();labSize();labUpdate();}
+  if(name==='code'&&$('.sub.on[data-group="code"]')?.dataset.sub==='script')renderGut();
+}
+function openSub(g,name){
+  $$(`.subseg[data-group="${g}"] button`).forEach(x=>x.classList.toggle('on',x.dataset.sub===name));
+  $$(`.sub[data-group="${g}"]`).forEach(p=>p.classList.toggle('on',p.dataset.sub===name));
+  if(name==='ino')showIno();
+  if(name==='script')renderGut();
+}
+$$('.tabs button').forEach(b=>b.onclick=()=>openTab(b.dataset.tab));
+$$('.subseg').forEach(seg=>seg.addEventListener('click',e=>{const b=e.target.closest('button[data-sub]');if(b)openSub(seg.dataset.group,b.dataset.sub);}));
+$('#linkChip').style.cursor='pointer';
+$('#linkChip').onclick=()=>{openTab('build');openSub('build','conn');};
+
+/* =========================================================================
+   Arm script
+   ========================================================================= */
+const SCKEY='msarm.script.v1';
+const SC_EX=`# Sort two cubes, then move by hand
+speed 70
+home
+repeat 2
+  cube red
+  pick
+  drop red
+end
+# joint angles: base shoulder elbow
+move 40 110 -20
+wait 0.5
+# tool point in millimetres: x y z
+goto 250 -120 150
+grip 40
+home
+print Done`;
+const SC={on:false,ops:[],i:0,t:0,started:false,line:-1,errLines:new Set()};
+const CNAMES={red:0,green:1,blue:2};
+function parseScript(src){
+  const ops=[],errs=[],errLines=new Set(),stack=[];
+  const bad=(ln,msg)=>{errs.push(`Line ${ln}: ${msg}`);errLines.add(ln);};
+  const num=(s,a,b,what,ln)=>{const v=Number(s);if(s==null||s===''||!isFinite(v)){bad(ln,`${what} needs a number`);return null;}if(v<a||v>b){bad(ln,`${what} must be between ${a} and ${b}`);return null;}return v;};
+  const pickY=BELT.top+CUBE/2;
+  src.split('\n').forEach((raw,idx)=>{
+    const ln=idx+1,s=raw.replace(/#.*/,'').trim();if(!s)return;
+    const m=s.match(/^([a-zA-Z]+)\s*(.*)$/);if(!m){bad(ln,`I don't understand "${s.slice(0,20)}"`);return;}
+    const cmd=m[1].toLowerCase(),rest=m[2].trim(),a=rest.split(/[\s,]+/).filter(Boolean);
+    switch(cmd){
+      case 'home':case 'rest':case 'ready':ops.push({k:'pose',name:cmd,ln});break;
+      case 'speed':{const v=num(a[0],10,100,'speed',ln);if(v!=null)ops.push({k:'speed',v,ln});break;}
+      case 'move':{const b=num(a[0],-90,90,'base',ln),sh=num(a[1],30,150,'shoulder',ln),el=num(a[2],-80,40,'elbow',ln);
+        if(b==null||sh==null||el==null)break;const j={yaw:b,sh,el};
+        if(!jointsOk(j))bad(ln,'shoulder minus elbow must stay between 22 and 165');else ops.push({k:'tgt',j,ln,check:true});break;}
+      case 'base':case 'shoulder':case 'elbow':{const mp={base:['yaw',-90,90],shoulder:['sh',30,150],elbow:['el',-80,40]}[cmd];
+        const v=num(a[0],mp[1],mp[2],cmd,ln);if(v!=null)ops.push({k:'joint',key:mp[0],v,ln});break;}
+      case 'goto':{const x=num(a[0],-400,400,'x',ln),y=num(a[1],-400,400,'y',ln),z=num(a[2],0,400,'z',ln);
+        if(x==null||y==null||z==null)break;const j=ik(Math.atan2(y,x)/DEG,Math.hypot(x,y)/100,z/100);
+        if(!j)bad(ln,`the arm can't reach ${x} ${y} ${z}`);else ops.push({k:'tgt',j,ln,check:true});break;}
+      case 'grip':{const w=(a[0]||'').toLowerCase();let v;
+        if(w==='open')v=1;else if(w==='close'||w==='closed')v=0;else{const n=num(a[0],0,100,'grip',ln);if(n==null)break;v=n/100;}
+        ops.push({k:'grip',v,ln});break;}
+      case 'wait':{const v=num(a[0],0,60,'wait',ln);if(v!=null)ops.push({k:'wait',v,ln});break;}
+      case 'belt':{const w=(a[0]||'').toLowerCase();if(w!=='on'&&w!=='off'){bad(ln,'write belt on or belt off');break;}ops.push({k:'belt',on:w==='on',ln});break;}
+      case 'cube':{const c=CNAMES[(a[0]||'').toLowerCase()];if(c==null){bad(ln,'cube needs red, green or blue');break;}ops.push({k:'cube',ci:c,ln});break;}
+      case 'pick':ops.push({k:'grip',v:1,ln},{k:'tgt',j:ik(0,BELT.x,pickY+0.6),ln},{k:'tgt',j:ik(0,BELT.x,pickY),ln,tol:0.5},{k:'grip',v:0,ln},{k:'tgt',j:ik(0,BELT.x,pickY+0.75),ln});break;
+      case 'drop':{const c=CNAMES[(a[0]||'').toLowerCase()];if(c==null){bad(ln,'drop needs red, green or blue');break;}const b=BINS[c];
+        ops.push({k:'tgt',j:ik(b.yaw,b.r,b.h+0.62),ln},{k:'grip',v:1,ln});break;}
+      case 'repeat':{const n=num(a[0],1,100,'repeat',ln);stack.push({start:ops.length,n:n||1,ln});break;}
+      case 'end':{if(!stack.length){bad(ln,'end without repeat');break;}const r=stack.pop(),body=ops.splice(r.start);for(let i=0;i<r.n&&ops.length<6000;i++)ops.push(...body);break;}
+      case 'print':case 'log':ops.push({k:'print',text:rest.replace(/^["']|["']$/g,''),ln});break;
+      default:bad(ln,`I don't know "${m[1]}"`);
+    }
+  });
+  stack.forEach(r=>bad(r.ln,'repeat has no end'));
+  if(ops.length>5000)errs.push('The script is too long once repeats run (5000 steps at most)');
+  return {ops,errs,errLines};
+}
+function scLog(text,cls=''){const o=$('#scOut'),d=document.createElement('div');if(cls)d.className=cls;d.textContent=text;o.appendChild(d);while(o.children.length>60)o.firstChild.remove();o.scrollTop=o.scrollHeight;}
+function renderGut(){
+  const ta=$('#scText'),n=ta.value.split('\n').length,g=$('#scGut');
+  let h='';for(let i=1;i<=n;i++)h+=`<div${SC.on&&SC.line===i?' class="cur"':SC.errLines.has(i)?' class="err"':''}>${i}</div>`;
+  g.innerHTML=h+'<div>&nbsp;</div><div>&nbsp;</div>';g.scrollTop=ta.scrollTop;
+}
+let scCheckT;
+function scCheck(){
+  const r=parseScript($('#scText').value);SC.errLines=r.errLines;renderGut();
+  if(!SC.on){$('#scOut').innerHTML='';if(r.errs.length)r.errs.slice(0,6).forEach(e=>scLog(e,'er'));else scLog(`Looks good. ${r.ops.length} moves and actions.`,'ok');}
+  return r;
+}
+function startScript(){
+  if(st.estop){toast('Release the stop first');return;}
+  const r=scCheck();if(r.errs.length){toast('Fix the red lines first');return;}
+  if(!r.ops.length){toast('The script is empty');return;}
+  stopAuto();stopProg();
+  Object.assign(SC,{on:true,ops:r.ops,i:0,t:0,started:false,line:-1});st.belt=false;
+  $('#scOut').innerHTML='';scLog('Running…');syncUI();renderGut();
+}
+function stopScript(msg,cls='sys'){if(!SC.on)return;SC.on=false;SC.line=-1;if(msg)scLog(msg,cls);renderGut();syncUI();}
+function scFail(op,msg){SC.errLines=new Set([op.ln]);stopScript(`Line ${op.ln}: ${msg}`,'er');toast('Script stopped at line '+op.ln);}
+function scBegin(op){
+  switch(op.k){
+    case 'tgt':{const n={...st.tgt,...op.j};if(op.check&&!safe(n)){scFail(op,'that pose would hit the table, the belt or a bin');return false;}st.tgt=n;break;}
+    case 'joint':{const n={...st.tgt,[op.key]:op.v};if(!jointsOk(n)){scFail(op,'shoulder minus elbow must stay between 22 and 165');return false;}
+      if(!safe(n)){scFail(op,'that pose would hit the table, the belt or a bin');return false;}st.tgt=n;break;}
+    case 'pose':{const p=poseFor(op.name);st.tgt={...p,grip:st.tgt.grip};break;}
+    case 'grip':st.tgt.grip=op.v;if(op.v>0.5&&st.held)release();break;
+    case 'speed':setSpeed(op.v);break;
+    case 'belt':st.belt=op.on;break;
+    case 'cube':if(cubeAtPick())scLog(`Line ${op.ln}: a cube is already on the pick point`);else addCube(COLORS[op.ci],BELT.x,BELT.top+CUBE/2,BELT.pickZ+0.02);break;
+    case 'print':scLog(op.text||'');break;
+  }
+  return true;
+}
+function scDone(op){
+  switch(op.k){
+    case 'tgt':case 'joint':case 'pose':if(reached(op.tol||0.8))return true;if(SC.t>15)scFail(op,"the arm didn't reach the pose in time");return false;
+    case 'grip':if(SC.t>=0.35){if(op.v<0.5)tryGrab();return true;}return false;
+    case 'wait':return SC.t>=op.v;
+    default:return true;
+  }
+}
+function updateScript(dt){
+  for(let n=0;n<60&&SC.on;n++){
+    const op=SC.ops[SC.i];
+    if(!op){SC.on=false;SC.line=-1;scLog('Finished','ok');renderGut();syncUI();toast('Script finished');return;}
+    if(SC.line!==op.ln){SC.line=op.ln;renderGut();}
+    if(!SC.started){if(scBegin(op)===false)return;SC.started=true;SC.t=0;}else SC.t+=dt;
+    if(!scDone(op))return;
+    SC.i++;SC.started=false;
+  }
+}
+{
+  const ta=$('#scText');let saved=null;try{saved=localStorage.getItem(SCKEY);}catch{}
+  ta.value=saved!=null?saved:SC_EX;
+  ta.addEventListener('input',()=>{try{localStorage.setItem(SCKEY,ta.value)}catch{};SC.errLines=new Set();renderGut();clearTimeout(scCheckT);scCheckT=setTimeout(scCheck,500);});
+  ta.addEventListener('scroll',()=>{$('#scGut').scrollTop=ta.scrollTop;});
+  ta.addEventListener('keydown',e=>{if(e.key==='Tab'){e.preventDefault();const s=ta.selectionStart;ta.setRangeText('  ',s,ta.selectionEnd,'end');ta.dispatchEvent(new Event('input'));}});
+  $('#scRun').onclick=startScript;
+  $('#scStop').onclick=()=>stopScript('Stopped');
+  let exArm=0;
+  $('#scEx').onclick=e=>{const b=e.currentTarget;if(ta.value.trim()&&ta.value!==SC_EX&&Date.now()-exArm>3000){exArm=Date.now();b.textContent='Replace?';setTimeout(()=>b.textContent='Example',3000);return;}
+    exArm=0;b.textContent='Example';ta.value=SC_EX;ta.dispatchEvent(new Event('input'));};
+}
+
+/* =========================================================================
+   Arduino code
+   ========================================================================= */
+let inoRecv=null,inoMode='recv',inoLoading=false;
+function stepsSketch(){
+  if(!P.steps.length)return '';
+  const rows=P.steps.map(s=>{const d=servoDeg(s);return `  {${d.B}, ${d.S}, ${d.E}, ${d.G}, ${Math.round((s.wait||0)*1000)}},`;}).join('\n');
+  const stepDeg=Math.max(1,Math.round(VMAX.sh*st.speed*0.015));
+  return `/*
+  MS ARM Studio · program made from your taught steps
+  Plays the ${P.steps.length} steps on its own, no computer or phone needed.
+  Pins: base D3, shoulder D5, elbow D6, gripper D9.
+  Servo power from the 5 V 5 A supply, grounds joined.
+*/
+#include <Servo.h>
+
+const byte PINS[4] = {3, 5, 6, 9};     // base, shoulder, elbow, gripper
+const int STEPS = ${P.steps.length};
+// servo degrees for base, shoulder, elbow, gripper, then the wait in ms
+const int PROG[STEPS][5] = {
+${rows}
+};
+const int STEP_DEG = ${stepDeg};               // most degrees per 15 ms tick (your speed of ${Math.round(st.speed*100)} %)
+const bool LOOP = ${P.loop?'true':'false'};
+
+Servo servo[4];
+int cur[4];
+
+void setup() {
+  for (byte i = 0; i < 4; i++) {
+    cur[i] = PROG[0][i];
+    servo[i].attach(PINS[i]);
+    servo[i].write(cur[i]);
+  }
+  delay(1000);
+}
+
+// moves every servo one tick toward the step, returns true once all are there
+bool moveTowards(const int *t) {
+  bool done = true;
+  for (byte i = 0; i < 4; i++) {
+    int d = t[i] - cur[i];
+    if (d > STEP_DEG) d = STEP_DEG;
+    if (d < -STEP_DEG) d = -STEP_DEG;
+    if (d != 0) { cur[i] += d; servo[i].write(cur[i]); done = false; }
+  }
+  return done;
+}
+
+void loop() {
+  for (int s = 0; s < STEPS; s++) {
+    while (!moveTowards(PROG[s])) delay(15);
+    delay(PROG[s][4]);
+  }
+  if (!LOOP) while (true) {}
+}
+`;
+}
+async function showIno(){
+  $$('#inoSeg button').forEach(b=>b.classList.toggle('on',b.dataset.ino===inoMode));
+  const pre=$('#inoCode'),hint=$('#inoHint');
+  if(inoMode==='recv'){
+    hint.textContent='Upload this once. It reads the moves this page sends over USB or Bluetooth and drives the four servos.';
+    if(inoRecv==null&&!inoLoading){inoLoading=true;pre.textContent='Loading…';
+      try{const r=await fetch('/files/ms_arm_link.ino',{cache:'no-cache'});if(!r.ok)throw 0;inoRecv=await r.text();}catch{inoRecv='';}
+      inoLoading=false;}
+    if(inoMode==='recv')pre.textContent=inoRecv||'The code could not load here. Open maded.studio/arm and try again, or press Download.';
+  } else {
+    hint.textContent='A sketch that plays your Teach steps by itself, using your servo calibration. Add or change steps in Teach and it updates.';
+    pre.textContent=stepsSketch()||'No steps yet. Add poses in Teach first.';
+  }
+}
+$('#inoSeg').addEventListener('click',e=>{const b=e.target.closest('button[data-ino]');if(b){inoMode=b.dataset.ino;showIno();}});
+const inoText=()=>inoMode==='recv'?inoRecv:stepsSketch();
+$('#inoCopy').onclick=()=>{const t=inoText();if(!t){toast('Nothing to copy yet');return;}navigator.clipboard?.writeText(t).then(()=>toast('Code copied'),()=>toast('Copy did not work here'));};
+$('#inoDl').onclick=()=>{
+  const t=inoText(),name=inoMode==='recv'?'ms_arm_link.ino':'ms_arm_steps.ino';
+  if(!t){if(inoMode==='recv'){const a=document.createElement('a');a.href='/files/ms_arm_link.ino';a.download=name;a.click();}else toast('Add steps in Teach first');return;}
+  try{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([t],{type:'text/plain'}));a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000);}catch{toast('Download did not work here');}
+};
+$('#btnToIno').onclick=()=>{if(!P.steps.length){toast('Add a step first');return;}inoMode='steps';openSub('code','ino');};
+
+/* =========================================================================
+   Control lab: step response of one joint
+   ========================================================================= */
+const LABKEY='msarm.lab.v1';
+const LAB_DEF={joint:'sh',ctl:'PD',kp:8,ki:20,kd:0.1,step:20,tau:80,sat:true,dist:false,dsz:20};
+const LAB={...LAB_DEF,live:null};
+try{const s=JSON.parse(localStorage.getItem(LABKEY)||'null');if(s)for(const k in LAB_DEF)if(k in s&&typeof s[k]===typeof LAB_DEF[k])LAB[k]=s[k];}catch{}
+if(!['yaw','sh','el'].includes(LAB.joint))LAB.joint='sh';if(!['P','PI','PD','PID'].includes(LAB.ctl))LAB.ctl='PD';
+const saveLab=()=>{try{const o={};for(const k in LAB_DEF)o[k]=LAB[k];localStorage.setItem(LABKEY,JSON.stringify(o));}catch{}};
+const JNAME={yaw:'base',sh:'shoulder',el:'elbow'};
+function labGains(){const c=LAB.ctl;return {kp:LAB.kp,ki:c.includes('I')?LAB.ki:0,kd:c.includes('D')?LAB.kd:0,tau:LAB.tau/1000};}
+const labUmax=()=>VMAX[LAB.joint]*st.speed;
+function labSim(){
+  const g=labGains(),h=0.001,T=3,r=LAB.step,umax=LAB.sat?labUmax():Infinity,tD=1.5;
+  const o={t:[],y:[],u:[],sat:0,r,tEnd:LAB.dist?tD:T};let x=0,v=0,I=0;
+  for(let i=0;i<=T/h;i++){
+    const t=i*h,e=r-x;I+=e*h;let u=g.kp*e+g.ki*I-g.kd*v;
+    if(Math.abs(u)>umax){u=Math.sign(u)*umax;I-=e*h;o.sat+=h;}
+    if(i%5===0){o.t.push(t);o.y.push(x);o.u.push(u);}
+    const d=LAB.dist&&t>=tD?-LAB.dsz:0;
+    v+=(u+d-v)/g.tau*h;x+=v*h;
+    if(!isFinite(x)||Math.abs(x)>50*r){o.blow=true;break;}
+  }
+  return o;
+}
+function labMetrics(o){
+  const r=o.r,n=o.t.length;let t10=null,t90=null,ymax=-1e9,tp=0,last=-1;
+  for(let i=0;i<n&&o.t[i]<=o.tEnd;i++){const y=o.y[i],t=o.t[i];
+    if(t10==null&&y>=0.1*r)t10=t;if(t90==null&&y>=0.9*r)t90=t;
+    if(y>ymax){ymax=y;tp=t;} if(Math.abs(y-r)>0.02*r)last=i;}
+  const iEnd=o.t.findIndex(t=>t>o.tEnd);const lastIn=iEnd<0?n-1:iEnd-1;
+  return {rise:t10!=null&&t90!=null?t90-t10:null,os:Math.max(0,(ymax-r)/r*100),tp,
+    ts:last<lastIn?o.t[last+1]:null,ess:Math.abs(r-o.y[n-1])};
+}
+// polynomial roots (highest power first), Durand–Kerner
+function polyRoots(c){
+  const n=c.length-1,a=c.map(x=>x/c[0]);
+  if(n===2){const b=a[1],q=a[2],D=b*b-4*q;return D>=0?[[(-b+Math.sqrt(D))/2,0],[(-b-Math.sqrt(D))/2,0]]:[[-b/2,Math.sqrt(-D)/2],[-b/2,-Math.sqrt(-D)/2]];}
+  const mul=(p,q)=>[p[0]*q[0]-p[1]*q[1],p[0]*q[1]+p[1]*q[0]],div=(p,q)=>{const d=q[0]*q[0]+q[1]*q[1]||1e-30;return [(p[0]*q[0]+p[1]*q[1])/d,(p[1]*q[0]-p[0]*q[1])/d];};
+  const R=1+Math.max(...a.slice(1).map(Math.abs));let z=[];for(let i=0;i<n;i++){const th=2*Math.PI*i/n+0.4;z.push([R*Math.cos(th),R*Math.sin(th)]);}
+  const ev=s=>{let p=[1,0];for(let i=1;i<=n;i++){p=mul(p,s);p[0]+=a[i];}return p;};
+  for(let it=0;it<400;it++){let mv=0;z=z.map((zi,i)=>{let den=[1,0];z.forEach((zj,j)=>{if(j!==i)den=mul(den,[zi[0]-zj[0],zi[1]-zj[1]]);});const d=div(ev(zi),den);mv=Math.max(mv,Math.hypot(...d));return [zi[0]-d[0],zi[1]-d[1]];});if(mv<1e-10)break;}
+  return z.map(p=>[p[0],Math.abs(p[1])<1e-7*R?0:p[1]]);
+}
+function labPoles(){const g=labGains();return g.ki>0?polyRoots([g.tau,1+g.kd,g.kp,g.ki]):polyRoots([g.tau,1+g.kd,g.kp]);}
+const labC=$('#labChart'),labG=labC.getContext('2d'),poleC=$('#poleChart'),poleG=poleC.getContext('2d');
+function labSize(){for(const c of [labC,poleC]){const r=c.getBoundingClientRect();if(r.width){c.width=r.width*devicePixelRatio;c.height=r.height*devicePixelRatio;}}}
+let labLast=null;
+function drawLab(o){
+  o=o||labLast;if(!o)return;const w=labC.width,h=labC.height;if(!w)return;const g=labG,dp=devicePixelRatio,T=3;
+  g.clearRect(0,0,w,h);
+  const live=LAB.live&&LAB.live.k===LAB.joint?LAB.live.pts:[];
+  let ymax=Math.max(o.r*1.25,...o.y.map(Math.abs).filter(isFinite),...live.map(p=>p[1]));ymax=Math.min(ymax,o.r*4);const ymin=Math.min(0,...o.y.filter(isFinite),...live.map(p=>p[1]))*1.05;
+  const pl=30*dp,pb=16*dp,X=t=>pl+(w-pl-6*dp)*t/T,Y=v=>h-pb-(h-pb-8*dp)*(v-ymin)/(ymax-ymin);
+  g.font=`${10*dp}px JetBrains Mono, monospace`;g.fillStyle='#5d626b';g.strokeStyle='rgba(255,255,255,0.06)';g.lineWidth=1;
+  for(let s=0;s<=3;s++){g.beginPath();g.moveTo(X(s),8*dp);g.lineTo(X(s),h-pb);g.stroke();g.fillText(s+'s',X(s)-(s?14*dp:0),h-3*dp);}
+  for(const v of [0,o.r]){g.beginPath();g.moveTo(pl,Y(v));g.lineTo(w,Y(v));g.stroke();g.fillText(Math.round(v)+'°',2*dp,Y(v)+3*dp);}
+  g.fillStyle='rgba(255,255,255,0.04)';g.fillRect(pl,Y(o.r*1.02),w-pl,Y(o.r*0.98)-Y(o.r*1.02));
+  if(LAB.dist){g.strokeStyle='rgba(251,191,36,0.5)';g.setLineDash([3*dp,4*dp]);g.beginPath();g.moveTo(X(1.5),8*dp);g.lineTo(X(1.5),h-pb);g.stroke();g.setLineDash([]);}
+  // motor command, scaled to the plot
+  const umx=Math.max(...o.u.map(Math.abs),1e-6);g.strokeStyle='rgba(167,139,250,0.75)';g.lineWidth=1.3*dp;g.beginPath();
+  o.u.forEach((u,i)=>{const yy=Y(ymin+(ymax-ymin)*(0.5+0.45*u/umx));i?g.lineTo(X(o.t[i]),yy):g.moveTo(X(o.t[i]),yy);});g.stroke();
+  // target
+  g.strokeStyle='#8d929b';g.lineWidth=1.4*dp;g.setLineDash([5*dp,4*dp]);g.beginPath();g.moveTo(X(0),Y(o.r));g.lineTo(X(T),Y(o.r));g.stroke();g.setLineDash([]);
+  // response
+  g.strokeStyle='#ff6a2b';g.lineWidth=2.2*dp;g.beginPath();
+  o.y.forEach((y,i)=>{const yy=Y(clamp(y,ymin-1e3,ymax+1e3));i?g.lineTo(X(o.t[i]),yy):g.moveTo(X(o.t[i]),yy);});g.stroke();
+  if(live.length>1){g.strokeStyle='#60a5fa';g.lineWidth=2*dp;g.setLineDash([6*dp,3*dp]);g.beginPath();live.forEach((p,i)=>{i?g.lineTo(X(Math.min(p[0],T)),Y(p[1])):g.moveTo(X(p[0]),Y(p[1]));});g.stroke();g.setLineDash([]);}
+  $('#lg3d').hidden=!live.length;
+}
+function drawPoles(ps){
+  const w=poleC.width,h=poleC.height;if(!w)return;const g=poleG,dp=devicePixelRatio;g.clearRect(0,0,w,h);
+  const m=Math.max(5,...ps.map(p=>Math.hypot(p[0],p[1])))*1.15;
+  const cx=w*0.82,cy=h/2,sc=Math.min((cx-14*dp)/m,(h/2-10*dp)/m);
+  g.fillStyle='rgba(244,63,94,0.06)';g.fillRect(cx,0,w-cx,h);
+  g.strokeStyle='rgba(255,255,255,0.1)';g.lineWidth=1;g.beginPath();g.moveTo(0,cy);g.lineTo(w,cy);g.stroke();
+  g.setLineDash([4*dp,4*dp]);g.strokeStyle='rgba(255,255,255,0.3)';g.beginPath();g.moveTo(cx,0);g.lineTo(cx,h);g.stroke();g.setLineDash([]);
+  g.font=`${10*dp}px JetBrains Mono, monospace`;g.fillStyle='#5d626b';g.fillText('Re',w-20*dp,cy-5*dp);g.fillText('Im',cx+4*dp,12*dp);g.fillText('−'+Math.round(m/1.15),6*dp,cy-5*dp);
+  g.lineWidth=2.2*dp;
+  for(const [re,im] of ps){const x=cx+re*sc,y=cy-im*sc,s=5*dp;g.strokeStyle=re>0?'#f43f5e':'#ff6a2b';g.beginPath();g.moveTo(x-s,y-s);g.lineTo(x+s,y+s);g.moveTo(x+s,y-s);g.lineTo(x-s,y+s);g.stroke();}
+}
+// math typesetting (KaTeX, loaded from the web)
+function tex(el,src,display=false){if(!el)return;el.dataset.src=src;if(window.katex){try{katex.render(src,el,{throwOnError:false,displayMode:display});return;}catch{}}el.textContent=src;}
+function texAll(){$$('[data-tex]').forEach(el=>tex(el,el.dataset.tex));labTex();}
+window.__texReady=texAll;
+const f1=v=>(Math.abs(v)<10?v.toFixed(2):v.toFixed(1)).replace(/\.?0+$/,'')||'0';
+function labTex(){
+  const g=labGains(),c=LAB.ctl,tau=g.tau;
+  tex($('#texG'),String.raw`G(s)=\dfrac{\Theta(s)}{U(s)}=\dfrac{1}{s\,(\tau s+1)},\quad \tau=${f1(tau)}\ \text{s}`);
+  const parts=[String.raw`K_p\,e(t)`];if(c.includes('I'))parts.push(String.raw`K_i\!\int_0^t e\,dt`);
+  tex($('#texC'),String.raw`u(t)=`+parts.join('+')+(c.includes('D')?String.raw`-K_d\,\dot\theta(t)`:''));
+  if(g.ki>0){
+    tex($('#texCh'),String.raw`\tau s^3+(1+K_d)\,s^2+K_p\,s+K_i=0`);
+    tex($('#texNum'),String.raw`${f1(tau)}\,s^3+${f1(1+g.kd)}\,s^2+${f1(g.kp)}\,s+${f1(g.ki)}=0`);
+  } else {
+    tex($('#texCh'),String.raw`\tau s^2+(1+K_d)\,s+K_p=0`);
+    tex($('#texNum'),String.raw`${f1(tau)}\,s^2+${f1(1+g.kd)}\,s+${f1(g.kp)}=0`);
+  }
+  const ps=labPoles();let par;
+  if(ps.some(p=>p[0]>1e-9))par=String.raw`\text{a pole has }\operatorname{Re}(s)>0\text{, the joint runs away}`;
+  else if(g.ki===0){
+    const wn=Math.sqrt(g.kp/tau),z=(1+g.kd)/(2*Math.sqrt(tau*g.kp)),mp=z<1?Math.exp(-Math.PI*z/Math.sqrt(1-z*z))*100:0;
+    par=String.raw`\omega_n=\sqrt{K_p/\tau}=${f1(wn)}\ \tfrac{\text{rad}}{\text{s}},\quad \zeta=\dfrac{1+K_d}{2\sqrt{\tau K_p}}=${z.toFixed(2)},\quad M_p=e^{-\pi\zeta/\sqrt{1-\zeta^2}}=${mp.toFixed(1)}\%`;
+    if(z>=1)par=String.raw`\omega_n=${f1(wn)}\ \tfrac{\text{rad}}{\text{s}},\quad \zeta=${z.toFixed(2)}\ge 1\text{, no overshoot}`;
+  } else {
+    const cp=ps.filter(p=>p[1]>1e-9).sort((a,b)=>b[0]-a[0])[0];
+    if(cp){const wn=Math.hypot(cp[0],cp[1]),z=-cp[0]/wn;par=String.raw`\text{slowest swinging pair: }\omega_n=${f1(wn)}\ \tfrac{\text{rad}}{\text{s}},\ \zeta=${z.toFixed(2)}`;}
+    else{const sl=Math.max(...ps.map(p=>p[0]));par=String.raw`\text{all poles real, slowest at }s=${f1(sl)}`;}
+  }
+  tex($('#texPar'),par);
+  return ps;
+}
+function labUpdate(){
+  if(!$('#labChart'))return;
+  const o=labSim(),m=labMetrics(o);labLast=o;
+  const fmt=v=>v==null?'–':v.toFixed(2)+'s';
+  $('#mRise').textContent=o.blow?'–':fmt(m.rise);$('#mOs').textContent=o.blow?'–':m.os.toFixed(1)+'%';
+  $('#mTs').textContent=o.blow?'–':m.ts==null?'> '+o.tEnd+'s':m.ts.toFixed(2)+'s';$('#mTp').textContent=o.blow?'–':m.tp.toFixed(2)+'s';
+  $('#mEss').textContent=o.blow?'–':m.ess.toFixed(2)+'°';
+  const ps=labTex(),stable=!ps.some(p=>p[0]>1e-9);
+  $('#mStab').textContent=stable?'Yes':'No';$('#mStab').style.color=stable?'var(--ok)':'var(--err)';
+  const notes=[];
+  if(!stable||o.blow)notes.push('This controller is unstable: the joint swings more and more.');
+  else{
+    if(o.sat>0.02)notes.push(`The motor hit its speed limit of ${Math.round(labUmax())}°/s for ${o.sat.toFixed(2)} s, so the start is a straight ramp and the math is only exact once it leaves the limit.`);
+    if(LAB.dist&&!LAB.ctl.includes('I'))notes.push('The load leaves an error that P and PD can\'t remove. Try PI or PID.');
+    else if(LAB.dist)notes.push('The integral term pushes the error back to zero after the load.');
+  }
+  $('#labNote').textContent=notes.join(' ');
+  $('#labTag').textContent=`${LAB.ctl} on the ${JNAME[LAB.joint]}`;
+  $('#satTxt').textContent=`The ${JNAME[LAB.joint]} can't turn faster than ${Math.round(labUmax())}°/s (from Settings)`;
+  drawLab(o);drawPoles(ps);
+}
+function syncLabUI(){
+  const set=(id,v,txt)=>{const r=$('#'+id);r.value=v;fillRange(r);$('#o'+id.slice(1)).textContent=txt;};
+  set('lKp',LAB.kp,f1(LAB.kp));set('lKi',LAB.ki,f1(LAB.ki));set('lKd',LAB.kd,LAB.kd.toFixed(2));
+  set('lStep',LAB.step,LAB.step+'°');set('lTau',LAB.tau,LAB.tau+' ms');set('lDsz',LAB.dsz,LAB.dsz+'°/s');
+  $('#lSat').checked=LAB.sat;$('#lDist').checked=LAB.dist;$('#dszRow').classList.toggle('off',!LAB.dist);
+  $('#rKi').classList.toggle('off',!LAB.ctl.includes('I'));$('#rKd').classList.toggle('off',!LAB.ctl.includes('D'));
+  $$('#labCtl button').forEach(b=>b.classList.toggle('on',b.dataset.c===LAB.ctl));
+  $$('#labJoint button').forEach(b=>b.classList.toggle('on',b.dataset.j===LAB.joint));
+}
+const labChange=()=>{saveLab();syncLabUI();labUpdate();};
+for(const [id,k] of [['lKp','kp'],['lKi','ki'],['lKd','kd'],['lStep','step'],['lTau','tau'],['lDsz','dsz']])
+  $('#'+id).addEventListener('input',e=>{LAB[k]=+e.target.value;labChange();});
+$('#lSat').addEventListener('change',e=>{LAB.sat=e.target.checked;labChange();});
+$('#lDist').addEventListener('change',e=>{LAB.dist=e.target.checked;labChange();});
+$('#labCtl').addEventListener('click',e=>{const b=e.target.closest('button[data-c]');if(b){LAB.ctl=b.dataset.c;labChange();}});
+$('#labJoint').addEventListener('click',e=>{const b=e.target.closest('button[data-j]');if(b){LAB.joint=b.dataset.j;labChange();}});
+const PRESETS={gentle:{ctl:'P',kp:4,dist:false},fast:{ctl:'PD',kp:14,kd:0.25,dist:false},shaky:{ctl:'P',kp:40,kd:0,dist:false},load:{ctl:'PID',kp:10,ki:25,kd:0.2,dist:true}};
+$$('[data-preset]').forEach(b=>b.onclick=()=>{Object.assign(LAB,PRESETS[b.dataset.preset]);labChange();});
+function labTry(){
+  if(st.estop){toast('Release the stop first');return;}
+  takeManual();
+  const k=LAB.joint,lim=LIM[k];
+  let pick=null;
+  for(const dir of [1,-1]){const tv=st.cur[k]+dir*LAB.step;if(tv<lim[0]||tv>lim[1])continue;const n={...st.cur,grip:st.tgt.grip,[k]:tv};if(safe(n)){pick={n,dir};break;}}
+  if(!pick){toast('No room for that step here. Press Home and try again.');return;}
+  if(CFG.motion!=='pid'){setMotion('pid');toast('Motion style is now PID. Change it back in Settings.');}
+  for(const j of ARMJ){PIDI[j]=0;}
+  st.vel.yaw=st.vel.sh=st.vel.el=0;
+  st.tgt=pick.n;
+  LAB.live={k,start:st.cur[k],dir:pick.dir,t:0,pts:[[0,0]],done:false};
+}
+$('#labTry').onclick=labTry;
+
+/* =========================================================================
+   Parts checklist
+   ========================================================================= */
+const PARTS=[
+  ['Arm','uno','1×','Arduino Uno R3','Runs the receiver code, 50 Hz servo signals'],
+  ['Arm','mg996','3×','MG996R servo','Base, shoulder and elbow · 11 kg·cm, metal gears'],
+  ['Arm','mg90','1×','MG90S micro servo','Gripper'],
+  ['Arm','print','1×','EEZYbotARM MK2 printed parts','PLA+, 0.2 mm layers'],
+  ['Arm','hw','kit','608ZZ bearing, M3 and M4 screws','Turntable and joints'],
+  ['Power','psu','1×','5 V 5 A power supply','For the servos only'],
+  ['Power','cap','1×','1000 µF 16 V capacitor','Across the servo supply, stops resets'],
+  ['Power','wires','set','Jumper wires and a screw terminal','To join all the grounds'],
+  ['Power','usb','1×','USB cable, A to B','Uploads the code, and USB control'],
+  ['Phone control','hm10','1×','HM-10 Bluetooth LE module','Lets this page drive the arm from a phone'],
+  ['Phone control','res','2×','1 kΩ and 2 kΩ resistors','Divider for the HM-10 RX pin'],
+  ['Conveyor','tcs','1×','TCS3200 color sensor','Reads the cube color at the pick point'],
+  ['Conveyor','motor','1×','12 V gearmotor, 60 rpm','Drives the belt'],
+  ['Conveyor','drv','1×','L298N motor driver','Switches the belt motor from the Arduino'],
+  ['Conveyor','psu12','1×','12 V power supply','For the belt motor'],
+];
+const PARTKEY='msarm.parts.v1';
+let have={};try{have=JSON.parse(localStorage.getItem(PARTKEY)||'{}')||{};}catch{}
+function renderParts(){
+  let h='',grp='';
+  for(const [g,id,q,n,d] of PARTS){if(g!==grp){grp=g;h+=`<div class="grp">${g}</div>`;}
+    h+=`<label class="part${have[id]?' have':''}"><input type="checkbox" data-part="${id}"${have[id]?' checked':''}><i></i><em>${q}</em><span><b>${n}</b><small>${d}</small></span></label>`;}
+  $('#parts').innerHTML=h;
+  const c=PARTS.filter(p=>have[p[1]]).length;$('#partsCount').textContent=`${c} of ${PARTS.length} ready`;$('#partsBar').style.width=(c/PARTS.length*100)+'%';
+}
+$('#parts').addEventListener('change',e=>{const id=e.target.dataset.part;if(!id)return;have[id]=e.target.checked;if(!have[id])delete have[id];try{localStorage.setItem(PARTKEY,JSON.stringify(have))}catch{};renderParts();haptic(6);});
+
 /* ---------- start ---------- */
 [...$$('input[type=range]')].forEach(fillRange);
-renderSteps();syncLinkUI();syncUI();setCam('iso');
+applyMotionCfg();applyGraphics();syncSettingsUI();syncLabUI();renderParts();renderSteps();syncLinkUI();syncUI();setCam('iso');renderGut();scCheck();
+if(window.katex)texAll();
+addEventListener('resize',()=>{sizeChart();labSize();drawLab();});
 camera.position.copy(new THREE.Vector3(...CAMS.iso.p).sub(new THREE.Vector3(...CAMS.iso.t)).multiplyScalar(isPhone()?1.06:1).add(new THREE.Vector3(...CAMS.iso.t)));
 applyPose(st.cur);
 for(let i=0;i<2;i++){addCube(COLORS[i],BELT.x,BELT.top+CUBE/2,BELT.z0+0.6+i*1.2);}
 requestAnimationFrame(frame);
 clearTimeout(window.__armBoot);
 setTimeout(()=>$('#loader').classList.add('off'),250);
-window.__msarm={st,fk,ik,command};
+window.__msarm={st,fk,ik,command,CFG,LAB,SC,parseScript,startScript,labSim,labMetrics,labPoles,polyRoots,stepsSketch,openTab,openSub,setSpeed,setMotion,labTry,P};
 </script>
 <script>
 // if the module never ran (no network to the 3D library), say so instead of spinning forever
