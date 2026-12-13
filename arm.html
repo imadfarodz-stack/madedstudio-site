@@ -3251,7 +3251,7 @@ const W2_COL={B:hexc(CH_COLOR.B),S:hexc(CH_COLOR.S),E:hexc(CH_COLOR.E),G:hexc(CH
 (function w2Static(){
   const o=[];
   const pin=(id,x,y,side)=>{
-    const s=SOCK[id]||{id,name:W2_LBL[id]||id,kind:'other'};W2.pos[id]={x,y,s};
+    const s=SOCK[id]||{id,name:W2_LBL[id]||id,kind:'other'};W2.pos[id]={x,y,s,lo:side==='d'?x-46:x-8,hi:side==='d'?x+8:x+52};
     o.push(`<rect x="${x-7}" y="${y-7}" width="14" height="14" rx="2" fill="#16181c"/><rect x="${x-3}" y="${y-3}" width="6" height="6" rx="1" fill="${SOCK[id]?'#c9cdd3':'#6b7078'}"/>`);
     const t=W2_LBL[id]||id;
     o.push(side==='d'?`<text x="${x-14}" y="${y+4}" text-anchor="end" class="w2pl${SOCK[id]?'':' off'}">${t}</text>`:`<text x="${x+14}" y="${y+4}" class="w2pl${SOCK[id]?'':' off'}">${t}</text>`);
@@ -3266,9 +3266,9 @@ const W2_COL={B:hexc(CH_COLOR.B),S:hexc(CH_COLOR.S),E:hexc(CH_COLOR.E),G:hexc(CH
   o.push(`<rect x="21" y="140" width="18" height="${282-140+12}" rx="2" fill="#0b0c0e"/><rect x="21" y="304" width="18" height="${424-304+12}" rx="2" fill="#0b0c0e"/>`);
   let y=78;for(const id of ['SCL','SDA','AREF','GNDD','D13','D12','D11','D10','D9','D8',null,'D7','D6','D5','D4','D3','D2','D1','D0']){if(!id){y+=10;continue;}pin(id,150,y,'d');y+=22;}
   y=150;for(const id of ['IOREF','RESET','3V3','5V','GND1','GND2','VIN',null,'A0','A1','A2','A3','A4','A5']){if(!id){y+=10;continue;}pin(id,30,y,'p');y+=22;}
-  o.push(`<text transform="translate(112 390) rotate(-90)" text-anchor="middle" font-size="8.5" letter-spacing="1" fill="#7fb3bb">DIGITAL PINS</text><text transform="translate(58 216) rotate(-90)" text-anchor="middle" font-size="8.5" letter-spacing="1" fill="#7fb3bb">POWER</text>`);
+  o.push(`<text transform="translate(112 390) rotate(-90)" text-anchor="middle" font-size="8.5" letter-spacing="1" fill="#7fb3bb">DIGITAL PINS</text><text transform="translate(104 216) rotate(-90)" text-anchor="middle" font-size="8.5" letter-spacing="1" fill="#7fb3bb">POWER</text>`);
   // pins already taken by the belt driver and Bluetooth
-  for(const [id,txt] of [['D11','HM-10 RX'],['D10','HM-10 TX'],['D8','L298N IN2'],['D7','L298N IN1']]){const p=W2.pos[id];
+  for(const [id,txt] of [['D11','HM-10'],['D10','HM-10'],['D8','L298N'],['D7','L298N']]){const p=W2.pos[id];
     o.push(`<path d="M${p.x} ${p.y}H${p.x+22}" stroke="${id[1]==='1'?'#60a5fa':'#94a3b8'}" stroke-width="3"/><text x="${p.x+24}" y="${p.y+3}" font-size="7.5" fill="#8d929b">${txt}</text>`);}
   // breadboard with its + and − rails
   o.push(`<rect x="210" y="90" width="182" height="430" rx="8" fill="#e9e7e1" stroke="#c8c4b8"/>`);
@@ -3335,7 +3335,7 @@ function w2Render(){
 function w2Pt(e){const m=w2svg.getScreenCTM();if(!m)return null;const p=new DOMPoint(e.clientX,e.clientY).matrixTransform(m.inverse());return {x:p.x,y:p.y};}
 function w2Scale(){const r=w2svg.getBoundingClientRect();return Math.min(r.width/400,r.height/540)||1;}
 function w2PlugAt(p,rad){let best=null,bd=rad;for(const k of PLUG_KEYS){const e=w2End(k),d=Math.hypot(e.x-p.x,e.y-p.y);if(d<bd){bd=d;best=k;}}return best;}
-function w2SockNear(k,p,rad){let best=null,bd=rad;for(const id in W2.pos){const q=W2.pos[id],d=Math.hypot(q.x-p.x,q.y-p.y);if(d<bd){bd=d;best=q.s;}}
+function w2SockNear(k,p,rad){let best=null,bd=rad;for(const id in W2.pos){const q=W2.pos[id],lo=q.lo??q.x,hi=q.hi??q.x,dx=p.x<lo?lo-p.x:p.x>hi?p.x-hi:0,d=Math.hypot(dx,q.y-p.y)+Math.abs(q.x-p.x)*0.01;if(d<bd){bd=d;best=q.s;}}
   return best?{s:best,why:plugSock(k)===best?null:plugWhy(k,best)}:null;}
 const w2R=()=>{const sc=w2Scale(),t=W2.touch;return {grab:(t?24:14)/sc,snap:Math.min(13,(t?20:12)/sc)};};
 function w2Cancel(){W2.held=null;W2.mode=null;W2.pt=null;W2.near=null;W2.tap=null;w2svg.style.cursor='';if(w2Open)w2Render();}
