@@ -39,7 +39,9 @@ function boot(){
   }
 }
 // one byte at a time, only when the Uno's receive register is free (writeByte refuses before Serial.begin)
-function pump(){if(q.length&&usart&&!usart.rxBusy&&usart.writeByte(q[0]))q.shift();}
+// and the sketch has read the last one (RXC clear), so no byte is lost while its interrupts are off
+const UCSR0A=0xC0;
+function pump(){if(q.length&&usart&&!usart.rxBusy&&!(cpu.data[UCSR0A]&0x80)&&usart.writeByte(q[0]))q.shift();}
 let lastState=0;
 function loop(){
   runT=null;if(!cpu||paused)return;
@@ -48,7 +50,7 @@ function loop(){
   loop.last=t0;
   const end=cpu.cycles+want;let n=0;
   try{
-    while(cpu.cycles<end){AVR.avrInstruction(cpu);cpu.tick();if(++n%20000===0&&performance.now()-t0>14)break;}
+    while(cpu.cycles<end){AVR.avrInstruction(cpu);cpu.tick();if(++n%64===0){if(q.length)pump();if(n%19968===0&&performance.now()-t0>14)break;}}
   }catch(e){post({t:'err',s:'The program crashed: '+(e.message||e)});paused=true;return;}
   if(q.length)pump();
   const ran=Math.max(0,cpu.cycles-(end-want));
