@@ -348,6 +348,44 @@ svg.wire{width:100%;height:auto;display:block;background:#0b0c0e;border-radius:1
   .texrow{grid-template-columns:78px minmax(0,1fr)}
   .editor{height:230px}
 }
+/* phone polish: nothing cut off or covered, bigger tap targets */
+@media (max-width:860px){
+  header>*{flex:none}
+  header .logo{flex:0 1 auto;min-width:0;overflow:hidden}
+  .logo>div{min-width:0;overflow:hidden}
+  .logo b{display:block;overflow:hidden;text-overflow:ellipsis}
+  .hsp{flex:1 1 0;min-width:0}
+  .hbtn{width:36px;height:36px}
+  .estop{height:36px}
+  main{grid-template-rows:52% minmax(0,1fr)}
+  .cams{left:8px;right:auto;bottom:26px}
+  .cams button{height:34px;padding:0 9px;font-size:11.5px;flex:none}
+  .wbanner{left:10px;right:10px;top:60px;transform:none;white-space:normal;justify-content:space-between;padding:4px 4px 4px 11px;font-size:12px;line-height:1.3}
+  .wbanner #wBanTxt{flex:1;min-width:0}
+  .wbanner .btn{flex:none;height:32px}
+  .wb-long{display:none}
+  .toast{top:calc(var(--head) + env(safe-area-inset-top) + 10px);bottom:auto;transform:translate(-50%,-14px);font-size:12.5px;padding:8px 14px;max-width:calc(100vw - 40px)}
+  .toast.on{transform:translate(-50%,0)}
+  .pane{padding-bottom:28px}
+  svg.wire [font-size="8"]{font-size:9px}
+  svg.wire [font-size="8.5"]{font-size:9.5px}
+  svg.wire [font-size="9"]{font-size:10px}
+  svg.wire [font-size="9.5"]{font-size:10px}
+}
+@media (max-width:440px){
+  header{gap:6px;padding-left:10px;padding-right:10px}
+  .logo{gap:7px}.logo svg{width:28px;height:28px}
+  .logo b{font-size:14px}
+  .chip{padding:0 9px;gap:6px}
+  .hbtn{width:34px;height:34px}
+  .estop{padding:0 10px 0 5px;gap:6px}
+  .pane{padding-left:12px;padding-right:12px}
+  .sec{padding:12px}
+}
+@media (max-width:370px){
+  .logo b{display:none}
+  .cams button{padding:0 7px;font-size:11px}
+}
 </style>
 <link rel="stylesheet" href="/vendor/katex/katex.min.css">
 <script defer src="/vendor/katex/katex.min.js" onload="window.__texReady&&window.__texReady()"></script>
@@ -3083,7 +3121,7 @@ function renderWiringUI(){
   $('#wList').innerHTML=BS.issues.length?BS.issues.map(i=>`<div class="wl ${i.lvl}"><span class="dot ${i.lvl}"></span><div><b>${i.t}</b><small>${i.why}</small><em>Fix: ${i.fix}</em></div></div>`).join('')
     :'<div class="wl ok"><span class="dot ok"></span><div><b>Everything matches the receiver code</b><small>Signals on D3, D5, D6 and D9, servos on their own 5 V 5 A supply, grounds joined.</small></div></div>';
   const ban=$('#wBanner');ban.hidden=!errs;
-  if(errs)$('#wBanTxt').textContent=`${errs} wiring mistake${errs>1?'s':''} · the arm shows what the real one would do`;
+  if(errs)$('#wBanTxt').innerHTML=`${errs} wiring mistake${errs>1?'s':''}<span class="wb-long"> · the arm shows what the real one would do</span>`;
 }
 $('#wPins').addEventListener('change',e=>{const k=e.target.dataset.wpin;if(!k)return;W.pin[k]=+e.target.value;saveW();applyWiring();});
 $('#wPow').addEventListener('change',e=>{W.power=e.target.value;saveW();applyWiring();});
