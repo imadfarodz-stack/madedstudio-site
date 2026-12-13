@@ -930,7 +930,13 @@ const PR={battery:1,balanced:isPhone()?1.75:1.5,sharp:2};
    Renderer, scene, lights
    ========================================================================= */
 const canvas=$('#c'), view=$('#view');
-const renderer=new THREE.WebGLRenderer({canvas,antialias:true,powerPreference:'high-performance'});
+// without WebGL the studio still runs: no picture, but every panel, the joints and the virtual Uno work
+let renderer,NO3D=false;
+try{renderer=new THREE.WebGLRenderer({canvas,antialias:true,powerPreference:'high-performance'});}
+catch(e){
+  NO3D=true;renderer={setPixelRatio(){},setSize(){},render(){},shadowMap:{}};
+  view.insertAdjacentHTML('beforeend','<div style="position:absolute;inset:0;display:grid;place-items:center;padding:24px;text-align:center;color:var(--mute);font-size:13px;line-height:1.5;pointer-events:none"><div>The 3D picture is off: this browser could not start WebGL.<br>Turn on hardware acceleration in its settings, or try another browser.<br>The panels, joints and virtual Uno still work.</div></div>');
+}
 renderer.setPixelRatio(Math.min(devicePixelRatio,PR[CFG.quality]||1.5));
 renderer.outputColorSpace=THREE.SRGBColorSpace;
 renderer.toneMapping=THREE.ACESFilmicToneMapping;
@@ -941,8 +947,8 @@ renderer.shadowMap.type=THREE.PCFSoftShadowMap;
 const scene=new THREE.Scene();
 scene.background=new THREE.Color(0x111318);
 scene.fog=new THREE.Fog(0x111318,14,30);
-const pmrem=new THREE.PMREMGenerator(renderer);
-scene.environment=pmrem.fromScene(new RoomEnvironment(),0.04).texture;
+if(!NO3D){const pmrem=new THREE.PMREMGenerator(renderer);
+scene.environment=pmrem.fromScene(new RoomEnvironment(),0.04).texture;}
 scene.environmentIntensity=0.55;
 
 const camera=new THREE.PerspectiveCamera(38,1,0.05,80);
@@ -2450,7 +2456,7 @@ for(let i=0;i<2;i++){addCube(COLORS[i],BELT.x,BELT.top+CUBE/2,BELT.z0+0.6+i*1.2)
 requestAnimationFrame(frame);
 clearTimeout(window.__armBoot);
 setTimeout(()=>$('#loader').classList.add('off'),250);
-window.__msarm={UNO,unoDrives,link,L,st,fk,ik,command,CFG,LAB,SC,parseScript,startScript,labSim,labMetrics,labPoles,polyRoots,stepsSketch,openTab,openSub,setSpeed,setMotion,labTry,P};
+window.__msarm={NO3D,UNO,unoDrives,link,L,st,fk,ik,command,CFG,LAB,SC,parseScript,startScript,labSim,labMetrics,labPoles,polyRoots,stepsSketch,openTab,openSub,setSpeed,setMotion,labTry,P};
 </script>
 <script>
 // if the module never ran (no network to the 3D library), say so instead of spinning forever
