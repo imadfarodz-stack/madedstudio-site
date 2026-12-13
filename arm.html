@@ -303,8 +303,8 @@ svg.wire{width:100%;height:auto;display:block;background:#0b0c0e;border-radius:1
 <script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js" onload="window.__texReady&&window.__texReady()"></script>
 <script type="importmap">
 {"imports":{
-  "three":"https://cdn.jsdelivr.net/npm/three@0.165.0/build/three.module.js",
-  "three/addons/":"https://cdn.jsdelivr.net/npm/three@0.165.0/examples/jsm/"
+  "three":"/vendor/three/three.module.min.js",
+  "three/addons/":"/vendor/three/addons/"
 }}
 </script>
 </head>
@@ -509,6 +509,7 @@ svg.wire{width:100%;height:auto;display:block;background:#0b0c0e;border-radius:1
           <h3>Arduino code</h3>
           <div class="seg" id="inoSeg">
             <button type="button" class="on" data-ino="recv" style="flex:1">Receiver</button>
+            <button type="button" data-ino="mk2" style="flex:1">MK2 full</button>
             <button type="button" data-ino="steps" style="flex:1">From my steps</button>
           </div>
           <p class="hint" id="inoHint"></p>
@@ -517,6 +518,7 @@ svg.wire{width:100%;height:auto;display:block;background:#0b0c0e;border-radius:1
             <button type="button" class="btn" id="inoCopy">Copy</button>
             <button type="button" class="btn" id="inoDl">Download</button>
           </div>
+          <button type="button" class="btn pri" id="inoRun" style="width:100%;margin-top:8px">Run it on the virtual Uno</button>
         </div>
       </div>
     </div>
@@ -708,18 +710,41 @@ svg.wire{width:100%;height:auto;display:block;background:#0b0c0e;border-radius:1
       <div class="sub" data-group="build" data-sub="conn">
         <div class="note info" id="linkNote" hidden></div>
         <div class="sec">
-          <h3>Real arm</h3>
+          <h3 id="linkH">Real arm</h3>
           <div class="seg" id="tSeg" style="margin-bottom:12px">
             <button type="button" data-t="usb" class="on" style="flex:1">USB cable</button>
             <button type="button" data-t="ble" style="flex:1">Bluetooth</button>
+            <button type="button" data-t="emu" style="flex:1">Virtual Uno</button>
           </div>
           <div class="field" id="baudF"><label>Baud rate</label>
             <select class="inp" id="baud"><option>9600</option><option>57600</option><option selected>115200</option></select></div>
           <button type="button" class="btn pri big" id="btnConn" style="width:100%">Connect</button>
           <p class="hint" id="connInfo">Not connected. The arm on screen still works on its own.</p>
           <p class="hint">Arduino side: the Receiver code in the Code tab reads these commands over USB and an HM-10 module.</p>
-          <label class="sw" style="margin-top:8px"><span>Send moves to the arm<small>The real arm copies the one on screen</small></span><input type="checkbox" id="mirror"><i></i></label>
+          <label class="sw" style="margin-top:8px"><span>Send moves to the arm<small id="mirrorSub">The real arm copies the one on screen</small></span><input type="checkbox" id="mirror"><i></i></label>
           <div class="jr" style="margin:6px 0 0"><label>Rate<small>commands</small></label><input type="range" id="rate" min="5" max="40" step="5" value="20"><output id="oRate">20/s</output></div>
+        </div>
+        <div class="sec" id="unoSec" hidden>
+          <h3>Virtual Arduino Uno <span class="badge warn" id="unoBadge">off</span></h3>
+          <p class="hint" style="margin-top:0">An emulated ATmega328P at 16 MHz runs the real compiled sketch. This page sends it the same serial lines a real arm gets, and the 3D arm moves from the servo pulses it puts out on D3, D5, D6 and D9.</p>
+          <div class="field"><label>Program on the Uno</label>
+            <select class="inp" id="unoProg">
+              <option value="link">MS ARM receiver (ms_arm_link.ino)</option>
+              <option value="mk2">MK2 full control (arm_mk2_serial.ino)</option>
+              <option value="file" disabled>Your .hex file</option>
+            </select></div>
+          <div class="kv" style="margin-bottom:10px"><div><span>Speed</span><b id="unoSpd">–</b></div><div><span>Running for</span><b id="unoUp">–</b></div><div><span>Serial</span><b>115200</b></div></div>
+          <table class="cal">
+            <thead><tr><th>Pin</th><th>Servo</th><th>Pulse</th><th>Angle</th></tr></thead>
+            <tbody id="unoPins"></tbody>
+          </table>
+          <div class="grid3" style="margin-top:10px">
+            <button type="button" class="btn" id="unoReset">Reset</button>
+            <button type="button" class="btn" id="unoPause">Pause</button>
+            <button type="button" class="btn" id="unoLoad">Load .hex</button>
+          </div>
+          <input type="file" id="unoFile" accept=".hex,.ihex,text/plain" hidden>
+          <p class="hint">The page can't compile Arduino code itself: that needs the avr-gcc compiler, which doesn't run in a browser. To try your own sketch, use Sketch, Export compiled binary in the Arduino IDE, then load the .hex file it makes (the one without "with_bootloader" in its name).</p>
         </div>
         <div class="sec">
           <h3>Command <small>sent as one line</small></h3>
@@ -1452,15 +1477,19 @@ function log(text,cls='sys'){
 function linkStatus(){
   const on=!!link.kind;
   $('#linkDot').className='dot'+(on?(L.mirror?' ok':' warn'):'');
-  $('#linkTxt').textContent=on?(link.kind==='usb'?'USB':'Bluetooth'):'Sim';
+  $('#linkTxt').textContent=on?({usb:'USB',ble:'Bluetooth',emu:'Uno'}[link.kind]):'Sim';
   $('#linkTxt2').textContent=on?(L.mirror?'· live':'· paused'):'only';
-  $('#btnConn').textContent=on?'Disconnect':'Connect';
   $('#btnConn').classList.toggle('pri',!on);
-  $('#connInfo').textContent=on?(link.kind==='usb'?'Connected over USB.':'Connected over Bluetooth to '+(link.dev?.name||'the module')+'.')+(L.mirror?' The arm copies every move.':' Turn on Send moves to the arm when ready.'):'Not connected. The arm on screen still works on its own.';
+  const emu=L.type==='emu';
+  $('#btnConn').textContent=on?(link.kind==='emu'?'Stop the Uno':'Disconnect'):(emu?'Start the Uno':'Connect');
+  $('#connInfo').textContent=on?(link.kind==='emu'?'The virtual Uno is running '+unoName()+'.'+(L.mirror?' The 3D arm moves from its servo pulses.':' Turn on Send moves to the arm to drive it.'):(link.kind==='usb'?'Connected over USB.':'Connected over Bluetooth to '+(link.dev?.name||'the module')+'.')+(L.mirror?' The arm copies every move.':' Turn on Send moves to the arm when ready.')):(emu?'Not running. Start it to run the Arduino code in simulation.':'Not connected. The arm on screen still works on its own.');
+  $('#linkH').textContent=emu?'Virtual arm':'Real arm';
+  $('#mirrorSub').textContent=emu?'The 3D arm moves from the Uno\'s servo pulses':'The real arm copies the one on screen';
 }
 function supportNote(){
   const n=$('#linkNote');let msg='';
   const inFrame=window.self!==window.top;
+  if(L.type==='emu'){n.hidden=true;return;}
   if(L.type==='usb'&&!('serial' in navigator)) msg='USB control needs Chrome or Edge on a computer. On a phone, use Bluetooth.';
   if(L.type==='ble'&&!('bluetooth' in navigator)) msg=/iPhone|iPad/.test(navigator.userAgent)?'iPhone browsers can\'t use Bluetooth from a web page. On iPhone, open this page in the free Bluefy browser. Android Chrome works directly.':'Bluetooth needs Chrome on Android, or Chrome or Edge on a computer.';
   if(!msg&&inFrame) msg='If Connect does nothing here, open this file on its own (not inside a preview). Browsers only allow USB and Bluetooth on a page that has its own tab.';
@@ -1470,7 +1499,9 @@ function supportNote(){
 async function connect(){
   if(link.kind){await disconnect();return;}
   try{
-    if(L.type==='usb'){
+    if(L.type==='emu'){
+      await unoStart();link.kind='emu';L.mirror=true;$('#mirror').checked=true;
+    } else if(L.type==='usb'){
       if(!('serial' in navigator)) throw new Error('This browser has no USB serial. Use Chrome or Edge on a computer.');
       const port=await navigator.serial.requestPort();
       await port.open({baudRate:+L.baud});
@@ -1490,7 +1521,9 @@ async function connect(){
       dev.addEventListener('gattserverdisconnected',()=>{if(link.kind){log('Bluetooth disconnected','er');link.kind=null;link.dev=null;link.chr=null;L.mirror=false;$('#mirror').checked=false;linkStatus();}});
       link.dev=dev;link.chr=chr;link.kind='ble';
     }
-    log('Connected','sys');toast('Connected to the arm');haptic(20);
+    if(link.kind==='emu'){log('Virtual Uno started: '+unoName(),'sys');toast('Virtual Uno running');}
+    else{log('Connected','sys');toast('Connected to the arm');}
+    haptic(20);
   }catch(e){
     if(e&&e.name==='NotFoundError') return;        // picker closed
     const m=(e&&e.name==='SecurityError')?'The browser blocked the connection here. Open this file in its own tab.':(e?.message||String(e));
@@ -1507,13 +1540,15 @@ async function readSerial(port){
 }
 async function disconnect(){
   const k=link.kind;link.kind=null;L.mirror=false;$('#mirror').checked=false;
-  try{if(k==='usb'){link.reader?.cancel().catch(()=>{});link.writer?.releaseLock();await link.port?.close();}
+  try{if(k==='emu')unoStop();
+    if(k==='usb'){link.reader?.cancel().catch(()=>{});link.writer?.releaseLock();await link.port?.close();}
     if(k==='ble'){link.dev?.gatt?.disconnect();}}catch{}
   link.port=link.writer=link.reader=link.dev=link.chr=null;log('Disconnected');linkStatus();
 }
 async function rawWrite(line){
   const data=new TextEncoder().encode(line+'\n');
-  if(link.kind==='usb') await link.writer.write(data);
+  if(link.kind==='emu') UNO.w?.postMessage({t:'bytes',data:Array.from(data)});
+  else if(link.kind==='usb') await link.writer.write(data);
   else if(link.kind==='ble'){ for(let i=0;i<data.length;i+=20){const part=data.slice(i,i+20); if(link.chr.writeValueWithoutResponse) await link.chr.writeValueWithoutResponse(part); else await link.chr.writeValue(part);} }
 }
 // only the newest command waits; older ones are dropped so the arm never lags behind
@@ -1531,9 +1566,94 @@ function updateLink(dt){
   if(!link.kind||!L.mirror||st.estop) return;
   if(link.sendT<1/L.rate) return;
   link.sendT=0;
-  const c=command(st.cur);
+  const c=command(unoDrives()&&UNO.plan?UNO.plan.cur:st.cur);
   if(c!==link.last){link.last=c;sendLine(c,(txCount++%10)===0);}   // log one line in ten to keep the console readable
 }
+
+/* =========================================================================
+   Virtual Arduino Uno: avr8js runs the compiled sketch in a worker.
+   The page sends it serial lines, and the servo pulses it puts out on
+   D3, D5, D6 and D9 move the 3D arm (through the servo calibration).
+   ========================================================================= */
+const UNO={w:null,prog:'link',fileHex:null,fileName:'',us:{},deg:{},speed:0,simMs:0,running:false,paused:false,plan:null,seen:false};
+try{const p=localStorage.getItem('msarm.uno.prog');if(p==='link'||p==='mk2')UNO.prog=p;}catch{}
+const UNO_PROGS={link:{hex:'/files/uno/ms_arm_link.hex',name:'the MS ARM receiver'},mk2:{hex:'/files/uno/arm_mk2_serial.hex',name:'the MK2 full control sketch'}};
+const UNO_PINS=[['B','D3','Base'],['S','D5','Shoulder'],['E','D6','Elbow'],['G','D9','Gripper']];
+const unoName=()=>UNO.prog==='file'?(UNO.fileName||'your program'):UNO_PROGS[UNO.prog].name;
+const usToDeg=u=>u==null?null:clamp(Math.round((u-544)*180/1856),0,180);   // Servo library: 544 to 2400 µs
+const unoDrives=()=>link.kind==='emu'&&L.mirror&&UNO.running;
+async function unoHex(){
+  if(UNO.prog==='file'){if(!UNO.fileHex)throw new Error('Load a .hex file first');return UNO.fileHex;}
+  const r=await fetch(UNO_PROGS[UNO.prog].hex,{cache:'no-cache'});
+  if(!r.ok)throw new Error('The Uno program could not load. Check the connection and try again.');
+  return r.text();
+}
+async function unoStart(){
+  const hex=await unoHex();
+  if(!UNO.w){
+    UNO.w=new Worker('/files/uno/uno-worker.js');
+    UNO.w.onmessage=unoMsg;
+    UNO.w.onerror=e=>{e.preventDefault?.();log('The virtual Uno stopped: '+(e.message||'its files did not load'),'er');unoStop();if(link.kind==='emu'){link.kind=null;L.mirror=false;$('#mirror').checked=false;linkStatus();}};
+  }
+  UNO.us={};UNO.deg={};UNO.seen=false;UNO.plan=null;UNO.paused=false;UNO.simMs=0;
+  UNO.w.postMessage({t:'load',hex});UNO.running=true;link.last='';unoUI();
+}
+async function unoRestart(){try{await unoStart();log('Virtual Uno restarted with '+unoName());linkStatus();}catch(e){log(e.message||String(e),'er');toast(e.message||String(e));}}
+function unoStop(){if(UNO.w){UNO.w.terminate();UNO.w=null;}UNO.running=false;UNO.paused=false;UNO.plan=null;UNO.us={};UNO.deg={};UNO.seen=false;unoUI();}
+function unoMsg(e){
+  const m=e.data;
+  if(m.t==='line'){const l=m.s.trim();if(l)log(l,'rx');}
+  else if(m.t==='err'){log('Virtual Uno: '+m.s,'er');toast(m.s);}
+  else if(m.t==='state'){UNO.speed=m.speed;UNO.simMs=m.simMs;if(m.run){UNO.us=m.us;for(const k in m.us)UNO.deg[k]=usToDeg(m.us[k]);UNO.seen=true;}}
+}
+// With the Uno driving, the page's own motion runs on a plan that is sent to the Uno,
+// and what's on screen is where the Uno's servo pulses put each joint.
+function stepArm(dt){
+  if(!unoDrives()){UNO.plan=null;stepServos(dt);return;}
+  if(!UNO.plan)UNO.plan={cur:{...st.cur},vel:{...st.vel}};
+  const cur=st.cur,vel=st.vel;st.cur=UNO.plan.cur;st.vel=UNO.plan.vel;
+  try{stepServos(dt);}finally{st.cur=cur;st.vel=vel;}
+  if(!UNO.seen)return;
+  const plan=UNO.plan.cur,c=L.cal,inv=1/Math.max(dt,1e-3);
+  const put=(j,v)=>{st.vel[j]=lerp(st.vel[j],(v-st.cur[j])*inv,0.35);if(Math.abs(st.vel[j])<0.05)st.vel[j]=0;st.cur[j]=v;};
+  for(const [k,j] of [['B','yaw'],['S','sh'],['E','el']]){
+    const d=UNO.deg[k];if(d==null)continue;
+    const v=(d-c[k].off)/(c[k].dir||1);
+    put(j,Math.abs(v-plan[j])<=0.5?plan[j]:v);    // servo degrees are whole numbers: inside half a degree, it's there
+  }
+  const g=UNO.deg.G;
+  if(g!=null&&L.gOpen!==L.gClosed){const v=clamp((g-L.gClosed)/(L.gOpen-L.gClosed),0,1);st.cur.grip=Math.abs(v-plan.grip)<=0.6/Math.abs(L.gOpen-L.gClosed)?plan.grip:v;}
+  if(st.held) st.cur.grip=Math.max(st.cur.grip,(CUBE/2-0.035)/(0.33-0.035));
+}
+function unoUI(){
+  const b=$('#unoBadge');if(!b)return;
+  const run=UNO.running;
+  b.textContent=!run?'off':UNO.paused?'paused':'running';b.className='badge'+(!run||UNO.paused?' warn':'');
+  $('#unoPause').textContent=UNO.paused?'Resume':'Pause';
+  $('#unoSpd').textContent=run&&!UNO.paused?UNO.speed+' %':'–';
+  $('#unoUp').textContent=run?(UNO.simMs/1000).toFixed(1)+' s':'–';
+  $('#unoPins').innerHTML=UNO_PINS.map(([k,pin,name])=>{const u=run?UNO.us[k]:null;
+    return `<tr><td class="mono">${pin}</td><td>${name}</td><td class="mono">${u!=null?u.toFixed(1)+' µs':'–'}</td><td class="mono">${u!=null?usToDeg(u)+'°':'–'}</td></tr>`;}).join('');
+}
+setInterval(()=>{if(!$('#unoSec').hidden)unoUI();},250);
+$('#unoProg').addEventListener('change',e=>{
+  UNO.prog=e.target.value;try{if(UNO.prog!=='file')localStorage.setItem('msarm.uno.prog',UNO.prog);}catch{}
+  if(link.kind==='emu')unoRestart(); else linkStatus();
+});
+$('#unoReset').onclick=()=>{if(!UNO.running){toast('Start the Uno first');return;}UNO.w.postMessage({t:'reset'});UNO.seen=false;UNO.plan=null;link.last='';log('Virtual Uno reset');};
+$('#unoPause').onclick=()=>{if(!UNO.running){toast('Start the Uno first');return;}UNO.paused=!UNO.paused;UNO.w.postMessage({t:'pause',v:UNO.paused});unoUI();toast(UNO.paused?'Uno paused: its servos hold still':'Uno running again');};
+$('#unoLoad').onclick=()=>$('#unoFile').click();
+$('#unoFile').addEventListener('change',e=>{
+  const f=e.target.files[0];e.target.value='';if(!f)return;
+  if(f.size>200000){toast('That file is too big for an Uno');return;}
+  f.text().then(t=>{
+    if(!/^:[0-9A-Fa-f]{10}/m.test(t))throw new Error('That is not a compiled .hex file');
+    UNO.fileHex=t;UNO.fileName=f.name;UNO.prog='file';
+    const o=$('#unoProg').querySelector('option[value="file"]');o.disabled=false;o.textContent='Your file: '+f.name;$('#unoProg').value='file';
+    toast(f.name+' loaded');
+    if(link.kind==='emu')unoRestart(); else linkStatus();
+  }).catch(err=>toast(err.message||'That file could not be read'));
+});
 
 /* =========================================================================
    Inputs
@@ -1689,8 +1809,8 @@ $$('#tSeg button').forEach(b=>b.onclick=()=>{if(link.kind)return toast('Disconne
 $('#baud').addEventListener('change',e=>{L.baud=+e.target.value;saveLink();});
 $('#btnConn').onclick=connect;
 $('#mirror').addEventListener('change',e=>{
-  if(e.target.checked&&!link.kind){e.target.checked=false;toast('Connect to the arm first');return;}
-  L.mirror=e.target.checked;link.last='';linkStatus();if(L.mirror)toast('The real arm now follows the screen');
+  if(e.target.checked&&!link.kind){e.target.checked=false;toast(L.type==='emu'?'Start the Uno first':'Connect to the arm first');return;}
+  L.mirror=e.target.checked;link.last='';linkStatus();if(L.mirror)toast(link.kind==='emu'?'The Uno now drives the 3D arm':'The real arm now follows the screen');
 });
 $('#rate').addEventListener('input',e=>{L.rate=+e.target.value;$('#oRate').textContent=L.rate+'/s';fillRange(e.target);saveLink();});
 $('#tpl').addEventListener('input',e=>{L.tpl=e.target.value||'B{B} S{S} E{E} G{G}';saveLink();});
@@ -1702,6 +1822,7 @@ $('#rawSend').onclick=sendRaw;$('#raw').addEventListener('keydown',e=>{if(e.key=
 function syncLinkUI(){
   $$('#tSeg button').forEach(b=>b.classList.toggle('on',b.dataset.t===L.type));
   $('#baudF').style.display=L.type==='usb'?'':'none';
+  $('#unoSec').hidden=L.type!=='emu';$('#unoProg').value=UNO.prog;
   $('#baud').value=String(L.baud);$('#tpl').value=L.tpl;$('#gOpen').value=L.gOpen;$('#gClosed').value=L.gClosed;
   $('#rate').value=L.rate;$('#oRate').textContent=L.rate+'/s';fillRange($('#rate'));
   const names={B:'Base',S:'Shoulder',E:'Elbow'};
@@ -1772,7 +1893,7 @@ function frame(now){
   if(!st.estop){
     if(A.on)updateAuto(dt); else if(P.playing)updateProg(dt); else if(SC.on)updateScript(dt); else manualInput(dt);
   }
-  stepServos(dt);
+  stepArm(dt);
   const lv=LAB.live;if(lv&&!lv.done){lv.t+=dt;lv.pts.push([lv.t,(st.cur[lv.k]-lv.start)*lv.dir]);if(lv.t>=3){lv.done=true;}}
   applyPose(st.cur);
   updateCubes(dt);
@@ -2027,7 +2148,11 @@ function updateScript(dt){
 /* =========================================================================
    Arduino code
    ========================================================================= */
-let inoRecv=null,inoMode='recv',inoLoading=false;
+let inoMode='recv';
+const INO_SRC={recv:'/files/ms_arm_link.ino',mk2:'/files/arm_mk2_serial.ino'},INO_NAME={recv:'ms_arm_link.ino',mk2:'arm_mk2_serial.ino',steps:'ms_arm_steps.ino'};
+const INO_HINT={recv:'Upload this once. It reads the moves this page sends over USB or Bluetooth and drives the four servos.',
+  mk2:'Full control for the MK2 over USB: eased moves with a top speed (V) and acceleration (A), home (H), stop (X), release (R) and a position report (?). It takes the same B S E G lines as the receiver.'};
+const inoCache={},inoBusy={};
 function stepsSketch(){
   if(!P.steps.length)return '';
   const rows=P.steps.map(s=>{const d=servoDeg(s);return `  {${d.B}, ${d.S}, ${d.E}, ${d.G}, ${Math.round((s.wait||0)*1000)}},`;}).join('\n');
@@ -2084,25 +2209,33 @@ void loop() {
 }
 async function showIno(){
   $$('#inoSeg button').forEach(b=>b.classList.toggle('on',b.dataset.ino===inoMode));
-  const pre=$('#inoCode'),hint=$('#inoHint');
-  if(inoMode==='recv'){
-    hint.textContent='Upload this once. It reads the moves this page sends over USB or Bluetooth and drives the four servos.';
-    if(inoRecv==null&&!inoLoading){inoLoading=true;pre.textContent='Loading…';
-      try{const r=await fetch('/files/ms_arm_link.ino',{cache:'no-cache'});if(!r.ok)throw 0;inoRecv=await r.text();}catch{inoRecv='';}
-      inoLoading=false;}
-    if(inoMode==='recv')pre.textContent=inoRecv||'The code could not load here. Open maded.studio/arm and try again, or press Download.';
-  } else {
+  const pre=$('#inoCode'),hint=$('#inoHint'),m=inoMode;
+  $('#inoRun').hidden=m==='steps';
+  if(m==='steps'){
     hint.textContent='A sketch that plays your Teach steps by itself, using your servo calibration. Add or change steps in Teach and it updates.';
     pre.textContent=stepsSketch()||'No steps yet. Add poses in Teach first.';
+    return;
   }
+  hint.textContent=INO_HINT[m];
+  if(inoCache[m]==null&&!inoBusy[m]){inoBusy[m]=true;pre.textContent='Loading…';
+    try{const r=await fetch(INO_SRC[m],{cache:'no-cache'});if(!r.ok)throw 0;inoCache[m]=await r.text();}catch{inoCache[m]='';}
+    inoBusy[m]=false;}
+  if(inoMode===m)pre.textContent=inoCache[m]||(inoBusy[m]?'Loading…':'The code could not load here. Open maded.studio/arm and try again, or press Download.');
 }
 $('#inoSeg').addEventListener('click',e=>{const b=e.target.closest('button[data-ino]');if(b){inoMode=b.dataset.ino;showIno();}});
-const inoText=()=>inoMode==='recv'?inoRecv:stepsSketch();
+const inoText=()=>inoMode==='steps'?stepsSketch():inoCache[inoMode];
 $('#inoCopy').onclick=()=>{const t=inoText();if(!t){toast('Nothing to copy yet');return;}navigator.clipboard?.writeText(t).then(()=>toast('Code copied'),()=>toast('Copy did not work here'));};
 $('#inoDl').onclick=()=>{
-  const t=inoText(),name=inoMode==='recv'?'ms_arm_link.ino':'ms_arm_steps.ino';
-  if(!t){if(inoMode==='recv'){const a=document.createElement('a');a.href='/files/ms_arm_link.ino';a.download=name;a.click();}else toast('Add steps in Teach first');return;}
+  const t=inoText(),name=INO_NAME[inoMode];
+  if(!t){if(inoMode!=='steps'){const a=document.createElement('a');a.href=INO_SRC[inoMode];a.download=name;a.click();}else toast('Add steps in Teach first');return;}
   try{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([t],{type:'text/plain'}));a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000);}catch{toast('Download did not work here');}
+};
+$('#inoRun').onclick=async()=>{
+  if(inoMode==='steps')return;
+  if(link.kind&&link.kind!=='emu')await disconnect();
+  UNO.prog=inoMode==='mk2'?'mk2':'link';L.type='emu';saveLink();
+  openTab('build');openSub('build','conn');syncLinkUI();
+  if(link.kind==='emu'){await unoRestart();} else await connect();
 };
 $('#btnToIno').onclick=()=>{if(!P.steps.length){toast('Add a step first');return;}inoMode='steps';openSub('code','ino');};
 
@@ -2314,7 +2447,7 @@ for(let i=0;i<2;i++){addCube(COLORS[i],BELT.x,BELT.top+CUBE/2,BELT.z0+0.6+i*1.2)
 requestAnimationFrame(frame);
 clearTimeout(window.__armBoot);
 setTimeout(()=>$('#loader').classList.add('off'),250);
-window.__msarm={st,fk,ik,command,CFG,LAB,SC,parseScript,startScript,labSim,labMetrics,labPoles,polyRoots,stepsSketch,openTab,openSub,setSpeed,setMotion,labTry,P};
+window.__msarm={UNO,unoDrives,link,L,st,fk,ik,command,CFG,LAB,SC,parseScript,startScript,labSim,labMetrics,labPoles,polyRoots,stepsSketch,openTab,openSub,setSpeed,setMotion,labTry,P};
 </script>
 <script>
 // if the module never ran (no network to the 3D library), say so instead of spinning forever
