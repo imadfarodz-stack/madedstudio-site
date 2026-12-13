@@ -1600,7 +1600,7 @@ async function unoHex(){
 async function unoStart(){
   const hex=await unoHex();
   if(!UNO.w){
-    UNO.w=new Worker('/files/uno/uno-worker.js');
+    UNO.w=new Worker('/files/uno/uno-worker.js?v=2');
     UNO.w.onmessage=unoMsg;
     UNO.w.onerror=e=>{e.preventDefault?.();log('The virtual Uno stopped: '+(e.message||'its files did not load'),'er');unoStop();if(link.kind==='emu'){link.kind=null;L.mirror=false;$('#mirror').checked=false;linkStatus();}};
   }
