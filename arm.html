@@ -386,6 +386,40 @@ svg.wire{width:100%;height:auto;display:block;background:#0b0c0e;border-radius:1
   .logo b{display:none}
   .cams button{padding:0 7px;font-size:11px}
 }
+/* 2D wiring board */
+.w2bg{z-index:44}
+.w2{position:fixed;z-index:45;inset:20px;margin:auto;max-width:1000px;max-height:780px;display:flex;flex-direction:column;background:var(--panel);border:1px solid var(--line2);border-radius:18px;box-shadow:0 20px 60px rgba(0,0,0,.6);overflow:hidden}
+.w2[hidden]{display:none}
+.w2-h{display:flex;align-items:center;gap:8px;padding:10px 10px 10px 18px;border-bottom:1px solid var(--line);flex:none}
+.w2-h b{font-size:15px;font-weight:650;white-space:nowrap}
+.w2-b{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1.2fr) minmax(270px,1fr)}
+.w2-board{min-height:0;padding:12px;display:flex;background:#0b0c0e;border-right:1px solid var(--line)}
+.w2-board svg{width:100%;height:100%;display:block;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.w2pl{font:600 11px var(--mono);fill:#d6eef2;paint-order:stroke;stroke:#0f4b55;stroke-width:3px}
+.w2pl.off{fill:#7fa3aa;font-weight:500}
+.w2-side{min-height:0;overflow:auto;padding:14px;overscroll-behavior:contain}
+.w2-st{display:flex;align-items:center;gap:10px;font-size:12.5px;color:var(--mute);line-height:1.45}
+.w2-st b{color:var(--text);font-weight:600}
+.w2-st .btn{flex:none}
+.w2-chips{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:12px 0 6px}
+.w2chip{display:flex;flex-direction:column;align-items:flex-start;gap:1px;position:relative;min-height:44px;padding:6px 10px 6px 26px;border-radius:10px;border:1px solid var(--line2);background:var(--panel2);text-align:left;font-size:12.5px;font-weight:600;color:var(--text)}
+.w2chip i{position:absolute;left:10px;top:12px;width:10px;height:10px;border-radius:50%}
+.w2chip b{font:600 11px var(--mono);color:var(--ok)}
+.w2chip.err{border-color:rgba(244,63,94,.45)}.w2chip.err b{color:#ff9aab}
+.w2chip.held{border-color:var(--accent);background:rgba(255,106,43,.12)}
+.cams button.c2d{background:var(--accent);color:#1a0d06}
+.cams button.c2d:hover{background:var(--accent2)}
+#wBan2d{margin-left:2px}
+@media (max-width:860px){
+  .w2{inset:0;max-width:none;max-height:none;border:0;border-radius:0;padding-top:env(safe-area-inset-top);padding-bottom:env(safe-area-inset-bottom)}
+  .w2-h{padding:8px 8px 8px 14px;gap:6px}
+  .w2-b{display:flex;flex-direction:column}
+  .w2-board{flex:none;height:60vh;height:min(60dvh,calc((100vw - 8px) * 1.35 + 8px));padding:4px;border-right:0;border-bottom:1px solid var(--line)}
+  .w2-side{flex:1;padding:10px 12px 14px}
+  .w2-chips{gap:5px;margin:8px 0 4px}
+  .w2chip{min-height:40px;font-size:12px}
+}
+@media (max-width:370px){.w2-h .btn{padding:0 8px}}
 </style>
 <link rel="stylesheet" href="/vendor/katex/katex.min.css">
 <script defer src="/vendor/katex/katex.min.js" onload="window.__texReady&&window.__texReady()"></script>
@@ -437,9 +471,11 @@ svg.wire{width:100%;height:auto;display:block;background:#0b0c0e;border-radius:1
       <div class="rl"><span>Belt (L298N)</span><b id="rBelt" class="mono"></b></div>
       <div class="rl"><span id="rSrc"></span><span>not measured</span></div>
     </div>
-    <div class="card wbanner" id="wBanner" hidden><span class="dot err"></span><span id="wBanTxt"></span><button type="button" class="btn sm" id="wBanBtn">Fix list</button></div>
+    <div class="card wbanner" id="wBanner" hidden><span class="dot err"></span><span id="wBanTxt"></span><button type="button" class="btn sm" id="wBan2d">See in 2D</button><button type="button" class="btn sm" id="wBanBtn">Fix list</button></div>
     <div class="card stagepill" id="stagePill" hidden><span class="dot run"></span><span id="stageTxt">Waiting for a cube</span></div>
     <div class="card cams" id="cams">
+      <button type="button" id="cam2d" class="c2d">Wiring 2D</button>
+      <button type="button" data-cam="cables">Cables</button>
       <button type="button" data-cam="iso" class="on">3D</button>
       <button type="button" data-cam="top">Top</button>
       <button type="button" data-cam="side">Side</button>
@@ -725,7 +761,8 @@ svg.wire{width:100%;height:auto;display:block;background:#0b0c0e;border-radius:1
       <div class="sub" data-group="build" data-sub="wire">
         <div class="sec" id="wtrain">
           <h3>Wiring check <span class="badge" id="wBadge">all correct</span></h3>
-          <p class="hint" style="margin:0 0 10px">Set this to how you wired the real arm, or try a mistake on purpose. You can also unplug and plug the wires by hand on the 3D bench: drag a wire's end onto a pin, or tap it and then tap a pin. The page checks it against the receiver code and the arm shows what the real one would do. It's a simulation, nothing is sent to the arm.</p>
+          <button type="button" class="btn pri" id="wOpen2d" style="width:100%;margin:0 0 10px">Open the 2D wiring board</button>
+          <p class="hint" style="margin:0 0 10px">Set this to how you wired the real arm, or try a mistake on purpose. You can also plug and unplug the wires by hand, on the 2D wiring board or on the 3D bench: drag a wire's end onto a pin, or tap it and then tap a pin. The page checks it against the receiver code and the arm shows what the real one would do. It's a simulation, nothing is sent to the arm.</p>
           <table class="cal">
             <thead><tr><th>Servo</th><th>Signal wire on</th><th>Should be</th></tr></thead>
             <tbody id="wPins"></tbody>
@@ -915,6 +952,22 @@ svg.wire{width:100%;height:auto;display:block;background:#0b0c0e;border-radius:1
     <div class="hint" id="guideCount" style="margin:0 0 4px">0 of 15 done</div>
     <div class="parts" id="guideList"></div>
     <button type="button" class="btn sm ghost" id="guideReset" style="margin-top:10px">Clear ticks</button>
+  </div>
+</div>
+
+<!-- WIRING 2D -->
+<div class="sheet-bg w2bg" id="w2Bg" hidden></div>
+<div class="w2" id="w2" hidden role="dialog" aria-modal="true" aria-label="Wiring board in 2D">
+  <div class="w2-h"><b>Wiring 2D</b><span class="badge" id="w2Badge"></span><span class="hsp"></span>
+    <button type="button" class="btn sm" id="w2Reset">Reset</button><button type="button" class="btn sm" id="w2To3d">See in 3D</button>
+    <button type="button" class="ib" id="w2X" aria-label="Close the 2D wiring board"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+  <div class="w2-b">
+    <div class="w2-board"><svg id="w2Svg" viewBox="0 0 400 540" role="img" aria-label="Top view of the Arduino Uno, breadboard, 5 V supply and the four servo connectors, with the wires between them"></svg></div>
+    <div class="w2-side">
+      <div class="w2-st" id="w2St"></div>
+      <div class="w2-chips" id="w2Chips"></div>
+      <div id="w2List"></div>
+    </div>
   </div>
 </div>
 
@@ -2257,13 +2310,13 @@ function toggleGrip(){
    Camera presets
    ========================================================================= */
 const CAMS={iso:{p:[5.4,3.5,5.6],t:[1.1,0.85,0.1]},top:{p:[0.9,10.5,0.01],t:[0.9,0,0]},side:{p:[1.2,1.8,8.6],t:[1.2,1.2,0]},
-  bench:{p:[0.05,2.2,2.6],t:[-1.95,0.1,1.2]},pins:{p:[-0.98,1.02,1.0],t:[-1.76,0.12,1.0]},belt:{p:[5.3,1.9,4.9],t:[3.35,0.25,2.75]}};
+  bench:{p:[0.05,2.2,2.6],t:[-1.95,0.1,1.2]},pins:{p:[-0.98,1.02,1.0],t:[-1.76,0.12,1.0]},cables:{p:[-2.28,1.72,1.21],t:[-1.75,0.11,1.21],mob:1.5},belt:{p:[5.3,1.9,4.9],t:[3.35,0.25,2.75]}};
 let camAnim=null;
 function setCam(name){
   st.cam=name;$$('#cams button').forEach(b=>b.classList.toggle('on',b.dataset.cam===name));
   if(name==='grip'){controls.enabled=false;return;}
   controls.enabled=true;
-  const c=CAMS[name],mob=isPhone()?1.06:1;
+  const c=CAMS[name],mob=isPhone()?(c.mob||1.06):1;
   camAnim={t:0,p0:camera.position.clone(),t0:controls.target.clone(),p1:new THREE.Vector3(...c.p).sub(new THREE.Vector3(...c.t)).multiplyScalar(mob).add(new THREE.Vector3(...c.t)),t1:new THREE.Vector3(...c.t)};
 }
 canvas.addEventListener('pointerdown',()=>{camAnim=null;if(st.cam==='grip')setCam('iso');});
@@ -2320,7 +2373,7 @@ $('#btnExport').onclick=()=>{const txt=JSON.stringify({app:'MS ARM Studio',versi
 $('#fileImp').addEventListener('change',e=>{const f=e.target.files[0];if(!f)return;f.text().then(t=>{const j=JSON.parse(t);const s=(j.steps||j).filter(x=>x&&isFinite(x.yaw)&&isFinite(x.sh)&&isFinite(x.el));if(!s.length)throw 0;P.steps=s.map(x=>({yaw:+x.yaw,sh:+x.sh,el:+x.el,grip:clamp(+x.grip||0,0,1),wait:clamp(+x.wait||0,0,20)}));saveProg();renderSteps();toast(P.steps.length+' steps opened');}).catch(()=>toast('That file is not an MS ARM program'));e.target.value='';});
 
 // tabs
-$$('#cams button').forEach(b=>b.onclick=()=>setCam(b.dataset.cam));
+$$('#cams button[data-cam]').forEach(b=>b.onclick=()=>setCam(b.dataset.cam));
 
 // link panel
 $$('#tSeg button').forEach(b=>b.onclick=()=>{if(link.kind)return toast('Disconnect first');L.type=b.dataset.t;saveLink();syncLinkUI();});
@@ -3076,7 +3129,7 @@ const TAGS=[
 ];
 const tagBox=$('#btags'),tagEl={};
 for(const [k] of TAGS){const d=document.createElement('div');d.className='btag';d.hidden=true;tagBox.appendChild(d);tagEl[k]=d;}
-const TAG_CAMS=new Set(['bench','belt','pins']);
+const TAG_CAMS=new Set(['bench','belt','pins','cables']);
 const _tv=new THREE.Vector3();let tagT=0,tagHl=null,tagHlT=0;
 function updateTags(dt){
   const show=TAG_CAMS.has(st.cam)&&!NO3D;
@@ -3122,6 +3175,7 @@ function renderWiringUI(){
     :'<div class="wl ok"><span class="dot ok"></span><div><b>Everything matches the receiver code</b><small>Signals on D3, D5, D6 and D9, servos on their own 5 V 5 A supply, grounds joined.</small></div></div>';
   const ban=$('#wBanner');ban.hidden=!errs;
   if(errs)$('#wBanTxt').innerHTML=`${errs} wiring mistake${errs>1?'s':''}<span class="wb-long"> · the arm shows what the real one would do</span>`;
+  w2Hook();
 }
 $('#wPins').addEventListener('change',e=>{const k=e.target.dataset.wpin;if(!k)return;W.pin[k]=+e.target.value;saveW();applyWiring();});
 $('#wPow').addEventListener('change',e=>{W.power=e.target.value;saveW();applyWiring();});
@@ -3132,7 +3186,7 @@ $('#wShow').onclick=()=>{setCam('bench');if(isPhone())toast('Bench view: wires a
 $('#wBanBtn').onclick=()=>{openTab('build');openSub('build','wire');$('#wtrain').scrollIntoView({block:'start',behavior:'smooth'});};
 /* ---------- plugging by hand: drag a wire's end, or tap it then tap a pin ---------- */
 const coarse=()=>matchMedia('(pointer:coarse)').matches;
-$('#simHint').textContent=coarse()?'Tap a wire\'s end, then tap a pin to plug it in. Pins shows every pin name.':'Drag a wire\'s end onto a pin to plug it in. Pins shows every pin name.';
+$('#simHint').textContent=coarse()?'Tap a wire\'s end, then tap a pin to plug it in. Wiring 2D shows every wire flat.':'Drag a wire\'s end onto a pin to plug it in. Wiring 2D shows every wire flat.';
 const view3d=canvas.parentElement;
 const rads=t=>t?{grab:28,snap:34}:{grab:16,snap:22};
 let plugHintShown=false;
@@ -3182,6 +3236,161 @@ view3d.addEventListener('pointerup',e=>{
 },{capture:true});
 view3d.addEventListener('pointercancel',()=>{if(PD.k&&PD.mode!=='carry')plugCancel();},{capture:true});
 addEventListener('keydown',e=>{if(e.key==='Escape'&&PD.k){plugCancel();toast('Put back where it was');e.stopImmediatePropagation();e.preventDefault();}},{capture:true});
+
+/* ---------- the 2D wiring board: a flat top view, plug and unplug by drag or tap ---------- */
+var w2Open=false;
+function w2Hook(){if(w2Open)w2Render();}
+const W2={pos:{},held:null,mode:null,sx:0,sy:0,pt:null,near:null,park:{},id:null,touch:false,tap:null};
+const w2svg=$('#w2Svg');
+const W2_ROW={B:150,S:240,E:330,G:420};
+const W2_FIX={B:{x:296,y:150},S:{x:296,y:240},E:{x:296,y:330},G:{x:296,y:420},GND:{x:376,y:118},PWR:{x:356,y:100}};
+const W2_PARK={B:{x:240,y:162},S:{x:240,y:252},E:{x:240,y:342},G:{x:240,y:432},GND:{x:306,y:114},PWR:{x:282,y:84}};
+const W2_LBL={GNDD:'GND',GND1:'GND',GND2:'GND','3V3':'3.3V'};
+const hexc=c=>'#'+c.toString(16).padStart(6,'0');
+const W2_COL={B:hexc(CH_COLOR.B),S:hexc(CH_COLOR.S),E:hexc(CH_COLOR.E),G:hexc(CH_COLOR.G),GND:'#9aa0a8',PWR:'#e23b3b'};
+(function w2Static(){
+  const o=[];
+  const pin=(id,x,y,side)=>{
+    const s=SOCK[id]||{id,name:W2_LBL[id]||id,kind:'other'};W2.pos[id]={x,y,s};
+    o.push(`<rect x="${x-7}" y="${y-7}" width="14" height="14" rx="2" fill="#16181c"/><rect x="${x-3}" y="${y-3}" width="6" height="6" rx="1" fill="${SOCK[id]?'#c9cdd3':'#6b7078'}"/>`);
+    const t=W2_LBL[id]||id;
+    o.push(side==='d'?`<text x="${x-14}" y="${y+4}" text-anchor="end" class="w2pl${SOCK[id]?'':' off'}">${t}</text>`:`<text x="${x+14}" y="${y+4}" class="w2pl${SOCK[id]?'':' off'}">${t}</text>`);
+  };
+  // Arduino Uno, USB at the top
+  o.push(`<rect x="14" y="30" width="152" height="490" rx="12" fill="#0f4b55" stroke="#1d6e7b" stroke-width="1.5"/>`);
+  o.push(`<rect x="36" y="16" width="56" height="38" rx="3" fill="#a9afb7" stroke="#6b7078"/><text x="64" y="40" text-anchor="middle" font-size="10" font-weight="700" fill="#2a2e34">USB</text>`);
+  o.push(`<rect x="106" y="18" width="40" height="34" rx="3" fill="#1f2226"/><text x="126" y="39" text-anchor="middle" font-size="8.5" fill="#8d929b">DC</text>`);
+  o.push(`<text x="72" y="70" text-anchor="middle" font-size="12.5" font-weight="700" fill="#e9ebee">Arduino Uno</text>`);
+  o.push(`<rect x="66" y="300" width="30" height="176" rx="3" fill="#1a1c20"/><text transform="translate(85 388) rotate(-90)" text-anchor="middle" font-size="8.5" fill="#8d929b">ATmega328P</text>`);
+  o.push(`<rect x="141" y="68" width="18" height="${276-68+12}" rx="2" fill="#0b0c0e"/><rect x="141" y="298" width="18" height="${462-298+12}" rx="2" fill="#0b0c0e"/>`);
+  o.push(`<rect x="21" y="140" width="18" height="${282-140+12}" rx="2" fill="#0b0c0e"/><rect x="21" y="304" width="18" height="${424-304+12}" rx="2" fill="#0b0c0e"/>`);
+  let y=78;for(const id of ['SCL','SDA','AREF','GNDD','D13','D12','D11','D10','D9','D8',null,'D7','D6','D5','D4','D3','D2','D1','D0']){if(!id){y+=10;continue;}pin(id,150,y,'d');y+=22;}
+  y=150;for(const id of ['IOREF','RESET','3V3','5V','GND1','GND2','VIN',null,'A0','A1','A2','A3','A4','A5']){if(!id){y+=10;continue;}pin(id,30,y,'p');y+=22;}
+  o.push(`<text transform="translate(112 390) rotate(-90)" text-anchor="middle" font-size="8.5" letter-spacing="1" fill="#7fb3bb">DIGITAL PINS</text><text transform="translate(58 216) rotate(-90)" text-anchor="middle" font-size="8.5" letter-spacing="1" fill="#7fb3bb">POWER</text>`);
+  // pins already taken by the belt driver and Bluetooth
+  for(const [id,txt] of [['D11','HM-10 RX'],['D10','HM-10 TX'],['D8','L298N IN2'],['D7','L298N IN1']]){const p=W2.pos[id];
+    o.push(`<path d="M${p.x} ${p.y}H${p.x+22}" stroke="${id[1]==='1'?'#60a5fa':'#94a3b8'}" stroke-width="3"/><text x="${p.x+24}" y="${p.y+3}" font-size="7.5" fill="#8d929b">${txt}</text>`);}
+  // breadboard with its + and − rails
+  o.push(`<rect x="210" y="90" width="182" height="430" rx="8" fill="#e9e7e1" stroke="#c8c4b8"/>`);
+  o.push(`<path d="M356 100V510" stroke="#ef4444" stroke-width="2.5"/><path d="M376 100V510" stroke="#3b82f6" stroke-width="2.5"/>`);
+  for(let yy=130;yy<=500;yy+=14)o.push(`<rect x="353.5" y="${yy}" width="5" height="5" rx="1" fill="#b9b4a6"/><rect x="373.5" y="${yy}" width="5" height="5" rx="1" fill="#b9b4a6"/>`);
+  o.push(`<text x="356" y="517" text-anchor="middle" font-size="11" font-weight="700" fill="#ef4444" dy="-1">+</text><text x="376" y="517" text-anchor="middle" font-size="12" font-weight="700" fill="#3b82f6" dy="-1">−</text>`);
+  o.push(`<text x="218" y="512" font-size="8.5" fill="#6b6658">breadboard</text>`);
+  // supply: − terminal wired to the − rail for good, + terminal takes the red feed wire
+  o.push(`<rect x="232" y="14" width="160" height="50" rx="8" fill="#2a1d14" stroke="#5a3a22"/>`);
+  o.push(`<path d="M370 72C372 86 376 88 376 100" stroke="#1f2328" stroke-width="5.5" fill="none" stroke-linecap="round"/><path d="M370 72C372 86 376 88 376 100" stroke="#3b3f46" stroke-width="3.5" fill="none" stroke-linecap="round"/>`);
+  o.push(`<circle cx="326" cy="72" r="7" fill="#1a1c20" stroke="#ef4444" stroke-width="2"/><circle cx="370" cy="72" r="7" fill="#1a1c20" stroke="#9aa0a8" stroke-width="2"/>`);
+  o.push(`<text x="312" y="76" text-anchor="end" font-size="9" font-weight="700" fill="#ef4444">+</text><text x="384" y="76" font-size="10" font-weight="700" fill="#9aa0a8">−</text>`);
+  W2.pos.ADP={x:326,y:72,s:SOCK.ADP};
+  // the four servo connectors
+  for(const k of CH){const r=W2_ROW[k];
+    o.push(`<text x="286" y="${r-14}" font-size="10.5" font-weight="700" fill="#1f2328">${CH_NAME[k]} servo</text><text x="346" y="${r+22}" text-anchor="end" font-size="8" fill="#6b6658">${k==='G'?'MG90S':'MG996R'}</text>`);
+    o.push(`<path d="M316 ${r}H356" stroke="#d42a2a" stroke-width="3"/><path d="M336 ${r}H376" stroke="#5b3a29" stroke-width="3"/>`);
+    o.push(`<rect x="285" y="${r-9}" width="62" height="18" rx="3" fill="#16181c"/>`);
+    o.push(`<circle cx="296" cy="${r}" r="4.5" fill="${W2_COL[k]}"/><circle cx="316" cy="${r}" r="4.5" fill="#d42a2a"/><circle cx="336" cy="${r}" r="4.5" fill="#7c4a2a"/>`);
+    o.push(`<text x="296" y="${r+22}" text-anchor="middle" font-size="7.5" fill="#6b6658">signal</text>`);}
+  w2svg.innerHTML=`<g font-family="Inter,system-ui,sans-serif">${o.join('')}</g><g id="w2Dyn" font-family="Inter,system-ui,sans-serif"></g>`;
+})();
+const w2Wrong=k=>CH.includes(k)?W.pin[k]!==CH_PIN[k]:k==='GND'?!W.gnd:W.power!=='ext';
+const w2Right=k=>CH.includes(k)?'D'+CH_PIN[k]:k==='GND'?'GNDD':'ADP';
+const w2Name=s=>s.id==='ADP'?'supply +':(W2_LBL[s.id]||s.name);
+function w2End(k){
+  if(W2.held===k&&W2.mode!=='press'&&W2.pt){if(W2.near&&!W2.near.why)return W2.pos[W2.near.s.id];return W2.pt;}
+  const s=plugSock(k);return s?W2.pos[s.id]:(W2.park[k]||W2_PARK[k]);
+}
+function w2Path(a,b){
+  const dx=Math.max(26,Math.abs(a.x-b.x)*0.5);
+  return `M${a.x.toFixed(1)} ${a.y.toFixed(1)}C${(a.x-dx).toFixed(1)} ${a.y.toFixed(1)} ${(b.x+dx).toFixed(1)} ${b.y.toFixed(1)} ${b.x.toFixed(1)} ${b.y.toFixed(1)}`;
+}
+function w2Render(){
+  const o=[],held=W2.held&&W2.mode!=='press'?W2.held:null;
+  const [t,s]=PSU_LBL[W.psu];
+  o.push(`<text x="242" y="36" font-size="12" font-weight="700" fill="${W.psu==='5v5a'?'#e9ebee':'#ff9aab'}">${t}</text><text x="242" y="52" font-size="9" fill="#8d929b">${s}</text>`);
+  if(W.cap)o.push(`<path d="M356 480H362M370 480H376" stroke="#1f2328" stroke-width="2"/><rect x="361" y="470" width="10" height="20" rx="3" fill="#1e3a8a"/><rect x="361" y="483" width="10" height="5" fill="#cbd5e1"/><text x="350" y="484" text-anchor="end" font-size="8.5" fill="#6b6658">1000 µF</text>`);
+  // where a wrong wire should go
+  for(const k of PLUG_KEYS)if(w2Wrong(k)&&W2.held!==k){const p=W2.pos[w2Right(k)];o.push(`<circle cx="${p.x}" cy="${p.y}" r="10" fill="none" stroke="${W2_COL[k]}" stroke-width="2" stroke-dasharray="3 3"/>`);}
+  // pins you can plug the held wire into
+  if(held)for(const id in W2.pos){const p=W2.pos[id],ok=plugSock(held)===p.s||!plugWhy(held,p.s);if(ok)o.push(`<circle cx="${p.x}" cy="${p.y}" r="9.5" fill="rgba(52,211,153,.18)" stroke="#34d399" stroke-width="1.8"/>`);}
+  if(held&&W2.near){const p=W2.pos[W2.near.s.id];o.push(`<circle cx="${p.x}" cy="${p.y}" r="13" fill="none" stroke="${W2.near.why?'#f43f5e':'#34d399'}" stroke-width="3"/>`);}
+  // wires, the one in hand last so it sits on top
+  const ks=PLUG_KEYS.filter(k=>k!==held);if(held)ks.push(held);
+  for(const k of ks){const a=W2_FIX[k],b=w2End(k),c=W2_COL[k],bad=w2Wrong(k)&&k!==held;
+    o.push(`<g class="w2w" data-k="${k}"><path d="${w2Path(a,b)}" stroke="rgba(0,0,0,.55)" stroke-width="7.5" fill="none" stroke-linecap="round"/><path d="${w2Path(a,b)}" stroke="${c}" stroke-width="4.5" fill="none" stroke-linecap="round"/>`);
+    o.push(`<rect x="${(b.x-6).toFixed(1)}" y="${(b.y-6).toFixed(1)}" width="12" height="12" rx="3" fill="${c}" stroke="${bad?'#f43f5e':k===held?'#fff':'#16181c'}" stroke-width="${bad||k===held?2.5:1.5}"/></g>`);
+    if(k===held){const nm=PLUGS[k].name,tw=nm.length*6.2+16,tx=clamp(b.x-tw/2,4,396-tw),ty=b.y>40?b.y-30:b.y+14;
+      o.push(`<rect x="${tx.toFixed(1)}" y="${ty.toFixed(1)}" width="${tw.toFixed(1)}" height="18" rx="9" fill="#24282f" stroke="#ff6a2b"/><text x="${(tx+tw/2).toFixed(1)}" y="${(ty+12.5).toFixed(1)}" text-anchor="middle" font-size="10.5" font-weight="650" fill="#e9ebee">${nm}</text>`);}
+  }
+  $('#w2Dyn').innerHTML=o.join('');
+  // side: status, wire list, problems
+  const b0=$('#wBadge');$('#w2Badge').textContent=b0.textContent;$('#w2Badge').className=b0.className;
+  const tch=W2.touch||coarse();
+  $('#w2St').innerHTML=W2.held
+    ?`<span><b>Holding the ${PLUGS[W2.held].name.toLowerCase()} wire.</b> ${tch?'Tap':'Click'} a green pin to plug it in, or an empty spot to leave it loose.</span><button type="button" class="btn sm" id="w2Cancel">Cancel</button>`
+    :`<span>${tch?'Tap a wire\'s end, or its name below, then tap a pin.':'Drag a wire\'s end onto a pin, or click it and then click a pin.'} Dashed rings show where a wrong wire should go.</span>`;
+  $('#w2Chips').innerHTML=PLUG_KEYS.map(k=>{const s=plugSock(k),bad=w2Wrong(k),r=W2.pos[w2Right(k)].s;
+    const at=s?w2Name(s):'unplugged',hint=bad?` · should be ${w2Name(r)}`:'';
+    return `<button type="button" class="w2chip${bad?' err':''}${W2.held===k?' held':''}" data-k="${k}"><i style="background:${W2_COL[k]}"></i><span>${PLUGS[k].name}</span><b>${at}${hint}</b></button>`;}).join('');
+  $('#w2List').innerHTML=$('#wList').innerHTML;
+}
+function w2Pt(e){const m=w2svg.getScreenCTM();if(!m)return null;const p=new DOMPoint(e.clientX,e.clientY).matrixTransform(m.inverse());return {x:p.x,y:p.y};}
+function w2Scale(){const r=w2svg.getBoundingClientRect();return Math.min(r.width/400,r.height/540)||1;}
+function w2PlugAt(p,rad){let best=null,bd=rad;for(const k of PLUG_KEYS){const e=w2End(k),d=Math.hypot(e.x-p.x,e.y-p.y);if(d<bd){bd=d;best=k;}}return best;}
+function w2SockNear(k,p,rad){let best=null,bd=rad;for(const id in W2.pos){const q=W2.pos[id],d=Math.hypot(q.x-p.x,q.y-p.y);if(d<bd){bd=d;best=q.s;}}
+  return best?{s:best,why:plugSock(k)===best?null:plugWhy(k,best)}:null;}
+const w2R=()=>{const sc=w2Scale(),t=W2.touch;return {grab:(t?24:14)/sc,snap:Math.min(13,(t?20:12)/sc)};};
+function w2Cancel(){W2.held=null;W2.mode=null;W2.pt=null;W2.near=null;W2.tap=null;w2svg.style.cursor='';if(w2Open)w2Render();}
+function w2Pick(k,mode){W2.held=k;W2.mode=mode;W2.pt=null;W2.near=null;W2.tap=null;w2Render();}
+// drop the wire in hand at p (drawing units); returns what happened, for the toast and tests
+function w2Drop(p){
+  const k=W2.held;if(!k)return null;const P=PLUGS[k];
+  const n=w2SockNear(k,p,w2R().snap);
+  if(n&&n.why){toast(n.why);haptic(20);W2.mode='carry';W2.near=n;W2.pt=p;w2Render();return {k,kept:true,why:n.why};}
+  W2.held=null;W2.mode=null;W2.pt=null;W2.near=null;w2svg.style.cursor='';
+  if(n){const was=plugSock(k);plugTo(k,n.s);toast(was===n.s?`${P.name} is back in ${w2Name(n.s)}`:`${P.name} plugged into ${w2Name(n.s)}`);haptic(8);w2Render();return {k,to:n.s.id};}
+  W2.park[k]={x:clamp(p.x,196,392),y:clamp(p.y,80,520)};
+  if(plugSock(k)){unplug(k);toast(`${P.name} unplugged`);}else{toast(`${P.name} left loose`);}
+  haptic(8);w2Render();return {k,to:null};
+}
+w2svg.addEventListener('pointerdown',e=>{
+  if(e.pointerType==='mouse'&&e.button!==0)return;const p=w2Pt(e);if(!p)return;
+  W2.touch=e.pointerType!=='mouse';e.preventDefault();
+  if(W2.held&&W2.mode==='carry'){W2.tap={x:e.clientX,y:e.clientY,id:e.pointerId};return;}
+  const k=w2PlugAt(p,w2R().grab);if(!k)return;
+  try{w2svg.setPointerCapture(e.pointerId);}catch{}
+  W2.held=k;W2.mode='press';W2.sx=e.clientX;W2.sy=e.clientY;W2.id=e.pointerId;W2.pt=null;W2.near=null;w2svg.style.cursor='grabbing';
+});
+w2svg.addEventListener('pointermove',e=>{
+  const p=w2Pt(e);if(!p)return;
+  if(W2.held&&W2.mode==='press'&&e.pointerId===W2.id){if(Math.hypot(e.clientX-W2.sx,e.clientY-W2.sy)>6)W2.mode='drag';else return;}
+  if(W2.held&&(W2.mode==='drag'&&e.pointerId===W2.id||W2.mode==='carry'&&e.pointerType==='mouse')){W2.pt=p;W2.near=w2SockNear(W2.held,p,w2R().snap);w2Render();return;}
+  if(!W2.held&&e.pointerType==='mouse')w2svg.style.cursor=w2PlugAt(p,w2R().grab)?'grab':'';
+});
+w2svg.addEventListener('pointerup',e=>{
+  if(!W2.held)return;const p=w2Pt(e);if(!p)return;
+  if(W2.mode==='press'&&e.pointerId===W2.id){W2.mode='carry';w2svg.style.cursor='';w2Render();return;}
+  if(W2.mode==='drag'&&e.pointerId===W2.id){w2Drop(p);return;}
+  if(W2.mode==='carry'&&W2.tap&&W2.tap.id===e.pointerId){
+    const moved=Math.hypot(e.clientX-W2.tap.x,e.clientY-W2.tap.y)>8;W2.tap=null;if(moved)return;
+    const n=w2SockNear(W2.held,p,w2R().snap);
+    if(!n){const k2=w2PlugAt(p,w2R().grab);if(k2===W2.held){w2Cancel();return;}if(k2){w2Pick(k2,'carry');return;}}
+    w2Drop(p);
+  }
+});
+w2svg.addEventListener('pointercancel',()=>{if(W2.held&&W2.mode!=='carry')w2Cancel();});
+$('#w2Chips').addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(!b)return;const k=b.dataset.k;if(W2.held===k)w2Cancel();else{W2.touch=coarse();w2Pick(k,'carry');}});
+$('#w2St').addEventListener('click',e=>{if(e.target.closest('#w2Cancel'))w2Cancel();});
+function w2Show(on){
+  if(on&&PD.k)plugCancel();
+  w2Open=!!on;$('#w2').hidden=!on;$('#w2Bg').hidden=!on;
+  W2.held=null;W2.mode=null;W2.pt=null;W2.near=null;W2.tap=null;
+  if(on)w2Render();
+}
+$('#w2X').onclick=()=>w2Show(false);$('#w2Bg').onclick=()=>w2Show(false);
+$('#w2Reset').onclick=()=>{w2Cancel();for(const k in W2.park)delete W2.park[k];$('#wReset').click();};
+$('#w2To3d').onclick=()=>{w2Show(false);if(st.cam!=='cables')setCam('cables');};
+for(const id of ['cam2d','wBan2d','wOpen2d'])$('#'+id).onclick=()=>w2Show(true);
+addEventListener('keydown',e=>{if(!w2Open||e.key!=='Escape')return;
+  if(W2.held){w2Cancel();toast('Put back where it was');e.stopImmediatePropagation();e.preventDefault();}else w2Show(false);},{capture:true});
 
 /* ---------- pin labels and plug names over the 3D view ---------- */
 const plabBox=$('#plabs'),plabEl=[],plugEl={};
