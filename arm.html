@@ -44,7 +44,11 @@ header{display:flex;align-items:center;gap:14px;padding:0 16px;border-bottom:1px
 .estop.on{background:var(--err);color:#fff}.estop.on i{background:#fff}
 
 /* main */
-main{display:grid;grid-template-columns:1fr var(--side);min-height:0}
+main{display:grid;grid-template-columns:minmax(0,1fr) var(--side);min-height:0;min-width:0}
+aside,.pane,.sec,.field,.row>*,.grid2>*,.grid3>*{min-width:0}
+.pane{overflow-x:hidden}
+.cal{table-layout:fixed}
+html,body{overflow-x:hidden}
 .view{position:relative;min-width:0;min-height:0;overflow:hidden;background:radial-gradient(120% 90% at 50% 30%,#1b1e24 0%,#0d0e11 70%)}
 #c{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;outline:none}
 .hud{position:absolute;left:14px;top:14px;display:flex;flex-direction:column;gap:8px;pointer-events:none}
@@ -191,32 +195,44 @@ canvas.chart{width:100%;height:170px;display:block;border-radius:10px;background
 
 /* ---------- phone ---------- */
 @media (max-width:860px){
-  :root{--head:52px}
-  header{padding:0 12px;gap:8px;padding-top:env(safe-area-inset-top)}
-  .app{grid-template-rows:calc(var(--head) + env(safe-area-inset-top)) 1fr}
-  .logo small,#linkChip .lbl-long{display:none}
-  .logo b{font-size:14px}
-  .chip{height:30px;padding:0 10px;font-size:12px}
-  .estop{height:34px;padding:0 12px 0 6px}
-  main{grid-template-columns:1fr;grid-template-rows:42% 1fr}
-  aside{border-left:0;border-top:1px solid var(--line);position:relative}
-  .tabs{order:2;padding:0 6px calc(4px + env(safe-area-inset-bottom));border-bottom:0;border-top:1px solid var(--line);background:var(--bg)}
-  .tabs button{font-size:11px;padding:8px 2px 6px;border-bottom:0;border-top:2px solid transparent}
-  .tabs button.on{border-top-color:var(--accent)}
-  .tabs button svg{display:block}
-  .pane{order:1;padding:12px 12px 16px}
-  .hud{left:8px;top:8px}
-  .hudc{min-width:0;padding:8px 10px}
+  :root{--head:54px;--r:16px}
+  header{padding:env(safe-area-inset-top) 12px 0;gap:8px;background:linear-gradient(180deg,#121318,#0d0e11)}
+  .app{grid-template-rows:calc(var(--head) + env(safe-area-inset-top)) minmax(0,1fr)}
+  .logo{gap:9px}.logo svg{width:30px;height:30px}
+  .logo small,#linkChip .lbl-long,#modeChip{display:none}
+  .logo b{font-size:15px}
+  .chip{height:30px;padding:0 11px;font-size:12px;gap:7px}
+  .estop{height:34px;padding:0 13px 0 5px;gap:7px;font-size:12px}
+  .estop i{width:24px;height:24px}
+  main{grid-template-columns:minmax(0,1fr);grid-template-rows:46% minmax(0,1fr)}
+  .view{background:radial-gradient(130% 100% at 50% 20%,#1d2027 0%,#0d0e11 75%)}
+  aside{border-left:0;border-top:0;border-radius:22px 22px 0 0;margin-top:-18px;position:relative;z-index:2;background:var(--panel);box-shadow:0 -10px 30px rgba(0,0,0,.35)}
+  aside::before{content:"";position:absolute;top:7px;left:50%;width:36px;height:4px;margin-left:-18px;border-radius:4px;background:rgba(255,255,255,.14)}
+  .tabs{order:2;padding:6px 8px calc(6px + env(safe-area-inset-bottom));border-bottom:0;border-top:1px solid var(--line);background:#0f1014;gap:0}
+  .tabs button{font-size:11px;font-weight:600;padding:2px 0 0;gap:4px;border:0;color:var(--dim)}
+  .tabs button svg{display:block;width:48px;height:28px;padding:5px 14px;border-radius:14px;transition:background .2s,color .2s}
+  .tabs button.on{color:var(--text)}
+  .tabs button.on svg{background:rgba(255,106,43,.16);color:var(--accent)}
+  .pane{order:1;padding:22px 14px 18px}
+  .sec{padding:14px;margin-bottom:10px;background:var(--panel2);border-color:rgba(255,255,255,.05)}
+  .sec h3{margin-bottom:12px}
+  .hud{left:10px;top:10px;right:10px;flex-direction:row}
   .hud .jcard{display:none}
-  .kv{gap:4px}.kv b{font-size:12px}
-  .cams{left:8px;bottom:8px}
-  .cams button{height:28px;padding:0 9px;font-size:11.5px}
+  .hudc{min-width:0;padding:6px 6px 6px 10px;display:flex;align-items:center;gap:10px;border-radius:12px}
+  .hudc h6{margin:0}.hudc h6 .lbl{display:none}
+  .kv{display:flex;gap:10px}
+  .kv div{background:none;padding:0;display:flex;align-items:baseline;gap:4px}
+  .kv span{display:inline;font-size:10.5px}.kv b{font-size:12.5px;min-width:3ch}
+  .cams{left:10px;bottom:28px;padding:3px;border-radius:12px}
+  .cams button{height:28px;padding:0 10px;font-size:11.5px;border-radius:9px}
   .keys,.desk-only{display:none!important}
-  .stagepill{top:auto;bottom:48px;font-size:12px}
-  .pads{grid-template-columns:1fr 84px}
-  .stick{max-width:170px}
-  .sec{padding:12px}
-  .toast{bottom:calc(84px + env(safe-area-inset-bottom))}
+  .stagepill{top:52px;bottom:auto;font-size:12px;padding:6px 12px}
+  .pads{grid-template-columns:minmax(0,1fr) 80px}
+  .stick{max-width:176px}
+  .big{height:50px}
+  .jr{grid-template-columns:72px minmax(0,1fr) 48px;gap:8px}
+  .seg button{height:36px}
+  .toast{bottom:calc(92px + env(safe-area-inset-bottom))}
 }
 @media (pointer:coarse){.touch-only{display:flex}}
 </style>
@@ -247,7 +263,7 @@ canvas.chart{width:100%;height:170px;display:block;border-radius:10px;background
     <canvas id="c" tabindex="0" aria-label="3D view of the robot arm"></canvas>
     <div class="hud">
       <div class="card hudc">
-        <h6>Tool point <span class="badge" id="guard">SAFE</span></h6>
+        <h6><span class="lbl">Tool point</span> <span class="badge" id="guard">SAFE</span></h6>
         <div class="kv"><div><span>X</span><b id="tx">0</b></div><div><span>Y</span><b id="ty">0</b></div><div><span>Z</span><b id="tz">0</b></div></div>
       </div>
       <div class="card hudc jcard">
@@ -597,9 +613,9 @@ printBump.colorSpace=THREE.NoColorSpace;printBump.repeat.set(1,10);
 const floorTex=canvasTex(1024,1024,(g,w,h)=>{
   const gr=g.createRadialGradient(w/2,h/2,0,w/2,h/2,w/2);gr.addColorStop(0,'#24272d');gr.addColorStop(.55,'#1a1c21');gr.addColorStop(1,'#111318');
   g.fillStyle=gr;g.fillRect(0,0,w,h);
-  g.strokeStyle='rgba(255,255,255,0.045)';g.lineWidth=1;
+  g.strokeStyle='rgba(255,255,255,0.028)';g.lineWidth=1;
   for(let i=0;i<=w;i+=32){g.beginPath();g.moveTo(i,0);g.lineTo(i,h);g.stroke();g.beginPath();g.moveTo(0,i);g.lineTo(w,i);g.stroke();}
-  g.strokeStyle='rgba(255,255,255,0.08)';
+  g.strokeStyle='rgba(255,255,255,0.05)';
   for(let i=0;i<=w;i+=160){g.beginPath();g.moveTo(i,0);g.lineTo(i,h);g.stroke();g.beginPath();g.moveTo(0,i);g.lineTo(w,i);g.stroke();}
 });
 const beltTex=canvasTex(128,256,(g,w,h)=>{
@@ -815,7 +831,10 @@ for(const b of BINS){
   const binMat=new THREE.MeshStandardMaterial({color:0x2a2d33,roughness:0.6,bumpMap:printBump,bumpScale:0.4});
   const fl=mesh(new THREE.BoxGeometry(s,t,s),binMat);fl.position.y=t/2;g.add(fl);
   for(const [x,z,w,d] of [[0,s/2-t/2,s,t],[0,-s/2+t/2,s,t],[s/2-t/2,0,t,s],[-s/2+t/2,0,t,s]]){const wl=mesh(new THREE.BoxGeometry(w,h,d),binMat);wl.position.set(x,h/2,z);g.add(wl);}
-  const strip=mesh(new THREE.BoxGeometry(s+0.01,0.06,s+0.01),new THREE.MeshStandardMaterial({color:b.color,roughness:0.45,emissive:b.color,emissiveIntensity:0.25}),false,false);strip.position.y=h-0.04;g.add(strip);
+  // open coloured rim on top of the walls, and a tinted floor, so cubes inside stay visible
+  const rimMat=new THREE.MeshStandardMaterial({color:b.color,roughness:0.4,emissive:b.color,emissiveIntensity:0.35});
+  for(const [x,z,w,d] of [[0,s/2-t/2,s+0.02,t+0.02],[0,-s/2+t/2,s+0.02,t+0.02],[s/2-t/2,0,t+0.02,s+0.02],[-s/2+t/2,0,t+0.02,s+0.02]]){const rm=mesh(new RoundedBoxGeometry(w,0.035,d,2,0.012),rimMat,false,false);rm.position.set(x,h+0.012,z);g.add(rm);}
+  const tint=mesh(new THREE.PlaneGeometry(s-2*t,s-2*t),new THREE.MeshStandardMaterial({color:new THREE.Color(b.color).multiplyScalar(0.28),roughness:0.8}),false,true);tint.rotation.x=-Math.PI/2;tint.position.y=t+0.002;g.add(tint);
 }
 
 // helpers: tool shadow ring, drop line, trail, reach rings
@@ -1235,13 +1254,13 @@ function toggleGrip(){
 /* =========================================================================
    Camera presets
    ========================================================================= */
-const CAMS={iso:{p:[6.4,4.6,6.2],t:[0.9,1.0,0]},top:{p:[0.9,10.5,0.01],t:[0.9,0,0]},side:{p:[1.2,1.8,8.6],t:[1.2,1.2,0]}};
+const CAMS={iso:{p:[5.4,3.5,5.6],t:[1.1,0.85,0.1]},top:{p:[0.9,10.5,0.01],t:[0.9,0,0]},side:{p:[1.2,1.8,8.6],t:[1.2,1.2,0]}};
 let camAnim=null;
 function setCam(name){
   st.cam=name;$$('#cams button').forEach(b=>b.classList.toggle('on',b.dataset.cam===name));
   if(name==='grip'){controls.enabled=false;return;}
   controls.enabled=true;
-  const c=CAMS[name],mob=isPhone()?1.18:1;
+  const c=CAMS[name],mob=isPhone()?1.06:1;
   camAnim={t:0,p0:camera.position.clone(),t0:controls.target.clone(),p1:new THREE.Vector3(...c.p).sub(new THREE.Vector3(...c.t)).multiplyScalar(mob).add(new THREE.Vector3(...c.t)),t1:new THREE.Vector3(...c.t)};
 }
 canvas.addEventListener('pointerdown',()=>{camAnim=null;if(st.cam==='grip')setCam('iso');});
@@ -1436,7 +1455,7 @@ function updateReadouts(t){
 /* ---------- start ---------- */
 [...$$('input[type=range]')].forEach(fillRange);
 renderSteps();syncLinkUI();syncUI();setCam('iso');
-camera.position.copy(new THREE.Vector3(...CAMS.iso.p).sub(new THREE.Vector3(...CAMS.iso.t)).multiplyScalar(isPhone()?1.18:1).add(new THREE.Vector3(...CAMS.iso.t)));
+camera.position.copy(new THREE.Vector3(...CAMS.iso.p).sub(new THREE.Vector3(...CAMS.iso.t)).multiplyScalar(isPhone()?1.06:1).add(new THREE.Vector3(...CAMS.iso.t)));
 applyPose(st.cur);
 for(let i=0;i<2;i++){addCube(COLORS[i],BELT.x,BELT.top+CUBE/2,BELT.z0+0.6+i*1.2);}
 requestAnimationFrame(frame);
