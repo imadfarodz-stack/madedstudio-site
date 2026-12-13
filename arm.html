@@ -9,9 +9,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <title>MS ARM Studio · Digital twin</title>
 <meta name="claude:search" content="A 3D digital twin of a desktop robot arm with a conveyor belt and three color bins. You drive the arm with joysticks, sliders, keys, a gamepad or phone tilt, run an automatic pick and sort, teach moves or write a short arm script, get the Arduino code, study a joint step response with a PID control lab, follow a parts and wiring guide, set speeds, and send live servo commands to a real Arduino arm over USB or Bluetooth. Dark workshop look with an orange accent, similar to an industrial robot control pendant.">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/vendor/fonts/fonts.css">
 <style>
 :root{
   --bg:#0d0e11;--panel:#15171b;--panel2:#1b1e23;--panel3:#22262c;--line:rgba(255,255,255,.07);--line2:rgba(255,255,255,.12);
@@ -292,6 +290,46 @@ svg.wire{width:100%;height:auto;display:block;background:#0b0c0e;border-radius:1
 .pins td:first-child{font-weight:600}
 .tips{margin:0;padding-left:18px;color:var(--mute);font-size:12.5px}
 .tips li{margin:0 0 7px}
+
+/* bench labels, readings, wiring check, guide */
+.btags{position:absolute;inset:0;pointer-events:none;overflow:hidden;z-index:2}
+.btag{position:absolute;left:0;top:0;margin-top:-8px;padding:4px 8px 5px;border-radius:8px;background:rgba(13,14,17,.86);border:1px solid var(--line2);font:600 11px/1.3 var(--sans);color:var(--text);white-space:nowrap;will-change:transform}
+.btag small{display:block;font:500 10px/1.35 var(--mono);color:var(--mute)}
+.btag.mini{padding:2px 7px;font-size:10.5px}
+.btag i{display:inline-grid;place-items:center;width:14px;height:14px;border-radius:50%;margin-right:5px;font:700 10px var(--sans);font-style:normal;background:var(--err);color:#fff;vertical-align:-2px}
+.btag.err{border-color:rgba(244,63,94,.65);color:#ffb4c0}
+.btag.warn{border-color:rgba(251,191,36,.55)}.btag.warn i{background:var(--warn);color:#2a1d00}
+.btag.hl{border-color:var(--accent);box-shadow:0 0 0 3px rgba(255,106,43,.3)}
+.simnote{position:absolute;left:50%;top:14px;transform:translateX(-50%);padding:6px 12px;font-size:11.5px;color:var(--mute);z-index:3;white-space:nowrap}
+.rcard{position:absolute;right:14px;top:14px;padding:10px 12px;width:min(300px,calc(100% - 28px));z-index:3}
+.rcard h6{margin:0 0 6px;font-size:10.5px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--mute);display:flex;align-items:center;justify-content:space-between;gap:8px}
+.rcard table{width:100%;border-collapse:collapse;font-size:11.5px}
+.rcard td{padding:3px 6px 3px 0;border-top:1px solid var(--line);white-space:nowrap}
+.rcard .bad{color:#ff9aab}
+.rcard .rl{display:flex;justify-content:space-between;gap:8px;font-size:11.5px;color:var(--mute);margin-top:6px}
+.rcard .rl b{color:var(--text);font-weight:600}
+.wbanner{position:absolute;left:50%;bottom:62px;transform:translateX(-50%);display:flex;align-items:center;gap:10px;padding:5px 5px 5px 12px;font-size:12px;color:#ffb4c0;border-color:rgba(244,63,94,.45);z-index:3;white-space:nowrap}
+.wbanner[hidden],.simnote[hidden],.rcard[hidden],.btag[hidden]{display:none}
+.wl{display:grid;grid-template-columns:12px minmax(0,1fr);gap:10px;padding:10px 0;border-top:1px solid var(--line);font-size:12.5px}
+.wl .dot{margin-top:5px}
+.wl b{font-weight:600;display:block}.wl small{display:block;color:var(--mute);font-size:12px;margin-top:2px}
+.wl em{display:block;font-style:normal;color:var(--accent2);font-size:12px;margin-top:3px}
+.wl.err b{color:#ffb4c0}.wl.warn b{color:#f5d68a}
+.gstep{display:grid;grid-template-columns:24px minmax(0,1fr) auto;gap:10px;align-items:start;padding:11px 0;border-top:1px solid var(--line);font-size:12.5px}
+.gstep input{display:none}.gstep label{cursor:pointer}
+.gstep i{width:20px;height:20px;border-radius:6px;border:1.5px solid var(--line2);display:grid;place-items:center;margin-top:1px;transition:background .15s}
+.gstep input:checked+i{background:var(--ok);border-color:var(--ok)}
+.gstep input:checked+i::after{content:"";width:9px;height:5px;border-left:2px solid #062a1c;border-bottom:2px solid #062a1c;transform:rotate(-45deg) translate(1px,-1px)}
+.gstep b{font-weight:600}.gstep small{display:block;color:var(--mute);font-size:12px;margin-top:3px;line-height:1.45}
+.gstep.have b{color:var(--mute)}
+.part{grid-template-columns:24px 34px minmax(0,1fr) auto}
+.p3d{height:22px;padding:0 7px;border-radius:6px;border:1px solid var(--line2);background:var(--panel3);color:var(--mute);font:600 10.5px var(--sans);margin-top:1px}
+.p3d:hover{color:var(--text)}
+@media (max-width:860px){
+  .rcard{top:auto;bottom:74px;right:10px;width:min(270px,calc(100% - 20px));padding:8px 10px}
+  .simnote{display:none}
+  .wbanner{bottom:auto;top:62px}
+}
 @media (max-width:860px){
   .sheet{top:auto;left:0;right:0;bottom:0;width:auto;max-height:86vh;max-height:86dvh;border-radius:22px 22px 0 0;padding-bottom:env(safe-area-inset-bottom)}
   .hbtn{width:32px;height:32px}
@@ -299,8 +337,8 @@ svg.wire{width:100%;height:auto;display:block;background:#0b0c0e;border-radius:1
   .editor{height:230px}
 }
 </style>
-<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
-<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js" onload="window.__texReady&&window.__texReady()"></script>
+<link rel="stylesheet" href="/vendor/katex/katex.min.css">
+<script defer src="/vendor/katex/katex.min.js" onload="window.__texReady&&window.__texReady()"></script>
 <script type="importmap">
 {"imports":{
   "three":"/vendor/three/three.module.min.js",
@@ -320,6 +358,7 @@ svg.wire{width:100%;height:auto;display:block;background:#0b0c0e;border-radius:1
   <div class="hsp"></div>
   <span class="chip" id="modeChip"><span class="dot ok" id="modeDot"></span><span id="modeTxt">Manual</span></span>
   <span class="chip" id="linkChip" title="Connection to the real arm"><span class="dot" id="linkDot"></span><span id="linkTxt">Sim</span><span class="lbl-long" id="linkTxt2">only</span></span>
+  <button type="button" class="hbtn" id="btnGuide" aria-label="Guide and checklist" title="Guide and checklist"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5z"/><path d="M4 20.5A2.5 2.5 0 0 0 6.5 23H20v-5"/><path d="M9 8h7M9 12h5"/></svg></button>
   <button type="button" class="hbtn" id="btnSet" aria-label="Settings" title="Settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg></button>
   <button class="estop" id="estop" type="button" aria-pressed="false"><i></i><span id="estopTxt">STOP</span></button>
 </header>
@@ -337,12 +376,24 @@ svg.wire{width:100%;height:auto;display:block;background:#0b0c0e;border-radius:1
         <div class="cmdline" id="cmdline">B90 S100 E80 G30</div>
       </div>
     </div>
+    <div class="btags" id="btags" aria-hidden="true"></div>
+    <div class="card simnote" id="simNote" hidden>Readings on the bench are simulated estimates, not measurements</div>
+    <div class="card rcard" id="rcard" hidden>
+      <h6><span>Simulated readings</span><span class="badge warn">estimate</span></h6>
+      <table><tbody id="rBody"></tbody></table>
+      <div class="rl"><span>Servo rail</span><b id="rRail" class="mono"></b></div>
+      <div class="rl"><span>Uno link</span><b class="mono">USB 5 V · 115200 baud</b></div>
+      <div class="rl"><span>Belt (L298N)</span><b id="rBelt" class="mono"></b></div>
+      <div class="rl"><span id="rSrc"></span><span>not measured</span></div>
+    </div>
+    <div class="card wbanner" id="wBanner" hidden><span class="dot err"></span><span id="wBanTxt"></span><button type="button" class="btn sm" id="wBanBtn">Fix list</button></div>
     <div class="card stagepill" id="stagePill" hidden><span class="dot run"></span><span id="stageTxt">Waiting for a cube</span></div>
     <div class="card cams" id="cams">
       <button type="button" data-cam="iso" class="on">3D</button>
       <button type="button" data-cam="top">Top</button>
       <button type="button" data-cam="side">Side</button>
       <button type="button" data-cam="grip">Gripper</button>
+      <button type="button" data-cam="bench">Bench</button>
     </div>
     <div class="card keys desk-only">
       <kbd>A</kbd><kbd>D</kbd> base &nbsp; <kbd>W</kbd><kbd>S</kbd> reach &nbsp; <kbd>R</kbd><kbd>F</kbd> height<br>
@@ -620,6 +671,26 @@ svg.wire{width:100%;height:auto;display:block;background:#0b0c0e;border-radius:1
       </div>
 
       <div class="sub" data-group="build" data-sub="wire">
+        <div class="sec" id="wtrain">
+          <h3>Wiring check <span class="badge" id="wBadge">all correct</span></h3>
+          <p class="hint" style="margin:0 0 10px">Set this to how you wired the real arm, or try a mistake on purpose. The page checks it against the receiver code, marks it on the 3D bench, and the arm shows what the real one would do. It's a simulation, nothing is sent to the arm.</p>
+          <table class="cal">
+            <thead><tr><th>Servo</th><th>Signal wire on</th><th>Should be</th></tr></thead>
+            <tbody id="wPins"></tbody>
+          </table>
+          <div class="field" style="margin-top:12px"><label>Servo power (red wires) comes from</label>
+            <select class="inp" id="wPow"><option value="ext">The separate supply, + rail</option><option value="uno">The Arduino 5 V pin</option></select></div>
+          <div class="field"><label>Supply on the servo rail</label>
+            <select class="inp" id="wPsu"><option value="5v5a">5 V 5 A</option><option value="5v2a">5 V 2 A</option><option value="12v">12 V, the belt motor supply</option></select></div>
+          <label class="sw"><span>Arduino GND joined to supply −<small>The shared ground</small></span><input type="checkbox" id="wGnd"><i></i></label>
+          <label class="sw" style="margin-top:8px"><span>1000 µF capacitor on the servo rail</span><input type="checkbox" id="wCap"><i></i></label>
+          <label class="sw" style="margin-top:8px"><span>1 kΩ and 2 kΩ divider on HM-10 RX</span><input type="checkbox" id="wDiv"><i></i></label>
+          <div id="wList" style="margin-top:10px"></div>
+          <div class="grid2" style="margin-top:6px">
+            <button type="button" class="btn" id="wShow">Show on the bench</button>
+            <button type="button" class="btn" id="wReset">Reset to correct</button>
+          </div>
+        </div>
         <div class="sec">
           <h3>Wiring <small>matches the receiver code</small></h3>
           <svg class="wire" viewBox="0 0 360 330" role="img" aria-label="Wiring diagram: four servos on pins D3, D5, D6 and D9, HM-10 on D10 and D11, servos powered by a 5 V 5 A supply with a shared ground">
@@ -692,6 +763,11 @@ svg.wire{width:100%;height:auto;display:block;background:#0b0c0e;border-radius:1
               <tr><td>HM-10</td><td>RX</td><td><span class="mono">D11</span> through 1 kΩ, with 2 kΩ to ground</td></tr>
               <tr><td>HM-10</td><td>VCC, GND</td><td>5 V and ground</td></tr>
               <tr><td>Arduino</td><td>GND</td><td>Supply − (shared ground)</td></tr>
+              <tr><td colspan="3" style="color:var(--mute);font-weight:500">Conveyor, suggested pins. The receiver doesn't drive these, they need their own code.</td></tr>
+              <tr><td>L298N</td><td>IN1, IN2</td><td><span class="mono">D7</span>, <span class="mono">D8</span> (ENA jumper on)</td></tr>
+              <tr><td>L298N</td><td>12V, GND</td><td>12 V supply; GND also to the − rail</td></tr>
+              <tr><td>L298N</td><td>OUT1, OUT2</td><td>Belt gearmotor</td></tr>
+              <tr><td>TCS3200</td><td>S0 to S3, OUT</td><td><span class="mono">A0</span> to <span class="mono">A3</span>, <span class="mono">D4</span>; VCC 5 V, GND</td></tr>
             </tbody>
           </table>
         </div>
@@ -775,6 +851,19 @@ svg.wire{width:100%;height:auto;display:block;background:#0b0c0e;border-radius:1
     </div>
   </aside>
 </main>
+</div>
+
+<!-- GUIDE -->
+<div class="sheet-bg" id="guideBg" hidden></div>
+<div class="sheet" id="guide" hidden role="dialog" aria-modal="true" aria-label="Guide and checklist">
+  <div class="sheet-h"><b>Guide and checklist</b><button type="button" class="ib" id="guideClose" aria-label="Close guide"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+  <div class="sheet-b">
+    <p class="hint" style="margin:0 0 12px">Fifteen steps, from trying the simulation to running the real arm. Tick each one when you've done it. Your ticks stay in this browser.</p>
+    <div class="bar"><i id="guideBar"></i></div>
+    <div class="hint" id="guideCount" style="margin:0 0 4px">0 of 15 done</div>
+    <div class="parts" id="guideList"></div>
+    <button type="button" class="btn sm ghost" id="guideReset" style="margin-top:10px">Clear ticks</button>
+  </div>
 </div>
 
 <!-- SETTINGS -->
@@ -1208,6 +1297,257 @@ for(const b of BINS){
   const tint=mesh(new THREE.PlaneGeometry(s-2*t,s-2*t),new THREE.MeshStandardMaterial({color:new THREE.Color(b.color).multiplyScalar(0.28),roughness:0.8}),false,true);tint.rotation.x=-Math.PI/2;tint.position.y=t+0.002;g.add(tint);
 }
 
+/* =========================================================================
+   Electronics bench beside the arm: Arduino Uno, breadboard, servo supply,
+   HM-10, and the belt drive (L298N, gearmotor, 12 V supply).
+   Real sizes, 1 unit = 100 mm. Wires follow the Build › Wiring tab.
+   ========================================================================= */
+const bench=new THREE.Group();bench.position.set(-1.75,0,1.2);bench.rotation.y=-Math.PI/2;scene.add(bench);
+const benchMat=mesh(new RoundedBoxGeometry(2.05,0.008,1.5,2,0.004),new THREE.MeshStandardMaterial({color:0x1d2a33,roughness:0.95}),false,true);
+benchMat.position.set(0.1,0.004,0.33);bench.add(benchMat);
+const bk=new THREE.Group();bk.position.y=0.008;bench.add(bk);      // everything on the mat
+const BENCH_TAGS={};                                                // name → local or world anchor
+const tagAt=(key,v,world=false)=>{BENCH_TAGS[key]={v,world};};
+const wireMat=(color,em=0)=>new THREE.MeshStandardMaterial({color,roughness:0.5,metalness:0.05,emissive:color,emissiveIntensity:em});
+const MB={
+  black:new THREE.MeshStandardMaterial({color:0x121316,roughness:0.6}),
+  gold:new THREE.MeshStandardMaterial({color:0xd4a64a,roughness:0.3,metalness:1}),
+  red:wireMat(0xd42a2a),brown:wireMat(0x6b4423),orange:wireMat(0xf08a24),gray:wireMat(0x30343a),
+  blueTerm:new THREE.MeshStandardMaterial({color:0x2f6fd6,roughness:0.45}),
+  greenTerm:new THREE.MeshStandardMaterial({color:0x1f9d55,roughness:0.45}),
+  brick:new THREE.MeshStandardMaterial({color:0x1a1b1f,roughness:0.55,metalness:0.1}),
+};
+// a wire along points, as a tube; returns the mesh so it can be rebuilt
+function tube(pts,r,mat,parent,seg=48){
+  const c=new THREE.CatmullRomCurve3(pts,false,'centripetal');
+  const m=mesh(new THREE.TubeGeometry(c,seg,r,6,false),mat,true,false);m.userData.curve=c;parent.add(m);return m;
+}
+function retube(m,pts,r){const c=new THREE.CatmullRomCurve3(pts,false,'centripetal');m.geometry.dispose();m.geometry=new THREE.TubeGeometry(c,48,r,6,false);m.userData.curve=c;}
+// jumper wire between two pin tops, arcing up by h
+function jumperPts(a,b,h=0.12){
+  const mid=a.clone().lerp(b,0.5);mid.y=Math.max(a.y,b.y)+h;
+  const a1=a.clone();a1.y+=0.035;const b1=b.clone();b1.y+=0.035;
+  const q1=a1.clone().lerp(mid,0.5);q1.y=lerp(a1.y,mid.y,0.85);const q2=b1.clone().lerp(mid,0.5);q2.y=lerp(b1.y,mid.y,0.85);
+  return [a,a1,q1,mid,q2,b1,b];
+}
+function jumper(a,b,mat,h,parent=bk){return tube(jumperPts(a,b,h),0.0085,mat,parent);}
+
+/* ---------- Arduino Uno R3 (68.6 × 53.4 mm) ---------- */
+const UNO3={x:-0.5,z:0.03,pcb:0.06};                                  // pcb top height
+const unoG=new THREE.Group();unoG.position.set(UNO3.x,0,UNO3.z);bk.add(unoG);
+const UNO_D={0:63.5,1:60.96,2:58.42,3:55.88,4:53.34,5:50.8,6:48.26,7:45.72,8:41.66,9:39.12,10:36.58,11:34.04,12:31.5,13:28.96};
+const UNO_X={GNDD:26.42,'5V':38.1,GND1:40.64,GND2:43.18,VIN:45.72};
+// pin top, in bk coordinates; row 'd' = digital header, 'p' = power header
+const unoPin=(mm,row='d')=>new THREE.Vector3(UNO3.x+(mm-34.3)/100,UNO3.pcb+0.085,UNO3.z-((row==='d'?50.8:2.54)-26.65)/100);
+const unoTex=canvasTex(1024,797,(g,w,h)=>{
+  const S=w/68.6,X=mm=>mm*S,Y=mm=>(53.4-mm)*S;
+  const gr=g.createLinearGradient(0,0,w,h);gr.addColorStop(0,'#0d7480');gr.addColorStop(1,'#0a5f6b');g.fillStyle=gr;g.fillRect(0,0,w,h);
+  g.strokeStyle='rgba(255,255,255,.08)';g.lineWidth=3;for(let i=0;i<14;i++){g.beginPath();g.moveTo(X(20+i*3),Y(44));g.bezierCurveTo(X(24+i*3),Y(30),X(30+i*3),Y(26),X(34+i*2),Y(16));g.stroke();}
+  for(const [x,y] of [[14,2.5],[15.3,50.7],[66.1,7.6],[66.1,35.5]]){g.fillStyle='#c9ced6';g.beginPath();g.arc(X(x),Y(y),X(1.9),0,7);g.fill();g.fillStyle='#14161a';g.beginPath();g.arc(X(x),Y(y),X(1.4),0,7);g.fill();}
+  g.fillStyle='#eaf6f7';g.textBaseline='middle';
+  g.font=`700 ${X(5.2)}px Inter, Arial`;g.fillText('UNO',X(40),Y(29));
+  g.font=`600 ${X(2.2)}px Inter, Arial`;g.fillText('ARDUINO',X(40.5),Y(24.6));
+  g.font=`600 ${X(1.6)}px Inter, Arial`;g.fillText('DIGITAL (PWM ~)',X(36),Y(44.2));g.fillText('POWER',X(32),Y(9.2));g.fillText('ANALOG IN',X(53),Y(9.2));
+  const vlab=(txt,x,y,up)=>{g.save();g.translate(X(x),Y(y));g.rotate(-Math.PI/2);g.font=`600 ${X(1.35)}px Inter, Arial`;g.textAlign=up?'left':'right';g.fillText(txt,0,0);g.restore();};
+  for(const [p,mm] of Object.entries(UNO_D)) vlab((([3,5,6,9,10,11].includes(+p))?'~':'')+p+(p==='0'?' RX':p==='1'?' TX':''),mm,47.6,false);
+  [['GND',26.42],['AREF',23.88],['SDA',21.34],['SCL',18.8]].forEach(([t,mm])=>vlab(t,mm,47.6,false));
+  [['IOREF',30.48],['RESET',33.02],['3.3V',35.56],['5V',38.1],['GND',40.64],['GND',43.18],['VIN',45.72]].forEach(([t,mm])=>vlab(t,mm,5.6,true));
+  for(let i=0;i<6;i++)vlab('A'+i,50.8+i*2.54,5.6,true);
+  g.font=`600 ${X(1.3)}px Inter, Arial`;g.textAlign='left';g.fillText('L',X(27.6),Y(41));g.fillText('TX',X(27.6),Y(37.6));g.fillText('RX',X(27.6),Y(34.4));g.fillText('ON',X(60.5),Y(41));
+  g.fillText('RESET',X(1.5),Y(46.8));
+});
+const unoSide=new THREE.MeshStandardMaterial({color:0x0a5f6b,roughness:0.6});
+const unoPcb=mesh(new THREE.BoxGeometry(0.686,0.016,0.534),[unoSide,unoSide,new THREE.MeshStandardMaterial({map:unoTex,roughness:0.55}),unoSide,unoSide,unoSide]);
+unoPcb.position.y=UNO3.pcb-0.008;unoG.add(unoPcb);
+for(const [x,y] of [[14,2.5],[15.3,50.7],[66.1,7.6],[66.1,35.5]]){const so=mesh(new THREE.CylinderGeometry(0.018,0.018,UNO3.pcb-0.016,10),M.steel);so.position.set((x-34.3)/100,(UNO3.pcb-0.016)/2,-(y-26.65)/100);unoG.add(so);}
+const ul=(mm,ymm)=>[(mm-34.3)/100,-(ymm-26.65)/100];
+function headerTexMat(n){const t=canvasTex(32,32,(g,w,h)=>{g.fillStyle='#16171a';g.fillRect(0,0,w,h);g.fillStyle='#050506';g.fillRect(10,10,12,12);},true);t.repeat.set(n,1);
+  return [MB.black,MB.black,new THREE.MeshStandardMaterial({map:t,roughness:0.6}),MB.black,MB.black,MB.black];}
+for(const [c,ymm,n] of [[54.61,50.8,8],[30.23,50.8,10],[36.83,2.54,8],[57.15,2.54,6]]){
+  const hd=mesh(new THREE.BoxGeometry(n*0.0254,0.085,0.0254),headerTexMat(n));const [x,z]=ul(c,ymm);hd.position.set(x,UNO3.pcb+0.0425,z);unoG.add(hd);}
+{ // USB-B jack, DC jack, chips, crystal, reset button
+  const usb=mesh(new THREE.BoxGeometry(0.161,0.11,0.12),M.steel);let [x,z]=ul(1.85,38.1);usb.position.set(x,UNO3.pcb+0.055,z);unoG.add(usb);
+  const dc=mesh(new THREE.BoxGeometry(0.142,0.11,0.09),MB.black);[x,z]=ul(5.3,7.75);dc.position.set(x,UNO3.pcb+0.055,z);unoG.add(dc);
+  const chipTex=canvasTex(512,128,(g,w,h)=>{g.fillStyle='#1b1c20';g.fillRect(0,0,w,h);g.fillStyle='#9aa0a8';g.font='600 30px Inter, Arial';g.fillText('ATMEGA328P-PU',60,58);g.font='500 22px Inter, Arial';g.fillText('16 MHz',60,96);g.beginPath();g.arc(26,64,12,0,7);g.fillStyle='#0d0e10';g.fill();});
+  const dip=mesh(new THREE.BoxGeometry(0.356,0.035,0.075),[MB.black,MB.black,new THREE.MeshStandardMaterial({map:chipTex,roughness:0.5}),MB.black,MB.black,MB.black]);[x,z]=ul(48,17.5);dip.position.set(x,UNO3.pcb+0.03,z);unoG.add(dip);
+  for(let i=0;i<14;i++)for(const s of [-1,1]){const lg=mesh(new THREE.BoxGeometry(0.006,0.028,0.012),M.steel,false,false);lg.position.set(x-0.165+i*0.0254,UNO3.pcb+0.014,z+s*0.042);unoG.add(lg);}
+  const u2=mesh(new THREE.BoxGeometry(0.05,0.012,0.05),MB.black);[x,z]=ul(19,38);u2.position.set(x,UNO3.pcb+0.006,z);unoG.add(u2);
+  const xt=mesh(new RoundedBoxGeometry(0.11,0.035,0.045,2,0.015),M.steel);[x,z]=ul(41,26);xt.position.set(x,UNO3.pcb+0.018,z);unoG.add(xt);
+  const rb=mesh(new THREE.BoxGeometry(0.06,0.03,0.06),M.darkSteel);[x,z]=ul(6.5,49);rb.position.set(x,UNO3.pcb+0.015,z);unoG.add(rb);
+  const rc=mesh(new THREE.CylinderGeometry(0.018,0.018,0.012,14),new THREE.MeshStandardMaterial({color:0xb91c1c,roughness:0.5}));rc.position.set(x,UNO3.pcb+0.036,z);unoG.add(rc);
+}
+const unoLed={};
+for(const [k,mm,ymm,col] of [['L',26,41,0xfbbf24],['TX',26,37.6,0xfbbf24],['RX',26,34.4,0xfbbf24],['ON',59,41,0x22c55e]]){
+  const m=new THREE.MeshStandardMaterial({color:0x3a3d42,emissive:col,emissiveIntensity:0,roughness:0.3});
+  const d=mesh(new THREE.BoxGeometry(0.03,0.012,0.016),m,false,false);const [x,z]=ul(mm,ymm);d.position.set(x,UNO3.pcb+0.006,z);unoG.add(d);unoLed[k]=m;}
+tagAt('uno',new THREE.Vector3(UNO3.x+0.05,0.2,UNO3.z+0.05));
+// USB cable to the computer (off the mat)
+{const [x,z]=ul(-6.2,38.1);const p0=new THREE.Vector3(UNO3.x+x-0.03,UNO3.pcb+0.055,UNO3.z+z);
+  const plug=mesh(new THREE.BoxGeometry(0.12,0.1,0.13),MB.gray);plug.position.copy(p0).add(new THREE.Vector3(-0.05,0,0));bk.add(plug);
+  tube([p0.clone().add(new THREE.Vector3(-0.1,0,0)),p0.clone().add(new THREE.Vector3(-0.28,-0.04,0.02)),new THREE.Vector3(-1.15,0.01,-0.05),new THREE.Vector3(-1.6,0.01,0.3),new THREE.Vector3(-2.3,0.01,0.6)],0.016,MB.gray,bk);
+  tagAt('usb',p0.clone().add(new THREE.Vector3(-0.22,0.06,0)));}
+
+/* ---------- half-size breadboard (30 columns) ---------- */
+const BB={x:0.42,top:0.095,p:0.0254};
+const bbX=i=>BB.x+(i-14.5)*BB.p;
+const bbZ=r=>{const k='abcdefghij'.indexOf(r);return k<5?-0.1397+k*BB.p:0.0381+(k-5)*BB.p;};
+const RAIL={np:-0.218,nn:-0.193,pn:0.193,pp:0.218};                // n = arm side; p = plus, n = minus
+const hole=(i,z)=>new THREE.Vector3(bbX(i),BB.top,z);
+const bbTex=canvasTex(1024,676,(g,w,h)=>{
+  const PX=x=>(x-BB.x+0.4125)/0.825*w,PZ=z=>(z+0.2725)/0.545*h;
+  g.fillStyle='#ecebe5';g.fillRect(0,0,w,h);
+  g.fillStyle='#d8d6cf';g.fillRect(0,PZ(-0.012),w,PZ(0.012)-PZ(-0.012));
+  const hs=7;g.fillStyle='#3a3b3e';
+  for(let i=0;i<30;i++){for(const r of 'abcdefghij'){g.fillRect(PX(bbX(i))-hs/2,PZ(bbZ(r))-hs/2,hs,hs);}
+    for(const z of Object.values(RAIL))g.fillRect(PX(bbX(i))-hs/2,PZ(z)-hs/2,hs,hs);}
+  g.lineWidth=3;for(const [z,c] of [[RAIL.np-0.016,'#d33'],[RAIL.nn+0.016,'#2b5fd9'],[RAIL.pn-0.016,'#2b5fd9'],[RAIL.pp+0.016,'#d33']]){g.strokeStyle=c;g.beginPath();g.moveTo(PX(bbX(0)),PZ(z));g.lineTo(PX(bbX(29)),PZ(z));g.stroke();}
+  g.fillStyle='#8a8a8a';g.font='600 15px Inter, Arial';g.textAlign='center';g.textBaseline='middle';
+  for(const r of 'abcdefghij'){g.fillText(r,PX(bbX(-0.9)),PZ(bbZ(r)));g.fillText(r,PX(bbX(29.9)),PZ(bbZ(r)));}
+  for(let i=0;i<30;i++)if(i===0||(i+1)%5===0){g.fillText(String(i+1),PX(bbX(i)),PZ(-0.162));g.fillText(String(i+1),PX(bbX(i)),PZ(0.162));}
+  g.font='700 17px Inter, Arial';g.fillStyle='#d33';g.fillText('+',PX(bbX(-0.9)),PZ(RAIL.np));g.fillText('+',PX(bbX(-0.9)),PZ(RAIL.pp));g.fillStyle='#2b5fd9';g.fillText('−',PX(bbX(-0.9)),PZ(RAIL.nn));g.fillText('−',PX(bbX(-0.9)),PZ(RAIL.pn));
+});
+const bbSide=new THREE.MeshStandardMaterial({color:0xe2e1da,roughness:0.8});
+const bbBody=mesh(new THREE.BoxGeometry(0.825,BB.top,0.545),[bbSide,bbSide,new THREE.MeshStandardMaterial({map:bbTex,roughness:0.75}),bbSide,bbSide,bbSide]);
+bbBody.position.set(BB.x,BB.top/2,0);bk.add(bbBody);
+tagAt('bb',new THREE.Vector3(BB.x,0.2,0.25));
+
+/* ---------- servo headers, rail jumpers, signal jumpers ---------- */
+const CH=['B','S','E','G'],CH_NAME={B:'Base',S:'Shoulder',E:'Elbow',G:'Gripper'},CH_PIN={B:3,S:5,E:6,G:9};
+const CH_COL={B:3,S:9,E:15,G:21},CH_COLOR={B:0xff6a2b,S:0xf5c542,E:0x2dd4bf,G:0xa78bfa};
+const benchCh={};
+for(const k of CH){
+  const c0=CH_COL[k],zc=bbZ('c');
+  for(let i=0;i<3;i++){const p=mesh(new THREE.BoxGeometry(0.0064,0.06,0.0064),MB.gold,false,false);p.position.set(bbX(c0+i),BB.top+0.03,zc);bk.add(p);}
+  const hous=mesh(new THREE.BoxGeometry(0.0775,0.12,0.026),MB.black);hous.position.set(bbX(c0+1),BB.top+0.1,zc);bk.add(hous);
+  jumper(hole(c0,bbZ('a')),hole(c0,RAIL.nn),MB.black,0.02);
+  jumper(hole(c0+1,bbZ('a')),hole(c0+1,RAIL.np),MB.red,0.03);
+  const jm=wireMat(CH_COLOR[k]);
+  const jw=jumper(unoPin(UNO_D[CH_PIN[k]]),hole(c0+2,bbZ('e')),jm,0.13+CH.indexOf(k)*0.025);
+  benchCh[k]={c0,jm,jw,hous,cable:[],sigMat:wireMat(0xf08a24),bead:null,hold:null};
+  tagAt('hdr'+k,new THREE.Vector3(bbX(c0+1),BB.top+0.26,zc));
+}
+// Arduino GND to the servo ground rail (the shared ground)
+const gndJumper=jumper(unoPin(UNO_X.GNDD),hole(0,RAIL.nn),MB.black,0.09);
+// wrong-power jumper: Arduino 5 V to the servo + rail (shown only when the wiring check says so)
+const unoPowJumper=jumper(unoPin(UNO_X['5V'],'p'),hole(28,RAIL.np),wireMat(0xd42a2a),0.3);unoPowJumper.visible=false;
+
+/* ---------- servo cables from the headers to the arm ---------- */
+{
+  bk.updateMatrixWorld(true);
+  const W=v=>bk.localToWorld(v.clone());
+  const entry=new THREE.Vector3(-0.738,0,0.675).normalize(),tang=new THREE.Vector3(entry.z,0,-entry.x);
+  CH.forEach((k,ci)=>{
+    const ch=benchCh[k],zc=bbZ('c');
+    const E=entry.clone().multiplyScalar(0.8).addScaledVector(tang,(ci-1.5)*0.07);E.y=0.11;
+    const E1=entry.clone().multiplyScalar(1.02).addScaledVector(tang,(ci-1.5)*0.075);E1.y=0.02;
+    const mats=[MB.brown,MB.red,ch.sigMat];
+    for(let w=0;w<3;w++){
+      const x=bbX(ch.c0+w),o=(w-1)*0.0125;
+      const pts=[W(new THREE.Vector3(bbX(ch.c0+1)+o*0.6,BB.top+0.16,zc)),W(new THREE.Vector3(bbX(ch.c0+1)+o,BB.top+0.24,zc-0.06)),
+        W(new THREE.Vector3(bbX(ch.c0+1)+o,0.17,-0.34)),W(new THREE.Vector3(bbX(ch.c0+1)+o,0.022,-0.5))];
+      const mid=pts[3].clone().lerp(E1,0.5);mid.y=0.022;const per=new THREE.Vector3().subVectors(E1,pts[3]).normalize();
+      mid.add(new THREE.Vector3(-per.z,0,per.x).multiplyScalar(o));
+      pts.push(mid,E1.clone().addScaledVector(tang,o),E.clone().addScaledVector(tang,o));
+      ch.cable.push(tube(pts,0.0065,mats[w],scene,64));
+      void x;
+    }
+    const bead=new THREE.Mesh(new THREE.SphereGeometry(0.017,12,10),new THREE.MeshBasicMaterial({color:CH_COLOR[k],transparent:true,opacity:0.95,depthWrite:false}));
+    bead.visible=false;scene.add(bead);ch.bead=bead;
+  });
+}
+
+/* ---------- 5 V servo supply, DC jack adapter, capacitor ---------- */
+const psuG=new THREE.Group();psuG.position.set(0.42,0,0.68);bk.add(psuG);
+const psuBody=mesh(new RoundedBoxGeometry(0.95,0.3,0.46,3,0.04),MB.brick);psuBody.position.y=0.15;psuG.add(psuBody);
+function psuLabel(top,sub,warn){return canvasTex(512,256,(g,w,h)=>{g.fillStyle='#202227';g.fillRect(0,0,w,h);g.strokeStyle=warn?'#f43f5e':'#3a3e45';g.lineWidth=6;g.strokeRect(8,8,w-16,h-16);
+  g.fillStyle=warn?'#ff9aab':'#e9ebee';g.font='700 74px Inter, Arial';g.textAlign='center';g.fillText(top,w/2,118);g.fillStyle='#8d929b';g.font='600 32px Inter, Arial';g.fillText(sub,w/2,180);});}
+const psuPlate=new THREE.Mesh(new THREE.PlaneGeometry(0.6,0.3),new THREE.MeshStandardMaterial({map:psuLabel('5 V ⎓ 5 A','servo supply'),roughness:0.6}));
+psuPlate.rotation.x=-Math.PI/2;psuPlate.position.y=0.302;psuG.add(psuPlate);
+const PSU_LBL={'5v5a':['5 V ⎓ 5 A','servo supply'],'5v2a':['5 V ⎓ 2 A','too weak for 3 MG996R'],'12v':['12 V ⎓ 2 A','belt motor supply']};
+tube([new THREE.Vector3(-0.06,0.12,0.68),new THREE.Vector3(-0.3,0.02,0.85),new THREE.Vector3(-0.55,0.01,1.25),new THREE.Vector3(-0.7,0.01,1.6)],0.014,MB.gray,bk);
+const adG=new THREE.Group();adG.position.set(0.985,0,-0.205);bk.add(adG);
+{const j=mesh(new THREE.BoxGeometry(0.12,0.07,0.1),MB.black);j.position.set(0.03,0.035,0);adG.add(j);
+ const t=mesh(new THREE.BoxGeometry(0.06,0.06,0.1),MB.greenTerm);t.position.set(-0.06,0.03,0);adG.add(t);
+ for(const s of [-1,1]){const sc=mesh(new THREE.CylinderGeometry(0.012,0.012,0.006,10),M.steel,false,false);sc.position.set(-0.06,0.063,s*0.025);adG.add(sc);}}
+tube([new THREE.Vector3(0.9,0.12,0.68),new THREE.Vector3(1.08,0.03,0.6),new THREE.Vector3(1.14,0.02,0.1),new THREE.Vector3(1.12,0.035,-0.205),new THREE.Vector3(1.05,0.035,-0.205)],0.012,MB.gray,bk);
+const adRed=tube([new THREE.Vector3(0.925,0.05,-0.23),new THREE.Vector3(0.88,0.09,-0.225),new THREE.Vector3(bbX(29),BB.top+0.05,RAIL.np),hole(29,RAIL.np)],0.0085,MB.red,bk);
+tube([new THREE.Vector3(0.925,0.05,-0.18),new THREE.Vector3(0.87,0.08,-0.185),new THREE.Vector3(bbX(29)+0.005,BB.top+0.04,RAIL.nn),hole(29,RAIL.nn)],0.0085,MB.black,bk);
+tagAt('psu',new THREE.Vector3(0.42,0.36,0.68));tagAt('dcj',new THREE.Vector3(1.0,0.12,-0.2));
+const capG=new THREE.Group();capG.position.set(bbX(27),BB.top,-0.2055);bk.add(capG);
+{const ct=canvasTex(256,128,(g,w,h)=>{g.fillStyle='#16213a';g.fillRect(0,0,w,h);g.fillStyle='#9aa3b5';g.fillRect(w*0.72,0,w*0.16,h);g.fillStyle='#16213a';g.font='700 40px Inter, Arial';g.fillText('−',w*0.76,h*0.4);g.fillStyle='#c7cdd8';g.font='600 22px Inter, Arial';g.fillText('1000µF 16V',14,h*0.55);});
+ const body=mesh(new THREE.CylinderGeometry(0.05,0.05,0.2,24),new THREE.MeshStandardMaterial({map:ct,roughness:0.45}));body.position.y=0.125;body.rotation.y=Math.PI*0.5;capG.add(body);
+ const tp=mesh(new THREE.CylinderGeometry(0.046,0.046,0.004,24),M.steel,false,false);tp.position.y=0.226;capG.add(tp);
+ for(const s of [-1,1]){const lg=mesh(new THREE.CylinderGeometry(0.003,0.003,0.03,6),M.steel,false,false);lg.position.set(0,0.015,s*0.0125);capG.add(lg);}}
+tagAt('cap',new THREE.Vector3(bbX(27),0.38,-0.2055));
+
+/* ---------- HM-10 Bluetooth LE module and its divider ---------- */
+const hmG=new THREE.Group();hmG.position.set(bbX(22.5),BB.top,0.07);bk.add(hmG);
+{const hb=mesh(new THREE.BoxGeometry(0.27,0.016,0.085),new THREE.MeshStandardMaterial({color:0x1d4ed8,roughness:0.5}));hb.position.y=0.09;hmG.add(hb);
+ const ht=canvasTex(256,128,(g,w,h)=>{g.fillStyle='#1f7a3d';g.fillRect(0,0,w,h);g.fillStyle='#d1fae5';g.font='700 40px Inter, Arial';g.fillText('HM-10',22,58);g.font='600 20px Inter, Arial';g.fillText('CC2541 BLE',24,98);});
+ const mod=mesh(new THREE.BoxGeometry(0.16,0.01,0.07),[MB.black,MB.black,new THREE.MeshStandardMaterial({map:ht,roughness:0.5}),MB.black,MB.black,MB.black]);mod.position.set(0.04,0.103,0);hmG.add(mod);
+ for(let i=0;i<4;i++){const p=mesh(new THREE.BoxGeometry(0.0064,0.09,0.0064),MB.gold,false,false);p.position.set(bbX(21+i)-bbX(22.5),0.045,bbZ('f')-0.07);hmG.add(p);}}
+jumper(hole(21,bbZ('j')),unoPin(UNO_X['5V'],'p'),MB.red,0.12);                         // VCC
+jumper(hole(22,bbZ('j')),hole(22,RAIL.pn),MB.black,0.02);                              // GND to the far − rail
+jumper(hole(2,RAIL.pn),hole(2,RAIL.nn),MB.black,0.05);                                 // far − rail joined to the servo − rail
+jumper(hole(23,bbZ('j')),unoPin(UNO_D[10]),wireMat(0x60a5fa),0.16);                    // HM-10 TX → D10
+function resistor(a,b,bands){
+  const g=new THREE.Group();const d=new THREE.Vector3().subVectors(b,a),len=d.length();
+  const rt=canvasTex(128,32,(c,w,h)=>{c.fillStyle='#d9c7a1';c.fillRect(0,0,w,h);bands.forEach((col,i)=>{c.fillStyle=col;c.fillRect(30+i*16,0,8,h);});});
+  const body=mesh(new THREE.CylinderGeometry(0.012,0.012,Math.min(0.064,len*0.55),12),new THREE.MeshStandardMaterial({map:rt,roughness:0.6}));
+  body.rotation.z=Math.PI/2;const mid=a.clone().lerp(b,0.5);mid.y+=0.03;
+  g.add(body);g.position.copy(mid);g.rotation.y=-Math.atan2(d.z,d.x);bk.add(g);
+  const legs=tube([a,a.clone().setY(a.y+0.03),mid.clone().lerp(a,0.45),mid,mid.clone().lerp(b,0.45),b.clone().setY(b.y+0.03),b],0.0025,M.steel,bk);
+  return [g,legs];
+}
+const resParts=[...resistor(hole(24,bbZ('i')),hole(28,bbZ('i')),['#5b3a1e','#111','#d33','#c9a44a']),     // 1 kΩ brown black red
+  ...resistor(hole(24.0,bbZ('j')),hole(25,RAIL.pn),['#d33','#111','#d33','#c9a44a'])];                    // 2 kΩ red black red
+const d11Div=jumper(unoPin(UNO_D[11]),hole(28,bbZ('j')),wireMat(0xa78bfa),0.18);
+const d11Direct=jumper(unoPin(UNO_D[11]),hole(24,bbZ('j')),wireMat(0xa78bfa),0.18);d11Direct.visible=false;
+tagAt('hm10',new THREE.Vector3(bbX(22.5),0.3,0.07));tagAt('res',new THREE.Vector3(bbX(26),0.2,0.16));
+
+/* ---------- belt drive: L298N, 12 V supply, wires to the Uno ---------- */
+const drvG=new THREE.Group();drvG.position.set(3.3,0,2.3);cell.add(drvG);
+{const red=new THREE.MeshStandardMaterial({color:0xb4231f,roughness:0.55});
+ const pcb=mesh(new THREE.BoxGeometry(0.43,0.016,0.43),red);pcb.position.y=0.06;drvG.add(pcb);
+ for(const [x,z] of [[-0.19,-0.19],[0.19,-0.19],[-0.19,0.19],[0.19,0.19]]){const so=mesh(new THREE.CylinderGeometry(0.014,0.014,0.052,8),M.steel);so.position.set(x,0.026,z);drvG.add(so);}
+ const hs=mesh(new THREE.BoxGeometry(0.23,0.03,0.17),MB.black);hs.position.set(0.02,0.083,-0.03);drvG.add(hs);
+ for(let i=0;i<7;i++){const f=mesh(new THREE.BoxGeometry(0.012,0.2,0.17),MB.black);f.position.set(-0.08+i*0.034,0.19,-0.03);drvG.add(f);}
+ const lt=canvasTex(256,64,(g,w,h)=>{g.fillStyle='#b4231f';g.fillRect(0,0,w,h);g.fillStyle='#fde7e7';g.font='700 30px Inter, Arial';g.fillText('L298N',10,42);});
+ const lab=new THREE.Mesh(new THREE.PlaneGeometry(0.16,0.04),new THREE.MeshStandardMaterial({map:lt,roughness:0.6}));lab.rotation.x=-Math.PI/2;lab.position.set(0.08,0.0685,0.15);drvG.add(lab);
+ const tA=mesh(new THREE.BoxGeometry(0.05,0.06,0.1),MB.blueTerm);tA.position.set(-0.19,0.098,-0.08);drvG.add(tA);      // OUT1/OUT2
+ const tB=mesh(new THREE.BoxGeometry(0.05,0.06,0.1),MB.blueTerm);tB.position.set(0.19,0.098,-0.08);drvG.add(tB);       // OUT3/OUT4
+ const tP=mesh(new THREE.BoxGeometry(0.15,0.06,0.05),MB.blueTerm);tP.position.set(-0.05,0.098,0.19);drvG.add(tP);      // 12V GND 5V
+ for(let i=0;i<6;i++){const p=mesh(new THREE.BoxGeometry(0.0064,0.05,0.0064),MB.gold,false,false);p.position.set(0.06+i*0.0254,0.093,0.19);drvG.add(p);}
+ const jmp=mesh(new THREE.BoxGeometry(0.03,0.03,0.012),MB.black);jmp.position.set(0.06,0.11,0.19);drvG.add(jmp);
+}
+const drvLed=new THREE.MeshStandardMaterial({color:0x3a3d42,emissive:0xef4444,emissiveIntensity:0.9});
+{const l=mesh(new THREE.BoxGeometry(0.02,0.01,0.012),drvLed,false,false);l.position.set(-0.15,0.072,0.12);drvG.add(l);}
+const psu12=new THREE.Group();psu12.position.set(4.0,0,2.9);cell.add(psu12);
+{const b=mesh(new RoundedBoxGeometry(0.95,0.3,0.46,3,0.04),MB.brick);b.position.y=0.15;psu12.add(b);
+ const p=new THREE.Mesh(new THREE.PlaneGeometry(0.6,0.3),new THREE.MeshStandardMaterial({map:psuLabel('12 V ⎓ 2 A','belt motor supply'),roughness:0.6}));p.rotation.x=-Math.PI/2;p.position.y=0.302;psu12.add(p);}
+tube([new THREE.Vector3(3.53,0.12,2.9),new THREE.Vector3(3.6,0.03,2.72),new THREE.Vector3(3.3,0.04,2.6),new THREE.Vector3(3.27,0.12,2.49)],0.012,MB.gray,scene);
+tube([new THREE.Vector3(4.48,0.12,2.9),new THREE.Vector3(4.8,0.01,3.0),new THREE.Vector3(5.4,0.01,3.4)],0.014,MB.gray,scene);
+// motor bracket, terminals, coupling, and its wires from OUT1/OUT2
+const motorX=BELT.x+BELT.w/2+0.26;
+{const br=mesh(new THREE.BoxGeometry(0.2,BELT.top-0.21,0.22),M.frame);br.position.set(motorX,(BELT.top-0.21)/2,BELT.z1);cell.add(br);
+ const cap=mesh(new THREE.CylinderGeometry(0.1,0.1,0.02,24),MB.black);cap.rotation.z=Math.PI/2;cap.position.set(motorX+0.16,BELT.top-0.1,BELT.z1);cell.add(cap);
+ for(const s of [-1,1]){const t=mesh(new THREE.BoxGeometry(0.012,0.03,0.012),M.steel,false,false);t.position.set(motorX+0.175,BELT.top-0.1+s*0.04,BELT.z1);cell.add(t);}}
+const coupling=mesh(new THREE.CylinderGeometry(0.045,0.045,0.08,16),new THREE.MeshStandardMaterial({color:0xff6a2b,roughness:0.4}));
+coupling.rotation.z=Math.PI/2;coupling.position.set(BELT.x+BELT.w/2+0.075,BELT.top-0.1,BELT.z1);cell.add(coupling);
+const couplingMark=mesh(new THREE.BoxGeometry(0.082,0.012,0.012),MB.black,false,false);couplingMark.position.y=0.044;coupling.add(couplingMark);
+for(const [dz,mt] of [[0.03,MB.red],[-0.03,MB.black]])
+  tube([new THREE.Vector3(3.11,0.098,2.22+dz),new THREE.Vector3(3.0,0.02,2.5+dz),new THREE.Vector3(3.3,0.02,3.05),new THREE.Vector3(motorX+0.3,0.2,BELT.z1+dz),new THREE.Vector3(motorX+0.18,BELT.top-0.1+(dz>0?0.04:-0.04),BELT.z1)],0.008,mt,scene);
+// IN1, IN2 and ground back to the Uno and the ground rail
+{bk.updateMatrixWorld(true);const W=v=>bk.localToWorld(v.clone());
+ const runs=[[unoPin(UNO_D[7]),0x84cc16,0.06],[unoPin(UNO_D[8]),0x06b6d4,0.085],[hole(1,RAIL.nn),0x222428,0.11]];
+ runs.forEach(([pin,col,o],i)=>{const top=W(pin),up=W(pin.clone().add(new THREE.Vector3(0,0.06,-0.04)));
+   tube([new THREE.Vector3(3.36+i*0.0254,0.093,2.49),new THREE.Vector3(3.36+i*0.0254,0.05,2.62),new THREE.Vector3(3.2,0.012,2.95+o*0.2),new THREE.Vector3(1.2,0.012,2.95+o*0.2),new THREE.Vector3(-0.95-o,0.012,2.6),new THREE.Vector3(-1.05-o,0.012,1.05-i*0.03),up.clone().setY(0.03),up,top],0.0075,wireMat(col),scene,96);});}
+BENCH_TAGS.l298={v:new THREE.Vector3(3.3,0.36,2.3),world:true};
+BENCH_TAGS.psu12={v:new THREE.Vector3(4.0,0.36,2.9),world:true};
+BENCH_TAGS.motor={v:new THREE.Vector3(motorX,BELT.top+0.08,BELT.z1),world:true};
+BENCH_TAGS.tcs={v:new THREE.Vector3(BELT.x,BELT.top+0.66,BELT.sensorZ),world:true};
+for(const t of Object.values(BENCH_TAGS))if(!t.world){t.v=bk.localToWorld(t.v.clone());t.world=true;}
+
 // helpers: tool shadow ring, drop line, trail, reach rings
 const tcpRing=new THREE.Mesh(new THREE.RingGeometry(0.13,0.16,40),new THREE.MeshBasicMaterial({color:0xff6a2b,transparent:true,opacity:0.8,depthWrite:false}));
 tcpRing.rotation.x=-Math.PI/2;scene.add(tcpRing);
@@ -1565,7 +1905,7 @@ async function sendLine(line,show=true){
   if(!link.kind) return;
   if(link.busy){link.pending=line;return;}
   link.busy=true;
-  try{await rawWrite(line); if(show) log('→ '+line,'tx');}catch(e){log('Send failed: '+(e.message||e),'er');}
+  try{await rawWrite(line); benchBlink('RX'); if(show) log('→ '+line,'tx');}catch(e){log('Send failed: '+(e.message||e),'er');}
   link.busy=false;
   if(link.pending){const p=link.pending;link.pending=null;sendLine(p,show);}
 }
@@ -1611,7 +1951,7 @@ async function unoRestart(){try{await unoStart();log('Virtual Uno restarted with
 function unoStop(){if(UNO.w){UNO.w.terminate();UNO.w=null;}UNO.running=false;UNO.paused=false;UNO.plan=null;UNO.us={};UNO.deg={};UNO.seen=false;unoUI();}
 function unoMsg(e){
   const m=e.data;
-  if(m.t==='line'){const l=m.s.trim();if(l)log(l,'rx');}
+  if(m.t==='line'){benchBlink('TX');const l=m.s.trim();if(l)log(l,'rx');}
   else if(m.t==='err'){log('Virtual Uno: '+m.s,'er');toast(m.s);}
   else if(m.t==='state'){UNO.speed=m.speed;UNO.simMs=m.simMs;if(m.run){UNO.us=m.us;for(const k in m.us)UNO.deg[k]=usToDeg(m.us[k]);UNO.seen=true;}}
 }
@@ -1748,7 +2088,8 @@ function toggleGrip(){
 /* =========================================================================
    Camera presets
    ========================================================================= */
-const CAMS={iso:{p:[5.4,3.5,5.6],t:[1.1,0.85,0.1]},top:{p:[0.9,10.5,0.01],t:[0.9,0,0]},side:{p:[1.2,1.8,8.6],t:[1.2,1.2,0]}};
+const CAMS={iso:{p:[5.4,3.5,5.6],t:[1.1,0.85,0.1]},top:{p:[0.9,10.5,0.01],t:[0.9,0,0]},side:{p:[1.2,1.8,8.6],t:[1.2,1.2,0]},
+  bench:{p:[0.05,2.2,2.6],t:[-1.95,0.1,1.2]},belt:{p:[5.3,1.9,4.9],t:[3.35,0.25,2.75]}};
 let camAnim=null;
 function setCam(name){
   st.cam=name;$$('#cams button').forEach(b=>b.classList.toggle('on',b.dataset.cam===name));
@@ -1903,8 +2244,9 @@ function frame(now){
     if(A.on)updateAuto(dt); else if(P.playing)updateProg(dt); else if(SC.on)updateScript(dt); else manualInput(dt);
   }
   stepArm(dt);
+  updateBench(dt);
   const lv=LAB.live;if(lv&&!lv.done){lv.t+=dt;lv.pts.push([lv.t,(st.cur[lv.k]-lv.start)*lv.dir]);if(lv.t>=3){lv.done=true;}}
-  applyPose(st.cur);
+  applyPose(wiredPose(st.cur));
   updateCubes(dt);
   updateLink(dt);
   // belt texture runs with the belt
@@ -1924,6 +2266,7 @@ function frame(now){
   guardT-=dt;
   updateCam(dt);
   renderer.render(scene,camera);
+  updateTags(dt);
   histT+=dt;if(histT>1/30){histT=0;hist.push({...st.cur});if(hist.length>HIST)hist.shift();}
   uiT+=dt;if(uiT>1/15){uiT=0;updateReadouts(t);drawChart();if(lv&&$('#p-lab').classList.contains('on')&&(lv.t<3.2))drawLab();}
 }
@@ -2425,7 +2768,10 @@ const PARTS=[
   ['Arm','hw','kit','608ZZ bearing, M3 and M4 screws','Turntable and joints'],
   ['Power','psu','1×','5 V 5 A power supply','For the servos only'],
   ['Power','cap','1×','1000 µF 16 V capacitor','Across the servo supply, stops resets'],
-  ['Power','wires','set','Jumper wires and a screw terminal','To join all the grounds'],
+  ['Power','bb','1×','Half-size breadboard','Servo power rails and the HM-10'],
+  ['Power','dcj','1×','DC jack to screw terminal adapter','Brings the 5 V supply to the breadboard rails'],
+  ['Power','hdr','4×','3-pin male header strips','The servo plugs go on these, in the breadboard'],
+  ['Power','wires','set','Jumper wires, male to male','Signals, power and the shared ground'],
   ['Power','usb','1×','USB cable, A to B','Uploads the code, and USB control'],
   ['Phone control','hm10','1×','HM-10 Bluetooth LE module','Lets this page drive the arm from a phone'],
   ['Phone control','res','2×','1 kΩ and 2 kΩ resistors','Divider for the HM-10 RX pin'],
@@ -2435,19 +2781,226 @@ const PARTS=[
   ['Conveyor','psu12','1×','12 V power supply','For the belt motor'],
 ];
 const PARTKEY='msarm.parts.v1';
+const PART3D={uno:'uno',mg996:'hdrS',mg90:'hdrG',psu:'psu',cap:'cap',bb:'bb',dcj:'dcj',hdr:'hdrB',wires:'bb',usb:'usb',hm10:'hm10',res:'res',tcs:'tcs',motor:'motor',drv:'l298',psu12:'psu12'};
 let have={};try{have=JSON.parse(localStorage.getItem(PARTKEY)||'{}')||{};}catch{}
 function renderParts(){
   let h='',grp='';
   for(const [g,id,q,n,d] of PARTS){if(g!==grp){grp=g;h+=`<div class="grp">${g}</div>`;}
-    h+=`<label class="part${have[id]?' have':''}"><input type="checkbox" data-part="${id}"${have[id]?' checked':''}><i></i><em>${q}</em><span><b>${n}</b><small>${d}</small></span></label>`;}
+    h+=`<label class="part${have[id]?' have':''}"><input type="checkbox" data-part="${id}"${have[id]?' checked':''}><i></i><em>${q}</em><span><b>${n}</b><small>${d}</small></span>${PART3D[id]?`<button type="button" class="p3d" data-p3d="${PART3D[id]}" aria-label="Show ${n} on the bench">3D</button>`:'<span></span>'}</label>`;}
   $('#parts').innerHTML=h;
   const c=PARTS.filter(p=>have[p[1]]).length;$('#partsCount').textContent=`${c} of ${PARTS.length} ready`;$('#partsBar').style.width=(c/PARTS.length*100)+'%';
 }
 $('#parts').addEventListener('change',e=>{const id=e.target.dataset.part;if(!id)return;have[id]=e.target.checked;if(!have[id])delete have[id];try{localStorage.setItem(PARTKEY,JSON.stringify(have))}catch{};renderParts();haptic(6);});
 
+/* =========================================================================
+   Bench: wire glow, simulated readings, wiring check, labels
+   ========================================================================= */
+const WKEY='msarm.wiring.v1',W_DEF={pin:{B:3,S:5,E:6,G:9},power:'ext',psu:'5v5a',gnd:true,cap:true,div:true};
+let W=JSON.parse(JSON.stringify(W_DEF));
+try{const s=JSON.parse(localStorage.getItem(WKEY)||'null');if(s&&s.pin){W={...W,...s,pin:{...W.pin,...s.pin}};}}catch{}
+const saveW=()=>{try{localStorage.setItem(WKEY,JSON.stringify(W))}catch{}};
+const partName=id=>(PARTS.find(p=>p[1]===id)||[])[3]||id;
+const BS={issues:[],pose:false,I:{B:0,S:0,E:0,G:0},Itot:0,V:5.1,hold:null,brownT:0,brownLog:-99,blink:{TX:0,RX:0},jit:{B:0,S:0,E:0,G:0},beadT:{B:0,S:0.25,E:0.5,G:0.75}};
+function benchBlink(k){BS.blink[k]=0.07;}
+const srcOf=k=>{const p=W.pin[k];if(p===10||p===11)return null;return CH.find(c=>CH_PIN[c]===p)||null;};
+const usOf=deg=>544+deg*1856/180;
+
+function wiringCheck(){
+  const out=[];
+  for(const k of CH){
+    const p=W.pin[k],n=CH_NAME[k],src=srcOf(k);if(p===CH_PIN[k])continue;
+    const why=(p===10||p===11)?`D10 and D11 are the HM-10 Bluetooth pins in the receiver code, so the ${n.toLowerCase()} servo gets no pulses.`
+      :src?`The code sends the ${CH_NAME[src].toLowerCase()} angle on D${p}, so the ${n.toLowerCase()} copies the ${CH_NAME[src].toLowerCase()} servo.`
+      :`Nothing drives D${p} in the receiver code, so the ${n.toLowerCase()} servo gets no pulses and stays still or goes limp.`;
+    out.push({lvl:'err',tag:'hdr'+k,t:`${n} signal is on D${p}, not D${CH_PIN[k]}`,why,fix:`Move its orange signal wire to D${CH_PIN[k]}.`});
+  }
+  if(W.power==='uno')out.push({lvl:'err',tag:'uno',t:'The servos are powered from the Arduino 5 V pin',why:'Three MG996R draw about 1 A standing still and over 2 A when they move. The Uno 5 V pin gives about 0.5 A, so the board browns out and restarts.',fix:'Move the red servo wires to the + rail fed by the 5 V 5 A supply.'});
+  if(!W.gnd)out.push({lvl:'err',tag:'uno',t:'The Arduino GND isn\'t joined to the supply −',why:'The servo signals have no shared reference, so the servos twitch, jump or ignore commands.',fix:'Add a wire from an Arduino GND pin to the − rail.'});
+  if(W.power==='ext'&&W.psu==='12v')out.push({lvl:'err',tag:'psu',t:'The servo rail is on the 12 V supply',why:'MG996R and MG90S servos are made for about 4.8 to 6 V. At 12 V they overheat and burn out within seconds.',fix:'Use the 5 V 5 A supply for the servos. The 12 V supply is only for the L298N and the belt motor.'});
+  if(W.power==='ext'&&W.psu==='5v2a')out.push({lvl:'err',tag:'psu',t:'The servo supply gives only 2 A',why:'When the shoulder and elbow lift together the voltage drops, the servos stutter and the Uno can reset.',fix:'Use a 5 to 6 V supply rated 5 A or more.'});
+  if(!W.cap)out.push({lvl:'warn',tag:'cap',t:'No 1000 µF capacitor on the servo rail',why:'It often works, but when all servos start at once the voltage can dip and reset the Uno.',fix:'Put the capacitor across + and − near the servo headers, stripe on −.'});
+  if(!W.div)out.push({lvl:'warn',tag:'res',t:'HM-10 RX is wired straight to D11',why:'The Uno sends 5 V into a 3.3 V input. Many breakout boards survive it, a bare module may not.',fix:'Put 1 kΩ from D11 to RX, and 2 kΩ from RX to −.'});
+  return out;
+}
+function applyWiring(){
+  BS.issues=wiringCheck();
+  BS.pose=CH.some(k=>W.pin[k]!==CH_PIN[k])||W.power==='uno'||!W.gnd||(W.power==='ext'&&W.psu!=='5v5a');
+  if(!BS.pose)BS.hold=null;
+  for(const k of CH)retube(benchCh[k].jw,jumperPts(unoPin(UNO_D[W.pin[k]]),hole(CH_COL[k]+2,bbZ('e')),0.13+CH.indexOf(k)*0.025),0.0085);
+  gndJumper.visible=W.gnd;unoPowJumper.visible=W.power==='uno';adRed.visible=W.power==='ext';
+  capG.visible=W.cap;resParts.forEach(o=>o.visible=W.div);d11Div.visible=W.div;d11Direct.visible=!W.div;
+  const [t,s]=PSU_LBL[W.psu];psuPlate.material.map?.dispose();psuPlate.material.map=psuLabel(t,s,W.psu!=='5v5a');psuPlate.material.needsUpdate=true;
+  renderWiringUI();
+}
+// what the real arm would do with this wiring: display only
+function wiredPose(j){
+  if(!BS.pose)return j;
+  const sd=servoDeg(j),c=L.cal,out={};
+  if(!BS.hold)BS.hold={...sd};
+  const dead=(W.power==='ext'&&W.psu==='12v'),brown=W.power==='uno'&&BS.Itot>0.5;
+  for(const k of CH){const s=srcOf(k);out[k]=dead||brown||!s?BS.hold[k]:sd[s];if(!dead&&!brown)BS.hold[k]=out[k];}
+  const shake=!W.gnd?4:(W.power==='ext'&&W.psu==='5v2a'&&BS.Itot>2)?2.5:0;
+  if(shake&&!dead)for(const k of CH){BS.jit[k]=lerp(BS.jit[k],(Math.random()-0.5)*2*shake,0.35);out[k]+=BS.jit[k];}
+  const inv=(k,v)=>(v-c[k].off)/(c[k].dir||1);
+  return {...j,yaw:inv('B',out.B),sh:inv('S',out.S),el:inv('E',out.E),grip:L.gOpen===L.gClosed?j.grip:clamp((out.G-L.gClosed)/(L.gOpen-L.gClosed),0,1)};
+}
+function benchUnoPulse(k){                       // pulse on the pin this servo is wired to, in µs, or null
+  const s=srcOf(k);if(!s)return null;
+  if(link.kind==='emu'&&UNO.running&&UNO.us[s]!=null)return UNO.us[s];
+  return usOf(servoDeg(st.cur)[s]);
+}
+function updateBench(dt){
+  const v=st.vel,j=st.cur,cs=x=>Math.abs(Math.cos(x*DEG));
+  const sig=k=>!!srcOf(k)&&!(W.power==='ext'&&W.psu==='12v');
+  BS.I.B=sig('B')?0.10+0.006*Math.abs(v.yaw):0.02;
+  BS.I.S=sig('S')?0.25+0.35*cs(j.sh)+0.008*Math.abs(v.sh):0.02;
+  BS.I.E=sig('E')?0.15+0.25*cs(j.el)+0.008*Math.abs(v.el):0.02;
+  BS.I.G=sig('G')?0.05+0.3*Math.abs(v.grip)+(st.held?0.15:0):0.01;
+  if(W.power==='ext'&&W.psu==='12v'){for(const k of CH)BS.I[k]=0;}
+  BS.Itot=CH.reduce((a,k)=>a+BS.I[k],0);
+  BS.V=W.power==='uno'?Math.max(3.2,5-0.9*BS.Itot):W.psu==='12v'?12:W.psu==='5v2a'?(BS.Itot>2?4.3-0.3*(BS.Itot-2):5.1-0.1*BS.Itot):5.1-0.04*BS.Itot;
+  // Uno brownout: the emulated Uno restarts too
+  if(W.power==='uno'&&BS.Itot>0.5&&link.kind==='emu'&&UNO.running&&!UNO.paused){
+    BS.brownT-=dt;if(BS.brownT<=0){BS.brownT=4;UNO.w.postMessage({t:'reset'});UNO.seen=false;UNO.plan=null;link.last='';
+      if(st.time-BS.brownLog>12){BS.brownLog=st.time;log('Virtual Uno reset: the servos pulled its 5 V pin down (brownout). Wiring check: power them from the separate supply.','er');}}
+  } else BS.brownT=0.5;
+  // glow: a signal wire lights while something drives it, brighter while that joint moves
+  const live=link.kind==='emu'?UNO.running&&!UNO.paused&&UNO.seen:!!link.kind&&L.mirror;
+  const JV={B:'yaw',S:'sh',E:'el',G:'grip'};
+  for(const k of CH){
+    const ch=benchCh[k],has=!!srcOf(k);
+    const mv=Math.abs(v[JV[k]])>(k==='G'?0.05:2);
+    const want=!has?0:live?(mv?2.4:0.9):(mv?0.7:0.18);
+    ch.jm.emissiveIntensity=lerp(ch.jm.emissiveIntensity,want,1-Math.pow(0.002,dt));ch.sigMat.emissiveIntensity=ch.jm.emissiveIntensity*0.9;
+    ch.bead.visible=has&&live&&!NO3D;
+    if(ch.bead.visible){BS.beadT[k]=(BS.beadT[k]+dt*(mv?0.8:0.3))%1;const t=BS.beadT[k];
+      if(t<0.3)ch.bead.position.copy(bk.localToWorld(ch.jw.userData.curve.getPointAt(t/0.3)));
+      else ch.bead.position.copy(ch.cable[2].userData.curve.getPointAt((t-0.3)/0.7));}
+  }
+  // Uno LEDs
+  const on=(link.kind==='emu'&&UNO.running)||link.kind==='usb'||link.kind==='ble';
+  const brownNow=W.power==='uno'&&BS.Itot>0.5&&on;
+  unoLed.ON.emissiveIntensity=on?(brownNow?(Math.sin(st.time*23)>0?1.6:0.1):1.6):0;
+  for(const k of ['TX','RX']){BS.blink[k]=Math.max(0,BS.blink[k]-dt);unoLed[k].emissiveIntensity=BS.blink[k]>0?2:0;}
+  unoLed.L.emissiveIntensity=on&&link.kind==='emu'&&UNO.simMs<1200?((st.time*8|0)%2?1.5:0):0;
+  // belt drive
+  if(st.belt&&!st.estop)coupling.rotation.x-=dt*6.3;
+  drvLed.emissiveIntensity=0.9;
+}
+
+/* ---------- labels over the bench, and the readings card ---------- */
+const TAGS=[
+  ['uno',()=>partName('uno'),()=>link.kind==='emu'&&UNO.running?`virtual Uno · ${UNO.paused?'paused':UNO.speed+' % speed'}`:link.kind==='usb'?'real Uno on USB':'not connected'],
+  ['usb',()=>partName('usb'),()=>'to the computer · 5 V and serial 115200'],
+  ['bb',()=>partName('bb'),()=>'servo power rails and the HM-10'],
+  ...CH.map(k=>['hdr'+k,()=>`${CH_NAME[k]} · D${W.pin[k]}`,null]),
+  ['psu',()=>W.psu==='5v5a'?partName('psu'):W.psu==='5v2a'?'5 V 2 A power supply':'12 V power supply',()=>W.power==='uno'?'not feeding the servos':`servo rail ${BS.V.toFixed(2)} V · ${BS.Itot.toFixed(2)} A`],
+  ['dcj',()=>partName('dcj'),()=>'supply into the rails'],
+  ['cap',()=>partName('cap'),()=>'stripe on −'],
+  ['hm10',()=>partName('hm10'),()=>'TX → D10 · RX ← D11'],
+  ['res',()=>partName('res'),()=>'divider for HM-10 RX, 5 V to 3.3 V'],
+  ['l298',()=>partName('drv'),()=>`belt ${st.belt&&!st.estop?'on':'off'} · IN1 D7 · IN2 D8`],
+  ['psu12',()=>partName('psu12'),()=>`belt motor · ${st.belt&&!st.estop?'0.35':'0.00'} A (estimate)`],
+  ['motor',()=>partName('motor'),()=>st.belt&&!st.estop?'running':'stopped'],
+  ['tcs',()=>partName('tcs'),()=>'reads the cube color'],
+];
+const tagBox=$('#btags'),tagEl={};
+for(const [k] of TAGS){const d=document.createElement('div');d.className='btag';d.hidden=true;tagBox.appendChild(d);tagEl[k]=d;}
+const TAG_CAMS=new Set(['bench','belt']);
+const _tv=new THREE.Vector3();let tagT=0,tagHl=null,tagHlT=0;
+function updateTags(dt){
+  const show=TAG_CAMS.has(st.cam)&&!NO3D;
+  $('#simNote').hidden=!show;$('#rcard').hidden=!show;
+  if(!show){for(const k in tagEl)tagEl[k].hidden=true;return;}
+  tagHlT=Math.max(0,tagHlT-dt);
+  const r=canvas.getBoundingClientRect(),bad={};
+  for(const it of BS.issues)bad[it.tag]=bad[it.tag]||it.lvl;
+  tagT+=dt;const refresh=tagT>0.2;if(refresh)tagT=0;
+  for(const [k,name,sub] of TAGS){
+    const el=tagEl[k];_tv.copy(BENCH_TAGS[k].v).project(camera);
+    if(_tv.z>1||Math.abs(_tv.x)>1.1||Math.abs(_tv.y)>1.1){el.hidden=true;continue;}
+    el.hidden=false;el.style.transform=`translate(${((_tv.x+1)/2*r.width).toFixed(1)}px,${((1-_tv.y)/2*r.height).toFixed(1)}px) translate(-50%,-100%)`;
+    if(refresh){const s=sub?sub():'';const b=bad[k];
+      el.className='btag'+(b==='err'?' err':b==='warn'?' warn':'')+(tagHl===k&&tagHlT>0?' hl':'')+(sub?'':' mini');
+      el.innerHTML=(b?'<i>!</i>':'')+name()+(s?`<small>${s}</small>`:'');}
+  }
+  if(refresh)renderReadings();
+}
+function renderReadings(){
+  const rows=CH.map(k=>{const u=benchUnoPulse(k),ok=W.pin[k]===CH_PIN[k];
+    return `<tr><td class="mono${ok?'':' bad'}">D${W.pin[k]}</td><td>${CH_NAME[k]}</td><td class="mono">${u!=null?Math.round(u)+' µs':'none'}</td><td class="mono">${u!=null?usToDeg(u)+'°':'–'}</td><td class="mono">${BS.I[k].toFixed(2)} A</td></tr>`;}).join('');
+  const src=link.kind==='emu'&&UNO.running?'from the virtual Uno':'from the page';
+  $('#rBody').innerHTML=rows;
+  $('#rSrc').textContent='Pulses '+src;
+  $('#rRail').textContent=W.power==='uno'?`Uno 5 V pin ${BS.V.toFixed(2)} V · ${BS.Itot.toFixed(2)} A`:`${BS.V.toFixed(2)} V · ${BS.Itot.toFixed(2)} A`;
+  $('#rRail').className='mono'+(BS.V<4.6||BS.V>6.5?' bad':'');
+  $('#rBelt').textContent=st.belt&&!st.estop?'on · 12 V · 0.35 A':'off · 0.00 A';
+}
+function focusTag(k){
+  const v=BENCH_TAGS[k]?.v;if(!v)return;
+  const far=['l298','psu12','motor','tcs'].includes(k);setCam(far?'belt':'bench');tagHl=k;tagHlT=3;tagT=1;
+}
+
+/* ---------- wiring check UI ---------- */
+function renderWiringUI(){
+  const opts=p=>Array.from({length:12},(_,i)=>i+2).map(n=>`<option value="${n}"${n===p?' selected':''}>D${n}</option>`).join('');
+  $('#wPins').innerHTML=CH.map(k=>`<tr><td>${CH_NAME[k]}</td><td><select data-wpin="${k}">${opts(W.pin[k])}</select></td><td class="mono">D${CH_PIN[k]}</td></tr>`).join('');
+  $('#wPow').value=W.power;$('#wPsu').value=W.psu;$('#wGnd').checked=W.gnd;$('#wCap').checked=W.cap;$('#wDiv').checked=W.div;
+  const errs=BS.issues.filter(i=>i.lvl==='err').length,warns=BS.issues.length-errs;
+  const b=$('#wBadge');b.textContent=errs?`${errs} mistake${errs>1?'s':''}`:warns?`${warns} warning${warns>1?'s':''}`:'all correct';b.className='badge'+(errs?' err':warns?' warn':'');
+  $('#wList').innerHTML=BS.issues.length?BS.issues.map(i=>`<div class="wl ${i.lvl}"><span class="dot ${i.lvl}"></span><div><b>${i.t}</b><small>${i.why}</small><em>Fix: ${i.fix}</em></div></div>`).join('')
+    :'<div class="wl ok"><span class="dot ok"></span><div><b>Everything matches the receiver code</b><small>Signals on D3, D5, D6 and D9, servos on their own 5 V 5 A supply, grounds joined.</small></div></div>';
+  const ban=$('#wBanner');ban.hidden=!errs;
+  if(errs)$('#wBanTxt').textContent=`${errs} wiring mistake${errs>1?'s':''} · the arm shows what the real one would do`;
+}
+$('#wPins').addEventListener('change',e=>{const k=e.target.dataset.wpin;if(!k)return;W.pin[k]=+e.target.value;saveW();applyWiring();});
+$('#wPow').addEventListener('change',e=>{W.power=e.target.value;saveW();applyWiring();});
+$('#wPsu').addEventListener('change',e=>{W.psu=e.target.value;saveW();applyWiring();});
+for(const [id,key] of [['wGnd','gnd'],['wCap','cap'],['wDiv','div']])$('#'+id).addEventListener('change',e=>{W[key]=e.target.checked;saveW();applyWiring();});
+$('#wReset').onclick=()=>{W=JSON.parse(JSON.stringify(W_DEF));saveW();applyWiring();toast('Wiring back to correct');};
+$('#wShow').onclick=()=>{setCam('bench');if(isPhone())toast('Bench view: wires and labels');};
+$('#wBanBtn').onclick=()=>{openTab('build');openSub('build','wire');$('#wtrain').scrollIntoView({block:'start',behavior:'smooth'});};
+$('#parts').addEventListener('click',e=>{const b=e.target.closest('[data-p3d]');if(!b)return;e.preventDefault();e.stopPropagation();focusTag(b.dataset.p3d);});
+
+/* ---------- guide ---------- */
+const GKEY='msarm.guide.v1';
+let gDone={};try{gDone=JSON.parse(localStorage.getItem(GKEY)||'{}')||{};}catch{}
+const goConn=t=>{openTab('build');openSub('build','conn');if(t&&!link.kind&&L.type!==t){L.type=t;saveLink();syncLinkUI();}};
+const goWire=()=>{openTab('build');openSub('build','wire');setTimeout(()=>$('#wtrain').scrollIntoView({block:'start',behavior:'smooth'}),60);};
+const GUIDE=[
+  ['Learn','Move the arm by hand','In Control, drag the sliders or the stick. On a keyboard, A and D turn the base, W and S reach, R and F go up and down, Space grips, H goes home and Esc stops.',()=>openTab('jog')],
+  ['Learn','Watch it sort cubes','In Auto, start the run. The belt brings a cube, the color sensor reads it, and the arm drops it in the bin of that color.',()=>openTab('auto')],
+  ['Learn','Teach poses or write a script','In Code, save poses as steps and play them back, or write a short script. The Arduino sketches are there too.',()=>openTab('code')],
+  ['Learn','See how the motion is tuned','Lab shows how each joint speeds up and settles, and lets you try PID gains with no risk.',()=>openTab('lab')],
+  ['Simulate','Start the virtual Uno','Build, Connect, Virtual Uno, then Connect. An emulated Uno runs the real receiver program, and the arm moves from its servo pulses.',()=>goConn('emu')],
+  ['Simulate','Look at the bench','Press Bench under the 3D view. You see the Uno, breadboard, supplies and every wire. A wire lights up while the Uno drives its servo. The readings there are estimates.',()=>setCam('bench')],
+  ['Simulate','Try a wiring mistake','In Build, Wiring, move a signal wire or untick the shared ground. The page lists what is wrong and how to fix it, and the arm shows what the real one would do. Press Reset to correct after.',goWire],
+  ['Build','Get the parts','Build, Parts lists everything with quantities. Tick each part as you get it. The 3D button shows where it goes on the bench.',()=>{openTab('build');openSub('build','parts');}],
+  ['Build','Print and assemble the MK2','Print in PLA+ at 0.2 mm layers. Fit the bearing and the servos, but leave the servo horns off for now.',()=>{openTab('build');openSub('build','parts');}],
+  ['Build','Upload the receiver','Install the free Arduino IDE on a computer. Copy the Receiver code from Code, Arduino, then pick Tools, Board, Arduino Uno and the port, and press Upload. It only uses the built-in Servo and SoftwareSerial libraries, so there is nothing extra to install. Keep the servo supply off while you upload.',()=>{openTab('code');inoMode='recv';openSub('code','ino');}],
+  ['Build','Wire it','Follow Build, Wiring: signals on D3, D5, D6 and D9, servo power from the 5 V 5 A supply, and Arduino GND joined to the supply −. Then set the wiring check to what you built and fix anything it flags.',goWire],
+  ['Build','Connect over USB','Use Chrome or Edge on a computer. Build, Connect, USB cable, Connect, and pick the Arduino port at 115200. Turn on Send moves to the arm. The browser has this built in, so no plugin or app is needed.',()=>goConn('usb')],
+  ['Build','Fit the horns and calibrate','Press Home, then fit each servo horn so the real arm stands like the one on screen. Fine tune Offset and Dir under Servo calibration until both agree.',()=>goConn()],
+  ['Build','First moves, slowly','Set the speed to about 30 %, move one joint at a time, and keep a hand near STOP or the supply switch. Then try Auto.',()=>openTab('jog')],
+  ['Build','Phone control (optional)','Wire the HM-10 with its divider, then use Build, Connect, Bluetooth in Chrome on Android or on a computer. iPhone browsers have no Web Bluetooth.',()=>goConn('ble')],
+];
+function renderGuide(){
+  let h='',grp='';
+  GUIDE.forEach(([g,t,d],i)=>{if(g!==grp){grp=g;h+=`<div class="grp">${g==='Build'?'Build the real arm':g}</div>`;}
+    h+=`<div class="gstep${gDone[i]?' have':''}"><label><input type="checkbox" data-gi="${i}"${gDone[i]?' checked':''}><i></i></label><div><b>${i+1}. ${t}</b><small>${d}</small></div><button type="button" class="btn sm" data-go="${i}">Show me</button></div>`;});
+  $('#guideList').innerHTML=h;
+  const c=GUIDE.filter((_,i)=>gDone[i]).length;$('#guideCount').textContent=`${c} of ${GUIDE.length} done`;$('#guideBar').style.width=(c/GUIDE.length*100)+'%';
+}
+function openGuide(on){$('#guide').hidden=!on;$('#guideBg').hidden=!on;if(on)renderGuide();}
+$('#btnGuide').onclick=()=>openGuide(true);$('#guideClose').onclick=()=>openGuide(false);$('#guideBg').onclick=()=>openGuide(false);
+$('#guideList').addEventListener('change',e=>{const i=e.target.dataset.gi;if(i==null)return;if(e.target.checked)gDone[i]=1;else delete gDone[i];try{localStorage.setItem(GKEY,JSON.stringify(gDone))}catch{};renderGuide();haptic(6);});
+$('#guideList').addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(!b)return;openGuide(false);GUIDE[+b.dataset.go][3]();});
+$('#guideReset').onclick=()=>{gDone={};try{localStorage.removeItem(GKEY)}catch{};renderGuide();};
+addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#guide').hidden)openGuide(false);});
+
 /* ---------- start ---------- */
 [...$$('input[type=range]')].forEach(fillRange);
-applyMotionCfg();applyGraphics();syncSettingsUI();syncLabUI();renderParts();renderSteps();syncLinkUI();syncUI();setCam('iso');renderGut();scCheck();
+applyMotionCfg();applyGraphics();syncSettingsUI();syncLabUI();renderParts();renderSteps();syncLinkUI();syncUI();setCam('iso');renderGut();scCheck();applyWiring();
 if(window.katex)texAll();
 addEventListener('resize',()=>{sizeChart();labSize();drawLab();});
 camera.position.copy(new THREE.Vector3(...CAMS.iso.p).sub(new THREE.Vector3(...CAMS.iso.t)).multiplyScalar(isPhone()?1.06:1).add(new THREE.Vector3(...CAMS.iso.t)));
@@ -2456,7 +3009,8 @@ for(let i=0;i<2;i++){addCube(COLORS[i],BELT.x,BELT.top+CUBE/2,BELT.z0+0.6+i*1.2)
 requestAnimationFrame(frame);
 clearTimeout(window.__armBoot);
 setTimeout(()=>$('#loader').classList.add('off'),250);
-window.__msarm={NO3D,UNO,unoDrives,link,L,st,fk,ik,command,CFG,LAB,SC,parseScript,startScript,labSim,labMetrics,labPoles,polyRoots,stepsSketch,openTab,openSub,setSpeed,setMotion,labTry,P};
+try{if(!localStorage.getItem('msarm.guide.seen')){localStorage.setItem('msarm.guide.seen','1');setTimeout(()=>openGuide(true),1200);}}catch{}
+window.__msarm={W,BS,applyWiring,wiringCheck,wiredPose,benchCh,BENCH_TAGS,openGuide,focusTag,NO3D,UNO,unoDrives,link,L,st,fk,ik,command,CFG,LAB,SC,parseScript,startScript,labSim,labMetrics,labPoles,polyRoots,stepsSketch,openTab,openSub,setSpeed,setMotion,labTry,P};
 </script>
 <script>
 // if the module never ran (no network to the 3D library), say so instead of spinning forever
