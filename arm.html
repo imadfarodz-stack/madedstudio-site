@@ -836,6 +836,9 @@ svg.wire{width:100%;height:auto;display:block;background:#0b0c0e;border-radius:1
 <script>
 // shown if the 3D library cannot load (no internet, blocked network)
 window.__armBoot=setTimeout(function(){var t=document.getElementById('loadTxt');if(t)t.textContent='Still loading. The 3D studio needs an internet connection the first time.'},9000);
+window.__armFail=function(m){var t=document.getElementById('loadTxt');if(!t||window.__msarm)return;clearTimeout(window.__armBoot);m=String(m||'unknown error').replace(/[<>&"]/g,'');
+  t.innerHTML=/webgl/i.test(m)?'This browser could not start 3D graphics (WebGL).<br>Turn on hardware acceleration in its settings, or try another browser.':'The 3D studio stopped while starting: '+m+'<br>Reload the page to try again.';};
+window.addEventListener('error',function(e){if(!window.__msarm)window.__armFail(e.message||(e.error&&e.error.message));});
 </script>
 <script type="module">
 import * as THREE from 'three';
