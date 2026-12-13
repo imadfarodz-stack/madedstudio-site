@@ -3269,7 +3269,7 @@ const W2_COL={B:hexc(CH_COLOR.B),S:hexc(CH_COLOR.S),E:hexc(CH_COLOR.E),G:hexc(CH
   o.push(`<text transform="translate(112 390) rotate(-90)" text-anchor="middle" font-size="8.5" letter-spacing="1" fill="#7fb3bb">DIGITAL PINS</text><text transform="translate(104 216) rotate(-90)" text-anchor="middle" font-size="8.5" letter-spacing="1" fill="#7fb3bb">POWER</text>`);
   // pins already taken by the belt driver and Bluetooth
   for(const [id,txt] of [['D11','HM-10'],['D10','HM-10'],['D8','L298N'],['D7','L298N']]){const p=W2.pos[id];
-    o.push(`<path d="M${p.x} ${p.y}H${p.x+22}" stroke="${id[1]==='1'?'#60a5fa':'#94a3b8'}" stroke-width="3"/><text x="${p.x+24}" y="${p.y+3}" font-size="7.5" fill="#8d929b">${txt}</text>`);}
+    o.push(`<path d="M${p.x} ${p.y}H${p.x+14}" stroke="${id[1]==='1'?'#60a5fa':'#94a3b8'}" stroke-width="3"/><text x="${p.x+16}" y="${p.y+3}" font-size="7.5" fill="#8d929b">${txt}</text>`);}
   // breadboard with its + and − rails
   o.push(`<rect x="210" y="90" width="182" height="430" rx="8" fill="#e9e7e1" stroke="#c8c4b8"/>`);
   o.push(`<path d="M356 100V510" stroke="#ef4444" stroke-width="2.5"/><path d="M376 100V510" stroke="#3b82f6" stroke-width="2.5"/>`);
@@ -3289,7 +3289,7 @@ const W2_COL={B:hexc(CH_COLOR.B),S:hexc(CH_COLOR.S),E:hexc(CH_COLOR.E),G:hexc(CH
     o.push(`<rect x="285" y="${r-9}" width="62" height="18" rx="3" fill="#16181c"/>`);
     o.push(`<circle cx="296" cy="${r}" r="4.5" fill="${W2_COL[k]}"/><circle cx="316" cy="${r}" r="4.5" fill="#d42a2a"/><circle cx="336" cy="${r}" r="4.5" fill="#7c4a2a"/>`);
     o.push(`<text x="296" y="${r+22}" text-anchor="middle" font-size="7.5" fill="#6b6658">signal</text>`);}
-  w2svg.innerHTML=`<g font-family="Inter,system-ui,sans-serif">${o.join('')}</g><g id="w2Dyn" font-family="Inter,system-ui,sans-serif"></g>`;
+  w2svg.innerHTML=`<g font-family="Inter,system-ui,sans-serif">${o.join('')}</g><g id="w2Dyn" font-family="Inter,system-ui,sans-serif" pointer-events="none"></g>`;
 })();
 const w2Wrong=k=>CH.includes(k)?W.pin[k]!==CH_PIN[k]:k==='GND'?!W.gnd:W.power!=='ext';
 const w2Right=k=>CH.includes(k)?'D'+CH_PIN[k]:k==='GND'?'GNDD':'ADP';
@@ -3325,7 +3325,7 @@ function w2Render(){
   const b0=$('#wBadge');$('#w2Badge').textContent=b0.textContent;$('#w2Badge').className=b0.className;
   const tch=W2.touch||coarse();
   $('#w2St').innerHTML=W2.held
-    ?`<span><b>Holding the ${PLUGS[W2.held].name.toLowerCase()} wire.</b> ${tch?'Tap':'Click'} a green pin to plug it in, or an empty spot to leave it loose.</span><button type="button" class="btn sm" id="w2Cancel">Cancel</button>`
+    ?`<span><b>Holding the ${PLUGS[W2.held].name.toLowerCase().replace(/ wire$/,'')} wire.</b> ${tch?'Tap':'Click'} a green pin to plug it in, or an empty spot to leave it loose.</span><button type="button" class="btn sm" id="w2Cancel">Cancel</button>`
     :`<span>${tch?'Tap a wire\'s end, or its name below, then tap a pin.':'Drag a wire\'s end onto a pin, or click it and then click a pin.'} Dashed rings show where a wrong wire should go.</span>`;
   $('#w2Chips').innerHTML=PLUG_KEYS.map(k=>{const s=plugSock(k),bad=w2Wrong(k),r=W2.pos[w2Right(k)].s;
     const at=s?w2Name(s):'unplugged',hint=bad?` · should be ${w2Name(r)}`:'';
