@@ -1044,6 +1044,14 @@ body.vr .vrui{display:block;position:absolute;inset:0;pointer-events:none;z-inde
       <!-- LIVE: hands, VR headset, health, remote -->
     <div class="pane" id="p-live">
       <div class="sec">
+        <h3>Controller <small>buttons light up when pressed</small></h3>
+        <p class="lnote" id="padName">No controller seen yet.</p>
+        <label class="sw" style="margin-bottom:8px"><span>Right stick moves the camera<small>First-person look: the right stick turns your view, RT and LT move the arm up and down. The Xbox button switches this on and off.</small></span><input type="checkbox" id="padLook"><i></i></label>
+        <div class="padmap" id="padMap"></div>
+        <p class="lnote dim">Sticks: left turns the base and reaches, right sets the height. With Remote access, the controller works on either device; the station does the action.</p>
+      </div>
+
+      <div class="sec">
         <h3>Hand control <span class="badge" id="handBadge" style="background:var(--panel3);color:var(--mute)">OFF</span></h3>
         <p class="lnote">One hand: the tool follows it. Move left, right, up and down, push toward the screen to reach further, and pinch your thumb and index finger to grip. Two hands: your left hand (blue) turns the base as you move it left or right; your right hand (orange) sets the height and reach and pinches to grip. Make a fist to pause: the arm holds still, and when you open your hand it carries on from where it is, like lifting a mouse. The orange ball in 3D shows where the hand is sending the tool.</p>
         <div class="grid2">
@@ -1053,13 +1061,6 @@ body.vr .vrui{display:block;position:absolute;inset:0;pointer-events:none;z-inde
         <div class="jr" style="margin:12px 0 6px"><label>Sensitivity</label><div class="seg" id="hSens" style="grid-column:2 / 4"><button type="button" data-s="gentle">Gentle</button><button type="button" data-s="normal">Normal</button><button type="button" data-s="fast">Fast</button></div></div>
         <label class="sw"><span>Reach with depth<small>Off: reach by moving your right hand sideways (steadier on weak cameras)</small></span><input type="checkbox" id="hDepth"><i></i></label>
         <p class="lnote dim" id="handMsg">The camera picture stays on this device. Nothing is recorded or sent.</p>
-      </div>
-
-      <div class="sec">
-        <h3>Controller <small>buttons light up when pressed</small></h3>
-        <p class="lnote" id="padName">No controller seen yet.</p>
-        <div class="padmap" id="padMap"></div>
-        <p class="lnote dim">Sticks: left turns the base and reaches, right sets the height. With Remote access, the controller works on either device; the station does the action.</p>
       </div>
 
       <div class="sec">
@@ -1519,7 +1520,7 @@ const clawAng=h=>Math.asin(clamp((h-PIVZ+0.03)/FL,-0.9,0.9));
 // servo cables (one bundle along the arm)
 const cableMat=new THREE.MeshStandardMaterial({color:0x2b2f36,roughness:0.6});
 const cable=mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3([new THREE.Vector3(),new THREE.Vector3(0,1,0)]),20,0.018,6),cableMat,true,false);
-yawG.add(cable);
+yawG.add(cable);cable.visible=false;   // hidden: the bundle along the arm cluttered close-up views
 let cableT=0;
 function updateCable(e,w){
   const pts=[new THREE.Vector3(-0.3,0.2,0.36),new THREE.Vector3(-0.22,H+0.2,0.4),new THREE.Vector3(e.x*0.5,H+(e.y-H)*0.55+0.12,0.27),new THREE.Vector3(e.x-0.05,e.y+0.14,0.22),new THREE.Vector3((e.x+w.x)/2,(e.y+w.y)/2+0.16,0.16),new THREE.Vector3(w.x+0.15,w.y+0.24,0.06)];
@@ -1548,7 +1549,7 @@ function applyPose(j){
   const ang=clawAng(h);
   clawL.rotation.y=ang;clawR.rotation.y=-ang;
   gearL.rotation.y=ang*1.0;gearR.rotation.y=-ang*1.0;
-  if(++cableT%(document.body.classList.contains('vr')?20:3)===0) updateCable(E,W);
+  if(cable.visible&&++cableT%3===0) updateCable(E,W);
 }
 
 /* =========================================================================
@@ -2467,6 +2468,7 @@ let padPrev=[];
 function readPad(){
   const pads=navigator.getGamepads?navigator.getGamepads():[];const gp=[...pads].find(Boolean);if(!gp)return null;
   const dz=v=>Math.abs(v)<0.15?0:v;
+  if(PADC.look){const tv=i=>gp.buttons[i]?(gp.buttons[i].value||(gp.buttons[i].pressed?1:0)):0;return {x:dz(gp.axes[0]||0),y:dz(gp.axes[1]||0),h:dz(tv(6)-tv(7))};}
   return {x:dz(gp.axes[0]||0),y:dz(gp.axes[1]||0),h:dz(gp.axes[3]||0)};
 }
 
@@ -4364,7 +4366,7 @@ function remoteStep(dt){
   RM.pingT+=dt;if(RM.pingT>1){RM.pingT=0;RM.send({t:'ping',ts:performance.now()});}
   RM.txT+=dt;if(RM.txT<1/30)return;RM.txT=0;
   if(RM.role==='station'){
-    RM.send({t:'s',dr:RM.drive?1:0,dp:[DP.x,DP.y,DP.h,DP.back?1:0],cur:pack(st.cur),meas:pack(FD.vis),tgt:pack(st.tgt),r:ARM3.map(k=>+FD.res[k].toFixed(2)),e:st.estop?1:0,b:st.belt?1:0,inj:FD.inj,
+    RM.send({t:'s',dr:RM.drive?1:0,dp:[DP.x,DP.y,DP.h,DP.back?1:0,+PAD.rx.toFixed(2),+PAD.ry.toFixed(2)],cur:pack(st.cur),meas:pack(FD.vis),tgt:pack(st.tgt),r:ARM3.map(k=>+FD.res[k].toFixed(2)),e:st.estop?1:0,b:st.belt?1:0,inj:FD.inj,
       f:FD.found?{k:FD.found.k,kind:FD.found.kind,title:FD.found.title,text:FD.found.text}:null,
       c:st.cubes.slice(-24).map(c=>[+c.m.position.x.toFixed(3),+c.m.position.y.toFixed(3),+c.m.position.z.toFixed(3),+c.m.rotation.y.toFixed(2),c.color])});
   }else{
@@ -4437,8 +4439,11 @@ $$('#rpSpd button').forEach(b=>b.onclick=()=>{RP.speed=+b.dataset.s;$$('#rpSpd b
 // gamepad buttons, read every frame in every mode (standard mapping):
 // A grip · B home · X belt · Y drop a cube · LT/RT slower/faster · Start auto · L3 replay last fault · R3 STOP
 // (D-pad walks, LB/RB down/up and Back resets the view: see walk())
-const PADMAP=[[0,'A','Gripper'],[1,'B','Home'],[2,'X','Belt on/off'],[3,'Y','Drop a cube'],[6,'LT','Slower'],[7,'RT','Faster'],[9,'Start','Auto sort'],[10,'L3','Replay fault'],[11,'R3','STOP'],[4,'LB','Down (view)'],[5,'RB','Up (view)'],[8,'Back','Reset view'],[12,'↑','Walk forward'],[13,'↓','Walk back'],[14,'←','Step left'],[15,'→','Step right']];
-const PAD={prev:[],down:[],name:'',std:true};
+const PADMAP=[[0,'A','Gripper'],[1,'B','Home'],[2,'X','Belt on/off'],[3,'Y','Drop a cube'],[6,'LT','Slower'],[7,'RT','Faster'],[9,'Start','Auto sort'],[10,'L3','Replay fault'],[11,'R3','STOP'],[4,'LB','Down (view)'],[5,'RB','Up (view)'],[8,'Back','Reset view'],[16,'Xbox','Camera stick on/off'],[12,'↑','Walk forward'],[13,'↓','Walk back'],[14,'←','Step left'],[15,'→','Step right']];
+const PAD={prev:[],down:[],name:'',std:true,rx:0,ry:0};
+const PADC={look:false};try{PADC.look=localStorage.getItem('msarm.pad.look')==='1';}catch{}
+function setLook(on){PADC.look=on;try{localStorage.setItem('msarm.pad.look',on?'1':'0')}catch{};$('#padLook').checked=on;$('#padMap').innerHTML='';toast(on?'Right stick: camera':'Right stick: arm height');}
+$('#padLook').checked=PADC.look;$('#padLook').addEventListener('change',e=>setLook(e.target.checked));
 function padAct(a){
   if(a==='replay'){RP.on?stopReplay():startReplay(BOX.list[0]);return;}
   if(RM.role==='viewer'){RM.send({t:'cmd',a});return;}   // the station does it
@@ -4460,12 +4465,14 @@ function padButtons(){
   PAD.name=gp.id;PAD.std=gp.mapping==='standard';
   const b=gp.buttons.map(x=>!!(x&&(x.pressed||x.value>0.5))),was=PAD.prev,e=i=>b[i]&&!was[i];PAD.prev=b;PAD.down=b;
   if(e(0))padAct('grip');if(e(1))padAct('home');if(e(2))padAct('belt');if(e(3))padAct('spawn');
-  if(e(6))padAct('slower');if(e(7))padAct('faster');if(e(9))padAct('auto');if(e(10))padAct('replay');if(e(11))padAct('stop');
+  if(e(16))setLook(!PADC.look);
+  PAD.rx=PADC.look?(Math.abs(gp.axes[2]||0)>0.18?gp.axes[2]:0):0;PAD.ry=PADC.look?(Math.abs(gp.axes[3]||0)>0.18?gp.axes[3]:0):0;
+  if(!PADC.look){if(e(6))padAct('slower');if(e(7))padAct('faster');}if(e(9))padAct('auto');if(e(10))padAct('replay');if(e(11))padAct('stop');
 }
 function padUI(){
   const el=$('#padMap');if(!el)return;
   $('#padName').textContent=PAD.name?(PAD.name.replace(/\s*\(.*\)\s*/,' ').trim().slice(0,48)+(PAD.std?'':' · non-standard layout, buttons may be swapped')):'No controller seen yet. Plug it in or pair it, then press any button.';
-  if(!el.children.length)el.innerHTML=PADMAP.map(([i,k,t])=>`<div class="pk" data-i="${i}"><kbd>${k}</kbd><span>${t}</span></div>`).join('');
+  if(!el.children.length)el.innerHTML=PADMAP.map(([i,k,t])=>`<div class="pk" data-i="${i}"><kbd>${k}</kbd><span>${PADC.look&&i===6?'Arm down':PADC.look&&i===7?'Arm up':t}</span></div>`).join('');
   for(const c of el.children)c.classList.toggle('on',!!PAD.down[+c.dataset.i]);
 }
 // remote permission
@@ -4506,8 +4513,26 @@ function walk(dt){
   const r=new THREE.Vector3(-f.z,0,f.x),mv=new THREE.Vector3().addScaledVector(f,DP.y).addScaledVector(r,DP.x);mv.y=DP.h;mv.multiplyScalar(2.4*dt);
   camAnim=null;camera.position.add(mv);controls.target.add(mv);
 }
+// right stick turns the view (first-person look); on the remote, the station's stick turns your view too
+function lookStick(dt){
+  let ax=PAD.rx,ay=PAD.ry;
+  if(RM.role==='viewer'&&RM.last&&RM.last.dp&&RM.last.dp.length>5){ax=ax||RM.last.dp[4];ay=ay||RM.last.dp[5];}
+  if(!ax&&!ay)return;
+  const yr=-ax*110*DEG*dt,pr=-ay*75*DEG*dt;
+  if(VR.on){
+    if(VR.ori&&VR.qOff){
+      VR.qOff.premultiply(new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0,1,0),yr));
+      const f=new THREE.Vector3();VR.cam.getWorldDirection(f);const p=Math.asin(clamp(f.y,-1,1));
+      if((pr>0&&p<1.3)||(pr<0&&p>-1.3)){f.y=0;f.normalize();VR.qOff.premultiply(new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(-f.z,0,f.x),pr));}
+    }else{VR.look.y+=yr;VR.look.p=clamp(VR.look.p+pr,-1.4,1.4);}
+    return;
+  }
+  const off=camera.position.clone().sub(controls.target),s=new THREE.Spherical().setFromVector3(off);
+  s.theta+=yr;s.phi=clamp(s.phi+pr,0.15,Math.PI*0.495);camAnim=null;
+  camera.position.copy(controls.target).add(new THREE.Vector3().setFromSpherical(s));
+}
 function liveFrame(dt){
-  walk(dt);padButtons();replayStep(dt);
+  walk(dt);padButtons();lookStick(dt);replayStep(dt);
   remoteStep(dt);fdVisual();
   FD.histT+=dt;if(FD.histT>1/30){FD.histT=0;FD.hist.push({...FD.res});if(FD.hist.length>240)FD.hist.shift();}
   if(VR.hintT>0){VR.hintT-=dt;if(VR.hintT<=0)$('#vrHint').classList.add('off');}
