@@ -434,6 +434,12 @@ body.vr .vrui{display:block;position:absolute;inset:0;pointer-events:none;z-inde
 .rpmid input{width:100%;accent-color:var(--err)}
 .rpspd{align-self:flex-start}
 .inclist{display:grid;gap:6px}
+.pvbox{position:absolute;right:14px;bottom:80px;z-index:4;border:2px solid var(--accent);border-radius:12px;pointer-events:none;display:flex;flex-direction:column;justify-content:space-between;padding:6px}
+.pvbox[hidden]{display:none}
+.pvbox span{align-self:flex-start;font:600 11px var(--mono);padding:3px 8px;border-radius:7px;background:rgba(0,0,0,.6);color:#ffd2b8}
+.pvbox div{align-self:flex-end;display:flex;gap:6px;pointer-events:auto}
+.pvbox.full{inset:0;border-radius:0;border-width:3px;z-index:8}
+.view.pvfull>*:not(canvas):not(.pvbox){display:none!important}
 .padmap{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
 .pk{display:flex;align-items:center;gap:8px;padding:6px 8px;border-radius:9px;background:var(--panel3);border:1px solid var(--line);font-size:12px;color:var(--mute);transition:background .1s}
 .pk kbd{min-width:34px;text-align:center;font:600 11px var(--mono);padding:2px 5px;border-radius:6px;background:var(--bg);color:var(--text)}
@@ -583,6 +589,7 @@ body.vr .vrui{display:block;position:absolute;inset:0;pointer-events:none;z-inde
       <div class="rpmid"><button type="button" class="btn sm" id="rpPlay">Pause</button><input type="range" id="rpSeek" min="0" max="1000" value="0" aria-label="Replay position"><span class="mono" id="rpTime">0.0 s</span></div>
       <div class="seg rpspd" id="rpSpd"><button type="button" data-s="0.25">0.25×</button><button type="button" data-s="0.5" class="on">0.5×</button><button type="button" data-s="1">1×</button></div>
     </div>
+    <div class="pvbox" id="pvBox" hidden><span id="pvTag">Remote view</span><div><button type="button" class="btn sm" id="pvFull">Full</button><button type="button" class="btn sm" id="pvClose">Close</button></div></div>
     <div class="card rmpill" id="rmPill" hidden><span class="dot" id="rmDot"></span><span id="rmPillTxt">Remote</span></div>
     <div class="vrui" id="vrUi" aria-hidden="true"><i class="vrmid"></i><button type="button" class="vrx" id="vrExit" aria-label="Leave VR">×</button><span class="vrfps" id="vrFps"></span><div class="vrhint" id="vrHint">Tap to re-center · double-tap to leave</div></div>
     <div class="card keys desk-only">
@@ -1107,6 +1114,7 @@ body.vr .vrui{display:block;position:absolute;inset:0;pointer-events:none;z-inde
           <span>Code</span><b class="mono" id="rmCode">----</b>
           <button type="button" class="btn sm" id="rmCopy">Copy link</button>
         </div>
+        <button type="button" class="btn" id="rmPrev" hidden style="width:100%;margin-top:10px">Preview their view</button>
         <label class="sw" id="rmDriveRow" hidden><span>Remote can drive the arm<small>Off: the remote device can only watch</small></span><input type="checkbox" id="rmDrive"><i></i></label>
         <div class="rmjoin">
           <input type="text" id="rmIn" maxlength="4" placeholder="Code" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="Station code">
@@ -2081,20 +2089,22 @@ function stepServos(dt){
 const reached=(tol=0.8)=>ARMJ.every(k=>Math.abs(st.tgt[k]-st.cur[k])<tol&&Math.abs(st.vel[k])<15)&&(st.held?true:Math.abs(st.tgt.grip-st.cur.grip)<0.03);
 
 // keep the tool above whatever is under it
-function safe(j){
-  if(!jointsOk(j)) return false;
+// how far a pose is inside the table, belt or a bin (0 = clear). A held cube hangs centred on the tool point.
+function clearance(j){
+  if(!jointsOk(j)) return Infinity;
   const f=fk(j);
-  const minY=surfaceAt(f.x,f.z)+(st.held?CUBE+0.04:0.1);
-  if(f.y<minY) return false;
+  const minY=surfaceAt(f.x,f.z)+(st.held?CUBE/2+0.01:0.1);
   const wristDown=f.wy-0.1;            // the wrist and servo must clear the table too
-  if(wristDown<surfaceAt(f.wx*Math.cos(j.yaw*DEG),-f.wx*Math.sin(j.yaw*DEG))) return false;
-  return true;
+  return Math.max(0,minY-f.y)+Math.max(0,surfaceAt(f.wx*Math.cos(j.yaw*DEG),-f.wx*Math.sin(j.yaw*DEG))-wristDown);
 }
+function safe(j){return clearance(j)===0;}
 let guardT=0;
 function setTarget(j,force){
   const n={...st.tgt,...j};
   n.yaw=clamp(n.yaw,...LIM.yaw);n.sh=clamp(n.sh,...LIM.sh);n.el=clamp(n.el,...LIM.el);n.grip=clamp(n.grip,0,1);
-  if(!force&&!safe(n)){guardT=0.6;return false;}
+  // a pose that is not fully clear is still allowed when it is no deeper than where the arm already is,
+  // so the arm can always lift itself (and a cube it just grabbed) out of a tight spot
+  if(!force&&!safe(n)){const c=clearance(n);if(!(c<=clearance(st.tgt)+1e-6&&isFinite(c))){guardT=0.6;return false;}}
   st.tgt=n;return true;
 }
 // cartesian jog: move the tool by (dYaw deg, dR, dY), sliding along a limit when one axis is blocked
@@ -2680,7 +2690,9 @@ function frame(now){
   guardT-=dt;
   updateCam(dt);
   liveFrame(dt);
-  if(VR.on)renderVR(); else renderer.render(scene,camera);
+  if(VR.on)renderVR();
+  else if(PV.on&&PV.full&&RM.role==='station'&&PV.view)pvRender();
+  else{renderer.render(scene,camera);if(PV.on&&RM.role==='station')pvRender();}
   if(VR.on)vrAdapt(dt);else{updateTags(dt);updatePlugs();}
   histT+=dt;if(histT>1/30){histT=0;hist.push({...st.cur});if(hist.length>HIST)hist.shift();}
   uiT+=dt;if(uiT>1/15){uiT=0;updateReadouts(t);drawChart();liveUI();if(lv&&$('#p-lab').classList.contains('on')&&(lv.t<3.2))drawLab();}
@@ -4272,7 +4284,7 @@ function rmUI(msg,state){
   const lost=on&&RM.role==='viewer'&&performance.now()-RM.rx>1500;
   $('#rmDot').className='dot '+(lost?'err':on?(RM.drive?'ok':'warn'):'warn');
   $('#rmPillTxt').textContent=RM.role==='station'?(on?(RM.drive?'Remote driving':'Remote watching'):'Sharing · '+RM.code):lost?'Link lost':(on?(RM.drive?'Remote · ':'View only · ')+(RM.rtt!=null?Math.round(RM.rtt)+' ms':'live'):'Connecting…');
-  $('#rmDriveRow').hidden=!(RM.role==='station'&&on);$('#rmDrive').checked=!!RM.drive;
+  $('#rmDriveRow').hidden=!(RM.role==='station'&&on);$('#rmPrev').hidden=!(RM.role==='station'&&on);if(!(RM.role==='station'&&on)&&PV.on)pvSet(false);$('#rmDrive').checked=!!RM.drive;
 }
 function newCode(){const a='ABCDEFGHJKMNPQRSTUVWXYZ23456789';let s='';for(let i=0;i<4;i++)s+=a[Math.floor(Math.random()*a.length)];return s;}
 async function hostRemote(tries=0){
@@ -4319,6 +4331,7 @@ function onData(m){
   if(m.t==='ping'){RM.send({t:'pong',ts:m.ts});return;}
   if(m.t==='pong'){RM.rtt=performance.now()-m.ts;return;}
   if(RM.role==='station'){
+    if(m.t==='view'&&Array.isArray(m.p)&&Array.isArray(m.q)){PV.view=m;PV.rx=performance.now();return;}
     if(m.t==='cmd'&&typeof m.a==='string'){if(m.a==='stop'||RM.drive){doCmd(m.a);RM.remoteCtl=st.time;}return;}
     if((m.t==='tgt'||m.t==='home'||m.t==='fault')&&!RM.drive)return;   // view only until the station allows driving
     if(m.t==='tgt'&&Array.isArray(m.j)){
@@ -4371,6 +4384,8 @@ function remoteStep(dt){
       c:st.cubes.slice(-24).map(c=>[+c.m.position.x.toFixed(3),+c.m.position.y.toFixed(3),+c.m.position.z.toFixed(3),+c.m.rotation.y.toFixed(2),c.color])});
   }else{
     RM.send({t:'hb'});   // heartbeat: the station holds the arm if these stop
+    RM.vT=(RM.vT||0)+1;if(RM.vT%2===0){const c=VR.on?VR.cam:camera;   // what this device shows, for the station's preview
+      RM.send({t:'view',p:[+c.position.x.toFixed(3),+c.position.y.toFixed(3),+c.position.z.toFixed(3)],q:[+c.quaternion.x.toFixed(4),+c.quaternion.y.toFixed(4),+c.quaternion.z.toFixed(4),+c.quaternion.w.toFixed(4)],f:c.fov,vr:VR.on?1:0});}
     const s=JSON.stringify(pack(st.tgt));
     if(st.time-RM.ctl<0.6&&s!==RM.sentTgt){
       if(!RM.drive){if(RM.last)st.tgt=unpack(RM.last.tgt);RM.ctl=-9;if(st.time-(RM.warnT||-9)>4){RM.warnT=st.time;toast('View only: the station has not allowed driving');}}
@@ -4480,6 +4495,42 @@ function setDrive(on){RM.drive=on;$('#rmAsk').hidden=true;RM.send({t:'perm',driv
 $('#rmAllow').onclick=()=>setDrive(true);
 $('#rmWatch').onclick=()=>setDrive(false);
 $('#rmDrive').addEventListener('change',e=>setDrive(e.target.checked));
+
+/* ---------- preview: the station sees what the remote device (or VR headset) sees ---------- */
+const PV={on:false,full:false,view:null,rx:0,cam:new THREE.PerspectiveCamera(80,16/9,0.03,80),init:false};
+function pvSet(on,full){
+  PV.on=on;PV.full=!!full&&on;PV.init=false;
+  $('#pvBox').hidden=!on;$('#pvBox').classList.toggle('full',PV.full);view.classList.toggle('pvfull',PV.full);$('#pvFull').textContent=PV.full?'Small':'Full';
+  $('#rmPrev').textContent=on?'Hide preview':'Preview their view';$('#rmPrev').classList.toggle('on',on);
+}
+function pvUpdate(){
+  const v=PV.view;if(!PV.on||!v)return false;
+  const tp=new THREE.Vector3(...v.p),tq=new THREE.Quaternion(...v.q);
+  if(!PV.init){PV.cam.position.copy(tp);PV.cam.quaternion.copy(tq);PV.init=true;}
+  else{PV.cam.position.lerp(tp,0.35);PV.cam.quaternion.slerp(tq,0.35);}
+  if(PV.cam.fov!==v.f){PV.cam.fov=v.f||60;}
+  const live=performance.now()-PV.rx<1500;
+  $('#pvTag').textContent=!live?'Remote view · waiting…':v.vr?'Remote · in VR (one eye)':'Remote · 3D view';
+  return true;
+}
+// draws the remote's view, small in the corner or over the whole picture; the station's own bench is
+// hidden while drawing it, as it is in the headset
+function pvRender(){
+  if(!pvUpdate())return false;
+  renderer.getSize(_sz);const W=_sz.x,H=_sz.y;
+  let w=W,h=H,x=0,y=0;
+  if(!PV.full){w=Math.round(Math.min(W*0.4,420));h=Math.round(w*9/16);x=W-w-14;y=80;}
+  const hid=PV.view.vr?[bench,drvG,psu12,...scene.children.filter(o=>o.userData.wire)].filter(o=>o.visible):[];hid.forEach(o=>o.visible=false);
+  PV.cam.aspect=w/h;PV.cam.updateProjectionMatrix();
+  renderer.setScissorTest(true);renderer.setScissor(x,y,w,h);renderer.setViewport(x,y,w,h);renderer.render(scene,PV.cam);
+  renderer.setScissorTest(false);renderer.setViewport(0,0,W,H);
+  hid.forEach(o=>o.visible=true);
+  const box=$('#pvBox');if(!PV.full){box.style.width=w+'px';box.style.height=h+'px';}else{box.style.width='';box.style.height='';}
+  return true;
+}
+$('#rmPrev').onclick=()=>pvSet(!PV.on,false);
+$('#pvFull').onclick=()=>pvSet(true,!PV.full);
+$('#pvClose').onclick=()=>pvSet(false);
 
 /* ---------- every frame ---------- */
 const _tg0={yaw:0,sh:0,el:0,grip:0};
