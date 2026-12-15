@@ -1034,8 +1034,10 @@ body.vr .vrui{display:block;position:absolute;inset:0;pointer-events:none;z-inde
         <h3>VR headset <small>phone in a VR box</small></h3>
         <p class="lnote">Shows the arm in stereo 3D for a phone VR box. Turn your head to look around. Drive it with a gamepad: a Bluetooth one on the phone, or an Xbox controller plugged into the station PC when you use Remote access. Left stick turns the base and reaches, right stick sets the height, A works the gripper, B goes home.</p>
         <div class="jr" style="margin:4px 0 6px"><label>Lens distance<small>if you see two arms</small></label><input type="range" id="vrLens" min="50" max="80" step="1"><output id="oLens" class="mono">62 mm</output></div>
+        <div class="jr" style="margin:0 0 8px"><label>Quality<small>in VR</small></label><div class="seg" id="vrQ" style="grid-column:2 / 4"><button type="button" data-q="fast">Fast</button><button type="button" data-q="medium">Medium</button><button type="button" data-q="sharp">Sharp</button></div></div>
         <label class="sw"><span>Hands in VR<small>Uses the back camera, so the box needs a camera hole</small></span><input type="checkbox" id="vrHands"><i></i></label>
         <button type="button" class="btn pri big" id="btnVR" style="width:100%;margin-top:8px">Enter VR</button>
+        <p class="lnote dim">With a controller, the D-pad arrows walk you around (up forward, down back, left and right sideways), LB and RB move you down and up, and Back returns you to the start. When the controller is on the station PC, it moves your view on the phone too.</p>
         <p class="lnote dim">The screen shows two pictures, one per eye; inside the box they merge into one 3D arm. If you still see two arms, change the lens distance a little at a time. In the headset: tap the screen to re-center, double-tap to leave.</p>
       </div>
 
@@ -4032,7 +4034,13 @@ $('#btnHandsRe').onclick=()=>{HAND.ref=null;toast('Re-centered on your hand');};
 const VR={on:false,cam:new THREE.PerspectiveCamera(80,1,0.03,80),stereo:new THREE.StereoCamera(),ori:null,off:null,lastTap:0,lock:null,drag:null,look:{y:0,p:-0.25},hintT:0};
 VR.stereo.eyeSep=0.1;
 let LENS=62;try{LENS=clamp(+localStorage.getItem('msarm.vr.lens')||62,50,80);}catch{}
-const VR_POS=new THREE.Vector3(-3.2,3.0,1.9),VR_LOOK=new THREE.Vector3(1.3,0.8,0);
+const VRQ={fast:{pr:0.9,shadow:false,bench:false},medium:{pr:1.2,shadow:false,bench:true},sharp:{pr:1.7,shadow:true,bench:true}};
+let VRQ_K='medium';try{const q=localStorage.getItem('msarm.vr.q');if(VRQ[q])VRQ_K=q;}catch{}
+function applyVRQ(){
+  if(!VR.on)return;const q=VRQ[VRQ_K];
+  renderer.setPixelRatio(Math.min(devicePixelRatio,q.pr));key.castShadow=q.shadow&&!!CFG.shadows;bench.visible=q.bench;resize();
+}
+const VR_LOOK=new THREE.Vector3(...CAMS.iso.t),VR_POS=new THREE.Vector3(...CAMS.iso.p).sub(VR_LOOK).multiplyScalar(0.5).add(VR_LOOK);   // VR starts at the studio's 3D view
 addEventListener('deviceorientation',e=>{if(e.alpha!=null)VR.ori=e;});
 const _z=new THREE.Vector3(0,0,1),_e=new THREE.Euler(),_q0=new THREE.Quaternion(),_q1=new THREE.Quaternion(-Math.sqrt(0.5),0,0,Math.sqrt(0.5)),_qo=new THREE.Quaternion();
 function headQuat(q){
@@ -4043,7 +4051,7 @@ function heading(q){const f=new THREE.Vector3(0,0,-1).applyQuaternion(q);return 
 function recenter(){
   const d=VR_LOOK.clone().sub(VR_POS),want=Math.atan2(-d.x,-d.z);
   if(VR.ori){VR.off=want-heading(headQuat(new THREE.Quaternion()));}
-  else{VR.look.y=want;VR.look.p=-0.25;}
+  else{VR.look.y=want;VR.look.p=Math.atan2(d.y,Math.hypot(d.x,d.z));}
   HAND.ref=null;
 }
 function updateVRCam(){
@@ -4068,13 +4076,13 @@ async function enterVR(){
   try{await document.documentElement.requestFullscreen?.({navigationUI:'hide'});}catch{}
   try{await screen.orientation?.lock?.('landscape');}catch{}
   try{VR.lock=await navigator.wakeLock?.request('screen');}catch{}
-  VR.on=true;VR.off=null;controls.enabled=false;document.body.classList.add('vr');renderer.setPixelRatio(Math.min(devicePixelRatio,1.3));
+  VR.on=true;VR.off=null;controls.enabled=false;document.body.classList.add('vr');applyVRQ();
   $('#vrHint').classList.remove('off');VR.hintT=5;
   if($('#vrHands').checked){if(HAND.on&&HAND.facing!=='environment')stopHands();if(!HAND.on)startHands('environment',true);}
   takeManual();setTimeout(resize,60);
 }
 function exitVR(){
-  if(!VR.on)return;VR.on=false;document.body.classList.remove('vr');renderer.setPixelRatio(Math.min(devicePixelRatio,PR[CFG.quality]||1.5));controls.enabled=st.cam!=='grip';
+  if(!VR.on)return;VR.on=false;document.body.classList.remove('vr');bench.visible=true;applyGraphics();controls.enabled=st.cam!=='grip';
   if(document.fullscreenElement)document.exitFullscreen?.().catch(()=>{});
   try{screen.orientation?.unlock?.();}catch{}
   try{VR.lock?.release();}catch{}VR.lock=null;
@@ -4082,6 +4090,7 @@ function exitVR(){
   setTimeout(resize,60);
 }
 $('#btnVR').onclick=enterVR;
+$$('#vrQ button').forEach(b=>{b.classList.toggle('on',b.dataset.q===VRQ_K);b.onclick=()=>{VRQ_K=b.dataset.q;try{localStorage.setItem('msarm.vr.q',VRQ_K)}catch{};$$('#vrQ button').forEach(x=>x.classList.toggle('on',x===b));applyVRQ();};});
 $('#vrLens').value=LENS;$('#oLens').textContent=LENS+' mm';fillRange($('#vrLens'));
 $('#vrLens').addEventListener('input',e=>{LENS=+e.target.value;$('#oLens').textContent=LENS+' mm';fillRange(e.target);try{localStorage.setItem('msarm.vr.lens',LENS)}catch{}});
 $('#vrExit').onclick=exitVR;
@@ -4191,7 +4200,7 @@ function remoteStep(dt){
   RM.pingT+=dt;if(RM.pingT>1){RM.pingT=0;RM.send({t:'ping',ts:performance.now()});}
   RM.txT+=dt;if(RM.txT<1/30)return;RM.txT=0;
   if(RM.role==='station'){
-    RM.send({t:'s',cur:pack(st.cur),meas:pack(FD.vis),tgt:pack(st.tgt),r:ARM3.map(k=>+FD.res[k].toFixed(2)),e:st.estop?1:0,b:st.belt?1:0,inj:FD.inj,
+    RM.send({t:'s',dp:[DP.x,DP.y,DP.h,DP.back?1:0],cur:pack(st.cur),meas:pack(FD.vis),tgt:pack(st.tgt),r:ARM3.map(k=>+FD.res[k].toFixed(2)),e:st.estop?1:0,b:st.belt?1:0,inj:FD.inj,
       f:FD.found?{k:FD.found.k,kind:FD.found.kind,title:FD.found.title,text:FD.found.text}:null,
       c:st.cubes.slice(-24).map(c=>[+c.m.position.x.toFixed(3),+c.m.position.y.toFixed(3),+c.m.position.z.toFixed(3),+c.m.rotation.y.toFixed(2),c.color])});
   }else{
@@ -4219,7 +4228,34 @@ function liveBefore(){Object.assign(_tg0,st.tgt);}
 function liveAfterInput(){
   if(st.tgt.yaw!==_tg0.yaw||st.tgt.sh!==_tg0.sh||st.tgt.el!==_tg0.el||st.tgt.grip!==_tg0.grip)RM.ctl=st.time;
 }
+// gamepad D-pad moves you around: forward/back/sideways, LB/RB down/up, Back returns to the start
+const VR_HOME=VR_POS.clone(),DP={x:0,y:0,h:0,back:false};
+function readDpad(){
+  const gp=[...(navigator.getGamepads?navigator.getGamepads():[])].find(Boolean);
+  let x=0,y=0,hh=0,back=false;
+  if(gp){const b=i=>!!(gp.buttons[i]&&gp.buttons[i].pressed);x=(b(15)?1:0)-(b(14)?1:0);y=(b(12)?1:0)-(b(13)?1:0);hh=(b(5)?1:0)-(b(4)?1:0);back=b(8);}
+  if(RM.role==='viewer'&&RM.last&&RM.last.dp){const d=RM.last.dp;x=x||d[0];y=y||d[1];hh=hh||d[2];back=back||!!d[3];}
+  DP.x=x;DP.y=y;DP.h=hh;
+  const edge=back&&!DP.back;DP.back=back;return edge;
+}
+function walk(dt){
+  const reset=readDpad();
+  if(VR.on){
+    if(reset){VR_POS.copy(VR_HOME);recenter();}
+    if(!DP.x&&!DP.y&&!DP.h)return;
+    const f=new THREE.Vector3();VR.cam.getWorldDirection(f);f.y=0;if(f.lengthSq()<1e-6)return;f.normalize();
+    const r=new THREE.Vector3(-f.z,0,f.x),sp=2.4*dt;
+    VR_POS.addScaledVector(f,DP.y*sp).addScaledVector(r,DP.x*sp);VR_POS.y=clamp(VR_POS.y+DP.h*sp,0.6,7);
+    const d=Math.hypot(VR_POS.x,VR_POS.z);if(d>10){VR_POS.x*=10/d;VR_POS.z*=10/d;}
+    return;
+  }
+  if(!DP.x&&!DP.y&&!DP.h)return;
+  const f=new THREE.Vector3();camera.getWorldDirection(f);f.y=0;if(f.lengthSq()<1e-6)return;f.normalize();
+  const r=new THREE.Vector3(-f.z,0,f.x),mv=new THREE.Vector3().addScaledVector(f,DP.y).addScaledVector(r,DP.x);mv.y=DP.h;mv.multiplyScalar(2.4*dt);
+  camAnim=null;camera.position.add(mv);controls.target.add(mv);
+}
 function liveFrame(dt){
+  walk(dt);
   remoteStep(dt);fdVisual();
   FD.histT+=dt;if(FD.histT>1/30){FD.histT=0;FD.hist.push({...FD.res});if(FD.hist.length>240)FD.hist.shift();}
   if(VR.hintT>0){VR.hintT-=dt;if(VR.hintT<=0)$('#vrHint').classList.add('off');}
