@@ -1544,7 +1544,7 @@ function applyPose(j){
   const ang=clawAng(h);
   clawL.rotation.y=ang;clawR.rotation.y=-ang;
   gearL.rotation.y=ang*1.0;gearR.rotation.y=-ang*1.0;
-  if(++cableT%3===0) updateCable(E,W);
+  if(++cableT%(document.body.classList.contains('vr')?20:3)===0) updateCable(E,W);
 }
 
 /* =========================================================================
@@ -1608,7 +1608,7 @@ const MB={
 // a wire along points, as a tube; returns the mesh so it can be rebuilt
 function tube(pts,r,mat,parent,seg=48){
   const c=new THREE.CatmullRomCurve3(pts,false,'centripetal');
-  const m=mesh(new THREE.TubeGeometry(c,seg,r,6,false),mat,true,false);m.userData.curve=c;parent.add(m);return m;
+  const m=mesh(new THREE.TubeGeometry(c,seg,r,6,false),mat,true,false);m.userData.curve=c;if(parent===scene)m.userData.wire=1;parent.add(m);return m;
 }
 function retube(m,pts,r){const c=new THREE.CatmullRomCurve3(pts,false,'centripetal');m.geometry.dispose();m.geometry=new THREE.TubeGeometry(c,48,r,6,false);m.userData.curve=c;}
 // jumper wire between two pin tops, arcing up by h
@@ -4089,13 +4089,33 @@ const VR={on:false,cam:new THREE.PerspectiveCamera(80,1,0.03,80),stereo:new THRE
 VR.stereo.eyeSep=0.1;
 let LENS=62;try{LENS=clamp(+localStorage.getItem('msarm.vr.lens')||62,50,80);}catch{}
 // quality modes; inside a mode the resolution adapts every moment to hold about 60 frames a second
-const VRQ={faster:{min:0.6,max:1.1,shadow:false,bench:false,trail:false},balanced:{min:0.9,max:1.8,shadow:false,bench:true,trail:true},sharp:{min:1.3,max:2.5,shadow:true,bench:true,trail:true}};
+const VRQ={faster:{min:0.6,max:1.1,shadow:false,bump:false,fill:false,trail:false},balanced:{min:0.8,max:1.7,shadow:false,bump:false,fill:true,trail:true},sharp:{min:1.2,max:2.4,shadow:true,bump:true,fill:true,trail:true}};
 let VRQ_K='balanced';try{const q={fast:'faster',medium:'balanced'}[localStorage.getItem('msarm.vr.q')]||localStorage.getItem('msarm.vr.q');if(VRQ[q])VRQ_K=q;}catch{}
 const VRP={pr:1,t:0,n:0,acc:0,fps:60};
 function applyVRQ(){
   if(!VR.on)return;const q=VRQ[VRQ_K];
   VRP.pr=Math.min(devicePixelRatio,q.max);VRP.t=0;VRP.n=0;VRP.acc=0;
-  renderer.setPixelRatio(VRP.pr);key.castShadow=q.shadow&&!!CFG.shadows;bench.visible=q.bench;trail.visible=q.trail&&!!CFG.trail;resize();
+  renderer.setPixelRatio(VRP.pr);key.castShadow=q.shadow&&!!CFG.shadows;trail.visible=q.trail&&!!CFG.trail;
+  vrLite(true,q);resize();
+}
+// VR keeps only the arm and its work cell: the Arduino bench and the belt electronics are hidden,
+// and the costly material effects (glassy servo, printed-layer bumps) are switched off
+const LITE={on:false,bump:new Map(),trans:0};
+const BUMPED=[M.pla,M.plaDark,M.orange];
+function vrLite(on,q){
+  bench.visible=drvG.visible=psu12.visible=!on;
+  // loose wires that run across the floor to the bench and the belt driver
+  if(on&&!LITE.on){LITE.wires=scene.children.filter(o=>o.userData.wire&&o.visible);LITE.wires.forEach(o=>o.visible=false);}
+  if(!on&&LITE.on){(LITE.wires||[]).forEach(o=>o.visible=true);LITE.wires=null;if(typeof applyWiring==='function')applyWiring();}
+  if(on&&!LITE.on){LITE.trans=M.servoBlue.transmission;M.servoBlue.transmission=0;M.servoBlue.needsUpdate=true;}
+  if(!on&&LITE.on){M.servoBlue.transmission=LITE.trans;M.servoBlue.needsUpdate=true;}
+  const noBump=on&&q&&!q.bump;
+  for(const m of BUMPED){
+    if(noBump&&m.bumpMap){LITE.bump.set(m,m.bumpMap);m.bumpMap=null;m.needsUpdate=true;}
+    else if(!noBump&&!m.bumpMap&&LITE.bump.has(m)){m.bumpMap=LITE.bump.get(m);m.needsUpdate=true;}
+  }
+  fill.visible=!(on&&q&&!q.fill);
+  LITE.on=on;
 }
 function vrAdapt(dt){
   VRP.acc+=dt;VRP.n++;VRP.t+=dt;if(VRP.t<0.75)return;
@@ -4152,7 +4172,7 @@ async function enterVR(){
   takeManual();setTimeout(resize,60);
 }
 function exitVR(){
-  if(!VR.on)return;VR.on=false;document.body.classList.remove('vr');bench.visible=true;applyGraphics();controls.enabled=st.cam!=='grip';
+  if(!VR.on)return;VR.on=false;document.body.classList.remove('vr');vrLite(false);applyGraphics();controls.enabled=st.cam!=='grip';
   if(document.fullscreenElement)document.exitFullscreen?.().catch(()=>{});
   try{screen.orientation?.unlock?.();}catch{}
   try{VR.lock?.release();}catch{}VR.lock=null;
