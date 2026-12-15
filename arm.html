@@ -545,7 +545,7 @@ body.vr .vrui{display:block;position:absolute;inset:0;pointer-events:none;z-inde
       <div class="rl"><span>Belt (L298N)</span><b id="rBelt" class="mono"></b></div>
       <div class="rl"><span id="rSrc"></span><span>not measured</span></div>
     </div>
-    <div class="card wbanner" id="wBanner" hidden><span class="dot err"></span><span id="wBanTxt"></span><button type="button" class="btn sm" id="wBan2d">See in 2D</button><button type="button" class="btn sm" id="wBanBtn">Fix list</button></div>
+    <div class="card wbanner" id="wBanner" hidden><span class="dot err"></span><span id="wBanTxt"></span><button type="button" class="btn sm" id="wBan2d">See in 2D</button><button type="button" class="btn sm" id="wBanBtn">Fix list</button><button type="button" class="btn sm pri" id="wBanFix">Fix it</button></div>
     <div class="card stagepill" id="stagePill" hidden><span class="dot run"></span><span id="stageTxt">Waiting for a cube</span></div>
     <div class="card cams" id="cams">
       <button type="button" id="cam2d" class="c2d">Wiring 2D</button>
@@ -2615,7 +2615,7 @@ function frame(now){
   fdStep(dt);
   updateBench(dt);
   const lv=LAB.live;if(lv&&!lv.done){lv.t+=dt;lv.pts.push([lv.t,(st.cur[lv.k]-lv.start)*lv.dir]);if(lv.t>=3){lv.done=true;}}
-  applyPose(wiredPose(FD.meas));
+  applyPose(wiredPose(FD.vis));
   if(RM.role!=='viewer')updateCubes(dt);
   updateLink(dt);
   // belt texture runs with the belt
@@ -3363,6 +3363,7 @@ $('#wPsu').addEventListener('change',e=>{W.psu=e.target.value;saveW();applyWirin
 for(const [id,key] of [['wGnd','gnd'],['wCap','cap'],['wDiv','div']])$('#'+id).addEventListener('change',e=>{W[key]=e.target.checked;saveW();applyWiring();});
 $('#wReset').onclick=()=>{if(PD.k)plugCancel();for(const k in plugPark)delete plugPark[k];Object.assign(W,JSON.parse(JSON.stringify(W_DEF)));W.stage=null;if(typeof gStop==='function')gStop();saveW();applyWiring();toast('Wiring back to correct');};
 $('#wShow').onclick=()=>{setCam('bench');if(isPhone())toast('Bench view: wires and labels');};
+$('#wBanFix').onclick=()=>$('#wReset').click();
 $('#wBanBtn').onclick=()=>{openTab('build');openSub('build','wire');$('#wtrain').scrollIntoView({block:'start',behavior:'smooth'});};
 /* ---------- plugging by hand: drag a wire's end, or tap it then tap a pin ---------- */
 const coarse=()=>matchMedia('(pointer:coarse)').matches;
@@ -3841,7 +3842,7 @@ const gauss=()=>{let u=0,v=0;while(!u)u=Math.random();while(!v)v=Math.random();r
    st.cur is the servo model (what each joint should be doing). FD.meas is what the arm reports:
    in simulation it is st.cur plus sensor noise plus any injected fault; on a real arm it would be the
    potentiometer readings. Residual = measured − model. The noise level is learned while healthy. */
-const FD={meas:{...st.cur},res:{yaw:0,sh:0,el:0},var:{yaw:0.03,sh:0.03,el:0.03},over:{yaw:0,sh:0,el:0},
+const FD={meas:{...st.cur},vis:{...st.cur},wire:null,res:{yaw:0,sh:0,el:0},var:{yaw:0.03,sh:0.03,el:0.03},over:{yaw:0,sh:0,el:0},
   inj:'',jam:null,sag:0,loose:0,found:null,okT:0,win:{yaw:[],sh:[],el:[]},hist:[],histT:0,log:[]};
 const FAULT_K={jam:'yaw',weak:'sh',loose:'el'};
 const thr=k=>Math.max(1.8,6*Math.sqrt(FD.var[k]));
@@ -3855,12 +3856,14 @@ function setFault(f){
 }
 function plant(dt){
   // the simulated physical arm: follows the model, with sensor noise and the injected fault
-  const c=st.cur,m=FD.meas;
-  for(const k of ARM3)m[k]=c[k]+gauss()*0.15;
-  m.grip=c.grip;
-  if(FD.inj==='jam'){if(FD.jam==null)FD.jam=c.yaw;m.yaw=FD.jam+gauss()*0.15;}
-  if(FD.inj==='weak'){const want=6+(st.held?4:0);FD.sag+=(want-FD.sag)*(1-Math.exp(-dt/1.2));m.sh=c.sh-FD.sag+gauss()*0.15;}
-  if(FD.inj==='loose'){FD.loose=Math.random()<0.2?(Math.random()<0.5?-1:1)*(3+Math.random()*6):FD.loose*0.97;m.el=c.el+FD.loose+gauss()*0.15;}
+  // FD.vis is the arm you see; FD.meas adds a little sensor noise to it, for the monitor only
+  const c=st.cur,v=FD.vis,m=FD.meas;
+  Object.assign(v,c);
+  if(FD.inj==='jam'){if(FD.jam==null)FD.jam=c.yaw;v.yaw=FD.jam;}
+  if(FD.inj==='weak'){const want=6+(st.held?4:0);FD.sag+=(want-FD.sag)*(1-Math.exp(-dt/1.2));v.sh=c.sh-FD.sag;}
+  if(FD.inj==='loose'){FD.loose=Math.random()<0.2?(Math.random()<0.5?-1:1)*(3+Math.random()*6):FD.loose*0.97;v.el=c.el+FD.loose;}
+  for(const k of ARM3)m[k]=v[k]+gauss()*0.15;
+  m.grip=v.grip=c.grip;
 }
 function diagnose(k){
   const w=FD.win[k];if(w.length<10)return null;
@@ -3871,9 +3874,20 @@ function diagnose(k){
   if(jump>0.6&&sd>1)return{kind:'loose',title:`${JN[k]} reading jumps`,text:'The joint jumps back and forth around where it should be. Check the servo wire and connector.'};
   return{kind:'weak',title:`${JN[k]} servo can't hold its position`,text:`It sits ${Math.abs(mean).toFixed(1)}° ${mean<0?'below':'above'} the model. The servo may be too weak for the load, or the supply voltage is dropping.`};
 }
+// the bench wiring simulator shakes the arm when the wiring has a mistake: say so
+function wiringShake(){
+  if(!BS.pose)return null;
+  if((W.power==='ext'&&W.psu==='12v')||W.power==='none')return null;
+  if(!W.gnd)return{title:'Shaking: no ground wire',text:'The Arduino GND is not joined to the servo supply −, so the servo signals have no common ground. Open Build › Wiring and turn on "Arduino GND joined", or tap "Reset to correct".'};
+  if(W.power==='ext'&&W.psu==='5v2a'&&BS.Itot>2)return{title:'Shaking: supply too weak',text:'The 5 V 2 A supply can\'t feed all four servos when they move. Open Build › Wiring and pick the 5 V 5 A supply, or tap "Reset to correct".'};
+  return null;
+}
 function fdStep(dt){
   if(RM.role==='viewer')return;   // the station sends its own results
   plant(dt);
+  const ws=wiringShake();
+  if(ws){if(!FD.found||FD.found.kind!=='wiring'){FD.found={k:'yaw',kind:'wiring',...ws};fdLog(ws.title,'e');}else Object.assign(FD.found,ws);return;}
+  if(FD.found&&FD.found.kind==='wiring'){fdLog('Wiring fixed, the arm is steady','o');FD.found=null;}
   let worst=null;
   for(const k of ARM3){
     const r=FD.meas[k]-st.cur[k];FD.res[k]=r;
@@ -4168,7 +4182,7 @@ function remoteStep(dt){
   RM.pingT+=dt;if(RM.pingT>1){RM.pingT=0;RM.send({t:'ping',ts:performance.now()});}
   RM.txT+=dt;if(RM.txT<1/20)return;RM.txT=0;
   if(RM.role==='station'){
-    RM.send({t:'s',cur:pack(st.cur),meas:pack(FD.meas),tgt:pack(st.tgt),r:ARM3.map(k=>+FD.res[k].toFixed(2)),e:st.estop?1:0,b:st.belt?1:0,inj:FD.inj,
+    RM.send({t:'s',cur:pack(st.cur),meas:pack(FD.vis),tgt:pack(st.tgt),r:ARM3.map(k=>+FD.res[k].toFixed(2)),e:st.estop?1:0,b:st.belt?1:0,inj:FD.inj,
       f:FD.found?{k:FD.found.k,kind:FD.found.kind,title:FD.found.title,text:FD.found.text}:null,
       c:st.cubes.slice(-24).map(c=>[+c.m.position.x.toFixed(3),+c.m.position.y.toFixed(3),+c.m.position.z.toFixed(3),+c.m.rotation.y.toFixed(2),c.color])});
   }else{
@@ -4180,7 +4194,7 @@ function remoteStep(dt){
 function viewerPose(dt){
   const m=RM.last;if(!m)return;
   const a=1-Math.exp(-dt*14),c=unpack(m.cur),me=unpack(m.meas);
-  for(const k of ['yaw','sh','el','grip']){st.cur[k]=lerp(st.cur[k],c[k],a);FD.meas[k]=lerp(FD.meas[k],me[k],a);}
+  for(const k of ['yaw','sh','el','grip']){st.cur[k]=lerp(st.cur[k],c[k],a);FD.meas[k]=FD.vis[k]=lerp(FD.vis[k],me[k],a);}
   ARM3.forEach((k,i)=>FD.res[k]=m.r[i]);
 }
 $('#rmHost').onclick=()=>hostRemote();
