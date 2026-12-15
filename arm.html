@@ -426,6 +426,21 @@ body.vr .vrui{display:block;position:absolute;inset:0;pointer-events:none;z-inde
 .vrx{pointer-events:auto;position:absolute;left:10px;top:10px;width:34px;height:34px;border-radius:50%;border:0;background:rgba(0,0,0,.5);color:#fff;font-size:20px;line-height:1}
 .vrhint{position:absolute;left:50%;bottom:16px;transform:translateX(-50%);padding:6px 12px;border-radius:999px;background:rgba(0,0,0,.6);color:#ddd;font-size:12px;transition:opacity .6s;white-space:nowrap}
 .vrhint.off{opacity:0}
+.rmask{position:absolute;left:50%;top:14px;transform:translateX(-50%);z-index:6;padding:12px 14px;display:flex;flex-direction:column;gap:6px;width:min(340px,calc(100% - 20px));border-color:rgba(255,106,43,.5)}
+.rmask span{color:var(--mute);font-size:12.5px}.rmask[hidden],.rpbar[hidden]{display:none}
+.rpbar{position:absolute;left:50%;bottom:62px;transform:translateX(-50%);z-index:5;padding:10px 12px;width:min(460px,calc(100% - 20px));display:flex;flex-direction:column;gap:8px;border-color:rgba(244,63,94,.45)}
+.rptop{display:flex;align-items:center;gap:8px}.rptop b{flex:1;min-width:0;font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rpmid{display:grid;grid-template-columns:auto minmax(0,1fr) 56px;align-items:center;gap:10px}
+.rpmid input{width:100%;accent-color:var(--err)}
+.rpspd{align-self:flex-start}
+.inclist{display:grid;gap:6px}
+.padmap{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+.pk{display:flex;align-items:center;gap:8px;padding:6px 8px;border-radius:9px;background:var(--panel3);border:1px solid var(--line);font-size:12px;color:var(--mute);transition:background .1s}
+.pk kbd{min-width:34px;text-align:center;font:600 11px var(--mono);padding:2px 5px;border-radius:6px;background:var(--bg);color:var(--text)}
+.pk.on{background:rgba(255,106,43,.18);border-color:rgba(255,106,43,.55);color:var(--text)}
+.inc{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:8px;padding:8px 10px;border-radius:11px;background:rgba(244,63,94,.06);border:1px solid rgba(244,63,94,.2);font-size:12.5px}
+.inc time{display:block;font:500 11px var(--mono);color:var(--dim)}
+@media (max-width:860px){.rpbar{bottom:76px}.rmask{top:10px}}
 .vrfps{position:absolute;right:12px;top:12px;font:600 11px var(--mono);color:rgba(255,255,255,.55)}
 @media (max-width:860px){
   .handcard{width:132px;right:10px;bottom:72px}
@@ -561,6 +576,12 @@ body.vr .vrui{display:block;position:absolute;inset:0;pointer-events:none;z-inde
       <button type="button" data-cam="pins">Pins</button>
     </div>
     <div class="card handcard" id="handCard" hidden><video id="handVid" playsinline muted></video><canvas id="handCv"></canvas><span id="handTag">No hand</span></div>
+    <div class="card rmask" id="rmAsk" hidden><b>A remote device connected</b><span>Let it drive the arm? It can always press STOP.</span><div class="row"><button type="button" class="btn sm pri" id="rmAllow">Allow driving</button><button type="button" class="btn sm" id="rmWatch">View only</button></div></div>
+    <div class="card rpbar" id="rpBar" hidden>
+      <div class="rptop"><span class="badge err">REPLAY</span><b id="rpTitle"></b><button type="button" class="btn sm ghost" id="rpClose" aria-label="Close replay">Close</button></div>
+      <div class="rpmid"><button type="button" class="btn sm" id="rpPlay">Pause</button><input type="range" id="rpSeek" min="0" max="1000" value="0" aria-label="Replay position"><span class="mono" id="rpTime">0.0 s</span></div>
+      <div class="seg rpspd" id="rpSpd"><button type="button" data-s="0.25">0.25×</button><button type="button" data-s="0.5" class="on">0.5×</button><button type="button" data-s="1">1×</button></div>
+    </div>
     <div class="card rmpill" id="rmPill" hidden><span class="dot" id="rmDot"></span><span id="rmPillTxt">Remote</span></div>
     <div class="vrui" id="vrUi" aria-hidden="true"><i class="vrmid"></i><button type="button" class="vrx" id="vrExit" aria-label="Leave VR">×</button><span class="vrfps" id="vrFps"></span><div class="vrhint" id="vrHint">Tap to re-center · double-tap to leave</div></div>
     <div class="card keys desk-only">
@@ -1023,12 +1044,19 @@ body.vr .vrui{display:block;position:absolute;inset:0;pointer-events:none;z-inde
     <div class="pane" id="p-live">
       <div class="sec">
         <h3>Hand control <span class="badge" id="handBadge" style="background:var(--panel3);color:var(--mute)">OFF</span></h3>
-        <p class="lnote">Your camera follows your hand and the tool point follows it. Move left, right, up and down to steer. Push your hand toward the screen to reach further. Pinch your thumb and index finger to close the gripper.</p>
+        <p class="lnote">One hand: the tool follows it. Move left, right, up and down, push toward the screen to reach further, and pinch your thumb and index finger to grip. Two hands: your left hand (blue) turns the base as you move it left or right; your right hand (orange) sets the height and reach and pinches to grip.</p>
         <div class="grid2">
           <button type="button" class="btn pri" id="btnHands">Start camera</button>
           <button type="button" class="btn" id="btnHandsRe" disabled>Re-center</button>
         </div>
         <p class="lnote dim" id="handMsg">The camera picture stays on this device. Nothing is recorded or sent.</p>
+      </div>
+
+      <div class="sec">
+        <h3>Controller <small>buttons light up when pressed</small></h3>
+        <p class="lnote" id="padName">No controller seen yet.</p>
+        <div class="padmap" id="padMap"></div>
+        <p class="lnote dim">Sticks: left turns the base and reaches, right sets the height. With Remote access, the controller works on either device; the station does the action.</p>
       </div>
 
       <div class="sec">
@@ -1040,7 +1068,7 @@ body.vr .vrui{display:block;position:absolute;inset:0;pointer-events:none;z-inde
         <label class="sw"><span>Hands in VR<small>Uses the back camera, so the box needs a camera hole</small></span><input type="checkbox" id="vrHands"><i></i></label>
         <button type="button" class="btn pri big" id="btnVR" style="width:100%;margin-top:8px">Enter VR</button>
         <p class="lnote dim">In each quality mode the picture sharpens or softens by itself to stay near 60 frames a second; the top-right corner shows the frame rate. Balanced is the best mix on most phones.</p>
-        <p class="lnote dim">With a controller, the D-pad arrows walk you around (up forward, down back, left and right sideways), LB and RB move you down and up, and Back returns you to the start. When the controller is on the station PC, it moves your view on the phone too.</p>
+        <p class="lnote dim">With a controller, the D-pad arrows walk you around (up forward, down back, left and right sideways), LB and RB move you down and up, and Back returns you to the start. Press L3 (click the left stick) to replay the latest fault. See the Controller section for every button. When the controller is on the station PC, it moves your view on the phone too.</p>
         <p class="lnote dim">The screen shows two pictures, one per eye; inside the box they merge into one 3D arm. If you still see two arms, change the lens distance a little at a time. In the headset: tap the screen to re-center, double-tap to leave.</p>
       </div>
 
@@ -1058,6 +1086,8 @@ body.vr .vrui{display:block;position:absolute;inset:0;pointer-events:none;z-inde
           <button type="button" data-f="" class="on">None</button>
         </div>
         <p class="lnote dim">Move the arm after you pick a fault, then watch the monitor find it. On the real arm, the measured angles come from a wire soldered to each servo's potentiometer.</p>
+        <h3 style="margin:14px 0 8px">Black box <small>last 10 s before each fault</small></h3>
+        <div class="inclist" id="incList"><p class="lnote dim" style="margin:0">No faults recorded yet. When the monitor finds one, the 10 seconds around it are saved here so you can replay them in 3D.</p></div>
         <div class="fdlog" id="fdLog"></div>
       </div>
 
@@ -1072,6 +1102,7 @@ body.vr .vrui{display:block;position:absolute;inset:0;pointer-events:none;z-inde
           <span>Code</span><b class="mono" id="rmCode">----</b>
           <button type="button" class="btn sm" id="rmCopy">Copy link</button>
         </div>
+        <label class="sw" id="rmDriveRow" hidden><span>Remote can drive the arm<small>Off: the remote device can only watch</small></span><input type="checkbox" id="rmDrive"><i></i></label>
         <div class="rmjoin">
           <input type="text" id="rmIn" maxlength="4" placeholder="Code" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="Station code">
           <button type="button" class="btn" id="rmJoin">Join a station</button>
@@ -2432,8 +2463,6 @@ let padPrev=[];
 function readPad(){
   const pads=navigator.getGamepads?navigator.getGamepads():[];const gp=[...pads].find(Boolean);if(!gp)return null;
   const dz=v=>Math.abs(v)<0.15?0:v;
-  const b=gp.buttons.map(x=>x.pressed),edge=i=>b[i]&&!padPrev[i];padPrev=b;
-  if(edge(0))toggleGrip(); if(edge(1))goPose('home'); if(edge(9))(A.on?stopAuto():startAuto());
   return {x:dz(gp.axes[0]||0),y:dz(gp.axes[1]||0),h:dz(gp.axes[3]||0)};
 }
 
@@ -2623,7 +2652,7 @@ function frame(now){
   fdStep(dt);
   updateBench(dt);
   const lv=LAB.live;if(lv&&!lv.done){lv.t+=dt;lv.pts.push([lv.t,(st.cur[lv.k]-lv.start)*lv.dir]);if(lv.t>=3){lv.done=true;}}
-  applyPose(RM.role==='viewer'?FD.vis:wiredPose(FD.vis));
+  applyPose(RP.on?RP.pose:RM.role==='viewer'?FD.vis:wiredPose(FD.vis));
   if(RM.role!=='viewer')updateCubes(dt);
   updateLink(dt);
   // belt texture runs with the belt
@@ -3892,6 +3921,7 @@ function wiringShake(){
 function fdStep(dt){
   if(RM.role==='viewer')return;   // the station sends its own results
   plant(dt);
+  bbRecord(dt);
   const ws=wiringShake();
   if(ws){if(!FD.found||FD.found.kind!=='wiring'){FD.found={k:'yaw',kind:'wiring',...ws};fdLog(ws.title,'e');}else Object.assign(FD.found,ws);return;}
   if(FD.found&&FD.found.kind==='wiring'){fdLog('Wiring fixed, the arm is steady','o');FD.found=null;}
@@ -3905,7 +3935,8 @@ function fdStep(dt){
   }
   if(worst){
     const d=diagnose(worst);
-    if(d&&(!FD.found||FD.found.k!==worst||FD.found.kind!==d.kind)){FD.found={k:worst,...d};fdLog(`${d.title}. Residual ${FD.res[worst].toFixed(1)}°`,'e');haptic([30,40,30]);}
+    if(d&&(!FD.found||FD.found.k!==worst||FD.found.kind!==d.kind)){FD.found={k:worst,...d};fdLog(`${d.title}. Residual ${FD.res[worst].toFixed(1)}°`,'e');haptic([30,40,30]);
+      if(!BOX.pend&&!(BOX.list[0]&&BOX.list[0].k===worst&&BOX.list[0].kind===d.kind&&Date.now()-BOX.list[0].at<10000))BOX.pend={k:worst,kind:d.kind,title:d.title,text:d.text,at:st.time+2,det:st.time,clock:nowTxt()};}
     else if(d&&FD.found)Object.assign(FD.found,d);
     FD.okT=0;
   }else if(FD.found){FD.okT+=dt;if(FD.okT>1.2){fdLog(`${JN[FD.found.k]} is back to normal`,'o');FD.found=null;}}
@@ -3919,7 +3950,7 @@ const fdTag=new THREE.Sprite(new THREE.SpriteMaterial({map:fdTagTex,depthTest:fa
 fdTag.scale.set(1.9,0.475,1);fdTag.renderOrder=11;fdTag.visible=false;scene.add(fdTag);
 let fdTagTxt='';
 function fdVisual(){
-  const f=FD.found;fdMark.visible=fdTag.visible=!!f;if(!f)return;
+  const f=RP.on?{k:RP.inc.k,title:'Replay: '+RP.inc.title}:FD.found;fdMark.visible=fdTag.visible=!!f;if(!f)return;
   const obj=f.k==='yaw'?baseRing:f.k==='sh'?shAxle:elbowPin;obj.getWorldPosition(fdMark.position);
   const s=1+0.25*Math.sin(st.time*8);fdMark.scale.setScalar(s);
   fdTag.position.copy(fdMark.position).add(new THREE.Vector3(0,0.75,0));
@@ -3948,7 +3979,7 @@ $$('#fdSeg button').forEach(b=>b.onclick=()=>setFault(b.dataset.f));
 /* ---------- hand tracking (MediaPipe, runs on this device) ---------- */
 const MPV='https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14';
 const HAND={on:false,busy:false,lm:null,stream:null,facing:'user',vt:-1,pts:null,seen:false,lostT:9,
-  ref:null,goal:null,pinch:false,forVR:false};
+  ref:null,goal:null,pinch:false,forVR:false,two:false,rot:null,hands:[]};
 const HCON=[[0,1],[1,2],[2,3],[3,4],[0,5],[5,6],[6,7],[7,8],[5,9],[9,10],[10,11],[11,12],[9,13],[13,14],[14,15],[15,16],[13,17],[17,18],[18,19],[19,20],[0,17]];
 function handUI(msg,state){
   $('#handMsg').textContent=msg;
@@ -3964,7 +3995,7 @@ async function startHands(facing='user',forVR=false){
     if(!HAND.lm){
       const V=await import(MPV+'/vision_bundle.mjs');
       const fs=await V.FilesetResolver.forVisionTasks(MPV+'/wasm');
-      const o=d=>({baseOptions:{modelAssetPath:'https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task',delegate:d},runningMode:'VIDEO',numHands:1});
+      const o=d=>({baseOptions:{modelAssetPath:'https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task',delegate:d},runningMode:'VIDEO',numHands:2});
       try{HAND.lm=await V.HandLandmarker.createFromOptions(fs,o('GPU'));}catch{HAND.lm=await V.HandLandmarker.createFromOptions(fs,o('CPU'));}
     }
     HAND.stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:facing},width:{ideal:640},height:{ideal:480}},audio:false});
@@ -3988,36 +4019,57 @@ function handDetect(){
   if(!HAND.on||!HAND.lm)return;
   const v=$('#handVid');if(v.readyState<2||v.currentTime===HAND.vt)return;HAND.vt=v.currentTime;
   let res;try{res=HAND.lm.detectForVideo(v,performance.now());}catch{return;}
-  const P=res.landmarks&&res.landmarks[0];
   const cv=$('#handCv'),g=cv.getContext('2d');
   if(cv.width!==v.videoWidth){cv.width=v.videoWidth||640;cv.height=v.videoHeight||480;}
-  g.clearRect(0,0,cv.width,cv.height);
-  if(!P){if(HAND.seen){HAND.seen=false;HAND.ref=null;}$('#handTag').textContent='No hand';$('#handTag').className='';return;}
-  const W=cv.width,H=cv.height,ar=W/H;
-  g.strokeStyle='#ff6a2b';g.lineWidth=3;g.beginPath();for(const [a,b] of HCON){g.moveTo(P[a].x*W,P[a].y*H);g.lineTo(P[b].x*W,P[b].y*H);}g.stroke();
-  g.fillStyle='#fff';for(const p of P){g.beginPath();g.arc(p.x*W,p.y*H,3,0,7);g.fill();}
-  const palm=[0,5,9,13,17].reduce((a,i)=>({x:a.x+P[i].x/5,y:a.y+P[i].y/5}),{x:0,y:0});
-  const size=Math.hypot((P[0].x-P[9].x)*ar,P[0].y-P[9].y);
-  const pin=Math.hypot((P[4].x-P[8].x)*ar,P[4].y-P[8].y,(P[4].z-P[8].z))/Math.max(size,1e-3);
-  if(!HAND.pinch&&pin<0.32)HAND.pinch=true; else if(HAND.pinch&&pin>0.5)HAND.pinch=false;
-  g.fillStyle=HAND.pinch?'#34d399':'rgba(255,255,255,.6)';g.beginPath();g.arc((P[4].x+P[8].x)/2*W,(P[4].y+P[8].y)/2*H,HAND.pinch?9:5,0,7);g.fill();
-  const tag=$('#handTag');tag.textContent=HAND.pinch?'Pinch · grip closed':'Hand found';tag.className=HAND.pinch?'grip':'ok';
-  HAND.seen=true;HAND.pts={x:palm.x,y:palm.y,size};
+  const W=cv.width,H=cv.height,ar=W/H;g.clearRect(0,0,W,H);
+  const all=(res.landmarks||[]).slice(0,2);
+  if(!all.length){if(HAND.seen){HAND.seen=false;HAND.ref=null;}HAND.hands=[];$('#handTag').textContent='No hand';$('#handTag').className='';return;}
+  // describe each hand; mx is the position as the user sees it (front camera is mirrored)
+  const hs=all.map(P=>{
+    const palm=[0,5,9,13,17].reduce((a,i)=>({x:a.x+P[i].x/5,y:a.y+P[i].y/5}),{x:0,y:0});
+    const size=Math.hypot((P[0].x-P[9].x)*ar,P[0].y-P[9].y);
+    const pin=Math.hypot((P[4].x-P[8].x)*ar,P[4].y-P[8].y,(P[4].z-P[8].z))/Math.max(size,1e-3);
+    return {P,x:palm.x,y:palm.y,mx:HAND.facing==='user'?1-palm.x:palm.x,size,pin};
+  }).sort((a,b)=>a.mx-b.mx);
+  const two=hs.length===2&&Math.abs(hs[0].mx-hs[1].mx)>0.12;
+  const ctl=two?hs[1]:hs[0];   // the hand that moves the tool and grips: your right hand when both are up
+  if(!HAND.pinch&&ctl.pin<0.32)HAND.pinch=true; else if(HAND.pinch&&ctl.pin>0.5)HAND.pinch=false;
+  hs.forEach((h,i)=>{
+    const rot=two&&i===0;g.strokeStyle=rot?'#60a5fa':'#ff6a2b';g.lineWidth=3;g.beginPath();
+    for(const [a,b] of HCON){g.moveTo(h.P[a].x*W,h.P[a].y*H);g.lineTo(h.P[b].x*W,h.P[b].y*H);}g.stroke();
+    g.fillStyle='#fff';for(const p of h.P){g.beginPath();g.arc(p.x*W,p.y*H,3,0,7);g.fill();}
+  });
+  g.fillStyle=HAND.pinch?'#34d399':'rgba(255,255,255,.6)';g.beginPath();g.arc((ctl.P[4].x+ctl.P[8].x)/2*W,(ctl.P[4].y+ctl.P[8].y)/2*H,HAND.pinch?9:5,0,7);g.fill();
+  const tag=$('#handTag');
+  tag.textContent=two?(HAND.pinch?'Blue: turn · Orange: grip closed':'Blue: turn · Orange: move'):(HAND.pinch?'Pinch · grip closed':'One hand');
+  tag.className=HAND.pinch?'grip':'ok';
+  if(two!==HAND.two){HAND.two=two;HAND.ref=null;}   // re-anchor when the second hand appears or leaves
+  HAND.seen=true;HAND.pts={x:ctl.x,y:ctl.y,size:ctl.size};HAND.rot=two?{mx:hs[0].mx,y:hs[0].y}:null;
 }
 function handApply(dt){
   if(!HAND.on||!HAND.seen||st.estop)return;
   const h=HAND.pts,c=viewCam();
-  if(!HAND.ref){const f=fk(st.tgt);HAND.ref={x:h.x,y:h.y,size:h.size,tool:new THREE.Vector3(f.x,f.y,f.z),grip:st.tgt.grip<0.5};HAND.pinch=HAND.ref.grip;HAND.goal=null;return;}
-  // camera-relative directions on the table plane, so the tool moves the way the hand moves on screen
-  const fwd=new THREE.Vector3();c.getWorldDirection(fwd);fwd.y=0;if(fwd.lengthSq()<1e-6)fwd.set(1,0,0);fwd.normalize();
-  const right=new THREE.Vector3(-fwd.z,0,fwd.x);
-  let dx=h.x-HAND.ref.x;if(HAND.facing==='user')dx=-dx;
-  const dy=HAND.ref.y-h.y;
+  if(!HAND.ref){const f=fk(st.tgt);
+    // which way the base must turn so the tool moves the way your hand moves on screen
+    const fw=new THREE.Vector3();c.getWorldDirection(fw);fw.y=0;fw.normalize();const rt=new THREE.Vector3(-fw.z,0,fw.x),ya=st.tgt.yaw*DEG;
+    const sgn=Math.sign(rt.x*-Math.sin(ya)+rt.z*-Math.cos(ya))||1;
+    HAND.ref={x:h.x,y:h.y,size:h.size,tool:new THREE.Vector3(f.x,f.y,f.z),yaw:st.tgt.yaw,r:f.r,ty:f.y,rot:HAND.rot&&{...HAND.rot},grip:st.tgt.grip<0.5,sgn};HAND.pinch=HAND.ref.grip;return;}
+  const f=fk(st.tgt);let want;
   let dz=h.size/HAND.ref.size-1;if(HAND.facing!=='user')dz=-dz;   // back camera: hand moving away from you shrinks
-  const p=HAND.ref.tool.clone().addScaledVector(right,dx*4.2).addScaledVector(fwd,dz*2.6);p.y+=dy*3.4;
-  HAND.goal=p;
-  const f=fk(st.tgt);
-  const want={yaw:clamp(Math.atan2(-p.z,p.x)/DEG,...LIM.yaw),r:clamp(Math.hypot(p.x,p.z),0.7,2.95),y:clamp(p.y,0.12,3.1)};
+  const dy=HAND.ref.y-h.y;
+  if(HAND.two&&HAND.rot&&HAND.ref.rot){
+    // two hands: your left hand turns the base like a steering wheel (move it left or right);
+    // your right hand sets the height (up and down) and the reach (toward or away from the camera), and pinches to grip
+    const turn=(HAND.rot.mx-HAND.ref.rot.mx);
+    want={yaw:clamp(HAND.ref.yaw+HAND.ref.sgn*turn*240,...LIM.yaw),r:clamp(HAND.ref.r+dz*2.6,0.7,2.95),y:clamp(HAND.ref.ty+dy*3.4,0.12,3.1)};
+  }else{
+    // one hand: the tool follows the hand in the view's own directions
+    const fwd=new THREE.Vector3();c.getWorldDirection(fwd);fwd.y=0;if(fwd.lengthSq()<1e-6)fwd.set(1,0,0);fwd.normalize();
+    const right=new THREE.Vector3(-fwd.z,0,fwd.x);
+    let dx=h.x-HAND.ref.x;if(HAND.facing==='user')dx=-dx;
+    const p=HAND.ref.tool.clone().addScaledVector(right,dx*4.2).addScaledVector(fwd,dz*2.6);p.y+=dy*3.4;
+    want={yaw:clamp(Math.atan2(-p.z,p.x)/DEG,...LIM.yaw),r:clamp(Math.hypot(p.x,p.z),0.7,2.95),y:clamp(p.y,0.12,3.1)};
+  }
   const a=1-Math.exp(-dt*9);
   const dYaw=clamp((want.yaw-st.tgt.yaw)*a,-160*dt,160*dt),dR=clamp((want.r-f.r)*a,-3*dt,3*dt),dY=clamp((want.y-f.y)*a,-3*dt,3*dt);
   if(Math.abs(dYaw)>0.02||Math.abs(dR)>0.0005||Math.abs(dY)>0.0005)jogCart(dYaw,dR,dY);
@@ -4138,7 +4190,10 @@ function rmUI(msg,state){
   $('#rmCodeBox').hidden=RM.role!=='station';$('#rmCode').textContent=RM.code||'----';
   const pill=$('#rmPill');pill.hidden=!RM.role;document.body.classList.toggle('rmviewer',RM.role==='viewer');
   $('#rmDot').className='dot '+(on?'ok':'warn');
-  $('#rmPillTxt').textContent=RM.role==='station'?(on?'Remote connected':'Sharing · '+RM.code):(on?'Remote · '+(RM.rtt!=null?Math.round(RM.rtt)+' ms':'live'):'Connecting…');
+  const lost=on&&RM.role==='viewer'&&performance.now()-RM.rx>1500;
+  $('#rmDot').className='dot '+(lost?'err':on?(RM.drive?'ok':'warn'):'warn');
+  $('#rmPillTxt').textContent=RM.role==='station'?(on?(RM.drive?'Remote driving':'Remote watching'):'Sharing · '+RM.code):lost?'Link lost':(on?(RM.drive?'Remote · ':'View only · ')+(RM.rtt!=null?Math.round(RM.rtt)+' ms':'live'):'Connecting…');
+  $('#rmDriveRow').hidden=!(RM.role==='station'&&on);$('#rmDrive').checked=!!RM.drive;
 }
 function newCode(){const a='ABCDEFGHJKMNPQRSTUVWXYZ23456789';let s='';for(let i=0;i<4;i++)s+=a[Math.floor(Math.random()*a.length)];return s;}
 async function hostRemote(tries=0){
@@ -4162,17 +4217,18 @@ function bindConn(c){
   RM.conn=c;
   c.on('open',()=>{RM.rx=performance.now();
     if(RM.role==='viewer'){stopAuto();stopProg();st.belt=false;st.cubes.filter(x=>x.state!=='held').forEach(removeCube);if(st.held)removeCube(st.held);fdLog('Connected to station '+RM.code,'o');rmUI('Connected. You see the station\'s arm live and can drive it.');}
-    else{fdLog('A remote device connected','o');rmUI('A remote device is connected and can drive the arm.');toast('A remote device connected');}
+    else{RM.drive=false;RM.held=false;fdLog('A remote device connected (watching)','o');rmUI('A remote device is watching. Allow it to drive, or keep it view only.');$('#rmAsk').hidden=false;RM.send({t:'perm',drive:false});BOX.list.forEach(i=>RM.send({t:'inc',inc:i}));}
   });
   c.on('data',onData);
   c.on('close',()=>{if(RM.conn!==c)return;RM.conn=null;fdLog(RM.role==='viewer'?'Station disconnected':'Remote device left');
+    if(RM.role==='station'){$('#rmAsk').hidden=true;if(RM.drive&&st.time-RM.remoteCtl<3)holdArm('Remote device left while driving, arm held in place');RM.drive=false;}
     if(RM.role==='viewer')stopRemote(true);else rmUI(`Waiting for a remote device. Code ${RM.code}.`);});
   c.on('error',()=>{});
 }
 function stopRemote(quiet){
   const wasViewer=RM.role==='viewer';
   try{RM.conn?.close();}catch{}try{RM.peer?.destroy();}catch{}
-  Object.assign(RM,{role:null,peer:null,conn:null,code:'',rtt:null,last:null});
+  Object.assign(RM,{role:null,peer:null,conn:null,code:'',rtt:null,last:null,drive:false,held:false});$('#rmAsk').hidden=true;
   RM.cubes.forEach(m=>{scene.remove(m);m.material.dispose();});RM.cubes=[];
   if(wasViewer){FD.found=null;for(const k of ARM3)FD.res[k]=0;st.tgt={...st.cur};}
   rmUI(quiet?null:'Link closed.');
@@ -4184,6 +4240,8 @@ function onData(m){
   if(m.t==='ping'){RM.send({t:'pong',ts:m.ts});return;}
   if(m.t==='pong'){RM.rtt=performance.now()-m.ts;return;}
   if(RM.role==='station'){
+    if(m.t==='cmd'&&typeof m.a==='string'){if(m.a==='stop'||RM.drive){doCmd(m.a);RM.remoteCtl=st.time;}return;}
+    if((m.t==='tgt'||m.t==='home'||m.t==='fault')&&!RM.drive)return;   // view only until the station allows driving
     if(m.t==='tgt'&&Array.isArray(m.j)){
       const j=unpack(m.j);if(![j.yaw,j.sh,j.el,j.grip].every(isFinite))return;
       if(st.estop)return;
@@ -4197,8 +4255,10 @@ function onData(m){
     if(m.t==='fault'&&(m.f===''||FAULT_K[m.f]))setFault(m.f);
     return;
   }
+  if(m.t==='perm'){RM.drive=!!m.drive;fdLog(RM.drive?'The station allowed you to drive':'View only: the station keeps control',RM.drive?'o':'');toast(RM.drive?'You can drive the arm now':'View only');return;}
+  if(m.t==='inc'&&m.inc&&Array.isArray(m.inc.f)){if(!BOX.list.some(i=>i.id===m.inc.id)){BOX.list.unshift(m.inc);BOX.list.length=Math.min(BOX.list.length,6);renderInc();}return;}
   if(m.t==='s'){
-    RM.last=m;
+    RM.last=m;RM.drive=!!m.dr;
     if(st.time-RM.ctl>0.6)st.tgt=unpack(m.tgt);
     if(!!m.e!==st.estop){st.estop=!!m.e;syncUI();}
     st.belt=!!m.b;
@@ -4214,17 +4274,29 @@ function onData(m){
       x.material.color.setHex(q[4]);x.position.set(q[0],q[1],q[2]);x.rotation.y=q[3];});
   }
 }
+function holdArm(msg){
+  if(st.estop)return;stopAuto();stopProg();stopScript&&stopScript(msg);
+  st.tgt={...st.cur};for(const k in st.vel)st.vel[k]=0;RM.held=true;fdLog(msg,'e');toast(msg);syncUI();
+}
 function remoteStep(dt){
   if(!RM.role||!RM.conn||!RM.conn.open)return;
+  // dead-man check: a driving remote that goes quiet for 0.6 s stops the arm where it is
+  if(RM.role==='station'){const quiet=performance.now()-RM.rx;
+    if(RM.drive&&quiet>600&&st.time-RM.remoteCtl<3&&!RM.held)holdArm('Remote link went quiet, arm held in place');
+    if(quiet<300&&RM.held)RM.held=false;}
   RM.pingT+=dt;if(RM.pingT>1){RM.pingT=0;RM.send({t:'ping',ts:performance.now()});}
   RM.txT+=dt;if(RM.txT<1/30)return;RM.txT=0;
   if(RM.role==='station'){
-    RM.send({t:'s',dp:[DP.x,DP.y,DP.h,DP.back?1:0],cur:pack(st.cur),meas:pack(FD.vis),tgt:pack(st.tgt),r:ARM3.map(k=>+FD.res[k].toFixed(2)),e:st.estop?1:0,b:st.belt?1:0,inj:FD.inj,
+    RM.send({t:'s',dr:RM.drive?1:0,dp:[DP.x,DP.y,DP.h,DP.back?1:0],cur:pack(st.cur),meas:pack(FD.vis),tgt:pack(st.tgt),r:ARM3.map(k=>+FD.res[k].toFixed(2)),e:st.estop?1:0,b:st.belt?1:0,inj:FD.inj,
       f:FD.found?{k:FD.found.k,kind:FD.found.kind,title:FD.found.title,text:FD.found.text}:null,
       c:st.cubes.slice(-24).map(c=>[+c.m.position.x.toFixed(3),+c.m.position.y.toFixed(3),+c.m.position.z.toFixed(3),+c.m.rotation.y.toFixed(2),c.color])});
   }else{
+    RM.send({t:'hb'});   // heartbeat: the station holds the arm if these stop
     const s=JSON.stringify(pack(st.tgt));
-    if(st.time-RM.ctl<0.6&&s!==RM.sentTgt){RM.sentTgt=s;RM.send({t:'tgt',j:pack(st.tgt)});}
+    if(st.time-RM.ctl<0.6&&s!==RM.sentTgt){
+      if(!RM.drive){if(RM.last)st.tgt=unpack(RM.last.tgt);RM.ctl=-9;if(st.time-(RM.warnT||-9)>4){RM.warnT=st.time;toast('View only: the station has not allowed driving');}}
+      else{RM.sentTgt=s;RM.send({t:'tgt',j:pack(st.tgt)});}
+    }
   }
 }
 // on the remote, the arm shown is the station's arm
@@ -4240,6 +4312,90 @@ $('#rmJoin').onclick=()=>joinRemote($('#rmIn').value);
 $('#rmIn').addEventListener('keydown',e=>{if(e.key==='Enter')joinRemote(e.target.value);});
 $('#rmStop').onclick=()=>stopRemote();
 $('#rmCopy').onclick=()=>{const u=`https://maded.studio/arm?join=${RM.code}`;navigator.clipboard?.writeText(u).then(()=>toast('Link copied'),()=>toast(u));};
+
+/* ---------- black box: keeps the last 12 s, saves 10 s around each fault, replays it in 3D ---------- */
+const BOX={buf:[],t:0,pend:null,list:[],n:0};
+function bbRecord(dt){
+  BOX.t+=dt;if(BOX.t<1/30)return;BOX.t=0;
+  const v=FD.vis,r=FD.res;
+  BOX.buf.push([+st.time.toFixed(3),+v.yaw.toFixed(2),+v.sh.toFixed(2),+v.el.toFixed(2),+v.grip.toFixed(3),+r.yaw.toFixed(2),+r.sh.toFixed(2),+r.el.toFixed(2)]);
+  if(BOX.buf.length>12*30)BOX.buf.shift();
+  const p=BOX.pend;
+  if(p&&st.time>=p.at){
+    BOX.pend=null;const f=BOX.buf.filter(s=>s[0]>=p.at-10);const t0=f.length?f[0][0]:p.det;
+    const inc={id:'i'+(++BOX.n)+'-'+Date.now(),at:Date.now(),k:p.k,kind:p.kind,title:p.title,text:p.text,clock:p.clock,det:+(p.det-t0).toFixed(2),f:f.map(s=>[+(s[0]-t0).toFixed(3),...s.slice(1)])};
+    BOX.list.unshift(inc);BOX.list.length=Math.min(BOX.list.length,6);renderInc();
+    if(RM.role==='station')RM.send({t:'inc',inc});
+  }
+}
+function renderInc(){
+  const el=$('#incList');if(!BOX.list.length)return;
+  el.innerHTML=BOX.list.map((i,n)=>`<div class="inc"><div><b>${i.title}</b><time>${i.clock} · ${(i.f.length/30).toFixed(0)} s saved</time></div><button type="button" class="btn sm" data-inc="${n}">Replay</button></div>`).join('');
+}
+$('#incList').addEventListener('click',e=>{const b=e.target.closest('[data-inc]');if(b)startReplay(BOX.list[+b.dataset.inc]);});
+const RP={on:false,inc:null,t:0,speed:0.5,play:true,pose:{yaw:0,sh:100,el:-10,grip:1},res:{yaw:0,sh:0,el:0}};
+function startReplay(inc){
+  if(!inc||!inc.f.length)return;Object.assign(RP,{on:true,inc,t:Math.max(0,inc.det-4),play:true});
+  $('#rpBar').hidden=VR.on;$('#rpTitle').textContent=inc.title;$('#rpPlay').textContent='Pause';
+  fdLog('Replaying: '+inc.title);
+}
+function stopReplay(){RP.on=false;RP.inc=null;$('#rpBar').hidden=true;}
+function replayStep(dt){
+  if(!RP.on)return;const f=RP.inc.f,end=f[f.length-1][0];
+  if(RP.play){RP.t+=dt*RP.speed;if(RP.t>=end){RP.t=end;RP.play=false;$('#rpPlay').textContent='Play';}}
+  let i=0;while(i<f.length-2&&f[i+1][0]<RP.t)i++;
+  const a=f[i],b=f[Math.min(i+1,f.length-1)],u=b[0]>a[0]?clamp((RP.t-a[0])/(b[0]-a[0]),0,1):0,L=(x,y)=>x+(y-x)*u;
+  Object.assign(RP.pose,{yaw:L(a[1],b[1]),sh:L(a[2],b[2]),el:L(a[3],b[3]),grip:L(a[4],b[4])});
+  Object.assign(RP.res,{yaw:L(a[5],b[5]),sh:L(a[6],b[6]),el:L(a[7],b[7])});
+}
+function replayUI(){
+  if(!RP.on)return;const f=RP.inc.f,end=f[f.length-1][0]||1;
+  $('#rpSeek').value=Math.round(RP.t/end*1000);
+  const dt=RP.t-RP.inc.det;$('#rpTime').textContent=(dt>=0?'+':'')+dt.toFixed(1)+' s';
+}
+$('#rpClose').onclick=stopReplay;
+$('#rpPlay').onclick=()=>{if(!RP.on)return;const end=RP.inc.f[RP.inc.f.length-1][0];if(!RP.play&&RP.t>=end)RP.t=0;RP.play=!RP.play;$('#rpPlay').textContent=RP.play?'Pause':'Play';};
+$('#rpSeek').addEventListener('input',e=>{if(!RP.on)return;const end=RP.inc.f[RP.inc.f.length-1][0];RP.t=+e.target.value/1000*end;RP.play=false;$('#rpPlay').textContent='Play';});
+$$('#rpSpd button').forEach(b=>b.onclick=()=>{RP.speed=+b.dataset.s;$$('#rpSpd button').forEach(x=>x.classList.toggle('on',x===b));});
+// gamepad buttons, read every frame in every mode (standard mapping):
+// A grip · B home · X belt · Y drop a cube · LT/RT slower/faster · Start auto · L3 replay last fault · R3 STOP
+// (D-pad walks, LB/RB down/up and Back resets the view: see walk())
+const PADMAP=[[0,'A','Gripper'],[1,'B','Home'],[2,'X','Belt on/off'],[3,'Y','Drop a cube'],[6,'LT','Slower'],[7,'RT','Faster'],[9,'Start','Auto sort'],[10,'L3','Replay fault'],[11,'R3','STOP'],[4,'LB','Down (view)'],[5,'RB','Up (view)'],[8,'Back','Reset view'],[12,'↑','Walk forward'],[13,'↓','Walk back'],[14,'←','Step left'],[15,'→','Step right']];
+const PAD={prev:[],down:[],name:'',std:true};
+function padAct(a){
+  if(a==='replay'){RP.on?stopReplay():startReplay(BOX.list[0]);return;}
+  if(RM.role==='viewer'){RM.send({t:'cmd',a});return;}   // the station does it
+  doCmd(a);
+}
+function doCmd(a){
+  if(a==='stop'){toggleEstop();return;}
+  if(st.estop)return;
+  if(a==='grip')toggleGrip();
+  else if(a==='home')goPose('home');
+  else if(a==='belt'){takeManual();st.belt=!st.belt;syncUI();toast(st.belt?'Belt running':'Belt stopped');}
+  else if(a==='spawn'){if(!spawnCube())toast('Wait for the belt to clear');}
+  else if(a==='auto')A.on?stopAuto():startAuto();
+  else if(a==='slower'||a==='faster'){setSpeed(Math.round(st.speed*100)+(a==='faster'?10:-10));toast('Speed '+Math.round(st.speed*100)+'%');}
+}
+function padButtons(){
+  const gp=[...(navigator.getGamepads?navigator.getGamepads():[])].find(Boolean);
+  if(!gp){PAD.name='';PAD.down=[];return;}
+  PAD.name=gp.id;PAD.std=gp.mapping==='standard';
+  const b=gp.buttons.map(x=>!!(x&&(x.pressed||x.value>0.5))),was=PAD.prev,e=i=>b[i]&&!was[i];PAD.prev=b;PAD.down=b;
+  if(e(0))padAct('grip');if(e(1))padAct('home');if(e(2))padAct('belt');if(e(3))padAct('spawn');
+  if(e(6))padAct('slower');if(e(7))padAct('faster');if(e(9))padAct('auto');if(e(10))padAct('replay');if(e(11))padAct('stop');
+}
+function padUI(){
+  const el=$('#padMap');if(!el)return;
+  $('#padName').textContent=PAD.name?(PAD.name.replace(/\s*\(.*\)\s*/,' ').trim().slice(0,48)+(PAD.std?'':' · non-standard layout, buttons may be swapped')):'No controller seen yet. Plug it in or pair it, then press any button.';
+  if(!el.children.length)el.innerHTML=PADMAP.map(([i,k,t])=>`<div class="pk" data-i="${i}"><kbd>${k}</kbd><span>${t}</span></div>`).join('');
+  for(const c of el.children)c.classList.toggle('on',!!PAD.down[+c.dataset.i]);
+}
+// remote permission
+function setDrive(on){RM.drive=on;$('#rmAsk').hidden=true;RM.send({t:'perm',drive:on});fdLog(on?'Remote device may drive the arm':'Remote device is view only',on?'o':'');rmUI(on?'The remote device can drive the arm. Untick the switch to take control back.':'The remote device can only watch.');}
+$('#rmAllow').onclick=()=>setDrive(true);
+$('#rmWatch').onclick=()=>setDrive(false);
+$('#rmDrive').addEventListener('change',e=>setDrive(e.target.checked));
 
 /* ---------- every frame ---------- */
 const _tg0={yaw:0,sh:0,el:0,grip:0};
@@ -4274,15 +4430,18 @@ function walk(dt){
   camAnim=null;camera.position.add(mv);controls.target.add(mv);
 }
 function liveFrame(dt){
-  walk(dt);
+  walk(dt);padButtons();replayStep(dt);
   remoteStep(dt);fdVisual();
   FD.histT+=dt;if(FD.histT>1/30){FD.histT=0;FD.hist.push({...FD.res});if(FD.hist.length>240)FD.hist.shift();}
   if(VR.hintT>0){VR.hintT-=dt;if(VR.hintT<=0)$('#vrHint').classList.add('off');}
 }
 function liveUI(){
   if(RM.role)rmUI();
+  if(RP.on)replayUI();
   if(!$('#p-live').classList.contains('on'))return;
-  for(const k of ARM3){const r=FD.res[k],row=$('#fdr-'+k),bad=FD.found&&FD.found.k===k;
+  padUI();
+  replayUI();
+  for(const k of ARM3){const r=RP.on?RP.res[k]:FD.res[k],row=$('#fdr-'+k),bad=FD.found&&FD.found.k===k;
     row.classList.toggle('bad',!!bad);row.querySelector('i').style.width=clamp(Math.abs(r)/10*100,2,100)+'%';row.querySelector('b').textContent=(r>=0?'+':'')+r.toFixed(1)+'°';}
   const f=FD.found,b=$('#fdBadge'),d=$('#fdDiag');
   b.textContent=f?'FAULT':'HEALTHY';b.className='badge'+(f?' err':'');
