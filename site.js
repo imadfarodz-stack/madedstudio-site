@@ -123,14 +123,14 @@
 
   /* ---------- styles ---------- */
   var css = '' +
-  ':root{--md-bg:rgba(236,236,241,.92);--md-ink:#1d1d1f;--md-mut:#5f5f66;--md-btn:#fff;--md-line:rgba(0,0,0,.08);--md-tile:rgba(255,255,255,.85);--md-acc:#0A84FF}' +
-  ':root[data-theme="dark"]{--md-bg:rgba(30,30,36,.92);--md-ink:#f5f5f7;--md-mut:#a1a1a6;--md-btn:rgba(255,255,255,.08);--md-line:rgba(255,255,255,.12);--md-tile:rgba(255,255,255,.08)}' +
+  ':root{--md-bg:rgba(236,236,241,.92);--md-ink:#1d1d1f;--md-mut:#5f5f66;--md-btn:#fff;--md-line:rgba(0,0,0,.08);--md-tile:rgba(255,255,255,.85);--md-acc:#0A84FF;--md-link:#0066cc}' +
+  ':root[data-theme="dark"]{--md-bg:rgba(30,30,36,.92);--md-ink:#f5f5f7;--md-mut:#a1a1a6;--md-btn:rgba(255,255,255,.08);--md-line:rgba(255,255,255,.12);--md-tile:rgba(255,255,255,.08);--md-link:#0A84FF}' +
   '.md-ck{position:fixed;left:50%;bottom:calc(16px + env(safe-area-inset-bottom,0px));z-index:9000;width:min(980px,calc(100% - 24px));display:flex;align-items:center;gap:22px;padding:22px 24px;border-radius:26px;background:var(--md-bg);color:var(--md-ink);border:1px solid var(--md-line);-webkit-backdrop-filter:blur(24px) saturate(180%);backdrop-filter:blur(24px) saturate(180%);box-shadow:0 24px 60px rgba(0,0,0,.18);font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;translate:-50% 140%;opacity:0;transition:translate .7s cubic-bezier(.22,1,.36,1),opacity .45s ease}' +
   '.md-ck.on{translate:-50% 0;opacity:1}' +
   '.md-ck-ic{width:48px;height:48px;flex-shrink:0;border-radius:14px;background:var(--md-tile);display:grid;place-items:center;color:var(--md-mut);box-shadow:0 2px 8px rgba(0,0,0,.06)}' +
   '.md-ck-ic svg{width:24px;height:24px}' +
   '.md-ck-tx{flex:1;min-width:0}.md-ck-tx strong{display:block;font-size:1.05rem;font-weight:700;letter-spacing:-.015em;margin-bottom:4px}' +
-  '.md-ck-tx p{margin:0;font-size:.88rem;line-height:1.5;color:var(--md-mut);max-width:60ch}.md-ck-tx a{color:var(--md-acc);font-weight:600}' +
+  '.md-ck-tx p{margin:0;font-size:.88rem;line-height:1.5;color:var(--md-mut);max-width:60ch}.md-ck-tx a{color:var(--md-link,var(--md-acc));font-weight:600}' +
   '.md-ck-ac{display:flex;gap:10px;flex-shrink:0}' +
   '.md-b{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:12px 22px;border-radius:999px;border:1px solid var(--md-line);background:var(--md-btn);color:var(--md-ink);font:600 .92rem Inter,-apple-system,sans-serif;cursor:pointer;white-space:nowrap;transition:transform .15s,background .25s,box-shadow .25s}' +
   '.md-b:hover{box-shadow:0 6px 18px rgba(0,0,0,.1)}.md-b:active{transform:scale(.95)}.md-b svg{width:15px;height:15px}' +
@@ -197,7 +197,7 @@
     var ck = d.createElement("div");
     ck.className = "md-ck"; ck.setAttribute("role", "region"); ck.setAttribute("aria-label", "Cookie consent");
     ck.innerHTML = '<div class="md-ck-ic">' + I.cookie + '</div>' +
-      '<div class="md-ck-tx"><strong>We use cookies</strong><p>We use essential storage to remember your theme and choices, and, only if you agree, analytics to understand which work people watch. <a href="' + privacyHref + '">Learn more</a></p></div>' +
+      '<div class="md-ck-tx"><strong>We use cookies</strong><p>We use essential storage to remember your theme and choices, and, only if you agree, analytics to understand which work people watch. <a href="' + privacyHref + '">How we use cookies</a></p></div>' +
       '<div class="md-ck-ac"><button type="button" class="md-b" data-ck="settings">' + I.gear + 'Settings</button><button type="button" class="md-b pri" data-ck="all">' + I.check + 'Accept all</button></div>';
 
     var cm = d.createElement("div");

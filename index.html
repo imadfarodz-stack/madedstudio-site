@@ -49,7 +49,7 @@ addEventListener("error",function(e){if(!e.target||e.target===window){R.classLis
 /* ============ TOKENS ============ */
 :root{
   --paper:#ffffff; --mist:#f2f2f4; --ink:#000000; --ink-2:#1d1d1f; --mute:#5c5c63; --line:#e4e4e8; --surface:#ffffff;
-  --blue:#0a84ff; --blue-d:#0070e0; --wa:#25d366; --bad:#e5383b;
+  --blue:#0a84ff; --blue-d:#0070e0; --blue-tx:#0070e0; --wa:#25d366; --bad:#e5383b;
   --display:"Inter Tight","Inter",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;
   --body:"Inter",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;
   --ease:cubic-bezier(.22,1,.36,1); --spring:cubic-bezier(.34,1.4,.64,1);
@@ -58,6 +58,7 @@ addEventListener("error",function(e){if(!e.target||e.target===window){R.classLis
 }
 :root[data-theme="dark"]{
   --paper:#000000; --mist:#0e0e10; --ink:#ffffff; --ink-2:#ececef; --mute:#9b9ba3; --line:#27272c; --surface:#121214;
+  --blue-tx:#0a84ff;
 }
 *{box-sizing:border-box;margin:0;padding:0}
 html{scroll-behavior:smooth;scroll-padding-top:90px;-webkit-text-size-adjust:100%}
@@ -81,7 +82,7 @@ h3{font-size:1.25rem;letter-spacing:-.02em;line-height:1.2}
 .brand{display:inline-flex;align-items:center;gap:7px;line-height:1}
 .brand .mk{width:26px;height:22px;background:var(--ink);border-radius:0 11px 11px 0/0 11px 11px 0;flex-shrink:0;transition:background .4s}
 .brand .wm{display:flex;flex-direction:column;font:600 15px/.9 var(--display);letter-spacing:-.035em}
-.brand .wm span:last-child{color:var(--blue)}
+.brand .wm span:last-child{color:var(--blue)}.nav-in .brand .wm span:last-child{color:var(--blue-tx)}
 
 /* ============ BUTTONS ============ */
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;height:52px;padding:0 26px;font:600 15.5px/1 var(--body);border-radius:999px;white-space:nowrap;transition:background .25s,color .25s,border-color .25s,transform .15s}
@@ -112,8 +113,8 @@ h3{font-size:1.25rem;letter-spacing:-.02em;line-height:1.2}
 #intro .mk-move::after{content:"";position:absolute;inset:0;border-radius:0 24px 24px 0/0 24px 24px 0;background:linear-gradient(110deg,transparent 35%,rgba(255,255,255,.45) 50%,transparent 65%) 0 0/300% 100% no-repeat;opacity:0;animation:mkSheen .62s cubic-bezier(.5,0,.3,1) .52s}
 #intro .brand .mk{display:block;width:116px;height:96px;margin:-24px -29px;border-radius:0 48px 48px 0/0 48px 48px 0;opacity:0;scale:.175;rotate:64deg;will-change:transform,scale,rotate,opacity;backface-visibility:hidden;animation:mkFade .12s ease-out forwards,mkScale .62s linear forwards,mkRot .66s linear forwards}
 #intro .brand .wm{position:relative;z-index:1;font-size:34px}
-#intro .wm .w1{opacity:0;animation:w1In .7s cubic-bezier(.4,0,.2,1) .5s forwards}
-#intro .wm .w2{opacity:0;animation:w2In .6s cubic-bezier(.3,.6,.3,1) .8s forwards}
+#intro .wm .w1{opacity:.001;animation:w1In .7s cubic-bezier(.4,0,.2,1) .5s forwards}
+#intro .wm .w2{opacity:.001;animation:w2In .6s cubic-bezier(.3,.6,.3,1) .8s forwards}
 @keyframes mkFade{to{opacity:1}}
 /* each keyframe hands over at matching speed, so the mark never stops mid-move */
 @keyframes mkScale{
@@ -126,8 +127,8 @@ h3{font-size:1.25rem;letter-spacing:-.02em;line-height:1.2}
   100%{rotate:0deg}}
 @keyframes mkSlide{0%{transform:translateX(var(--shift,62px))}100%{transform:none}}
 @keyframes mkSheen{0%{opacity:0;background-position:0 0}25%,75%{opacity:1}100%{opacity:0;background-position:100% 0}}
-@keyframes w1In{0%{opacity:0;filter:blur(6px)}100%{opacity:1;filter:blur(0)}}
-@keyframes w2In{0%{opacity:0;filter:blur(8px);color:#a6d3ff}100%{opacity:1;filter:blur(0);color:var(--blue)}}
+@keyframes w1In{0%{opacity:.001;filter:blur(6px)}100%{opacity:1;filter:blur(0)}}
+@keyframes w2In{0%{opacity:.001;filter:blur(8px);color:#a6d3ff}100%{opacity:1;filter:blur(0);color:var(--blue)}}
 .intro-out #intro{opacity:0;visibility:hidden}
 #intro{animation:introFailsafe .5s ease 4s forwards}
 @keyframes introFailsafe{to{opacity:0;visibility:hidden}}
@@ -255,7 +256,7 @@ h3{font-size:1.25rem;letter-spacing:-.02em;line-height:1.2}
 .svc{background:var(--paper);padding:clamp(24px,3vw,40px);display:flex;flex-direction:column;gap:14px}
 .svc-top{display:flex;justify-content:space-between;align-items:baseline;gap:16px;flex-wrap:wrap}
 .svc h3{font-size:clamp(22px,2.2vw,28px);letter-spacing:-.03em}
-.svc-len{font-size:14px;color:var(--blue);font-weight:600;white-space:nowrap}
+.svc-len{font-size:14px;color:var(--blue-tx);font-weight:600;white-space:nowrap}
 .svc p{color:var(--mute);max-width:52ch}
 .svc-tags{display:flex;flex-wrap:wrap;gap:8px;margin-top:auto;padding-top:6px}
 .svc-tags span{padding:6px 12px;border-radius:999px;background:var(--mist);font-size:13.5px;font-weight:500;color:var(--ink-2)}
@@ -329,7 +330,7 @@ h3{font-size:1.25rem;letter-spacing:-.02em;line-height:1.2}
 .plan h3{font-size:1.4rem}
 .plan .for{color:var(--mute);margin-top:6px;font-size:15px}
 .plan.pop .for,.plan.pop li{color:color-mix(in srgb,var(--paper) 70%,var(--ink))}
-.plan .tag{display:inline-block;margin-left:8px;padding:3px 10px;border-radius:999px;background:var(--blue);color:#fff;font:600 12.5px/1.4 var(--body);letter-spacing:0;vertical-align:4px}
+.plan .tag{display:inline-block;margin-left:8px;padding:3px 10px;border-radius:999px;background:var(--blue-tx);color:#fff;font:600 12.5px/1.4 var(--body);letter-spacing:0;vertical-align:4px}
 .price{font:600 clamp(52px,5.5vw,72px)/1 var(--display);letter-spacing:-.055em;margin:28px 0 4px}
 .price small{font-size:17px;letter-spacing:-.01em;font-weight:500;opacity:.6;margin-left:4px}
 .plan .from{font-size:14px;color:var(--mute)}
@@ -366,7 +367,7 @@ h3{font-size:1.25rem;letter-spacing:-.02em;line-height:1.2}
 @keyframes pulse{50%{opacity:.45}}
 .book-card.ready .skel{opacity:0;visibility:hidden}
 .book-foot{padding:13px 22px 16px;border-top:1px solid var(--line);font-size:14px;color:var(--mute);text-align:center}
-.book-foot a{color:var(--blue);font-weight:600;margin:0 6px}.book-foot a:hover{text-decoration:underline}
+.book-foot a{color:var(--blue-tx);font-weight:600;margin:0 6px}.book-foot a:hover{text-decoration:underline}
 @media(max-width:640px){#cal-inline{min-height:600px}.skel{padding:20px}}
 
 /* ============ BRIEF FORM ============ */
@@ -502,7 +503,7 @@ textarea.in{min-height:120px;resize:vertical}
 .foot-brand p{color:var(--mute);font-size:15px;line-height:1.55;max-width:42ch;margin:18px 0 16px}
 .foot .foot-mark{margin:0;display:inline-flex}.foot .foot-mark .mk{background:#fff}
 .foot-grid nav{display:flex;flex-direction:column;align-items:flex-start;gap:12px}
-.foot-grid h4{font:600 15px var(--display);margin:0 0 4px;color:#fff}
+.foot-grid h3{font:600 15px var(--display);margin:0 0 4px;color:#fff;letter-spacing:normal}
 .foot-grid nav a,.foot-grid nav button{color:var(--mute);font:500 15px var(--body);padding:0;transition:color .2s}
 .foot-grid nav a:hover,.foot-grid nav button:hover{color:#fff}
 .foot .ft-social{margin-left:-10px}.foot .ft-social a{color:#fff}.foot .ft-social a:hover{background:#17171c;color:#fff}
@@ -573,7 +574,7 @@ textarea.in{min-height:120px;resize:vertical}
         <img id="scrPoster" src="images/binance.jpg" alt="" fetchpriority="high" decoding="async">
         <video id="scrVid" muted playsinline preload="metadata" aria-label="Showreel preview, muted"></video>
         <div class="screen-meta" aria-live="polite"><b id="scrTitle">Binance</b><span id="scrKind">Product launch film</span></div>
-        <button class="screen-sound" id="scrSound" type="button"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13l10.5-6.5z"/></svg><span>Watch with sound</span></button>
+        <button class="screen-sound" id="scrSound" type="button" aria-label="Watch with sound"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13l10.5-6.5z"/></svg><span>Watch with sound</span></button>
       </div>
       <div class="tl" id="tl" role="tablist" aria-label="Projects in the showreel"></div>
     </div>
@@ -797,7 +798,7 @@ textarea.in{min-height:120px;resize:vertical}
 <!-- FAQ -->
 <section class="sec" id="faq" style="border-top:1px solid var(--line)">
   <div class="wrap faq-grid">
-    <div><h2>Common questions</h2><p class="lead" style="margin-top:20px">Something else on your mind? Email <a href="mailto:madedstudio@gmail.com" style="color:var(--blue);font-weight:600">madedstudio@gmail.com</a>.</p></div>
+    <div><h2>Common questions</h2><p class="lead" style="margin-top:20px">Something else on your mind? Email <a href="mailto:madedstudio@gmail.com" style="color:var(--blue-tx);font-weight:600">madedstudio@gmail.com</a>.</p></div>
     <div id="faqList">
       <div class="qa"><button type="button" aria-expanded="false">What kind of videos do you make?<i></i></button><div class="a"><div><p>Product demos, product explainers, launch films and short video ads, mostly for SaaS, AI and crypto products. Every video comes with original sound design, and we can also edit footage you already have.</p></div></div></div>
       <div class="qa"><button type="button" aria-expanded="false">How long does a project take?<i></i></button><div class="a"><div><p>Most videos take 2 to 7 days, depending on the 3D work and sound design involved. Rush delivery is available when the schedule allows.</p></div></div></div>
@@ -826,9 +827,9 @@ textarea.in{min-height:120px;resize:vertical}
         <p>Launch films, product animation and short-form video for startups and brands. Made in Médéa, working with teams everywhere.</p>
         <div class="ft-social" data-social aria-label="Social media"></div>
       </div>
-      <nav aria-label="Studio"><h4>Studio</h4><a href="#work">Work</a><a href="#services">Services</a><a href="#pricing">Pricing</a><a href="#faq">Questions</a></nav>
-      <nav aria-label="Start"><h4>Start</h4><a href="#brief">Start a project</a><a href="#book">Book a call</a><a href="quote">Instant estimate</a><a href="outreach">Outreach AI</a></nav>
-      <nav aria-label="Legal"><h4>Legal</h4><a href="privacy">Privacy</a><a href="terms">Terms</a><button type="button" data-cookie-settings>Cookie settings</button></nav>
+      <nav aria-label="Studio"><h3>Studio</h3><a href="#work">Work</a><a href="#services">Services</a><a href="#pricing">Pricing</a><a href="#faq">Questions</a></nav>
+      <nav aria-label="Start"><h3>Start</h3><a href="#brief">Start a project</a><a href="#book">Book a call</a><a href="quote">Instant estimate</a><a href="outreach">Outreach AI</a></nav>
+      <nav aria-label="Legal"><h3>Legal</h3><a href="privacy">Privacy</a><a href="terms">Terms</a><button type="button" data-cookie-settings>Cookie settings</button></nav>
     </div>
     <div class="foot-bot"><span>&copy; <span data-year>2026</span> madedstudio. All rights reserved.</span></div>
   </div>
