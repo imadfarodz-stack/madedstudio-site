@@ -4176,7 +4176,7 @@ let VRFPS=true;try{VRFPS=localStorage.getItem('msarm.vr.fps')!=='0';}catch{}
 // where you stand in VR: overview of the cell, or first person as the operator beside the arm
 const VRV={overview:{look:new THREE.Vector3(...CAMS.iso.t)},pov:{pos:new THREE.Vector3(-1.9,2.55,2.1),look:new THREE.Vector3(1.9,0.8,-0.4)}};
 VRV.overview.pos=new THREE.Vector3(...CAMS.iso.p).sub(VRV.overview.look).multiplyScalar(0.5).add(VRV.overview.look);
-let VRV_K='overview';try{const v=localStorage.getItem('msarm.vr.view');if(VRV[v])VRV_K=v;}catch{}
+let VRV_K='overview';   // VR always opens in the 3D view; First person is one tap away
 const VR_LOOK=VRV[VRV_K].look.clone(),VR_POS=VRV[VRV_K].pos.clone();
 addEventListener('deviceorientation',e=>{if(e.alpha!=null)VR.ori=e;});
 const _z=new THREE.Vector3(0,0,1),_e=new THREE.Euler(),_q0=new THREE.Quaternion(),_q1=new THREE.Quaternion(-Math.sqrt(0.5),0,0,Math.sqrt(0.5)),_qo=new THREE.Quaternion();
@@ -4187,13 +4187,21 @@ function headQuat(q){
 function heading(q){const f=new THREE.Vector3(0,0,-1).applyQuaternion(q);return Math.atan2(-f.x,-f.z);}
 function recenter(){
   const d=VR_LOOK.clone().sub(VR_POS),want=Math.atan2(-d.x,-d.z);
-  if(VR.ori){VR.off=want-heading(headQuat(new THREE.Quaternion()));}
+  if(VR.ori){
+    // turn and tilt the world so the way your head points right now looks straight at the arm, like the 3D view:
+    // first the left-right turn, then the up-down tilt about a level axis (so the horizon never leans)
+    const f=new THREE.Vector3(0,0,-1).applyQuaternion(headQuat(new THREE.Quaternion()));
+    const p=Math.asin(clamp(f.y,-1,1)),pw=Math.atan2(d.y,Math.hypot(d.x,d.z));
+    const qy=new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0,1,0),want-Math.atan2(-f.x,-f.z));
+    const rightW=new THREE.Vector3(Math.cos(want),0,-Math.sin(want));
+    VR.qOff=new THREE.Quaternion().setFromAxisAngle(rightW,pw-p).multiply(qy);VR.off=0;
+  }
   else{VR.look.y=want;VR.look.p=Math.atan2(d.y,Math.hypot(d.x,d.z));}
   HAND.ref=null;
 }
 function updateVRCam(){
   VR.cam.position.copy(VR_POS);
-  if(VR.ori){if(VR.off==null)recenter();headQuat(VR.cam.quaternion);_qo.setFromAxisAngle(new THREE.Vector3(0,1,0),VR.off);VR.cam.quaternion.premultiply(_qo);}
+  if(VR.ori){if(VR.off==null||!VR.qOff)recenter();headQuat(VR.cam.quaternion);VR.cam.quaternion.premultiply(VR.qOff);}
   else{if(VR.off==null){recenter();VR.off=0;}VR.cam.rotation.set(VR.look.p,VR.look.y,0,'YXZ');}
 }
 const _sz=new THREE.Vector2();
@@ -4214,7 +4222,7 @@ async function enterVR(){
   try{await document.documentElement.requestFullscreen?.({navigationUI:'hide'});}catch{}
   try{await screen.orientation?.lock?.('landscape');}catch{}
   try{VR.lock=await navigator.wakeLock?.request('screen');}catch{}
-  VR.on=true;VR.off=null;controls.enabled=false;document.body.classList.add('vr');VR_POS.copy(VRV[VRV_K].pos);VR_LOOK.copy(VRV[VRV_K].look);applyVRQ();
+  VR.on=true;VR.off=null;VR.qOff=null;controls.enabled=false;document.body.classList.add('vr');VR_POS.copy(VRV[VRV_K].pos);VR_LOOK.copy(VRV[VRV_K].look);applyVRQ();
   $('#vrHint').classList.remove('off');VR.hintT=5;
   if($('#vrHands').checked){if(HAND.on&&HAND.facing!=='environment')stopHands();if(!HAND.on)startHands('environment',true);}
   takeManual();setTimeout(resize,60);
@@ -4229,7 +4237,7 @@ function exitVR(){
 }
 $('#btnVR').onclick=enterVR;
 $('#vrFpsSw').checked=VRFPS;$('#vrFpsSw').addEventListener('change',e=>{VRFPS=e.target.checked;try{localStorage.setItem('msarm.vr.fps',VRFPS?'1':'0')}catch{};$('#vrFps').hidden=!VRFPS;});
-$$('#vrV button').forEach(b=>{b.classList.toggle('on',b.dataset.v===VRV_K);b.onclick=()=>{VRV_K=b.dataset.v;try{localStorage.setItem('msarm.vr.view',VRV_K)}catch{};$$('#vrV button').forEach(x=>x.classList.toggle('on',x===b));VR_POS.copy(VRV[VRV_K].pos);VR_LOOK.copy(VRV[VRV_K].look);if(VR.on)recenter();};});
+$$('#vrV button').forEach(b=>{b.classList.toggle('on',b.dataset.v===VRV_K);b.onclick=()=>{VRV_K=b.dataset.v;$$('#vrV button').forEach(x=>x.classList.toggle('on',x===b));VR_POS.copy(VRV[VRV_K].pos);VR_LOOK.copy(VRV[VRV_K].look);if(VR.on)recenter();};});
 $$('#vrQ button').forEach(b=>{b.classList.toggle('on',b.dataset.q===VRQ_K);b.onclick=()=>{VRQ_K=b.dataset.q;try{localStorage.setItem('msarm.vr.q',VRQ_K)}catch{};$$('#vrQ button').forEach(x=>x.classList.toggle('on',x===b));applyVRQ();};});
 $('#vrLens').value=LENS;$('#oLens').textContent=LENS+' mm';fillRange($('#vrLens'));
 $('#vrLens').addEventListener('input',e=>{LENS=+e.target.value;$('#oLens').textContent=LENS+' mm';fillRange(e.target);try{localStorage.setItem('msarm.vr.lens',LENS)}catch{}});
