@@ -416,6 +416,7 @@ svg.wire{width:100%;height:auto;display:block;background:#0b0c0e;border-radius:1
 .rmpill{position:absolute;right:14px;top:14px;display:flex;align-items:center;gap:8px;padding:6px 12px;font-size:12px;font-weight:600;z-index:3}
 .vrui{display:none}
 .rmpill[hidden],.handcard[hidden],.rmcode[hidden]{display:none}
+body.rmviewer #wBanner{display:none!important}
 body.vr .app{grid-template-rows:minmax(0,1fr)!important}
 body.vr header,body.vr aside,body.vr .view>*:not(canvas):not(.vrui){display:none!important}
 body.vr main{grid-template-columns:minmax(0,1fr)!important;grid-template-rows:minmax(0,1fr)!important}
@@ -427,7 +428,8 @@ body.vr .vrui{display:block;position:absolute;inset:0;pointer-events:none;z-inde
 .vrhint.off{opacity:0}
 @media (max-width:860px){
   .handcard{width:132px;right:10px;bottom:72px}
-  .rmpill{top:52px;right:10px}
+  .rmpill{top:auto;bottom:76px;right:auto;left:10px}
+  #wBan2d,#wBanBtn{display:none}
 }
 /* 2D wiring board */
 .w2bg{z-index:44}
@@ -1030,10 +1032,11 @@ body.vr .vrui{display:block;position:absolute;inset:0;pointer-events:none;z-inde
 
       <div class="sec">
         <h3>VR headset <small>phone in a VR box</small></h3>
-        <p class="lnote">Shows the arm in stereo 3D for a phone VR box. Turn your head to look around. Pair an Xbox controller with the phone over Bluetooth to drive the arm: left stick turns the base and reaches, right stick sets the height, A works the gripper, B goes home.</p>
+        <p class="lnote">Shows the arm in stereo 3D for a phone VR box. Turn your head to look around. Drive it with a gamepad: a Bluetooth one on the phone, or an Xbox controller plugged into the station PC when you use Remote access. Left stick turns the base and reaches, right stick sets the height, A works the gripper, B goes home.</p>
+        <div class="jr" style="margin:4px 0 6px"><label>Lens distance<small>if you see two arms</small></label><input type="range" id="vrLens" min="50" max="80" step="1"><output id="oLens" class="mono">62 mm</output></div>
         <label class="sw"><span>Hands in VR<small>Uses the back camera, so the box needs a camera hole</small></span><input type="checkbox" id="vrHands"><i></i></label>
         <button type="button" class="btn pri big" id="btnVR" style="width:100%;margin-top:8px">Enter VR</button>
-        <p class="lnote dim">In the headset: tap the screen to re-center, double-tap to leave.</p>
+        <p class="lnote dim">The screen shows two pictures, one per eye; inside the box they merge into one 3D arm. If you still see two arms, change the lens distance a little at a time. In the headset: tap the screen to re-center, double-tap to leave.</p>
       </div>
 
       <div class="sec">
@@ -2615,7 +2618,7 @@ function frame(now){
   fdStep(dt);
   updateBench(dt);
   const lv=LAB.live;if(lv&&!lv.done){lv.t+=dt;lv.pts.push([lv.t,(st.cur[lv.k]-lv.start)*lv.dir]);if(lv.t>=3){lv.done=true;}}
-  applyPose(wiredPose(FD.vis));
+  applyPose(RM.role==='viewer'?FD.vis:wiredPose(FD.vis));
   if(RM.role!=='viewer')updateCubes(dt);
   updateLink(dt);
   // belt texture runs with the belt
@@ -4027,8 +4030,9 @@ $('#btnHandsRe').onclick=()=>{HAND.ref=null;toast('Re-centered on your hand');};
 
 /* ---------- phone VR headset: stereo view, head tracking from the gyroscope ---------- */
 const VR={on:false,cam:new THREE.PerspectiveCamera(80,1,0.03,80),stereo:new THREE.StereoCamera(),ori:null,off:null,lastTap:0,lock:null,drag:null,look:{y:0,p:-0.25},hintT:0};
-VR.stereo.eyeSep=0.14;
-const VR_POS=new THREE.Vector3(-3.9,3.3,2.3),VR_LOOK=new THREE.Vector3(1.3,0.8,0);
+VR.stereo.eyeSep=0.1;
+let LENS=62;try{LENS=clamp(+localStorage.getItem('msarm.vr.lens')||62,50,80);}catch{}
+const VR_POS=new THREE.Vector3(-3.2,3.0,1.9),VR_LOOK=new THREE.Vector3(1.3,0.8,0);
 addEventListener('deviceorientation',e=>{if(e.alpha!=null)VR.ori=e;});
 const _z=new THREE.Vector3(0,0,1),_e=new THREE.Euler(),_q0=new THREE.Quaternion(),_q1=new THREE.Quaternion(-Math.sqrt(0.5),0,0,Math.sqrt(0.5)),_qo=new THREE.Quaternion();
 function headQuat(q){
@@ -4050,10 +4054,13 @@ function updateVRCam(){
 const _sz=new THREE.Vector2();
 function renderVR(){
   updateVRCam();renderer.getSize(_sz);const w=_sz.x,h=_sz.y;
-  VR.cam.aspect=w/2/Math.max(1,h);VR.cam.updateProjectionMatrix();VR.cam.updateMatrixWorld();VR.stereo.update(VR.cam);
+  // put each picture's centre under its lens: phones show about 160 CSS pixels per inch
+  const off=Math.min(w/4,(LENS/2)/(25.4/160)),vw=Math.min(w/2,2*off),xl=w/2-off-vw/2,xr=w/2+off-vw/2;
+  VR.cam.aspect=vw/Math.max(1,h);VR.cam.updateProjectionMatrix();VR.cam.updateMatrixWorld();VR.stereo.update(VR.cam);
   renderer.setScissorTest(true);
-  renderer.setScissor(0,0,w/2,h);renderer.setViewport(0,0,w/2,h);renderer.render(scene,VR.stereo.cameraL);
-  renderer.setScissor(w/2,0,w/2,h);renderer.setViewport(w/2,0,w/2,h);renderer.render(scene,VR.stereo.cameraR);
+  renderer.setScissor(0,0,w,h);renderer.setClearColor(0x000000,1);renderer.clear();
+  renderer.setScissor(xl,0,vw,h);renderer.setViewport(xl,0,vw,h);renderer.render(scene,VR.stereo.cameraL);
+  renderer.setScissor(xr,0,vw,h);renderer.setViewport(xr,0,vw,h);renderer.render(scene,VR.stereo.cameraR);
   renderer.setScissorTest(false);renderer.setViewport(0,0,w,h);
 }
 async function enterVR(){
@@ -4061,13 +4068,13 @@ async function enterVR(){
   try{await document.documentElement.requestFullscreen?.({navigationUI:'hide'});}catch{}
   try{await screen.orientation?.lock?.('landscape');}catch{}
   try{VR.lock=await navigator.wakeLock?.request('screen');}catch{}
-  VR.on=true;VR.off=null;controls.enabled=false;document.body.classList.add('vr');
+  VR.on=true;VR.off=null;controls.enabled=false;document.body.classList.add('vr');renderer.setPixelRatio(Math.min(devicePixelRatio,1.3));
   $('#vrHint').classList.remove('off');VR.hintT=5;
   if($('#vrHands').checked){if(HAND.on&&HAND.facing!=='environment')stopHands();if(!HAND.on)startHands('environment',true);}
   takeManual();setTimeout(resize,60);
 }
 function exitVR(){
-  if(!VR.on)return;VR.on=false;document.body.classList.remove('vr');controls.enabled=st.cam!=='grip';
+  if(!VR.on)return;VR.on=false;document.body.classList.remove('vr');renderer.setPixelRatio(Math.min(devicePixelRatio,PR[CFG.quality]||1.5));controls.enabled=st.cam!=='grip';
   if(document.fullscreenElement)document.exitFullscreen?.().catch(()=>{});
   try{screen.orientation?.unlock?.();}catch{}
   try{VR.lock?.release();}catch{}VR.lock=null;
@@ -4075,6 +4082,8 @@ function exitVR(){
   setTimeout(resize,60);
 }
 $('#btnVR').onclick=enterVR;
+$('#vrLens').value=LENS;$('#oLens').textContent=LENS+' mm';fillRange($('#vrLens'));
+$('#vrLens').addEventListener('input',e=>{LENS=+e.target.value;$('#oLens').textContent=LENS+' mm';fillRange(e.target);try{localStorage.setItem('msarm.vr.lens',LENS)}catch{}});
 $('#vrExit').onclick=exitVR;
 document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement&&VR.on&&document.fullscreenEnabled)exitVR();});
 canvas.addEventListener('pointerdown',e=>{
@@ -4099,7 +4108,7 @@ function rmUI(msg,state){
   b.className='badge'+(on?'':RM.role?' warn':'');b.style.cssText=RM.role?'':'background:var(--panel3);color:var(--mute)';
   $('#rmHost').disabled=!!RM.role;$('#rmJoin').disabled=!!RM.role;$('#rmStop').disabled=!RM.role;
   $('#rmCodeBox').hidden=RM.role!=='station';$('#rmCode').textContent=RM.code||'----';
-  const pill=$('#rmPill');pill.hidden=!RM.role;
+  const pill=$('#rmPill');pill.hidden=!RM.role;document.body.classList.toggle('rmviewer',RM.role==='viewer');
   $('#rmDot').className='dot '+(on?'ok':'warn');
   $('#rmPillTxt').textContent=RM.role==='station'?(on?'Remote connected':'Sharing · '+RM.code):(on?'Remote · '+(RM.rtt!=null?Math.round(RM.rtt)+' ms':'live'):'Connecting…');
 }
@@ -4180,7 +4189,7 @@ function onData(m){
 function remoteStep(dt){
   if(!RM.role||!RM.conn||!RM.conn.open)return;
   RM.pingT+=dt;if(RM.pingT>1){RM.pingT=0;RM.send({t:'ping',ts:performance.now()});}
-  RM.txT+=dt;if(RM.txT<1/20)return;RM.txT=0;
+  RM.txT+=dt;if(RM.txT<1/30)return;RM.txT=0;
   if(RM.role==='station'){
     RM.send({t:'s',cur:pack(st.cur),meas:pack(FD.vis),tgt:pack(st.tgt),r:ARM3.map(k=>+FD.res[k].toFixed(2)),e:st.estop?1:0,b:st.belt?1:0,inj:FD.inj,
       f:FD.found?{k:FD.found.k,kind:FD.found.kind,title:FD.found.title,text:FD.found.text}:null,
@@ -4193,7 +4202,7 @@ function remoteStep(dt){
 // on the remote, the arm shown is the station's arm
 function viewerPose(dt){
   const m=RM.last;if(!m)return;
-  const a=1-Math.exp(-dt*14),c=unpack(m.cur),me=unpack(m.meas);
+  const a=1-Math.exp(-dt*24),c=unpack(m.cur),me=unpack(m.meas);
   for(const k of ['yaw','sh','el','grip']){st.cur[k]=lerp(st.cur[k],c[k],a);FD.meas[k]=FD.vis[k]=lerp(FD.vis[k],me[k],a);}
   ARM3.forEach((k,i)=>FD.res[k]=m.r[i]);
 }
