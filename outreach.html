@@ -343,11 +343,11 @@ html.go .rv.rv-in{opacity:1;transform:none}
 html.go .plan.rv{transform:translateY(48px)}html.go .plan.rv.rv-in{transform:none}
 @media (prefers-reduced-motion:reduce){html.go .rv{opacity:1;transform:none;transition:none}}
 /* Watch it work: a deck of cards. Scrolling opens the next card from below while the last one folds into a slim bar above */
-.fl{position:relative;margin-top:40px}
-.fl-stage{display:flex;justify-content:center}
+.fl{position:relative}
+.fl-stage{display:flex;flex-direction:column;gap:32px}
 .fl-pan{position:relative;width:100%;border-radius:28px;background:var(--mist);padding:28px 16px;display:flex;justify-content:center;align-items:center}
 .fl-deck{display:flex;flex-direction:column;gap:12px;width:min(440px,100%)}
-.fc{background:var(--surface);color:var(--ink);border:1px solid var(--line);border-radius:18px;box-shadow:0 1px 2px rgba(0,0,0,.04),0 18px 40px -24px rgba(0,0,0,.25);overflow:hidden;height:330px;display:flex;flex-direction:column}
+.fc{background:var(--surface);color:var(--ink);border:1px solid var(--line);border-radius:18px;box-shadow:0 1px 2px rgba(0,0,0,.04),0 18px 40px -24px rgba(0,0,0,.25);overflow:hidden;height:300px;display:flex;flex-direction:column}
 .fc-h{display:flex;align-items:center;gap:10px;height:56px;padding:0 16px;flex:none}
 .fc-h b{font:600 14.5px var(--display);letter-spacing:-.01em}
 .fc-ic{width:30px;height:30px;border-radius:9px;background:var(--mist);display:grid;place-items:center;flex:none}
@@ -385,9 +385,9 @@ html.go .plan.rv{transform:translateY(48px)}html.go .plan.rv.rv-in{transform:non
 .fl-dots{display:none}
 /* the moving version (not with reduced motion: then the cards just sit one under the other) */
 html.go .fl{height:calc(100vh + 260vh)}
-html.go .fl-stage{position:sticky;top:0;height:100vh;height:100svh;align-items:center;padding-top:60px}
-html.go .fl-pan{height:min(600px,calc(100svh - 110px));overflow:hidden}
-html.go .fl-deck{display:block;position:relative;height:330px}
+html.go .fl-stage{position:sticky;top:0;height:100vh;height:100svh;justify-content:center;gap:24px;padding-top:56px}
+html.go .fl-pan{height:min(540px,calc(100svh - 230px));overflow:hidden}
+html.go .fl-deck{display:block;position:relative;height:300px}
 html.go .fc{position:absolute;left:0;right:0;top:0;transform-origin:50% 0;will-change:transform,clip-path}
 html.go .fc:not(:first-child){opacity:0}
 html.go .fc-b{opacity:var(--e,1)}
@@ -410,7 +410,7 @@ html.go .fc.on .fl-bars i{transform:none;transition:transform .9s var(--ease);tr
 html.go .fc .fl-foot{opacity:0}
 html.go .fc.on .fl-foot{opacity:1;transition:opacity .6s;transition-delay:.9s}
 @media (max-width:540px){.fl-pan{border-radius:22px;padding:20px 12px}.fl-row p{font-size:12px}.fl-tx{font-size:13.5px}}
-@media (max-height:640px){html.go .fl-deck,.fc{height:296px}}
+@media (max-height:760px){html.go .fl-deck,.fc{height:270px}.fl-bars{height:118px}html.go .fl-stage{gap:16px}.fl-hd .sub{margin-top:8px}}
 </style>
 </head>
 <body>
@@ -511,10 +511,8 @@ html.go .fc.on .fl-foot{opacity:1;transition:opacity .6s;transition-delay:.9s}
 </section>
 
 <section class="blk" id="flow" aria-label="Watch it work">
-  <h2>Watch it work</h2>
-  <p class="lead sub">Scroll to follow one startup, from found to replied.</p>
   <div class="fl" id="fl">
-    <div class="fl-stage"><div class="fl-pan">
+    <div class="fl-stage"><div class="fl-hd"><h2>Watch it work</h2><p class="lead sub">Scroll to follow one startup, from found to replied.</p></div><div class="fl-pan">
       <div class="fl-deck">
         <article class="fc">
           <header class="fc-h"><span class="fc-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2"/></svg></span><b>Find leads</b><span class="fc-m">3 new today</span></header>
@@ -548,7 +546,7 @@ html.go .fc.on .fl-foot{opacity:1;transition:opacity .6s;transition-delay:.9s}
             <div class="fl-row" style="--i:0"><time>09:12</time><b>Sent to Subvocal</b><span class="fl-ok"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg></span></div>
             <div class="fl-row" style="--i:1"><time>09:34</time><b>Sent to Bayworks</b><span class="fl-ok"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg></span></div>
             <div class="fl-row" style="--i:2"><time>09:58</time><b>Sent to Volaren</b><span class="fl-ok"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg></span></div>
-            <p class="fl-foot">A few an hour, so it reads like you</p>
+            <p class="fl-foot">A few an hour, like you would</p>
           </div>
         </article>
         <article class="fc">
