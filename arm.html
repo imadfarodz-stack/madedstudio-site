@@ -441,6 +441,7 @@ body.vr .vrui{display:block;position:absolute;inset:0;pointer-events:none;z-inde
 .inc{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:8px;padding:8px 10px;border-radius:11px;background:rgba(244,63,94,.06);border:1px solid rgba(244,63,94,.2);font-size:12.5px}
 .inc time{display:block;font:500 11px var(--mono);color:var(--dim)}
 @media (max-width:860px){.rpbar{bottom:76px}.rmask{top:10px}}
+.vrfps[hidden]{display:none}
 .vrfps{position:absolute;right:12px;top:12px;font:600 11px var(--mono);color:rgba(255,255,255,.55)}
 @media (max-width:860px){
   .handcard{width:132px;right:10px;bottom:72px}
@@ -1067,6 +1068,7 @@ body.vr .vrui{display:block;position:absolute;inset:0;pointer-events:none;z-inde
         <div class="jr" style="margin:4px 0 6px"><label>Lens distance<small>if you see two arms</small></label><input type="range" id="vrLens" min="50" max="80" step="1"><output id="oLens" class="mono">62 mm</output></div>
         <div class="jr" style="margin:0 0 8px"><label>Quality<small>in VR</small></label><div class="seg" id="vrQ" style="grid-column:2 / 4"><button type="button" data-q="faster">Faster</button><button type="button" data-q="balanced">Balanced</button><button type="button" data-q="sharp">Sharp</button></div></div>
         <div class="jr" style="margin:0 0 8px"><label>View<small>where you stand</small></label><div class="seg" id="vrV" style="grid-column:2 / 4"><button type="button" data-v="overview">Overview</button><button type="button" data-v="pov">First person</button></div></div>
+        <label class="sw"><span>Show frame rate<small>The small fps number in the top-right corner of VR</small></span><input type="checkbox" id="vrFpsSw"><i></i></label>
         <label class="sw"><span>Hands in VR<small>Uses the back camera, so the box needs a camera hole</small></span><input type="checkbox" id="vrHands"><i></i></label>
         <button type="button" class="btn pri big" id="btnVR" style="width:100%;margin-top:8px">Enter VR</button>
         <p class="lnote dim">In each quality mode the picture sharpens or softens by itself to stay near 60 frames a second; the top-right corner shows the frame rate. Balanced is the best mix on most phones.</p>
@@ -2638,11 +2640,13 @@ function resize(){
   const r=view.getBoundingClientRect();
   renderer.setSize(r.width,r.height,false);camera.aspect=r.width/Math.max(1,r.height);camera.updateProjectionMatrix();
 }
-new ResizeObserver(resize).observe(view);resize();
+// size changes are applied at the start of the next frame, never between drawing and showing it
+let needResize=false;new ResizeObserver(()=>{needResize=true;}).observe(view);resize();
 
 let last=performance.now(),uiT=0,histT=0,fps=60,trailT=0;
 function frame(now){
   requestAnimationFrame(frame);
+  if(needResize){needResize=false;resize();}
   const dt=clamp((now-last)/1000,0,0.05);last=now;st.time+=dt;fps=lerp(fps,1/Math.max(dt,1e-3),0.05);
   if(!st.estop){
     liveBefore();
@@ -4131,7 +4135,7 @@ let VRQ_K='balanced';try{const q={fast:'faster',medium:'balanced'}[localStorage.
 const VRP={pr:1,t:0,n:0,acc:0,fps:60};
 function applyVRQ(){
   if(!VR.on)return;const q=VRQ[VRQ_K];
-  VRP.pr=Math.min(devicePixelRatio,q.max);VRP.t=0;VRP.n=0;VRP.acc=0;
+  VRP.pr=Math.round(Math.min(devicePixelRatio,q.max)*10)/10;VRP.want=0;VRP.t=0;VRP.n=0;VRP.acc=0;VRP.since=0;VRP.low=VRP.high=0;$('#vrFps').hidden=!VRFPS;$('#vrFps').textContent='';
   renderer.setPixelRatio(VRP.pr);key.castShadow=q.shadow&&!!CFG.shadows;trail.visible=q.trail&&!!CFG.trail;
   vrLite(true,q);resize();
 }
@@ -4154,15 +4158,21 @@ function vrLite(on,q){
   fill.visible=!(on&&q&&!q.fill);
   LITE.on=on;
 }
+// measures the frame rate each second and asks for a new resolution only when it is clearly needed;
+// the change itself happens just before the next picture is drawn (resizing after drawing shows a black frame)
 function vrAdapt(dt){
-  VRP.acc+=dt;VRP.n++;VRP.t+=dt;if(VRP.t<0.75)return;
+  VRP.acc+=dt;VRP.n++;VRP.t+=dt;VRP.since=(VRP.since||0)+dt;if(VRP.t<1)return;
   const f=VRP.n/VRP.acc;VRP.fps=f;VRP.t=VRP.acc=VRP.n=0;
+  VRP.low=f<56?(VRP.low||0)+1:0;VRP.high=f>58.5?(VRP.high||0)+1:0;
   const q=VRQ[VRQ_K],cap=Math.min(devicePixelRatio,q.max);let pr=VRP.pr;
-  if(f<50)pr-=0.15;else if(f<56)pr-=0.07;else if(f>58.5&&pr<cap)pr+=0.05;
-  pr=clamp(pr,Math.min(q.min,cap),cap);
-  if(Math.abs(pr-VRP.pr)>0.01){VRP.pr=pr;renderer.setPixelRatio(pr);resize();}
-  $('#vrFps').textContent=`${Math.round(f)} fps · ${pr.toFixed(2)}×`;
+  if(VRP.since>2.5){
+    if(f<48||VRP.low>=2)pr-=0.1;else if(VRP.high>=3&&pr<cap)pr+=0.1;
+    pr=Math.round(clamp(pr,Math.min(q.min,cap),cap)*10)/10;
+    if(Math.abs(pr-VRP.pr)>0.01){VRP.want=pr;VRP.since=0;VRP.low=VRP.high=0;}
+  }
+  if(VRFPS)$('#vrFps').textContent=`${Math.round(f)} fps · ${VRP.pr.toFixed(1)}×`;
 }
+let VRFPS=true;try{VRFPS=localStorage.getItem('msarm.vr.fps')!=='0';}catch{}
 // where you stand in VR: overview of the cell, or first person as the operator beside the arm
 const VRV={overview:{look:new THREE.Vector3(...CAMS.iso.t)},pov:{pos:new THREE.Vector3(-1.9,2.55,2.1),look:new THREE.Vector3(1.9,0.8,-0.4)}};
 VRV.overview.pos=new THREE.Vector3(...CAMS.iso.p).sub(VRV.overview.look).multiplyScalar(0.5).add(VRV.overview.look);
@@ -4188,6 +4198,7 @@ function updateVRCam(){
 }
 const _sz=new THREE.Vector2();
 function renderVR(){
+  if(VRP.want&&VRP.want!==VRP.pr){VRP.pr=VRP.want;VRP.want=0;renderer.setPixelRatio(VRP.pr);resize();}
   updateVRCam();renderer.getSize(_sz);const w=_sz.x,h=_sz.y;
   // put each picture's centre under its lens: phones show about 160 CSS pixels per inch
   const off=Math.min(w/4,(LENS/2)/(25.4/160)),vw=Math.min(w/2,2*off),xl=w/2-off-vw/2,xr=w/2+off-vw/2;
@@ -4217,6 +4228,7 @@ function exitVR(){
   setTimeout(resize,60);
 }
 $('#btnVR').onclick=enterVR;
+$('#vrFpsSw').checked=VRFPS;$('#vrFpsSw').addEventListener('change',e=>{VRFPS=e.target.checked;try{localStorage.setItem('msarm.vr.fps',VRFPS?'1':'0')}catch{};$('#vrFps').hidden=!VRFPS;});
 $$('#vrV button').forEach(b=>{b.classList.toggle('on',b.dataset.v===VRV_K);b.onclick=()=>{VRV_K=b.dataset.v;try{localStorage.setItem('msarm.vr.view',VRV_K)}catch{};$$('#vrV button').forEach(x=>x.classList.toggle('on',x===b));VR_POS.copy(VRV[VRV_K].pos);VR_LOOK.copy(VRV[VRV_K].look);if(VR.on)recenter();};});
 $$('#vrQ button').forEach(b=>{b.classList.toggle('on',b.dataset.q===VRQ_K);b.onclick=()=>{VRQ_K=b.dataset.q;try{localStorage.setItem('msarm.vr.q',VRQ_K)}catch{};$$('#vrQ button').forEach(x=>x.classList.toggle('on',x===b));applyVRQ();};});
 $('#vrLens').value=LENS;$('#oLens').textContent=LENS+' mm';fillRange($('#vrLens'));
