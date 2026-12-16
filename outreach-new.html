@@ -432,6 +432,7 @@ html.go .rh-r{animation:hiu .8s cubic-bezier(.16,.84,.3,1) .3s both}
 /* who it's for: slow strip */
 .rh-mq{margin:clamp(34px,4vw,50px) calc(50% - 50vw) 0;overflow:hidden;-webkit-mask:linear-gradient(90deg,transparent,#000 12%,#000 88%,transparent);mask:linear-gradient(90deg,transparent,#000 12%,#000 88%,transparent)}
 .rh-mq-in{display:flex;gap:clamp(36px,5vw,70px);width:max-content;animation:mq 38s linear infinite}
+.rh-mq-end{margin-top:clamp(80px,10vw,130px)}
 .rh-mq span{font:600 clamp(17px,1.7vw,22px) var(--display);letter-spacing:-.02em;color:var(--mute);opacity:.75;white-space:nowrap}
 @keyframes mq{to{transform:translateX(-50%)}}
 /* the demo stage */
@@ -581,9 +582,7 @@ html.go .sx:not(.seen)>*{opacity:0;transform:translateY(24px)}
     <div class="mg-sell" id="mgSell" hidden><div class="mg-sell" id="mgSell" hidden><span>What do you sell?</span><div><button type="button" data-v="video">Video</button><button type="button" data-v="web">Websites</button><button type="button" data-v="brand">Branding</button><button type="button" data-v="dev">Development</button></div></div>
   </div>
 </section>
-<div class="rh-mq" aria-label="Made for">
-  <div class="rh-mq-in"><span>Motion designers</span><span>Web designers</span><span>Brand studios</span><span>Developers</span><span>Video editors</span><span>Copywriters</span><span>Agencies</span><span aria-hidden="true">Motion designers</span><span aria-hidden="true">Web designers</span><span aria-hidden="true">Brand studios</span><span aria-hidden="true">Developers</span><span aria-hidden="true">Video editors</span><span aria-hidden="true">Copywriters</span><span aria-hidden="true">Agencies</span></div>
-</div>
+
 
 
 
@@ -748,6 +747,9 @@ html.go .sx:not(.seen)>*{opacity:0;transform:translateY(24px)}
   </div>
 </section>
 
+<div class="rh-mq rh-mq-end" aria-label="Made for">
+  <div class="rh-mq-in"><span>Motion designers</span><span>Web designers</span><span>Brand studios</span><span>Developers</span><span>Video editors</span><span>Copywriters</span><span>Agencies</span><span aria-hidden="true">Motion designers</span><span aria-hidden="true">Web designers</span><span aria-hidden="true">Brand studios</span><span aria-hidden="true">Developers</span><span aria-hidden="true">Video editors</span><span aria-hidden="true">Copywriters</span><span aria-hidden="true">Agencies</span></div>
+</div>
 <section class="fin" aria-labelledby="finT">
   <div class="fin-glow" aria-hidden="true"></div>
   <h2 id="finT" class="big">Who will you email first?</h2>
