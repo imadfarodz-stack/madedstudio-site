@@ -4176,10 +4176,14 @@ function vrGeom(w,h){
   const ax=Math.min(hx,VR_RMAX),ay=Math.min(hy,VR_RMAX);
   return {off,vw,hx,hy,Tx:ax*vrDist(ax*ax,VRB.warp),Ty:ay*vrDist(ay*ay,VRB.warp)};
 }
-// quality modes; inside a mode the resolution adapts every moment to hold the screen's full frame rate
-const VRQ={faster:{min:0.75,max:1.25,rs:1.15,aa:2,hf:false,shadow:false,bump:false,fill:false,trail:false},balanced:{min:1.1,max:2,rs:1.3,aa:4,hf:false,shadow:false,bump:false,fill:true,trail:true},sharp:{min:1.5,max:3,rs:1.6,aa:4,hf:true,shadow:true,bump:true,fill:true,trail:true}};
+// quality modes; inside a mode the resolution adapts every moment to hold the screen's full frame rate.
+// Sharp keeps the full screen resolution but draws each eye in 8-bit with 2x antialiasing (the lens warp smooths the rest)
+const VRQ={faster:{min:0.75,max:1.25,rs:1.15,aa:2,hf:false,shadow:false,bump:false,fill:false,trail:false},balanced:{min:1.1,max:2,rs:1.3,aa:4,hf:false,shadow:false,bump:false,fill:true,trail:true},sharp:{min:1.5,max:3,rs:1.45,aa:2,hf:false,shadow:true,bump:true,fill:true,trail:true}};
 let VRQ_K='balanced';try{const q={fast:'faster',medium:'balanced'}[localStorage.getItem('msarm.vr.q')]||localStorage.getItem('msarm.vr.q');if(VRQ[q])VRQ_K=q;}catch{}
 const VRP={pr:1,t:0,n:0,acc:0,fps:60};
+// VR uses the plain shadow filter (fewer samples per pixel than the soft one); materials rebuild once when it changes
+function shadowType(t){if(renderer.shadowMap.type===t)return;renderer.shadowMap.type=t;
+  scene.traverse(o=>{const m=o.material;if(m)(Array.isArray(m)?m:[m]).forEach(x=>x.needsUpdate=true);});}
 function applyVRQ(){
   if(!VR.on)return;const q=VRQ[VRQ_K];
   VRP.pr=Math.round(Math.min(devicePixelRatio,q.max)*10)/10;VRP.want=0;VRP.t=0;VRP.n=0;VRP.acc=0;VRP.since=0;VRP.low=VRP.high=0;VRP.n0=0;$('#vrFps').hidden=!VRFPS;$('#vrFps').textContent='';
@@ -4291,9 +4295,9 @@ function renderVR(){
   for(let i=0;i<2;i++){
     const e=VRD.eye[i];e.near=VR.cam.near;e.far=VR.cam.far;e.projectionMatrix.copy(VR.cam.projectionMatrix);e.projectionMatrixInverse.copy(VR.cam.projectionMatrixInverse);
     e.quaternion.copy(VR.cam.quaternion);e.position.copy(VR.cam.position).addScaledVector(_rx,(i?0.5:-0.5)*sep);e.updateMatrixWorld();
-    renderer.shadowMap.autoUpdate=i===0;renderer.setRenderTarget(VRD.rt[i]);renderer.render(scene,e);
+    renderer.shadowMap.autoUpdate=i===0&&(VRD.fr&1)===0;renderer.setRenderTarget(VRD.rt[i]);renderer.render(scene,e);
   }
-  renderer.shadowMap.autoUpdate=true;renderer.setRenderTarget(null);
+  VRD.fr=(VRD.fr||0)+1;renderer.shadowMap.autoUpdate=true;renderer.setRenderTarget(null);
   renderer.setScissorTest(true);
   renderer.setScissor(0,0,w,h);renderer.setClearColor(0x000000,1);renderer.clear();
   VRD.mat.uniforms.h.value.set(g.hx,g.hy);VRD.mat.uniforms.T.value.set(g.Tx,g.Ty);VRD.mat.uniforms.k.value.set(VRB.k1*VRB.warp,VRB.k2*VRB.warp);
@@ -4306,13 +4310,13 @@ async function enterVR(){
   try{await document.documentElement.requestFullscreen?.({navigationUI:'hide'});}catch{}
   try{await screen.orientation?.lock?.('landscape');}catch{}
   try{VR.lock=await navigator.wakeLock?.request('screen');}catch{}
-  VR.on=true;VR.off=null;VR.qOff=null;controls.enabled=false;document.body.classList.add('vr');VR_POS.copy(VRV[VRV_K].pos);VR_LOOK.copy(VRV[VRV_K].look);applyVRQ();
+  VR.on=true;VR.off=null;VR.qOff=null;controls.enabled=false;document.body.classList.add('vr');shadowType(THREE.PCFShadowMap);VR_POS.copy(VRV[VRV_K].pos);VR_LOOK.copy(VRV[VRV_K].look);applyVRQ();
   $('#vrHint').classList.remove('off');VR.hintT=5;
   if($('#vrHands').checked){if(HAND.on&&HAND.facing!=='environment')stopHands();if(!HAND.on)startHands('environment',true);}
   takeManual();setTimeout(resize,60);
 }
 function exitVR(){
-  if(!VR.on)return;VR.on=false;document.body.classList.remove('vr');vrLite(false);applyGraphics();controls.enabled=st.cam!=='grip';
+  if(!VR.on)return;VR.on=false;document.body.classList.remove('vr');shadowType(THREE.PCFSoftShadowMap);vrLite(false);applyGraphics();controls.enabled=st.cam!=='grip';
   if(document.fullscreenElement)document.exitFullscreen?.().catch(()=>{});
   try{screen.orientation?.unlock?.();}catch{}
   try{VR.lock?.release();}catch{}VR.lock=null;
