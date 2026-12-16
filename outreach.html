@@ -908,7 +908,8 @@ var BACKUP=[
   {name:"Greenroom",tagline:"Booking software for small music venues.",site:"",thumb:"",why:"Example"}];
 var KINDS=[
   ["video",/video|motion|animat|film|explainer|\b3d\b|editing|editor|reel|youtube|commercial/i,"short launch videos"],
-  ["web",/web ?design|web ?develop|websites? for|landing page|webflow|framer|wordpress|shopify|\bux\b|\bui\b|front-?end/i,"websites and landing pages"],
+  ["ux",/ui\s*\/\s*ux|\bux\b|\bui\b|user experience|user interface|product design|interaction design|app design|saas design|usability/i,"UI/UX and product design"],
+  ["web",/web ?design|web ?develop|websites? for|landing page|webflow|framer|wordpress|shopify|front-?end/i,"websites and landing pages"],
   ["brand",/brand|logo|identity|packaging|graphic|illustrat|visual design/i,"brand identities"],
   ["dev",/develop|software|engineer|\bapps?\b|\bmvp\b|mobile|code|backend|full-?stack/i,"product development"],
   ["copy",/copy|content|writ|\bseo\b|blog|newsletter/i,"clear website copy"],
@@ -927,6 +928,8 @@ var INDUSTRY=[
 var TPL={
   video:[["{co} launch video","Hi {co} team,\n\nSaw {co} launch {when}. {P}\n\nPeople give a new tool a few seconds before deciding if it's for them, and text alone rarely gets there in time. A 30-second clip of {co} in use, at the top of your homepage, does.\n\n{IWORK}, recent work is at {site}. Want me to send a rough script for {co}? No call needed.\n\nBest,\n{brand}"],
          ["demo idea for {co}","Hi {co} team,\n\nCongrats on launching {co} {when}. {P}\n\nLaunch week is when most people meet {co} for the first time, so your first screen is doing a lot of work. A short product video usually explains it faster than any headline can.\n\n{IWORK} ({site}). I could sketch the first 10 seconds of a {co} video so you can judge the idea for yourself. Worth a look?\n\nBest,\n{brand}"]],
+  ux:[["{co} first-run","Hi {co} team,\n\nSaw {co} launch {when}. {P}\n\nRight after a launch, the first minute inside the product decides who stays. Small fixes to sign-up and the first screen usually do more than a new feature.\n\n{IWORK} ({site}). Want three quick notes on {co}'s first-run experience? Free, no call needed.\n\nBest,\n{brand}"],
+      ["UX idea for {co}","Hi {co} team,\n\nCongrats on launching {co} {when}. {P}\n\nNew users are most forgiving in launch week, and most honest about where they get stuck. It's the best time to smooth the rough edges.\n\n{IWORK}, recent work at {site}. I could record a short walkthrough of {co} with what I'd change first. Want it?\n\nBest,\n{brand}"]],
   web:[["your homepage","Hi {co} team,\n\nSaw {co} launch {when}. {P}\n\nMost visitors decide on the first screen, before they scroll, so the first line and the first picture carry the whole page.\n\n{IWORK}, examples at {site}. Want me to send two or three changes for that first screen? Use them with or without me.\n\nBest,\n{brand}"],
        ["homepage idea for {co}","Hi {co} team,\n\nCongrats on launching {co} {when}. {P}\n\nThe weeks after a launch bring the most new visitors you'll get all year, so small changes to the homepage pay off fastest now.\n\n{IWORK} ({site}). I have one idea for your first screen that should lift sign-ups. Want me to send it over?\n\nBest,\n{brand}"]],
   brand:[["{co} brand","Hi {co} team,\n\nSaw {co} launch {when}. {P}\n\nRight after a launch, people judge whether to trust a new name in seconds, and the look does most of that judging. Products often ship before the brand has caught up with them.\n\n{IWORK}, recent work at {site}. Want a few quick directions for {co}? I can send them this week.\n\nBest,\n{brand}"]],
@@ -951,10 +954,17 @@ function isProduct(p){var n=String(p.name||"").trim(),t=String(p.tagline||"").tr
 function hashOf(x){var n=0;for(var i=0;i<x.length;i++)n=(n*31+x.charCodeAt(i))>>>0;return n}
 function lowFirst(x){return /^[A-Z][a-z]/.test(x)?x.charAt(0).toLowerCase()+x.slice(1):x}
 function compose(me,c){
-  var text=[me.title,me.desc].concat(me.services||[]).join(" "),k=KINDS.filter(function(x){return x[1].test(text)})[0];
+  var text=[me.title,me.desc].concat(me.services||[]).join(" "),k=null,best=0;
+  KINDS.forEach(function(x){var g=new RegExp(x[1].source,"gi"),n=function(t){return (String(t||"").match(g)||[]).length};
+    var sc=n(me.title)*4+n(me.desc)*2+(me.services||[]).reduce(function(a,v){return a+n(v)},0);if(sc>best){best=sc;k=x}});
   var ind=k?null:INDUSTRY.filter(function(x){return x[0].test(text+" "+(me.host||""))})[0];
-  var kind=k?k[0]:"other",svc=k?((me.services||[]).slice(0,2).map(lowFirst).join(" and ")||k[2]):(ind?ind[1]:"what we do");
-  var brand=String(me.title||"").split(/\s[-–—|:·]\s|,/)[0].trim();if(!brand||brand.length>32)brand=String(me.host||"my site").replace(/^www\./,"");
+  var kind=k?k[0]:"other",svc=k?((me.services||[]).filter(function(v){return k[1].test(v)}).slice(0,2).map(lowFirst).join(" and ")||k[2]):(ind?ind[1]:"what we do");
+  var brand=String(me.title||"").split(/\s[-–—|:·]\s|,/)[0].trim();
+  // "baseTOP UI/UX Design Agency" → "baseTOP": drop what describes the business, keep the name
+  var bw=brand.split(/\s+/),DESC=/^(ui\/ux|ui|ux|design|designs|designer|agency|studio|studios|creative|digital|web|marketing|media|consulting|consultancy|services|solutions|llc|inc\.?|ltd\.?|official|website|home)$/i,cutAt=-1;
+  for(var bi=1;bi<bw.length;bi++)if(DESC.test(bw[bi])){cutAt=bi;break}
+  if(cutAt>0&&bw.slice(cutAt).every(function(x){return DESC.test(x)||/^(&|and|\/)$/.test(x)}))brand=bw.slice(0,cutAt).join(" ").replace(/\s+(&|and)$/i,"");
+  if(!brand||brand.length>32)brand=String(me.host||"my site").replace(/^www\./,"");
   // a person's site ("Jane Doe") → "I'm Jane Doe"; a company ("AM Water") → "I'm with AM Water"
   var person=/^[A-Z][a-z]+( [A-Z][a-z'’-]+){1,2}$/.test(brand)&&String(me.host||"").toLowerCase().replace(/[^a-z]/g,"").indexOf(brand.toLowerCase().replace(/[^a-z]/g,""))>=0&&!/studio|lab|agency|water|group|media|design|works|systems|solutions|tech|digital|films|creative|partners|consult|energy|services/i.test(brand);
   var site0=String(me.host||"").replace(/^www\./,""),ME=person?"I'm "+brand+" ("+site0+").":"I'm with "+brand+" ("+site0+").";
@@ -971,7 +981,7 @@ function compose(me,c){
     else if(/^(a|an|the)\s/i.test(tg))P=c.name+" is "+lowFirst(tg)+".";
     else if(tg.length<=80)P="\u201c"+tg+"\u201d caught my eye.";
     else P=""}
-  var list=TPL[kind],t=list[hashOf(me.host+c.name)%list.length],fill=function(x){return x.replace(/\{co\}/g,c.name).replace(/\{when\}/g,when).replace(/\{P\} /g,P?P+" ":"").replace(/\{P\}/g,P).replace(/\{svc\}/g,svc).replace(/\{brand\}/g,brand).replace(/\{ME\}/g,ME).replace(/\{IWORK\}/g,person?"I'm "+brand+" and I work on "+svc:"I work on "+svc+" at "+brand).replace(/\{WHAT\}/g,WHAT).replace(/\{site\}/g,String(me.host||"my site").replace(/^www\./,""))};
+  var list=TPL[kind],t=list[hashOf(me.host+c.name)%list.length],fill=function(x){return x.replace(/\{co\}/g,c.name).replace(/\{when\}/g,when).replace(/\{P\} /g,P?P+" ":"").replace(/\{P\}/g,P).replace(/\{svc\}/g,svc).replace(/\{brand\}/g,brand).replace(/\{ME\}/g,ME).replace(/\{IWORK\}/g,person?"I'm "+brand+" and I work on "+svc:"At "+brand+" we do "+svc).replace(/\{WHAT\}/g,WHAT).replace(/\{site\}/g,String(me.host||"my site").replace(/^www\./,""))};
   return {ok:true,subject:fill(t[0]),body:fill(t[1]).replace(/ +\n/g,"\n").replace(/\n{3,}/g,"\n\n")}}
 // how close a startup is to what the visitor does: shared words between their site and the startup's pitch
 function overlap(me,p){var stop=/^(the|and|for|with|your|you|our|that|this|from|into|are|all|new|more|can|its|not|just|make|made|using|use|teams?|work|help|helps|small|best)$/,
