@@ -426,6 +426,13 @@ body.vr .vrui{display:block;position:absolute;inset:0;pointer-events:none;z-inde
 .vrx{pointer-events:auto;position:absolute;left:10px;top:10px;width:34px;height:34px;border-radius:50%;border:0;background:rgba(0,0,0,.5);color:#fff;font-size:20px;line-height:1}
 .vrhint{position:absolute;left:50%;bottom:16px;transform:translateX(-50%);padding:6px 12px;border-radius:999px;background:rgba(0,0,0,.6);color:#ddd;font-size:12px;transition:opacity .6s;white-space:nowrap}
 .vrhint.off{opacity:0}
+.vrcog{pointer-events:auto;position:absolute;left:52px;top:10px;width:34px;height:34px;border-radius:50%;border:0;background:rgba(0,0,0,.5);color:#fff;display:grid;place-items:center}
+.vrcog svg{width:18px;height:18px}
+.vrpanel{pointer-events:auto;position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:min(400px,calc(100% - 24px));max-height:calc(100% - 24px);overflow:auto;padding:10px 14px 12px;z-index:11;background:rgba(17,19,23,.92)}
+.vrpanel[hidden]{display:none}
+.vrph{display:flex;align-items:center;justify-content:space-between;margin-bottom:6px}.vrph b{font-size:14px}
+.vrrows .jr{margin:2px 0 6px}
+.vrrows .btn{width:100%;margin-top:4px}
 .rmask{position:absolute;left:50%;top:14px;transform:translateX(-50%);z-index:6;padding:12px 14px;display:flex;flex-direction:column;gap:6px;width:min(340px,calc(100% - 20px));border-color:rgba(255,106,43,.5)}
 .rmask span{color:var(--mute);font-size:12.5px}.rmask[hidden],.rpbar[hidden]{display:none}
 .rpbar{position:absolute;left:50%;bottom:62px;transform:translateX(-50%);z-index:5;padding:10px 12px;width:min(460px,calc(100% - 20px));display:flex;flex-direction:column;gap:8px;border-color:rgba(244,63,94,.45)}
@@ -591,7 +598,7 @@ body.vr .vrui{display:block;position:absolute;inset:0;pointer-events:none;z-inde
     </div>
     <div class="pvbox" id="pvBox" hidden><span id="pvTag">Remote view</span><div><button type="button" class="btn sm" id="pvFull">Full</button><button type="button" class="btn sm" id="pvClose">Close</button></div></div>
     <div class="card rmpill" id="rmPill" hidden><span class="dot" id="rmDot"></span><span id="rmPillTxt">Remote</span></div>
-    <div class="vrui" id="vrUi" aria-hidden="true"><i class="vrmid"></i><button type="button" class="vrx" id="vrExit" aria-label="Leave VR">×</button><span class="vrfps" id="vrFps"></span><div class="vrhint" id="vrHint">Tap to re-center · double-tap to leave</div></div>
+    <div class="vrui" id="vrUi" aria-hidden="true"><i class="vrmid"></i><button type="button" class="vrx" id="vrExit" aria-label="Leave VR">×</button><button type="button" class="vrcog" id="vrCog" aria-label="VR settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg></button><div class="card vrpanel" id="vrPanel" hidden><div class="vrph"><b>VR settings</b><button type="button" class="btn sm" id="vrPanelX">Done</button></div><div class="vrrows" data-vrhost></div></div><span class="vrfps" id="vrFps"></span><div class="vrhint" id="vrHint">Tap to re-center · double-tap to leave</div></div>
     <div class="card keys desk-only">
       <kbd>A</kbd><kbd>D</kbd> base &nbsp; <kbd>W</kbd><kbd>S</kbd> reach &nbsp; <kbd>R</kbd><kbd>F</kbd> height<br>
       <kbd>Space</kbd> grip &nbsp; <kbd>H</kbd> home &nbsp; <kbd>Esc</kbd> stop
@@ -1073,7 +1080,7 @@ body.vr .vrui{display:block;position:absolute;inset:0;pointer-events:none;z-inde
       <div class="sec">
         <h3>VR headset <small>phone in a VR box</small></h3>
         <p class="lnote">Shows the arm in stereo 3D for a phone VR box. Turn your head to look around. Drive it with a gamepad: a Bluetooth one on the phone, or an Xbox controller plugged into the station PC when you use Remote access. Left stick turns the base and reaches, right stick sets the height, A works the gripper, B goes home.</p>
-        <div class="jr" style="margin:4px 0 6px"><label>Lens distance<small>if you see two arms</small></label><input type="range" id="vrLens" min="50" max="80" step="1"><output id="oLens" class="mono">62 mm</output></div>
+        <div class="vrrows" data-vrhost style="margin:4px 0 10px"></div>
         <div class="jr" style="margin:0 0 8px"><label>Quality<small>in VR</small></label><div class="seg" id="vrQ" style="grid-column:2 / 4"><button type="button" data-q="faster">Faster</button><button type="button" data-q="balanced">Balanced</button><button type="button" data-q="sharp">Sharp</button></div></div>
         <div class="jr" style="margin:0 0 8px"><label>View<small>where you stand</small></label><div class="seg" id="vrV" style="grid-column:2 / 4"><button type="button" data-v="overview">Overview</button><button type="button" data-v="pov">First person</button></div></div>
         <label class="sw"><span>Show frame rate<small>The small fps number in the top-right corner of VR</small></span><input type="checkbox" id="vrFpsSw"><i></i></label>
@@ -1081,7 +1088,7 @@ body.vr .vrui{display:block;position:absolute;inset:0;pointer-events:none;z-inde
         <button type="button" class="btn pri big" id="btnVR" style="width:100%;margin-top:8px">Enter VR</button>
         <p class="lnote dim">In each quality mode the picture sharpens or softens by itself to stay near 60 frames a second; the top-right corner shows the frame rate. Balanced is the best mix on most phones.</p>
         <p class="lnote dim">With a controller, the D-pad arrows walk you around (up forward, down back, left and right sideways), LB and RB move you down and up, and Back returns you to the start. Press L3 (click the left stick) to replay the latest fault. See the Controller section for every button. When the controller is on the station PC, it moves your view on the phone too.</p>
-        <p class="lnote dim">The screen shows two pictures, one per eye; inside the box they merge into one 3D arm. If you still see two arms, change the lens distance a little at a time. In the headset: tap the screen to re-center, double-tap to leave.</p>
+        <p class="lnote dim">The screen shows two pictures, one per eye; inside the box they merge into one 3D arm. If you see two arms, change the lens distance a little at a time. Straight lines that bend at the edges mean the lens warp needs a nudge. In the headset: tap the screen to re-center, double-tap to leave, and the slider button at the top left opens these settings.</p>
       </div>
 
       <div class="sec">
@@ -1215,6 +1222,10 @@ body.vr .vrui{display:block;position:absolute;inset:0;pointer-events:none;z-inde
       <label class="sw"><span>Shadows</span><input type="checkbox" id="setShadow"><i></i></label>
       <label class="sw"><span>Tool trail</span><input type="checkbox" id="setTrail"><i></i></label>
       <label class="sw"><span>Reach rings</span><input type="checkbox" id="setRings"><i></i></label>
+    </div>
+    <div class="sec">
+      <h3>VR headset <small>phone in a VR box</small></h3>
+      <div class="vrrows" data-vrhost></div>
     </div>
     <button type="button" class="btn" id="setReset" style="width:100%">Reset to defaults</button>
   </div>
@@ -4141,10 +4152,26 @@ $('#btnHandsRe').onclick=()=>{HAND.ref=null;toast('Re-centered on your hand');};
 
 /* ---------- phone VR headset: stereo view, head tracking from the gyroscope ---------- */
 const VR={on:false,cam:new THREE.PerspectiveCamera(80,1,0.03,80),stereo:new THREE.StereoCamera(),ori:null,off:null,lastTap:0,lock:null,drag:null,look:{y:0,p:-0.25},hintT:0};
-VR.stereo.eyeSep=0.1;
-let LENS=62;try{LENS=clamp(+localStorage.getItem('msarm.vr.lens')||62,50,80);}catch{}
+// headset settings. Defaults start from Google's Cardboard 2015 viewer profile (cardboard-vr-display, device-info.js:
+// 64 mm lenses, 39 mm screen to lens, warp k1 0.34 k2 0.55), the closest published profile to the VR Box 1.0,
+// with eye and lens distance set to 63 and 62 mm, the middle of the VR Box's sliding lenses
+const VRB_DEF={ipd:63,lens:62,sld:39,warp:1,size:1};
+const VRB_K='msarm.vr.box.v1',VR_K1=0.34,VR_K2=0.55,VR_PXMM=160/25.4,VR_RMAX=0.85;
+const VRB={...VRB_DEF};
+try{const o=JSON.parse(localStorage.getItem(VRB_K)||'null');if(o&&typeof o==='object'){for(const k in VRB_DEF)if(isFinite(o[k]))VRB[k]=+o[k];}
+  else{const l=+localStorage.getItem('msarm.vr.lens');if(l)VRB.lens=clamp(l,50,80);}}catch{}
+const vrDist=(r2,w)=>1+w*(VR_K1*r2+VR_K2*r2*r2);
+// where each eye's picture sits on the screen and how wide it looks through the lens (tan of the angle)
+function vrGeom(w,h){
+  const off=Math.min(w/4,(VRB.lens/2)*VR_PXMM),vw=Math.min(w/2,2*off);
+  const hx=vw/2/VR_PXMM/VRB.sld,hy=h/2/VR_PXMM/VRB.sld;
+  const ax=Math.min(hx,VR_RMAX),ay=Math.min(hy,VR_RMAX);
+  return {off,vw,hx,hy,Tx:ax*vrDist(ax*ax,VRB.warp),Ty:ay*vrDist(ay*ay,VRB.warp)};
+}
+function vrFovDeg(){const w=Math.max(screen.width,screen.height)||800,h=Math.min(screen.width,screen.height)||380,g=vrGeom(w,h);
+  return Math.round(2*Math.atan(Math.min(g.hx,VR_RMAX)*vrDist(Math.min(g.hx,VR_RMAX)**2,VRB.warp))/DEG);}
 // quality modes; inside a mode the resolution adapts every moment to hold about 60 frames a second
-const VRQ={faster:{min:0.6,max:1.1,shadow:false,bump:false,fill:false,trail:false},balanced:{min:0.8,max:1.7,shadow:false,bump:false,fill:true,trail:true},sharp:{min:1.2,max:2.4,shadow:true,bump:true,fill:true,trail:true}};
+const VRQ={faster:{min:0.75,max:1.25,shadow:false,bump:false,fill:false,trail:false},balanced:{min:1.1,max:2,shadow:false,bump:false,fill:true,trail:true},sharp:{min:1.5,max:3,shadow:true,bump:true,fill:true,trail:true}};
 let VRQ_K='balanced';try{const q={fast:'faster',medium:'balanced'}[localStorage.getItem('msarm.vr.q')]||localStorage.getItem('msarm.vr.q');if(VRQ[q])VRQ_K=q;}catch{}
 const VRP={pr:1,t:0,n:0,acc:0,fps:60};
 function applyVRQ(){
@@ -4218,17 +4245,54 @@ function updateVRCam(){
   if(VR.ori){if(VR.off==null||!VR.qOff)recenter();headQuat(VR.cam.quaternion);VR.cam.quaternion.premultiply(VR.qOff);}
   else{if(VR.off==null){recenter();VR.off=0;}VR.cam.rotation.set(VR.look.p,VR.look.y,0,'YXZ');}
 }
-const _sz=new THREE.Vector2();
+const _sz=new THREE.Vector2(),_rx=new THREE.Vector3();
+// each eye is drawn into its own picture, then bent to cancel the lens (barrel warp), so lines stay straight and sharp
+const VRD={rt:[null,null],eye:[new THREE.PerspectiveCamera(),new THREE.PerspectiveCamera()],cam:new THREE.OrthographicCamera(-1,1,1,-1,0,1),scene:new THREE.Scene()};
+VRD.mat=new THREE.ShaderMaterial({uniforms:{map:{value:null},h:{value:new THREE.Vector2(1,1)},T:{value:new THREE.Vector2(1,1)},k:{value:new THREE.Vector2(VR_K1,VR_K2)}},
+  vertexShader:'varying vec2 vUv;void main(){vUv=uv;gl_Position=vec4(position.xy,0.,1.);}',
+  fragmentShader:`uniform sampler2D map;uniform vec2 h,T,k;varying vec2 vUv;
+void main(){vec2 t=(vUv*2.-1.)*h;float r2=dot(t,t);vec2 p=t*(1.+k.x*r2+k.y*r2*r2);vec2 uv=p/(2.*T)+.5;
+vec2 e=min(uv,1.-uv);float a=smoothstep(0.,.012,min(e.x,e.y));
+gl_FragColor=vec4(texture2D(map,clamp(uv,0.,1.)).rgb*a,1.);
+#include <tonemapping_fragment>
+#include <colorspace_fragment>
+}`,depthTest:false,depthWrite:false});
+VRD.scene.add(new THREE.Mesh(new THREE.PlaneGeometry(2,2),VRD.mat));VRD.scene.children[0].frustumCulled=false;
+function vrTargets(w,h){
+  const pr=renderer.getPixelRatio(),max=Math.min(renderer.capabilities?.maxTextureSize||4096,4096);
+  const W=Math.round(clamp(w*pr,64,max)),H=Math.round(clamp(h*pr,64,max));
+  for(let i=0;i<2;i++){
+    let rt=VRD.rt[i];
+    if(rt&&(rt.width!==W||rt.height!==H)){rt.dispose();rt=null;}
+    if(!rt){
+      // half-float keeps dark tones smooth; phones without it get an sRGB 8-bit picture
+      const hf=!!(renderer.extensions?.has?.('EXT_color_buffer_half_float')||renderer.extensions?.has?.('EXT_color_buffer_float'));
+      rt=VRD.rt[i]=new THREE.WebGLRenderTarget(W,H,hf?{type:THREE.HalfFloatType,samples:4}:{type:THREE.UnsignedByteType,colorSpace:THREE.SRGBColorSpace,samples:4});
+    }
+  }
+}
+function vrFree(){for(let i=0;i<2;i++){VRD.rt[i]?.dispose();VRD.rt[i]=null;}}
 function renderVR(){
   if(VRP.want&&VRP.want!==VRP.pr){VRP.pr=VRP.want;VRP.want=0;renderer.setPixelRatio(VRP.pr);resize();}
   updateVRCam();renderer.getSize(_sz);const w=_sz.x,h=_sz.y;
-  // put each picture's centre under its lens: phones show about 160 CSS pixels per inch
-  const off=Math.min(w/4,(LENS/2)/(25.4/160)),vw=Math.min(w/2,2*off),xl=w/2-off-vw/2,xr=w/2+off-vw/2;
-  VR.cam.aspect=vw/Math.max(1,h);VR.cam.updateProjectionMatrix();VR.cam.updateMatrixWorld();VR.stereo.update(VR.cam);
+  // each picture's centre sits under its lens; phones show about 160 CSS pixels per inch
+  const g=vrGeom(w,h),xl=w/2-g.off-g.vw/2,xr=w/2+g.off-g.vw/2;
+  // the head camera looks straight through the lens centre; the eyes sit one eye distance apart (1 unit = 100 mm)
+  VR.cam.fov=2*Math.atan(g.Ty)/DEG;VR.cam.aspect=g.Tx/g.Ty;VR.cam.updateProjectionMatrix();VR.cam.updateMatrixWorld();
+  // the picture is drawn a little larger than the eye's patch of screen, so the middle stays one pixel per pixel after the warp
+  vrTargets(g.vw*clamp(g.Tx/Math.max(g.hx,1e-3),1,1.6),h*clamp(g.Ty/Math.max(g.hy,1e-3),1,1.6));
+  const sep=VRB.ipd/100/VRB.size;_rx.set(1,0,0).applyQuaternion(VR.cam.quaternion);
+  for(let i=0;i<2;i++){
+    const e=VRD.eye[i];e.near=VR.cam.near;e.far=VR.cam.far;e.projectionMatrix.copy(VR.cam.projectionMatrix);e.projectionMatrixInverse.copy(VR.cam.projectionMatrixInverse);
+    e.quaternion.copy(VR.cam.quaternion);e.position.copy(VR.cam.position).addScaledVector(_rx,(i?0.5:-0.5)*sep);e.updateMatrixWorld();
+    renderer.setRenderTarget(VRD.rt[i]);renderer.render(scene,e);
+  }
+  renderer.setRenderTarget(null);
   renderer.setScissorTest(true);
   renderer.setScissor(0,0,w,h);renderer.setClearColor(0x000000,1);renderer.clear();
-  renderer.setScissor(xl,0,vw,h);renderer.setViewport(xl,0,vw,h);renderer.render(scene,VR.stereo.cameraL);
-  renderer.setScissor(xr,0,vw,h);renderer.setViewport(xr,0,vw,h);renderer.render(scene,VR.stereo.cameraR);
+  VRD.mat.uniforms.h.value.set(g.hx,g.hy);VRD.mat.uniforms.T.value.set(g.Tx,g.Ty);VRD.mat.uniforms.k.value.set(VR_K1*VRB.warp,VR_K2*VRB.warp);
+  for(let i=0;i<2;i++){const x=i?xr:xl;VRD.mat.uniforms.map.value=VRD.rt[i].texture;
+    renderer.setScissor(x,0,g.vw,h);renderer.setViewport(x,0,g.vw,h);renderer.render(VRD.scene,VRD.cam);}
   renderer.setScissorTest(false);renderer.setViewport(0,0,w,h);
 }
 async function enterVR(){
@@ -4247,14 +4311,33 @@ function exitVR(){
   try{screen.orientation?.unlock?.();}catch{}
   try{VR.lock?.release();}catch{}VR.lock=null;
   if(HAND.forVR)stopHands();
+  $('#vrPanel').hidden=true;vrFree();
   setTimeout(resize,60);
 }
 $('#btnVR').onclick=enterVR;
 $('#vrFpsSw').checked=VRFPS;$('#vrFpsSw').addEventListener('change',e=>{VRFPS=e.target.checked;try{localStorage.setItem('msarm.vr.fps',VRFPS?'1':'0')}catch{};$('#vrFps').hidden=!VRFPS;});
 $$('#vrV button').forEach(b=>{b.classList.toggle('on',b.dataset.v===VRV_K);b.onclick=()=>{VRV_K=b.dataset.v;$$('#vrV button').forEach(x=>x.classList.toggle('on',x===b));VR_POS.copy(VRV[VRV_K].pos);VR_LOOK.copy(VRV[VRV_K].look);if(VR.on)recenter();};});
 $$('#vrQ button').forEach(b=>{b.classList.toggle('on',b.dataset.q===VRQ_K);b.onclick=()=>{VRQ_K=b.dataset.q;try{localStorage.setItem('msarm.vr.q',VRQ_K)}catch{};$$('#vrQ button').forEach(x=>x.classList.toggle('on',x===b));applyVRQ();};});
-$('#vrLens').value=LENS;$('#oLens').textContent=LENS+' mm';fillRange($('#vrLens'));
-$('#vrLens').addEventListener('input',e=>{LENS=+e.target.value;$('#oLens').textContent=LENS+' mm';fillRange(e.target);try{localStorage.setItem('msarm.vr.lens',LENS)}catch{}});
+// headset sliders: the same rows sit in the Live tab, in Settings and in the in-headset panel, kept in step
+const VRB_ROWS=[
+  {k:'ipd',l:'Eye distance',s:'your eyes, depth',min:52,max:74,st:1,f:v=>v+' mm'},
+  {k:'lens',l:'Lens distance',s:'if you see two arms',min:50,max:80,st:1,f:v=>v+' mm'},
+  {k:'sld',l:'Field of view',s:'how wide it looks',min:30,max:50,st:0.5,inv:true,f:()=>vrFovDeg()+'°'},
+  {k:'warp',l:'Lens warp',s:'straight edges',min:0,max:2,st:0.05,f:v=>Math.round(v*100)+' %'},
+  {k:'size',l:'Arm size',s:'1× = real size',min:0.5,max:3,st:0.1,f:v=>(+v).toFixed(1)+'×'}];
+function vrbSave(){try{localStorage.setItem(VRB_K,JSON.stringify(VRB))}catch{}}
+function vrbSync(){
+  for(const r of VRB_ROWS)$$(`[data-vrk="${r.k}"]`).forEach(i=>{const v=r.inv?r.min+r.max-VRB[r.k]:VRB[r.k];if(document.activeElement!==i)i.value=v;fillRange(i);i.nextElementSibling.textContent=r.f(VRB[r.k]);});
+}
+$$('[data-vrhost]').forEach(host=>{
+  host.innerHTML=VRB_ROWS.map(r=>`<div class="jr"><label>${r.l}<small>${r.s}</small></label><input type="range" data-vrk="${r.k}" min="${r.min}" max="${r.max}" step="${r.st}" aria-label="${r.l}"><output class="mono"></output></div>`).join('')+'<button type="button" class="btn sm" data-vrreset>Reset to VR Box</button>';
+});
+$$('[data-vrk]').forEach(i=>i.addEventListener('input',()=>{const r=VRB_ROWS.find(x=>x.k===i.dataset.vrk);const v=+i.value;VRB[r.k]=r.inv?r.min+r.max-v:v;vrbSave();vrbSync();}));
+$$('[data-vrreset]').forEach(b=>b.onclick=()=>{Object.assign(VRB,VRB_DEF);vrbSave();vrbSync();toast('VR settings back to the VR Box defaults');});
+vrbSync();
+addEventListener('resize',()=>{if(!VR.on)vrbSync();});
+$('#vrCog').onclick=()=>{$('#vrPanel').hidden=!$('#vrPanel').hidden;vrbSync();};
+$('#vrPanelX').onclick=()=>{$('#vrPanel').hidden=true;};
 $('#vrExit').onclick=exitVR;
 document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement&&VR.on&&document.fullscreenEnabled)exitVR();});
 canvas.addEventListener('pointerdown',e=>{
