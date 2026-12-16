@@ -443,7 +443,10 @@ html.go .rh-r{animation:hiu .8s cubic-bezier(.16,.84,.3,1) .3s both}
 .tryw{position:relative}
 .tryw .hero-lines{z-index:0}
 .tryw .stage{z-index:1;max-width:820px;margin-left:auto;margin-right:auto;transition:max-width .6s cubic-bezier(.22,1,.36,1)}
-body.mg-on .tryw .stage{max-width:1200px}
+body.mg-on .tryw .stage{max-width:1200px;padding:0;background:transparent;overflow:visible}
+body.mg-on .stage::before{opacity:0}
+body.mg-on .stage .mg{margin-top:0}
+.tryw .stage{transition:max-width .6s cubic-bezier(.22,1,.36,1),padding .5s cubic-bezier(.22,1,.36,1),background-color .4s}
 @media (max-width:759px){.tryw{padding-bottom:150px}}
 .stage-k{font:600 13px var(--body);letter-spacing:.02em;color:var(--mute);text-transform:uppercase}
 .stage .mg-form{margin-top:16px}
