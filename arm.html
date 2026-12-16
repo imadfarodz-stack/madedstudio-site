@@ -432,6 +432,8 @@ body.vr .vrui{display:block;position:absolute;inset:0;pointer-events:none;z-inde
 .vrpanel[hidden]{display:none}
 .vrph{display:flex;align-items:center;justify-content:space-between;margin-bottom:6px}.vrph b{font-size:14px}
 .vrrows .jr{margin:2px 0 6px}
+.vrpanel .jr{grid-template-columns:104px minmax(0,1fr) 50px;margin:0 0 4px}.vrpanel .jr label small{display:none}
+@media (max-height:420px){.vrpanel{padding:8px 12px}.vrph{margin-bottom:2px}}
 .vrrows .btn{width:100%;margin-top:4px}
 .rmask{position:absolute;left:50%;top:14px;transform:translateX(-50%);z-index:6;padding:12px 14px;display:flex;flex-direction:column;gap:6px;width:min(340px,calc(100% - 20px));border-color:rgba(255,106,43,.5)}
 .rmask span{color:var(--mute);font-size:12.5px}.rmask[hidden],.rpbar[hidden]{display:none}
