@@ -1003,7 +1003,7 @@ function compose(me,c){
   var VERB=/^(turns|helps|lets|makes|keeps|finds|builds|runs|gives|tracks|automates|connects|brings|shows|plans|books|sends|writes|checks|creates|manages|saves|puts|takes|replaces|monitors|detects|protects|simplifies|cuts|answers|organizes|organises|records|reads|matches|hosts|stores|syncs|schedules|translates|generates|analyzes|analyses|predicts|measures|delivers|handles|powers|launches)$/i;
   if(tg&&tg.length<=110){if(VERB.test(fw))P="It "+fw.toLowerCase()+tg.slice(fw.length)+".";
     else if(/^(a|an|the)\s/i.test(tg))P=c.name+" is "+lowFirst(tg)+".";
-    else if(tg.length<=80)P="Love the pitch: "+lowFirst(tg)+".";
+    else if(tg.length<=80)P="Love the pitch: \u201c"+tg+".\u201d";
     if(P)P=TM+P+EM}
   // the one line about their buyers comes from what the startup does
   var cat=CATS.filter(function(x){return x[1].test(c.name+" "+tg)})[0],DOUBT=TM+(cat?cat[2]:DOUBT0)+EM;
