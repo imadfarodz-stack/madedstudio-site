@@ -518,8 +518,8 @@ body.mg-on .stage-k{display:none}
 .nm-f{margin-top:14px;color:var(--mute);font-size:14px}
 @media (max-width:760px){.nm-c{grid-template-columns:1fr}}
 /* plans, partners, questions: same big headings */
-#how h2,#plans h2,#faq h2,#partners h2{font:700 clamp(40px,6vw,76px)/.98 var(--display);letter-spacing:-.05em}
-#how,#plans,#partners,#faq{padding-top:clamp(90px,11vw,150px)}
+#how h2,#cost h2,#plans h2,#faq h2,#partners h2{font:700 clamp(40px,6vw,76px)/.98 var(--display);letter-spacing:-.05em}
+#how,#cost,#plans,#partners,#faq{padding-top:clamp(90px,11vw,150px)}
 /* closing box with a blue glow */
 .fin{position:relative;text-align:center;padding:clamp(110px,13vw,170px) 0 clamp(120px,14vw,190px);isolation:isolate}
 .fin-glow{position:absolute;left:50%;top:58%;width:min(1100px,130vw);height:420px;transform:translate(-50%,-30%);z-index:-1;border-radius:50%;
@@ -693,21 +693,20 @@ html.go .sx:not(.seen)>*{opacity:0;transform:translateY(24px)}
   </div>
 </section>
 
-<section class="sx nm" aria-labelledby="nmT">
-  <h2 id="nmT" class="big l">Priced for freelancers</h2>
-  <div class="nm-c">
-    <dl class="nm-s">
-      <div><dt>to start, with 100 emails a month</dt><dd class="b1">$0</dd></div>
-      <div><dt>per 100 emails on Pro</dt><dd class="b2">$0.90</dd></div>
-      <div><dt>more leads on Pro than Free</dt><dd class="b3">10×</dd></div>
-    </dl>
-    <div class="nm-ch" aria-label="AI-written emails a month: Free 100, Pro 1,000, Max 3,000">
-      <div class="nm-b" style="--h:9%"><span>100</span><i></i><b>Free</b></div>
-      <div class="nm-b pro" style="--h:38%"><span>1,000</span><i></i><b>Pro · $9</b></div>
-      <div class="nm-b" style="--h:100%"><span>3,000</span><i></i><b>Max · $19</b></div>
+<section class="blk" id="cost">
+  <h2>What 100 emails cost you</h2>
+  <div class="cs">
+    <div class="cs-top"><label class="cs-lbl" for="csRange">Emails you send a month</label><output class="cs-bub" id="csBub" for="csRange">$9 a month</output></div>
+    <div class="cs-slide"><i class="cs-fill" id="csFill" aria-hidden="true"></i><input type="range" id="csRange" min="0" max="1000" step="1" value="677"></div>
+    <div class="cs-grid" aria-live="polite">
+      <div class="cs-c"><b id="csN">1,000</b><span>Emails a month</span></div>
+      <div class="cs-c"><b id="csPrice">$0.90</b><span>Per 100 emails</span></div>
+      <div class="cs-c"><b id="csRep">~10&ndash;30</b><span>Replies (estimate)</span></div>
+      <div class="cs-c"><b id="csPlan">Pro</b><span id="csEach">$9 a month, 1,000 emails</span></div>
     </div>
+    <p class="cs-note">Replies estimated at 1 to 3 in every 100 emails, a common range for first emails. Yours depends on your offer and who you write to.</p>
+    <a class="btn btn-mark cs-go" href="https://outreach.maded.studio/?signup">Start free</a>
   </div>
-  <p class="nm-f">AI-written emails a month on each plan.</p>
 </section>
 
 <section class="blk" id="plans">
