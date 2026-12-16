@@ -853,10 +853,12 @@ var PH=matchMedia("(max-width:760px)"),follow=false,TOP=92;
 // a visitor's own swipe always wins: stop following as soon as they scroll themselves
 ["touchmove","wheel"].forEach(function(ev){addEventListener(ev,function(){follow=false},{passive:true})});
 // phone: the learned card, the startups and the email box take turns in one spot, so nobody has to scroll
-var PHID={rv:"mgMail",me:"mgMe",cos:"mgCos"},PHT=0;
+var PHID={rv:"mgMail",me:"mgMe",cos:"mgCos"},PHT=0,PHAT=0;
+// keep the current part on screen for at least ms (phones only: on a computer everything stays visible anyway)
+function hold(ms){if(!PH.matches||reduce)return Promise.resolve();var left=PHAT+ms-performance.now();return left>0?new Promise(function(r){setTimeout(r,left)}):Promise.resolve()}
 function phase(k){var tok=++PHT;if(!PH.matches||!k){panel.removeAttribute("data-ph");return Promise.resolve()}
   var cur=panel.getAttribute("data-ph");if(cur===k)return Promise.resolve();var el=cur&&document.getElementById(PHID[cur]);
-  return new Promise(function(ok){function set(){if(tok===PHT){panel.setAttribute("data-ph",k);var n=document.getElementById(PHID[k]);if(n&&n.animate&&!reduce)n.animate([{opacity:0,transform:"translateY(10px) scale(.985)",filter:"blur(8px)"},{opacity:1,transform:"none",filter:"none"}],{duration:650,easing:"cubic-bezier(.22,1,.36,1)"})}ok()}
+  return new Promise(function(ok){function set(){if(tok===PHT){panel.setAttribute("data-ph",k);PHAT=performance.now();var n=document.getElementById(PHID[k]);if(n&&n.animate&&!reduce)n.animate([{opacity:0,transform:"translateY(10px) scale(.985)",filter:"blur(8px)"},{opacity:1,transform:"none",filter:"none"}],{duration:650,easing:"cubic-bezier(.22,1,.36,1)"})}ok()}
     if(el&&el.animate&&!reduce&&getComputedStyle(el).display!=="none")el.animate([{opacity:1,filter:"none",transform:"none"},{opacity:0,filter:"blur(8px)",transform:"translateY(-8px) scale(.985)"}],{duration:280,easing:"ease-in",fill:"forwards"}).onfinish=function(a){set();try{this.cancel()}catch(e){}};
     else set()})}
 function toView(el,instant){if(!follow||!el)return;var r=el.getBoundingClientRect(),dy=Math.min(r.bottom-(innerHeight-24),r.top-TOP);if(dy>4)scrollBy({top:dy,behavior:instant||reduce?"auto":"smooth"})}
@@ -883,7 +885,7 @@ function start(h,kind){if(busy)return;busy=true;var oi=document.querySelector(".
     st("find","run");if(rv)rv.stage(68,"Finding startups…",1);var t;try{t=EXRUN?await gx("/api/public/try"):await tryList()}catch(_){t={}}TRYP=null;if(t.limit)t={};/* over today's limit: example startups */var ps=(t.picks||[]).filter(isProduct).sort(function(a,b){return (b.thumb?1:0)-(a.thumb?1:0)}).slice(0,3);
     if(!ps.length)ps=BACKUP.slice().sort(function(){return Math.random()-.5}).slice(0,3);   // can't reach the list right now: show examples instead of stopping
     document.getElementById("mgCos").innerHTML=ps.map(function(p,i){var n=esc(p.name);return "<div class='mg-co' style='--n:"+i+"'><span class='mg-lg'>"+(p.thumb?"<img src='"+esc(p.thumb)+"' alt='' loading='lazy' referrerpolicy='no-referrer' onerror=\"this.remove()\">":"")+n.charAt(0).toUpperCase()+"</span><span style='min-width:0'><b>"+n+"</b><small>"+esc(p.tagline)+"</small><em>"+esc(p.why)+"</em></span></div>"}).join("");
-    await phase("cos");setTimeout(function(){toView(document.getElementById("mgCos"))},60);
+    await hold(2000);await phase("cos");setTimeout(function(){toView(document.getElementById("mgCos"))},60);
     // it weighs the three: a highlight hops between them, slows down, and lands on the best fit
     var cos=[].slice.call(document.querySelectorAll("#mgCos .mg-co"));
     if(!reduce&&cos.length>1){await wait(500);var seq=[0,1,2,1,0,1,2,2,1,0].filter(function(x){return x<cos.length}),gaps=[150,150,160,170,190,220,260,310,380,460];
