@@ -438,9 +438,11 @@ html.go .rh-r{animation:hiu .8s cubic-bezier(.16,.84,.3,1) .3s both}
 .stage{position:relative;margin-top:clamp(30px,4vw,46px);border-radius:32px;background:var(--mist);padding:clamp(56px,7vw,96px) 16px clamp(56px,7vw,90px);overflow:hidden;isolation:isolate}
 .stage::before{content:"";position:absolute;left:50%;bottom:-55%;width:120%;height:90%;transform:translateX(-50%);z-index:-1;border-radius:50%;
   background:radial-gradient(closest-side,color-mix(in srgb,var(--blue) 30%,transparent),color-mix(in srgb,#7cc0ff 18%,transparent) 55%,transparent);filter:blur(10px);opacity:.9}
-.stage .hero-lines{left:0;width:100%;transform:none;z-index:0}
-.stage>.hx{position:relative;z-index:1}
-@media (max-width:759px){.stage{padding-bottom:160px}}
+.tryw{position:relative}
+.tryw .hero-lines{z-index:0}
+.tryw .stage{z-index:1;max-width:820px;margin-left:auto;margin-right:auto;transition:max-width .6s cubic-bezier(.22,1,.36,1)}
+body.mg-on .tryw .stage{max-width:1200px}
+@media (max-width:759px){.tryw{padding-bottom:150px}}
 .stage-k{font:600 13px var(--body);letter-spacing:.02em;color:var(--mute);text-transform:uppercase}
 .stage .mg-form{margin-top:16px}
 body.mg-on .stage-k{display:none}
@@ -562,8 +564,9 @@ html.go .sx:not(.seen)>*{opacity:0;transform:translateY(24px)}
 <section class="rh" aria-labelledby="rhT">
   <h1 id="rhT" class="rh-t"><span class="rh-l" style="--i:0">Find your</span><span class="rh-l" style="--i:1">next client.</span></h1>
 </section>
-<section class="stage" id="try" aria-label="Try it">
+<div class="tryw">
   <canvas class="hero-lines" id="heroLines" aria-hidden="true"></canvas>
+<section class="stage" id="try" aria-label="Try it">
   <div class="hx">
     <p class="stage-k" id="mgLead">Try it with your website</p>
 <form class="mg-form" id="mgForm" autocomplete="on" novalidate>
@@ -585,6 +588,7 @@ html.go .sx:not(.seen)>*{opacity:0;transform:translateY(24px)}
     <div class="mg-sell" id="mgSell" hidden><div class="mg-sell" id="mgSell" hidden><span>What do you sell?</span><div><button type="button" data-v="video">Video</button><button type="button" data-v="web">Websites</button><button type="button" data-v="brand">Branding</button><button type="button" data-v="dev">Development</button></div></div>
   </div>
 </section>
+</div>
 
 
 
@@ -1101,7 +1105,7 @@ var W=0,H=0,dpr=1,lines=[],ink="0,0,0",live=true,boost=1,last=0,S=null,hot=false
 function inkRGB(){ink=R.getAttribute("data-theme")==="dark"?"255,255,255":"0,0,0"}
 function rnd(i){var x=Math.sin(i*127.1+311.7)*43758.5453;return x-Math.floor(x)}
 function rect(el){var r=el.getBoundingClientRect(),c=cv.getBoundingClientRect();return {l:r.left-c.left,r:r.right-c.left,t:r.top-c.top,b:r.bottom-c.top}}
-function target(){var on=document.body.classList.contains("mg-on"),T;
+function target(){var on=document.body.classList.contains("mg-on"),T,stg=document.getElementById("try");if(stg){var c=rect(stg),fb=rect(on&&!document.getElementById("mg").hidden?(document.querySelector(".mg-bar")||form):form);return V?{l:c.l+24,r:c.r-24,y:c.b,b:c.b}:{l:c.l,r:c.r,y:fb.t+Math.min(fb.b-fb.t,64)/2,b:c.b}}
   if(V){var el=on?document.getElementById("mg"):document.getElementById("mgSell");if(!el||el.hidden)el=document.getElementById("mgAlt");if(!el||el.hidden)el=form;var q=rect(el);return {l:q.l+10,r:q.r-10,y:q.b,b:q.b+(on?0:10)}}
   var bar=on?document.querySelector(".mg-bar"):null,q2=rect(bar&&!document.getElementById("mg").hidden?bar:form);return {l:q2.l,r:q2.r,y:q2.t+Math.min(q2.b-q2.t,64)/2,b:q2.b}}
 function build(){var c=cv.getBoundingClientRect();dpr=Math.min(2,devicePixelRatio||1);W=c.width;H=c.height;cv.width=W*dpr;cv.height=H*dpr;ctx.setTransform(dpr,0,0,dpr,0,0);
