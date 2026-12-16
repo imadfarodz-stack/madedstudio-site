@@ -415,6 +415,7 @@ svg.wire{width:100%;height:auto;display:block;background:#0b0c0e;border-radius:1
 .handcard span.ok{color:var(--ok)}.handcard span.grip{color:var(--accent2)}
 .rmpill{position:absolute;right:14px;top:14px;display:flex;align-items:center;gap:8px;padding:6px 12px;font-size:12px;font-weight:600;z-index:3}
 .vrui{display:none}
+.cams .cvr{display:inline-flex;align-items:center;gap:5px}.cams .cvr svg{width:17px;height:17px}
 .rmpill[hidden],.handcard[hidden],.rmcode[hidden]{display:none}
 body.rmviewer #wBanner{display:none!important}
 body.vr .app{grid-template-rows:minmax(0,1fr)!important}
@@ -423,9 +424,19 @@ body.vr main{grid-template-columns:minmax(0,1fr)!important;grid-template-rows:mi
 body.vr .view{background:#000}
 body.vr .vrui{display:block;position:absolute;inset:0;pointer-events:none;z-index:9}
 .vrmid{position:absolute;left:50%;top:0;bottom:0;width:2px;margin-left:-1px;background:#000}
-.vrx{pointer-events:auto;position:absolute;left:10px;top:10px;width:34px;height:34px;border-radius:50%;border:0;background:rgba(0,0,0,.5);color:#fff;font-size:20px;line-height:1}
+.vrx{pointer-events:auto;position:absolute;left:10px;top:10px;width:38px;height:38px;border-radius:50%;border:0;background:rgba(0,0,0,.45);color:#fff;display:grid;place-items:center}.vrx svg{width:20px;height:20px}
 .vrhint{position:absolute;left:50%;bottom:16px;transform:translateX(-50%);padding:6px 12px;border-radius:999px;background:rgba(0,0,0,.6);color:#ddd;font-size:12px;transition:opacity .6s;white-space:nowrap}
 .vrhint.off{opacity:0}
+.vrcog{pointer-events:auto;position:absolute;right:10px;top:10px;width:38px;height:38px;border-radius:50%;border:0;background:rgba(0,0,0,.5);color:#fff;display:grid;place-items:center}
+.vrcog svg{width:20px;height:20px}
+.vrpanel{pointer-events:auto;position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:min(340px,calc(100% - 24px));max-height:calc(100% - 24px);overflow:auto;padding:10px 14px 12px;z-index:11;background:rgba(17,19,23,.92)}
+.vrpanel[hidden]{display:none}
+.vrph{display:flex;align-items:center;justify-content:space-between;margin-bottom:6px}.vrph b{font-size:14px}
+.vrrows .jr{margin:2px 0 6px}
+.vrpanel .jr{grid-template-columns:64px minmax(0,1fr) 0;margin:0 0 6px}.vrpanel .seg button{flex:1;padding:0 6px}.vrpanel .jr label small{display:none}
+@media (max-height:420px){.vrpanel{padding:8px 12px}.vrph{margin-bottom:2px}}
+.vrrows .btn{width:100%;margin-top:4px}
+
 .rmask{position:absolute;left:50%;top:14px;transform:translateX(-50%);z-index:6;padding:12px 14px;display:flex;flex-direction:column;gap:6px;width:min(340px,calc(100% - 20px));border-color:rgba(255,106,43,.5)}
 .rmask span{color:var(--mute);font-size:12.5px}.rmask[hidden],.rpbar[hidden]{display:none}
 .rpbar{position:absolute;left:50%;bottom:62px;transform:translateX(-50%);z-index:5;padding:10px 12px;width:min(460px,calc(100% - 20px));display:flex;flex-direction:column;gap:8px;border-color:rgba(244,63,94,.45)}
@@ -573,6 +584,7 @@ body.vr .vrui{display:block;position:absolute;inset:0;pointer-events:none;z-inde
     <div class="card wbanner" id="wBanner" hidden><span class="dot err"></span><span id="wBanTxt"></span><button type="button" class="btn sm" id="wBan2d">See in 2D</button><button type="button" class="btn sm" id="wBanBtn">Fix list</button><button type="button" class="btn sm pri" id="wBanFix">Fix it</button></div>
     <div class="card stagepill" id="stagePill" hidden><span class="dot run"></span><span id="stageTxt">Waiting for a cube</span></div>
     <div class="card cams" id="cams">
+      <button type="button" id="camVR" class="cvr" aria-label="Watch in a VR headset"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M3 8h18v9h-6l-2-3h-2l-2 3H3z"/><circle cx="8" cy="12" r="1.6"/><circle cx="16" cy="12" r="1.6"/></svg>VR</button>
       <button type="button" id="cam2d" class="c2d">Wiring 2D</button>
       <button type="button" data-cam="cables">Cables</button>
       <button type="button" data-cam="iso" class="on">3D</button>
@@ -591,7 +603,7 @@ body.vr .vrui{display:block;position:absolute;inset:0;pointer-events:none;z-inde
     </div>
     <div class="pvbox" id="pvBox" hidden><span id="pvTag">Remote view</span><div><button type="button" class="btn sm" id="pvFull">Full</button><button type="button" class="btn sm" id="pvClose">Close</button></div></div>
     <div class="card rmpill" id="rmPill" hidden><span class="dot" id="rmDot"></span><span id="rmPillTxt">Remote</span></div>
-    <div class="vrui" id="vrUi" aria-hidden="true"><i class="vrmid"></i><button type="button" class="vrx" id="vrExit" aria-label="Leave VR">×</button><span class="vrfps" id="vrFps"></span><div class="vrhint" id="vrHint">Tap to re-center · double-tap to leave</div></div>
+    <div class="vrui" id="vrUi" aria-hidden="true"><i class="vrmid"></i><button type="button" class="vrx" id="vrExit" aria-label="Leave VR"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button><button type="button" class="vrcog" id="vrCog" aria-label="VR settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button><div class="card vrpanel" id="vrPanel" hidden><div class="vrph"><b>Settings</b><button type="button" class="btn sm" id="vrPanelX">Done</button></div><div class="jr"><label>Viewer</label><div class="seg" id="vrViewer" style="grid-column:2 / 4"><button type="button" data-w="vrbox">VR Box</button><button type="button" data-w="cardboard">Cardboard</button></div></div><div class="jr"><label>Quality</label><div class="seg" id="vrQ2" style="grid-column:2 / 4"><button type="button" data-q="faster">Faster</button><button type="button" data-q="balanced">Balanced</button><button type="button" data-q="sharp">Sharp</button></div></div></div><span class="vrfps" id="vrFps" hidden></span><div class="vrhint" id="vrHint">Tap to re-center</div></div>
     <div class="card keys desk-only">
       <kbd>A</kbd><kbd>D</kbd> base &nbsp; <kbd>W</kbd><kbd>S</kbd> reach &nbsp; <kbd>R</kbd><kbd>F</kbd> height<br>
       <kbd>Space</kbd> grip &nbsp; <kbd>H</kbd> home &nbsp; <kbd>Esc</kbd> stop
@@ -1073,15 +1085,12 @@ body.vr .vrui{display:block;position:absolute;inset:0;pointer-events:none;z-inde
       <div class="sec">
         <h3>VR headset <small>phone in a VR box</small></h3>
         <p class="lnote">Shows the arm in stereo 3D for a phone VR box. Turn your head to look around. Drive it with a gamepad: a Bluetooth one on the phone, or an Xbox controller plugged into the station PC when you use Remote access. Left stick turns the base and reaches, right stick sets the height, A works the gripper, B goes home.</p>
-        <div class="jr" style="margin:4px 0 6px"><label>Lens distance<small>if you see two arms</small></label><input type="range" id="vrLens" min="50" max="80" step="1"><output id="oLens" class="mono">62 mm</output></div>
         <div class="jr" style="margin:0 0 8px"><label>Quality<small>in VR</small></label><div class="seg" id="vrQ" style="grid-column:2 / 4"><button type="button" data-q="faster">Faster</button><button type="button" data-q="balanced">Balanced</button><button type="button" data-q="sharp">Sharp</button></div></div>
         <div class="jr" style="margin:0 0 8px"><label>View<small>where you stand</small></label><div class="seg" id="vrV" style="grid-column:2 / 4"><button type="button" data-v="overview">Overview</button><button type="button" data-v="pov">First person</button></div></div>
-        <label class="sw"><span>Show frame rate<small>The small fps number in the top-right corner of VR</small></span><input type="checkbox" id="vrFpsSw"><i></i></label>
         <label class="sw"><span>Hands in VR<small>Uses the back camera, so the box needs a camera hole</small></span><input type="checkbox" id="vrHands"><i></i></label>
         <button type="button" class="btn pri big" id="btnVR" style="width:100%;margin-top:8px">Enter VR</button>
-        <p class="lnote dim">In each quality mode the picture sharpens or softens by itself to stay near 60 frames a second; the top-right corner shows the frame rate. Balanced is the best mix on most phones.</p>
         <p class="lnote dim">With a controller, the D-pad arrows walk you around (up forward, down back, left and right sideways), LB and RB move you down and up, and Back returns you to the start. Press L3 (click the left stick) to replay the latest fault. See the Controller section for every button. When the controller is on the station PC, it moves your view on the phone too.</p>
-        <p class="lnote dim">The screen shows two pictures, one per eye; inside the box they merge into one 3D arm. If you still see two arms, change the lens distance a little at a time. In the headset: tap the screen to re-center, double-tap to leave.</p>
+        <p class="lnote dim">Put the phone in the box and turn your head to look around. Tap the screen to re-center. The arrow at the top left takes you back, and the gear picks your viewer.</p>
       </div>
 
       <div class="sec">
@@ -2656,10 +2665,19 @@ function resize(){
 let needResize=false;new ResizeObserver(()=>{needResize=true;}).observe(view);resize();
 
 let last=performance.now(),uiT=0,histT=0,fps=60,trailT=0;
+// the screen's refresh rate, read from the gaps between frames: the browser draws at most once per screen refresh,
+// so the short gaps tell it (60, 90, 120 Hz...). The highest seen is kept, since a slow frame only makes gaps longer.
+const SCR={hz:60,gaps:[]};
+const HZS=[30,45,60,72,75,90,96,100,120,144,165];
+function scrTick(ms){
+  if(!(ms>2&&ms<100))return;SCR.gaps.push(ms);if(SCR.gaps.length<90)return;
+  SCR.gaps.sort((a,b)=>a-b);const r=1000/SCR.gaps[Math.floor(SCR.gaps.length*0.2)];SCR.gaps.length=0;
+  const hz=HZS.reduce((b,x)=>Math.abs(x-r)<Math.abs(b-r)?x:b,60);if(hz>SCR.hz)SCR.hz=hz;
+}
 function frame(now){
   requestAnimationFrame(frame);
   if(needResize){needResize=false;resize();}
-  const dt=clamp((now-last)/1000,0,0.05);last=now;st.time+=dt;fps=lerp(fps,1/Math.max(dt,1e-3),0.05);
+  scrTick(now-last);const dt=clamp((now-last)/1000,0,0.05);last=now;st.time+=dt;fps=lerp(fps,1/Math.max(dt,1e-3),0.05);
   if(!st.estop){
     liveBefore();
     if(A.on)updateAuto(dt); else if(P.playing)updateProg(dt); else if(SC.on)updateScript(dt); else {manualInput(dt);handApply(dt);}
@@ -2695,7 +2713,7 @@ function frame(now){
   else{renderer.render(scene,camera);if(PV.on&&RM.role==='station')pvRender();}
   if(VR.on)vrAdapt(dt);else{updateTags(dt);updatePlugs();}
   histT+=dt;if(histT>1/30){histT=0;hist.push({...st.cur});if(hist.length>HIST)hist.shift();}
-  uiT+=dt;if(uiT>1/15){uiT=0;updateReadouts(t);drawChart();liveUI();if(lv&&$('#p-lab').classList.contains('on')&&(lv.t<3.2))drawLab();}
+  uiT+=dt;if(uiT>1/15){uiT=0;updateReadouts(t);if(!VR.on)drawChart();liveUI();if(!VR.on&&lv&&$('#p-lab').classList.contains('on')&&(lv.t<3.2))drawLab();}
 }
 function updateReadouts(t){
   // scene units → mm, x forward, y sideways, z up
@@ -4141,15 +4159,30 @@ $('#btnHandsRe').onclick=()=>{HAND.ref=null;toast('Re-centered on your hand');};
 
 /* ---------- phone VR headset: stereo view, head tracking from the gyroscope ---------- */
 const VR={on:false,cam:new THREE.PerspectiveCamera(80,1,0.03,80),stereo:new THREE.StereoCamera(),ori:null,off:null,lastTap:0,lock:null,drag:null,look:{y:0,p:-0.25},hintT:0};
-VR.stereo.eyeSep=0.1;
-let LENS=62;try{LENS=clamp(+localStorage.getItem('msarm.vr.lens')||62,50,80);}catch{}
-// quality modes; inside a mode the resolution adapts every moment to hold about 60 frames a second
-const VRQ={faster:{min:0.6,max:1.1,shadow:false,bump:false,fill:false,trail:false},balanced:{min:0.8,max:1.7,shadow:false,bump:false,fill:true,trail:true},sharp:{min:1.2,max:2.4,shadow:true,bump:true,fill:true,trail:true}};
+// headset settings. Defaults start from Google's Cardboard 2015 viewer profile (cardboard-vr-display, device-info.js:
+// 64 mm lenses, 39 mm screen to lens, warp k1 0.34 k2 0.55), the closest published profile to the VR Box 1.0,
+// with eye and lens distance set to 63 and 62 mm, the middle of the VR Box's sliding lenses
+const VIEWERS={vrbox:{ipd:63,lens:62,sld:39,k1:0.34,k2:0.55},cardboard:{ipd:63,lens:60,sld:42,k1:0.441,k2:0.156}};
+const VR_PXMM=160/25.4,VR_RMAX=0.85;
+const VRB={warp:1,size:1,fpsT:0};let VRB_W='vrbox';
+function vrViewer(w){VRB_W=VIEWERS[w]?w:'vrbox';Object.assign(VRB,VIEWERS[VRB_W]);try{localStorage.setItem('msarm.vr.viewer',VRB_W)}catch{}
+  $$('#vrViewer button').forEach(b=>b.classList.toggle('on',b.dataset.w===VRB_W));}
+try{VRB_W=localStorage.getItem('msarm.vr.viewer')||'vrbox';}catch{}Object.assign(VRB,VIEWERS[VRB_W]||VIEWERS.vrbox);
+const vrDist=(r2,w)=>1+w*(VRB.k1*r2+VRB.k2*r2*r2);
+// where each eye's picture sits on the screen and how wide it looks through the lens (tan of the angle)
+function vrGeom(w,h){
+  const off=Math.min(w/4,(VRB.lens/2)*VR_PXMM),vw=Math.min(w/2,2*off);
+  const hx=vw/2/VR_PXMM/VRB.sld,hy=h/2/VR_PXMM/VRB.sld;
+  const ax=Math.min(hx,VR_RMAX),ay=Math.min(hy,VR_RMAX);
+  return {off,vw,hx,hy,Tx:ax*vrDist(ax*ax,VRB.warp),Ty:ay*vrDist(ay*ay,VRB.warp)};
+}
+// quality modes; inside a mode the resolution adapts every moment to hold the screen's full frame rate
+const VRQ={faster:{min:0.75,max:1.25,rs:1.15,aa:2,hf:false,shadow:false,bump:false,fill:false,trail:false},balanced:{min:1.1,max:2,rs:1.3,aa:4,hf:false,shadow:false,bump:false,fill:true,trail:true},sharp:{min:1.5,max:3,rs:1.6,aa:4,hf:true,shadow:true,bump:true,fill:true,trail:true}};
 let VRQ_K='balanced';try{const q={fast:'faster',medium:'balanced'}[localStorage.getItem('msarm.vr.q')]||localStorage.getItem('msarm.vr.q');if(VRQ[q])VRQ_K=q;}catch{}
 const VRP={pr:1,t:0,n:0,acc:0,fps:60};
 function applyVRQ(){
   if(!VR.on)return;const q=VRQ[VRQ_K];
-  VRP.pr=Math.round(Math.min(devicePixelRatio,q.max)*10)/10;VRP.want=0;VRP.t=0;VRP.n=0;VRP.acc=0;VRP.since=0;VRP.low=VRP.high=0;$('#vrFps').hidden=!VRFPS;$('#vrFps').textContent='';
+  VRP.pr=Math.round(Math.min(devicePixelRatio,q.max)*10)/10;VRP.want=0;VRP.t=0;VRP.n=0;VRP.acc=0;VRP.since=0;VRP.low=VRP.high=0;VRP.n0=0;$('#vrFps').hidden=!VRFPS;$('#vrFps').textContent='';
   renderer.setPixelRatio(VRP.pr);key.castShadow=q.shadow&&!!CFG.shadows;trail.visible=q.trail&&!!CFG.trail;
   vrLite(true,q);resize();
 }
@@ -4174,19 +4207,20 @@ function vrLite(on,q){
 }
 // measures the frame rate each second and asks for a new resolution only when it is clearly needed;
 // the change itself happens just before the next picture is drawn (resizing after drawing shows a black frame)
+const vrTarget=()=>VRB.fpsT?Math.min(VRB.fpsT,SCR.hz):SCR.hz;
 function vrAdapt(dt){
   VRP.acc+=dt;VRP.n++;VRP.t+=dt;VRP.since=(VRP.since||0)+dt;if(VRP.t<1)return;
-  const f=VRP.n/VRP.acc;VRP.fps=f;VRP.t=VRP.acc=VRP.n=0;
-  VRP.low=f<56?(VRP.low||0)+1:0;VRP.high=f>58.5?(VRP.high||0)+1:0;
+  const f=VRP.n/VRP.acc,T=vrTarget();VRP.fps=f;VRP.n0=1;VRP.t=VRP.acc=VRP.n=0;
+  // a missed frame shows as the rate falling under the target; it must stay low two seconds before sharpness drops
+  VRP.low=f<T*0.93?(VRP.low||0)+1:0;VRP.high=f>T*0.975?(VRP.high||0)+1:0;
   const q=VRQ[VRQ_K],cap=Math.min(devicePixelRatio,q.max);let pr=VRP.pr;
   if(VRP.since>2.5){
-    if(f<48||VRP.low>=2)pr-=0.1;else if(VRP.high>=3&&pr<cap)pr+=0.1;
+    if(f<T*0.8||VRP.low>=2)pr-=0.1;else if(VRP.high>=3&&pr<cap)pr+=0.1;
     pr=Math.round(clamp(pr,Math.min(q.min,cap),cap)*10)/10;
     if(Math.abs(pr-VRP.pr)>0.01){VRP.want=pr;VRP.since=0;VRP.low=VRP.high=0;}
   }
-  if(VRFPS)$('#vrFps').textContent=`${Math.round(f)} fps · ${VRP.pr.toFixed(1)}×`;
 }
-let VRFPS=true;try{VRFPS=localStorage.getItem('msarm.vr.fps')!=='0';}catch{}
+const VRFPS=false;
 // where you stand in VR: overview of the cell, or first person as the operator beside the arm
 const VRV={overview:{look:new THREE.Vector3(...CAMS.iso.t)},pov:{pos:new THREE.Vector3(-1.9,2.55,2.1),look:new THREE.Vector3(1.9,0.8,-0.4)}};
 VRV.overview.pos=new THREE.Vector3(...CAMS.iso.p).sub(VRV.overview.look).multiplyScalar(0.5).add(VRV.overview.look);
@@ -4218,17 +4252,53 @@ function updateVRCam(){
   if(VR.ori){if(VR.off==null||!VR.qOff)recenter();headQuat(VR.cam.quaternion);VR.cam.quaternion.premultiply(VR.qOff);}
   else{if(VR.off==null){recenter();VR.off=0;}VR.cam.rotation.set(VR.look.p,VR.look.y,0,'YXZ');}
 }
-const _sz=new THREE.Vector2();
+const _sz=new THREE.Vector2(),_rx=new THREE.Vector3();
+// each eye is drawn into its own picture, then bent to cancel the lens (barrel warp), so lines stay straight and sharp
+const VRD={rt:[null,null],eye:[new THREE.PerspectiveCamera(),new THREE.PerspectiveCamera()],cam:new THREE.OrthographicCamera(-1,1,1,-1,0,1),scene:new THREE.Scene()};
+VRD.mat=new THREE.ShaderMaterial({uniforms:{map:{value:null},h:{value:new THREE.Vector2(1,1)},T:{value:new THREE.Vector2(1,1)},k:{value:new THREE.Vector2(VRB.k1,VRB.k2)}},
+  vertexShader:'varying vec2 vUv;void main(){vUv=uv;gl_Position=vec4(position.xy,0.,1.);}',
+  fragmentShader:`uniform sampler2D map;uniform vec2 h,T,k;varying vec2 vUv;
+void main(){vec2 t=(vUv*2.-1.)*h;float r2=dot(t,t);vec2 p=t*(1.+k.x*r2+k.y*r2*r2);vec2 uv=p/(2.*T)+.5;
+vec2 e=min(uv,1.-uv);float a=smoothstep(0.,.012,min(e.x,e.y));
+gl_FragColor=vec4(texture2D(map,clamp(uv,0.,1.)).rgb*a,1.);
+#include <tonemapping_fragment>
+#include <colorspace_fragment>
+}`,depthTest:false,depthWrite:false});
+VRD.scene.add(new THREE.Mesh(new THREE.PlaneGeometry(2,2),VRD.mat));VRD.scene.children[0].frustumCulled=false;
+function vrTargets(w,h){
+  const pr=renderer.getPixelRatio(),max=Math.min(renderer.capabilities?.maxTextureSize||4096,4096),q=VRQ[VRQ_K];
+  const W=Math.round(clamp(w*pr,64,max)),H=Math.round(clamp(h*pr,64,max));
+  // half-float keeps the brightest highlights for the tone mapping; 8-bit sRGB keeps dark tones smooth at half the cost
+  const hf=q.hf&&!!(renderer.extensions?.has?.('EXT_color_buffer_half_float')||renderer.extensions?.has?.('EXT_color_buffer_float'));
+  const type=hf?THREE.HalfFloatType:THREE.UnsignedByteType;
+  for(let i=0;i<2;i++){
+    let rt=VRD.rt[i];
+    if(rt&&(rt.width!==W||rt.height!==H||rt.samples!==q.aa||rt.texture.type!==type)){rt.dispose();rt=null;}
+    if(!rt)rt=VRD.rt[i]=new THREE.WebGLRenderTarget(W,H,hf?{type,samples:q.aa}:{type,colorSpace:THREE.SRGBColorSpace,samples:q.aa});
+  }
+}
+function vrFree(){for(let i=0;i<2;i++){VRD.rt[i]?.dispose();VRD.rt[i]=null;}}
 function renderVR(){
   if(VRP.want&&VRP.want!==VRP.pr){VRP.pr=VRP.want;VRP.want=0;renderer.setPixelRatio(VRP.pr);resize();}
   updateVRCam();renderer.getSize(_sz);const w=_sz.x,h=_sz.y;
-  // put each picture's centre under its lens: phones show about 160 CSS pixels per inch
-  const off=Math.min(w/4,(LENS/2)/(25.4/160)),vw=Math.min(w/2,2*off),xl=w/2-off-vw/2,xr=w/2+off-vw/2;
-  VR.cam.aspect=vw/Math.max(1,h);VR.cam.updateProjectionMatrix();VR.cam.updateMatrixWorld();VR.stereo.update(VR.cam);
+  // each picture's centre sits under its lens; phones show about 160 CSS pixels per inch
+  const g=vrGeom(w,h),xl=w/2-g.off-g.vw/2,xr=w/2+g.off-g.vw/2;
+  // the head camera looks straight through the lens centre; the eyes sit one eye distance apart (1 unit = 100 mm)
+  VR.cam.fov=2*Math.atan(g.Ty)/DEG;VR.cam.aspect=g.Tx/g.Ty;VR.cam.updateProjectionMatrix();VR.cam.updateMatrixWorld();
+  // the picture is drawn a little larger than the eye's patch of screen, so the middle stays one pixel per pixel after the warp
+  const rs=VRQ[VRQ_K].rs;vrTargets(g.vw*clamp(g.Tx/Math.max(g.hx,1e-3),1,rs),h*clamp(g.Ty/Math.max(g.hy,1e-3),1,rs));
+  const sep=VRB.ipd/100/VRB.size;_rx.set(1,0,0).applyQuaternion(VR.cam.quaternion);
+  for(let i=0;i<2;i++){
+    const e=VRD.eye[i];e.near=VR.cam.near;e.far=VR.cam.far;e.projectionMatrix.copy(VR.cam.projectionMatrix);e.projectionMatrixInverse.copy(VR.cam.projectionMatrixInverse);
+    e.quaternion.copy(VR.cam.quaternion);e.position.copy(VR.cam.position).addScaledVector(_rx,(i?0.5:-0.5)*sep);e.updateMatrixWorld();
+    renderer.shadowMap.autoUpdate=i===0;renderer.setRenderTarget(VRD.rt[i]);renderer.render(scene,e);
+  }
+  renderer.shadowMap.autoUpdate=true;renderer.setRenderTarget(null);
   renderer.setScissorTest(true);
   renderer.setScissor(0,0,w,h);renderer.setClearColor(0x000000,1);renderer.clear();
-  renderer.setScissor(xl,0,vw,h);renderer.setViewport(xl,0,vw,h);renderer.render(scene,VR.stereo.cameraL);
-  renderer.setScissor(xr,0,vw,h);renderer.setViewport(xr,0,vw,h);renderer.render(scene,VR.stereo.cameraR);
+  VRD.mat.uniforms.h.value.set(g.hx,g.hy);VRD.mat.uniforms.T.value.set(g.Tx,g.Ty);VRD.mat.uniforms.k.value.set(VRB.k1*VRB.warp,VRB.k2*VRB.warp);
+  for(let i=0;i<2;i++){const x=i?xr:xl;VRD.mat.uniforms.map.value=VRD.rt[i].texture;
+    renderer.setScissor(x,0,g.vw,h);renderer.setViewport(x,0,g.vw,h);renderer.render(VRD.scene,VRD.cam);}
   renderer.setScissorTest(false);renderer.setViewport(0,0,w,h);
 }
 async function enterVR(){
@@ -4247,14 +4317,18 @@ function exitVR(){
   try{screen.orientation?.unlock?.();}catch{}
   try{VR.lock?.release();}catch{}VR.lock=null;
   if(HAND.forVR)stopHands();
+  $('#vrPanel').hidden=true;vrFree();
   setTimeout(resize,60);
 }
 $('#btnVR').onclick=enterVR;
-$('#vrFpsSw').checked=VRFPS;$('#vrFpsSw').addEventListener('change',e=>{VRFPS=e.target.checked;try{localStorage.setItem('msarm.vr.fps',VRFPS?'1':'0')}catch{};$('#vrFps').hidden=!VRFPS;});
 $$('#vrV button').forEach(b=>{b.classList.toggle('on',b.dataset.v===VRV_K);b.onclick=()=>{VRV_K=b.dataset.v;$$('#vrV button').forEach(x=>x.classList.toggle('on',x===b));VR_POS.copy(VRV[VRV_K].pos);VR_LOOK.copy(VRV[VRV_K].look);if(VR.on)recenter();};});
-$$('#vrQ button').forEach(b=>{b.classList.toggle('on',b.dataset.q===VRQ_K);b.onclick=()=>{VRQ_K=b.dataset.q;try{localStorage.setItem('msarm.vr.q',VRQ_K)}catch{};$$('#vrQ button').forEach(x=>x.classList.toggle('on',x===b));applyVRQ();};});
-$('#vrLens').value=LENS;$('#oLens').textContent=LENS+' mm';fillRange($('#vrLens'));
-$('#vrLens').addEventListener('input',e=>{LENS=+e.target.value;$('#oLens').textContent=LENS+' mm';fillRange(e.target);try{localStorage.setItem('msarm.vr.lens',LENS)}catch{}});
+const vrQsync=()=>$$('#vrQ button,#vrQ2 button').forEach(x=>x.classList.toggle('on',x.dataset.q===VRQ_K));
+$$('#vrQ button,#vrQ2 button').forEach(b=>{b.onclick=()=>{VRQ_K=b.dataset.q;try{localStorage.setItem('msarm.vr.q',VRQ_K)}catch{};vrQsync();applyVRQ();};});vrQsync();
+// the gear opens a small sheet: which viewer, and quality
+$$('#vrViewer button').forEach(b=>b.onclick=()=>vrViewer(b.dataset.w));vrViewer(VRB_W);
+$('#vrCog').onclick=()=>{$('#vrPanel').hidden=!$('#vrPanel').hidden;};
+$('#vrPanelX').onclick=()=>{$('#vrPanel').hidden=true;};
+$('#camVR').onclick=enterVR;
 $('#vrExit').onclick=exitVR;
 document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement&&VR.on&&document.fullscreenEnabled)exitVR();});
 canvas.addEventListener('pointerdown',e=>{
