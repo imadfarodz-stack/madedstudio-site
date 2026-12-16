@@ -138,6 +138,11 @@ html.go:not(.hi-done) .hero .mg-form::after{animation:hig 1.1s ease-out 1s both}
 .mg-mail.mg-rvon{padding:0;background:none}
 .mg-rv{position:relative;height:230px;border-radius:14px;overflow:hidden;background:#131418;box-shadow:inset 0 0 0 1px rgba(255,255,255,.06);transition:opacity .38s ease,transform .38s ease}
 .mg-mail{position:relative}
+@media (max-width:760px){
+  .mg[data-ph] .mg-me,.mg[data-ph] .mg-cos,.mg[data-ph] .mg-mail{display:none}
+  .mg[data-ph=me] .mg-me,.mg[data-ph=cos] .mg-cos,.mg[data-ph=rv] .mg-mail{display:block}
+  .mg[data-ph=me] .mg-me{margin-bottom:0}
+}
 .mg-rv.morph{position:absolute;inset:0;height:auto;z-index:2;border-radius:14px;transition:opacity .75s cubic-bezier(.22,1,.36,1) .2s,filter .75s ease .2s}
 .mg-rv.morph.fade{opacity:0;filter:blur(10px)}
 .mg-rv canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
@@ -847,6 +852,13 @@ function morph(from){panel.hidden=false;document.body.classList.add("mg-on");if(
 var PH=matchMedia("(max-width:760px)"),follow=false,TOP=92;
 // a visitor's own swipe always wins: stop following as soon as they scroll themselves
 ["touchmove","wheel"].forEach(function(ev){addEventListener(ev,function(){follow=false},{passive:true})});
+// phone: the learned card, the startups and the email box take turns in one spot, so nobody has to scroll
+var PHID={rv:"mgMail",me:"mgMe",cos:"mgCos"},PHT=0;
+function phase(k){var tok=++PHT;if(!PH.matches||!k){panel.removeAttribute("data-ph");return Promise.resolve()}
+  var cur=panel.getAttribute("data-ph");if(cur===k)return Promise.resolve();var el=cur&&document.getElementById(PHID[cur]);
+  return new Promise(function(ok){function set(){if(tok===PHT){panel.setAttribute("data-ph",k);var n=document.getElementById(PHID[k]);if(n&&n.animate&&!reduce)n.animate([{opacity:0,transform:"translateY(10px) scale(.985)",filter:"blur(8px)"},{opacity:1,transform:"none",filter:"none"}],{duration:650,easing:"cubic-bezier(.22,1,.36,1)"})}ok()}
+    if(el&&el.animate&&!reduce&&getComputedStyle(el).display!=="none")el.animate([{opacity:1,filter:"none",transform:"none"},{opacity:0,filter:"blur(8px)",transform:"translateY(-8px) scale(.985)"}],{duration:280,easing:"ease-in",fill:"forwards"}).onfinish=function(a){set();try{this.cancel()}catch(e){}};
+    else set()})}
 function toView(el,instant){if(!follow||!el)return;var r=el.getBoundingClientRect(),dy=Math.min(r.bottom-(innerHeight-24),r.top-TOP);if(dy>4)scrollBy({top:dy,behavior:instant||reduce?"auto":"smooth"})}
 function start(h,kind){if(busy)return;busy=true;var oi=document.querySelector(".mg-bar .mg-ic");if(oi)oi.remove();var from=(form.hidden?sell:form).getBoundingClientRect();if(!form.hidden)from=form.getBoundingClientRect();
   form.hidden=true;alt.hidden=true;sell.hidden=true;again.hidden=true;panel.classList.remove("done");
@@ -856,6 +868,7 @@ function start(h,kind){if(busy)return;busy=true;var oi=document.querySelector(".
   // the box turns into the panel in place; on a phone the page then glides down to it and follows the work as it appears
   var keepY=scrollY;follow=PH.matches&&!EXRUN;if(follow)setTimeout(function(){if(follow)scrollTo({top:scrollY+panel.getBoundingClientRect().top-TOP,behavior:reduce?"auto":"smooth"})},350);requestAnimationFrame(function(){if(Math.abs(scrollY-keepY)>2)scrollTo(0,keepY)});setTimeout(function(){if(Math.abs(scrollY-keepY)>2&&!EXRUN)scrollTo(0,keepY)},60);
   var me={host:h||"yourstudio.com",title:"",desc:"",services:kind?[SELL[kind]]:[]};
+  panel.removeAttribute("data-ph");phase("rv");
   var mail0=document.getElementById("mgMail"),rv=reduce||!window.mgReveal?null:window.mgReveal(mail0);   // the reveal starts as soon as the site is dropped
   (async function(){try{
     st("read","run");if(rv)rv.stage(32,h?"Reading your site…":"Learning what you sell…");var r=null;if(!EXRUN)tryList();
@@ -866,11 +879,11 @@ function start(h,kind){if(busy)return;busy=true;var oi=document.querySelector(".
       im.onerror=function(){if(!im.dataset.f&&h){im.dataset.f=1;im.src="https://www.google.com/s2/favicons?sz=128&domain="+encodeURIComponent(h.split("/")[0])}else im.remove()};im.src=icon;bar.insertBefore(im,document.getElementById("mgUrl"))}
     await wait(EXRUN?600:1300);st("read","ok");
     document.getElementById("mgMe").innerHTML="<span class='k' style='display:block;font-size:12.5px;font-weight:600;color:var(--mute);margin-bottom:8px'>What it learned</span><div class='mg-who'>"+(me.icon?"<img class='mg-ic' src='"+esc(me.icon)+"' alt='' referrerpolicy='no-referrer' onerror=\"this.remove()\">":"")+"<span style='min-width:0'><b>"+esc(me.host)+"</b>"+(me.title?"<small>"+esc(me.title)+"</small>":"")+"</span></div>"+(me.services.length?"<div class='mg-tags'>"+me.services.map(function(x){return "<span>"+esc(x)+"</span>"}).join("")+"</div>":(h&&!(r&&r.limited)?"<small>We couldn't read much from the site, so the email stays general.</small>":""));
-    toView(document.getElementById("mgMe"));
+    await phase("me");toView(document.getElementById("mgMe"));
     st("find","run");if(rv)rv.stage(68,"Finding startups…",1);var t;try{t=EXRUN?await gx("/api/public/try"):await tryList()}catch(_){t={}}TRYP=null;if(t.limit)t={};/* over today's limit: example startups */var ps=(t.picks||[]).filter(isProduct).sort(function(a,b){return (b.thumb?1:0)-(a.thumb?1:0)}).slice(0,3);
     if(!ps.length)ps=BACKUP.slice().sort(function(){return Math.random()-.5}).slice(0,3);   // can't reach the list right now: show examples instead of stopping
     document.getElementById("mgCos").innerHTML=ps.map(function(p,i){var n=esc(p.name);return "<div class='mg-co' style='--n:"+i+"'><span class='mg-lg'>"+(p.thumb?"<img src='"+esc(p.thumb)+"' alt='' loading='lazy' referrerpolicy='no-referrer' onerror=\"this.remove()\">":"")+n.charAt(0).toUpperCase()+"</span><span style='min-width:0'><b>"+n+"</b><small>"+esc(p.tagline)+"</small><em>"+esc(p.why)+"</em></span></div>"}).join("");
-    setTimeout(function(){toView(document.getElementById("mgCos"))},60);
+    await phase("cos");setTimeout(function(){toView(document.getElementById("mgCos"))},60);
     // it weighs the three: a highlight hops between them, slows down, and lands on the best fit
     var cos=[].slice.call(document.querySelectorAll("#mgCos .mg-co"));
     if(!reduce&&cos.length>1){await wait(500);var seq=[0,1,2,1,0,1,2,2,1,0].filter(function(x){return x<cos.length}),gaps=[150,150,160,170,190,220,260,310,380,460];
@@ -881,7 +894,7 @@ function start(h,kind){if(busy)return;busy=true;var oi=document.querySelector(".
     await wait(350);st("find","ok");
     st("write","run");var c=ps[0];
     // the reveal has been playing in the email box since the start; now it writes, then the last wave opens the email
-    var mail=mail0;if(rv){rv.stage(96,"Writing your email…",1);setTimeout(function(){toView(mail)},60)}
+    await phase("rv");var mail=mail0;if(rv){rv.stage(96,"Writing your email…",1);setTimeout(function(){toView(mail)},60)}
     var w=EXRUN?await gx("/api/public/write"):compose(me,c);if(rv)await rv.finish();else await wait(EXRUN?0:1200);DEMO_ID="";st("write","ok");
     var rvC=mail.querySelector(".mg-rv");   // keep the reveal card: it goes back on top of the email and melts into it
     mail.innerHTML="<div class='mg-to'><span><span class='k'>To</span><b>The "+esc(c.name)+" team</b></span><span class='mg-lock'>Their email: found after you sign up</span></div><h3>"+esc(w.subject||"Quick idea for "+c.name)+"</h3><div class='mg-body' id='mgBody'></div>"+
@@ -909,7 +922,7 @@ panel.addEventListener("click",function(e){if(e.target.closest("[data-mine]"))ag
     try{sessionStorage.setItem("mgEx","1")}catch(e){}
     var t="northlight.studio",i=0;(function ty(){if(touched){inp.value="";form.classList.remove("ok");return}if(i<=t.length){inp.value=t.slice(0,i++);form.classList.toggle("ok",i>t.length);return setTimeout(ty,70)}
       setTimeout(function(){if(touched)return;EXRUN=true;start(t,"");var u=document.getElementById("mgUrl"),x=document.createElement("em");x.className="mg-ex";x.textContent="Example";u.after(x)},400)})()},6500)})();
-again.onclick=function(){EXRUN=false;var ex=document.querySelector(".mg-bar .mg-ex");if(ex)ex.remove();panel.hidden=true;document.body.classList.remove("mg-on");form.hidden=false;alt.hidden=false;inp.value="";form.classList.remove("ok");inp.focus()};
+again.onclick=function(){phase("");EXRUN=false;var ex=document.querySelector(".mg-bar .mg-ex");if(ex)ex.remove();panel.hidden=true;document.body.classList.remove("mg-on");form.hidden=false;alt.hidden=false;inp.value="";form.classList.remove("ok");inp.focus()};
 })();</script>
 <script>/* monthly / yearly: swap the prices and billing lines */
 (function(){var per=document.querySelector(".per");if(!per)return;
