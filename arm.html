@@ -531,8 +531,6 @@ body.vr .vrui{display:block;position:absolute;inset:0;pointer-events:none;z-inde
 }
 @media (max-width:370px){.w2-h .btn{padding:0 8px}}
 </style>
-<link rel="stylesheet" href="/vendor/katex/katex.min.css">
-<script defer src="/vendor/katex/katex.min.js" onload="window.__texReady&&window.__texReady()"></script>
 <script type="importmap">
 {"imports":{
   "three":"/vendor/three/three.module.min.js",
@@ -1372,24 +1370,24 @@ const fill=new THREE.DirectionalLight(0x8fb4ff,0.45);fill.position.set(-3,2,6);s
 /* ---------- textures made in code ---------- */
 function canvasTex(w,h,draw,repeat){
   const c=document.createElement('canvas');c.width=w;c.height=h;draw(c.getContext('2d'),w,h);
-  const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=8;
+  const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=4;
   if(repeat){t.wrapS=t.wrapT=THREE.RepeatWrapping;}
   return t;
 }
 // fine print lines, the look of a 3D printed part
 const printBump=canvasTex(8,256,(g,w,h)=>{g.fillStyle='#808080';g.fillRect(0,0,w,h);for(let y=0;y<h;y+=4){g.fillStyle='#9a9a9a';g.fillRect(0,y,w,1);g.fillStyle='#6a6a6a';g.fillRect(0,y+2,w,1);}},true);
 printBump.colorSpace=THREE.NoColorSpace;printBump.repeat.set(1,10);
-const floorTex=canvasTex(1024,1024,(g,w,h)=>{
+const floorTex=canvasTex(512,512,(g,w,h)=>{
   const gr=g.createRadialGradient(w/2,h/2,0,w/2,h/2,w/2);gr.addColorStop(0,'#24272d');gr.addColorStop(.55,'#1a1c21');gr.addColorStop(1,'#111318');
   g.fillStyle=gr;g.fillRect(0,0,w,h);
   g.strokeStyle='rgba(255,255,255,0.028)';g.lineWidth=1;
-  for(let i=0;i<=w;i+=32){g.beginPath();g.moveTo(i,0);g.lineTo(i,h);g.stroke();g.beginPath();g.moveTo(0,i);g.lineTo(w,i);g.stroke();}
+  for(let i=0;i<=w;i+=w/32){g.beginPath();g.moveTo(i,0);g.lineTo(i,h);g.stroke();g.beginPath();g.moveTo(0,i);g.lineTo(w,i);g.stroke();}
   g.strokeStyle='rgba(255,255,255,0.05)';
-  for(let i=0;i<=w;i+=160){g.beginPath();g.moveTo(i,0);g.lineTo(i,h);g.stroke();g.beginPath();g.moveTo(0,i);g.lineTo(w,i);g.stroke();}
+  for(let i=0;i<=w;i+=w/6.4){g.beginPath();g.moveTo(i,0);g.lineTo(i,h);g.stroke();g.beginPath();g.moveTo(0,i);g.lineTo(w,i);g.stroke();}
 });
 const beltTex=canvasTex(128,256,(g,w,h)=>{
   g.fillStyle='#17191c';g.fillRect(0,0,w,h);
-  for(let i=0;i<2600;i++){g.fillStyle=`rgba(255,255,255,${Math.random()*0.035})`;g.fillRect(Math.random()*w,Math.random()*h,1,1);}
+  for(let i=0;i<900;i++){g.fillStyle=`rgba(255,255,255,${Math.random()*0.035})`;g.fillRect(Math.random()*w,Math.random()*h,1,1);}
   g.strokeStyle='#24282d';g.lineWidth=6;
   for(let y=0;y<h;y+=64){g.beginPath();g.moveTo(10,y+24);g.lineTo(w/2,y+4);g.lineTo(w-10,y+24);g.stroke();}
 },true);
@@ -1416,7 +1414,7 @@ const M={
 const mesh=(g,m,cast=true,recv=true)=>{const o=new THREE.Mesh(g,m);o.castShadow=cast;o.receiveShadow=recv;return o;};
 
 /* ---------- table ---------- */
-const floor=mesh(new THREE.CircleGeometry(14,96),M.table,false,true);
+const floor=mesh(new THREE.CircleGeometry(14,64),M.table,false,true);
 floor.rotation.x=-Math.PI/2;scene.add(floor);
 
 /* =========================================================================
@@ -1628,9 +1626,11 @@ const MB={
   brick:new THREE.MeshStandardMaterial({color:0x1a1b1f,roughness:0.55,metalness:0.1}),
 };
 // a wire along points, as a tube; returns the mesh so it can be rebuilt
+const EXTRA={on:false,lite:false};
+const wireG=new THREE.Group();scene.add(wireG);
 function tube(pts,r,mat,parent,seg=48){
   const c=new THREE.CatmullRomCurve3(pts,false,'centripetal');
-  const m=mesh(new THREE.TubeGeometry(c,seg,r,6,false),mat,true,false);m.userData.curve=c;if(parent===scene)m.userData.wire=1;parent.add(m);return m;
+  const m=mesh(new THREE.TubeGeometry(c,seg,r,6,false),mat,true,false);m.userData.curve=c;if(parent===scene){m.userData.wire=1;parent=wireG;}parent.add(m);return m;
 }
 function retube(m,pts,r){const c=new THREE.CatmullRomCurve3(pts,false,'centripetal');m.geometry.dispose();m.geometry=new THREE.TubeGeometry(c,48,r,6,false);m.userData.curve=c;}
 // jumper wire between two pin tops, arcing up by h
@@ -1855,6 +1855,8 @@ for(const [dz,mt] of [[-0.025,MB.red],[0.025,MB.black]])
    gw(i<2?'drvIn':'drvGnd',tube([new THREE.Vector3(ex,ey,2.49),new THREE.Vector3(ex,0.05,2.62),new THREE.Vector3(3.2,0.012,2.95+o*0.2),new THREE.Vector3(1.2,0.012,2.95+o*0.2),new THREE.Vector3(-0.95-o,0.012,2.6),new THREE.Vector3(-1.05-o,0.012,1.05-i*0.03),up.clone().setY(0.03),up,top],0.0075,wireMat(col),scene,96));});}
 BENCH_TAGS.l298={v:new THREE.Vector3(3.3,0.36,2.3),world:true};
 BENCH_TAGS.psu12={v:new THREE.Vector3(4.0,0.36,2.9),world:true};
+// the bench side is drawn only once one of its cameras is opened, so the first view loads lighter
+bench.visible=drvG.visible=psu12.visible=wireG.visible=false;
 BENCH_TAGS.motor={v:new THREE.Vector3(motorX,BELT.top+0.08,BELT.z1),world:true};
 BENCH_TAGS.tcs={v:new THREE.Vector3(BELT.x,BELT.top+0.66,BELT.sensorZ),world:true};
 for(const t of Object.values(BENCH_TAGS))if(!t.world){t.v=bk.localToWorld(t.v.clone());t.world=true;}
@@ -1960,7 +1962,7 @@ function unplug(k,at){
 const _pv=new THREE.Vector3();
 function pxOf(vL){const r=canvas.getBoundingClientRect();_pv.copy(vL);bk.localToWorld(_pv).project(camera);return [(_pv.x+1)/2*r.width,(1-_pv.y)/2*r.height,_pv.z];}
 function pxW(vW){const r=canvas.getBoundingClientRect();_pv.copy(vW).project(camera);return [(_pv.x+1)/2*r.width,(1-_pv.y)/2*r.height,_pv.z];}
-function plugAt(x,y,rad){let best=null,bd=rad;
+function plugAt(x,y,rad){let best=null,bd=rad;if(!EXTRA.on)return null;
   for(const k of PLUG_KEYS){if(!PLUGS[k].house.visible)continue;const e=plugEnd(k);for(const up of [0.01,0.05]){const [px,py,pz]=pxOf(e.clone().add(new THREE.Vector3(0,up,0)));if(pz>1)continue;const d=Math.hypot(px-x,py-y);if(d<bd){bd=d;best=k;}}}
   return best;}
 function sockNear(k,x,y,rad){let best=null,bd=rad;
@@ -2519,7 +2521,7 @@ const CAMS={iso:{p:[5.4,3.5,5.6],t:[1.1,0.85,0.1]},top:{p:[0.9,10.5,0.01],t:[0.9
   bench:{p:[0.05,2.2,2.6],t:[-1.95,0.1,1.2]},pins:{p:[-0.98,1.02,1.0],t:[-1.76,0.12,1.0]},cables:{p:[-2.28,1.72,1.21],t:[-1.75,0.11,1.21],mob:1.5},belt:{p:[5.3,1.9,4.9],t:[3.35,0.25,2.75]}};
 let camAnim=null;
 function setCam(name){
-  st.cam=name;$$('#cams button').forEach(b=>b.classList.toggle('on',b.dataset.cam===name));
+  st.cam=name;if(TAG_CAMS.has(name))showExtras();$$('#cams button').forEach(b=>b.classList.toggle('on',b.dataset.cam===name));
   if(name==='grip'){controls.enabled=false;return;}
   controls.enabled=true;
   const c=CAMS[name],mob=isPhone()?(c.mob||1.06):1;
@@ -3121,6 +3123,10 @@ function drawPoles(ps){
 function tex(el,src,display=false){if(!el)return;el.dataset.src=src;if(window.katex){try{katex.render(src,el,{throwOnError:false,displayMode:display});return;}catch{}}el.textContent=src;}
 function texAll(){$$('[data-tex]').forEach(el=>tex(el,el.dataset.tex));labTex();}
 window.__texReady=texAll;
+let texLoading=false;
+function loadTex(){if(texLoading||window.katex)return;texLoading=true;
+  const l=document.createElement('link');l.rel='stylesheet';l.href='/vendor/katex/katex.min.css';document.head.appendChild(l);
+  const s=document.createElement('script');s.src='/vendor/katex/katex.min.js';s.async=true;s.onload=()=>texAll();document.head.appendChild(s);}
 const f1=v=>(Math.abs(v)<10?v.toFixed(2):v.toFixed(1)).replace(/\.?0+$/,'')||'0';
 function labTex(){
   const g=labGains(),c=LAB.ctl,tau=g.tau;
@@ -3383,6 +3389,7 @@ const TAGS=[
 const tagBox=$('#btags'),tagEl={};
 for(const [k] of TAGS){const d=document.createElement('div');d.className='btag';d.hidden=true;tagBox.appendChild(d);tagEl[k]=d;}
 const TAG_CAMS=new Set(['bench','belt','pins','cables']);
+function showExtras(){if(EXTRA.on)return;EXTRA.on=true;if(!EXTRA.lite)bench.visible=drvG.visible=psu12.visible=wireG.visible=true;}
 const _tv=new THREE.Vector3();let tagT=0,tagHl=null,tagHlT=0;
 function updateTags(dt){
   const show=TAG_CAMS.has(st.cam)&&!NO3D;
@@ -3903,6 +3910,7 @@ addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#guide').hidden)openGuid
 [...$$('input[type=range]')].forEach(fillRange);
 applyMotionCfg();applyGraphics();syncSettingsUI();syncLabUI();renderParts();renderSteps();syncLinkUI();syncUI();setCam('iso');renderGut();scCheck();applyWiring();
 if(window.katex)texAll();
+$$('[data-tab="lab"]').forEach(b=>b.addEventListener('click',loadTex));
 addEventListener('resize',()=>{sizeChart();labSize();drawLab();});
 /* =========================================================================
    Live: hand tracking, phone VR headset, health monitor, remote access
@@ -4195,9 +4203,9 @@ function applyVRQ(){
 const LITE={on:false,bump:new Map(),trans:0};
 const BUMPED=[M.pla,M.plaDark,M.orange];
 function vrLite(on,q){
-  bench.visible=drvG.visible=psu12.visible=!on;
+  bench.visible=drvG.visible=psu12.visible=wireG.visible=!on&&EXTRA.on;EXTRA.lite=on;
   // loose wires that run across the floor to the bench and the belt driver
-  if(on&&!LITE.on){LITE.wires=scene.children.filter(o=>o.userData.wire&&o.visible);LITE.wires.forEach(o=>o.visible=false);}
+  if(on&&!LITE.on){LITE.wires=wireG.children.filter(o=>o.visible);LITE.wires.forEach(o=>o.visible=false);}
   if(!on&&LITE.on){(LITE.wires||[]).forEach(o=>o.visible=true);LITE.wires=null;if(typeof applyWiring==='function')applyWiring();}
   if(on&&!LITE.on){LITE.trans=M.servoBlue.transmission;M.servoBlue.transmission=0;M.servoBlue.needsUpdate=true;}
   if(!on&&LITE.on){M.servoBlue.transmission=LITE.trans;M.servoBlue.needsUpdate=true;}
@@ -4598,7 +4606,7 @@ function pvRender(){
   renderer.getSize(_sz);const W=_sz.x,H=_sz.y;
   let w=W,h=H,x=0,y=0;
   if(!PV.full){w=Math.round(Math.min(W*0.4,420));h=Math.round(w*9/16);x=W-w-14;y=80;}
-  const hid=PV.view.vr?[bench,drvG,psu12,...scene.children.filter(o=>o.userData.wire)].filter(o=>o.visible):[];hid.forEach(o=>o.visible=false);
+  const hid=PV.view.vr?[bench,drvG,psu12,...wireG.children].filter(o=>o.visible):[];hid.forEach(o=>o.visible=false);
   PV.cam.aspect=w/h;PV.cam.updateProjectionMatrix();
   renderer.setScissorTest(true);renderer.setScissor(x,y,w,h);renderer.setViewport(x,y,w,h);renderer.render(scene,PV.cam);
   renderer.setScissorTest(false);renderer.setViewport(0,0,W,H);
@@ -4689,6 +4697,8 @@ for(let i=0;i<2;i++){addCube(COLORS[i],BELT.x,BELT.top+CUBE/2,BELT.z0+0.6+i*1.2)
 requestAnimationFrame(frame);
 clearTimeout(window.__armBoot);
 setTimeout(()=>$('#loader').classList.add('off'),250);
+// the maths font and renderer are only needed for the Lab formulas, so they load after the 3D is up
+setTimeout(loadTex,900);
 try{if(!localStorage.getItem('msarm.guide.seen')){localStorage.setItem('msarm.guide.seen','1');setTimeout(()=>openGuide(true),1200);}}catch{}
 window.__msarm={get W(){return W},PLUGS,SOCK,PLAB,plugTo,unplug,plugWhy,BS,applyWiring,wiringCheck,wiredPose,benchCh,BENCH_TAGS,openGuide,focusTag,NO3D,UNO,unoDrives,link,L,st,fk,ik,command,CFG,LAB,SC,parseScript,startScript,labSim,labMetrics,labPoles,polyRoots,stepsSketch,openTab,openSub,setSpeed,setMotion,labTry,P,FD,HAND,VR,RM,setFault,enterVR,exitVR};
 </script>
