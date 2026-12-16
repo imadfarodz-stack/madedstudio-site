@@ -352,7 +352,6 @@ html.go .plan.rv{transform:translateY(48px)}html.go .plan.rv.rv-in{transform:non
 .fl-row p{font-size:12.5px;color:var(--mute);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .fl-row time{font-size:12.5px;color:var(--mute);font-variant-numeric:tabular-nums;width:40px;flex:none}
 .fl-row time+b{flex:1}
-.fc-send .fl-row{padding:17px 0}
 .fl-tag{margin-left:auto;flex:none;font-size:11.5px;border:1px solid var(--line);border-radius:999px;padding:3px 9px;white-space:nowrap}
 .fl-ok{margin-left:auto;flex:none;display:inline-flex;align-items:center;gap:6px;font-size:12.5px;font-weight:500}
 .fl-ok svg{width:20px;height:20px;padding:4px;border-radius:50%;background:var(--blue);color:#fff;stroke-width:3}
@@ -406,7 +405,7 @@ html.go .fc.on .fl-bars i{transform:none;transition:transform .9s var(--ease);tr
 html.go .fc .fl-foot{opacity:0}
 html.go .fc.on .fl-foot{opacity:1;transition:opacity .6s;transition-delay:.9s}
 @media (max-width:540px){.fl-pan{border-radius:22px;padding:20px 12px}.fl-row p{font-size:12px}.fl-tx{font-size:13.5px}}
-@media (max-height:760px){html.go .fl-deck,.fc{height:270px}.fl-bars{height:118px}html.go .fl-steps{margin-top:24px;gap:10px}}
+@media (max-height:760px){html.go .fl-deck,.fc{height:270px}.fc .fl-row{padding:7px 0}.fl-bars{height:118px}html.go .fl-steps{margin-top:24px;gap:10px}}
 @media (max-width:860px){.fl-stage{grid-template-columns:1fr;gap:28px}
  html.go .fl-stage{display:flex;flex-direction:column;justify-content:center;gap:16px;padding-top:84px;padding-bottom:16px}
  html.go .fl-side{display:contents}html.go .fl-side h2{order:0;font-size:30px}html.go .fl-side .sub{display:none}
@@ -504,9 +503,9 @@ html.go .fc.on .fl-foot{opacity:1;transition:opacity .6s;transition-delay:.9s}
         <article class="fc fc-send">
           <header class="fc-h"><span class="fc-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M21 3 10 14"/><path d="m21 3-7 18-4-7-7-4z"/></svg></span><b>Sending</b><span class="fc-m">From your Gmail</span></header>
           <div class="fc-b">
-            <div class="fl-row" style="--i:0"><time>09:12</time><b>Sent to Lumeno</b><span class="fl-ok"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg></span></div>
-            <div class="fl-row" style="--i:1"><time>09:34</time><b>Sent to Tidewell</b><span class="fl-ok"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg></span></div>
-            <div class="fl-row" style="--i:2"><time>09:58</time><b>Sent to Orvia</b><span class="fl-ok"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg></span></div>
+            <div class="fl-row" style="--i:0"><i class="lg lgm" aria-hidden="true"><svg viewBox="0 0 32 32"><use href="#m-lumeno"/></svg></i><div><b>Sent to Lumeno</b><p>Founder · 09:12</p></div><span class="fl-ok"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg></span></div>
+            <div class="fl-row" style="--i:1"><i class="lg lgm" aria-hidden="true"><svg viewBox="0 0 32 32"><use href="#m-tidewell"/></svg></i><div><b>Sent to Tidewell</b><p>Co-founder · 09:34</p></div><span class="fl-ok"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg></span></div>
+            <div class="fl-row" style="--i:2"><i class="lg lgm" aria-hidden="true"><svg viewBox="0 0 32 32"><use href="#m-orvia"/></svg></i><div><b>Sent to Orvia</b><p>Head of growth · 09:58</p></div><span class="fl-ok"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg></span></div>
             <p class="fl-foot">A few an hour, like you would</p>
           </div>
         </article>
