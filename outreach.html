@@ -137,7 +137,9 @@ html.go:not(.hi-done) .hero .mg-form::after{animation:hig 1.1s ease-out 1s both}
 .mg-mail.wait .mg-end{opacity:0;pointer-events:none}
 .mg-mail.mg-rvon{padding:0;background:none}
 .mg-rv{position:relative;height:230px;border-radius:14px;overflow:hidden;background:#131418;box-shadow:inset 0 0 0 1px rgba(255,255,255,.06);transition:opacity .38s ease,transform .38s ease}
-.mg-rv.out{opacity:0;transform:scale(.985)}
+.mg-mail{position:relative}
+.mg-rv.morph{position:absolute;inset:0;height:auto;z-index:2;border-radius:14px;transition:opacity .75s cubic-bezier(.22,1,.36,1) .2s,filter .75s ease .2s}
+.mg-rv.morph.fade{opacity:0;filter:blur(10px)}
 .mg-rv canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
 .mg-rv-ui{position:absolute;inset:0;display:grid;place-content:center;justify-items:center;gap:8px;color:#fff;opacity:0}
 .mg-rv-ring{position:relative;width:36px;height:36px;display:grid;place-items:center}.mg-rv-ring svg{position:absolute;inset:0}
@@ -723,7 +725,7 @@ window.mgReveal=function(box){
   var fg=card.querySelector(".fg"),pc=card.querySelector("b"),lb=card.querySelector(".mg-rv-l"),ui=card.querySelector(".mg-rv-ui");
   function size(){var d=Math.min(devicePixelRatio||1,2),r=card.getBoundingClientRect();cv.width=Math.max(2,Math.round(r.width*d));cv.height=Math.max(2,Math.round(r.height*d));gl.viewport(0,0,cv.width,cv.height)}
   size();var ro=window.ResizeObserver?new ResizeObserver(size):null;if(ro)ro.observe(card);
-  var t0=performance.now(),F=-1,fP=0,done=null,lastL="",P=0,CAP=30,LB="Reading your site…",LT=0,WS=0,WN=0,ST=0;   // WS: when the current light wave started; WN: how many so far
+  var MO=0,t0=performance.now(),F=-1,fP=0,done=null,lastL="",P=0,CAP=30,LB="Reading your site…",LT=0,WS=0,WN=0,ST=0;   // WS: when the current light wave started; WN: how many so far
   function frame(now){
     if(!card.isConnected){if(ro)ro.disconnect();if(!box.querySelector(".mg-rv"))box.classList.remove("mg-rvon");return}                       // the demo replaced it (error or restart)
     var s=(now-t0)/1000,p,dt=Math.min(.1,(now-(LT||now))/1000);LT=now;
@@ -735,8 +737,14 @@ window.mgReveal=function(box){
     gl.uniform2f(U.R,cv.width,cv.height);gl.uniform1f(U.T,s);var ws=s-WS-(WN?0:0.3);gl.uniform1f(U.W1,cl(ws/0.5));gl.uniform1f(U.S1,WN%2?-1:1);gl.uniform1f(U.W2,W2);
     gl.uniform1f(U.L1,ws<0.42?0:Math.pow(cl(1-(ws-0.42)/1.0),1.5));gl.uniform1f(U.L2,s<f+0.8?0:cl(1-(s-f-0.8)/0.55));
     gl.drawArrays(gl.TRIANGLES,0,3);
-    if(F>=0&&s>f+1.75&&!card.classList.contains("out")){card.classList.add("out");setTimeout(function(){if(ro)ro.disconnect();card.remove();box.classList.remove("mg-rvon");done()},380)}
-    if(card.isConnected)requestAnimationFrame(frame)}
+    if(F>=0&&s>f+1.45&&!MO){MO=1;var h0=box.offsetHeight;
+      try{card.style.background="#0a2a6a url("+cv.toDataURL("image/jpeg",0.92)+") center/cover no-repeat";cv.style.display="none"}catch(e){}   // freeze the last frame: it stretches into the email's shape as a picture
+      done();   // the demo puts the email in now and hands the card back on top of it
+      requestAnimationFrame(function(){card.classList.add("morph");box.classList.remove("mg-rvon");var h1=box.offsetHeight;
+        if(box.animate&&Math.abs(h1-h0)>2)box.animate([{height:h0+"px",overflow:"hidden"},{height:h1+"px",overflow:"hidden"}],{duration:650,easing:"cubic-bezier(.22,1,.36,1)"});
+        requestAnimationFrame(function(){card.classList.add("fade")});
+        setTimeout(function(){if(ro)ro.disconnect();card.remove()},1150)})}
+    if(card.isConnected&&!MO)requestAnimationFrame(frame)}
   requestAnimationFrame(frame);
   return {stage:function(cap,label,wave){CAP=cap;if(label)LB=label;var n=(performance.now()-t0)/1000;ST=n;if(wave){WS=n;WN++}},   // a new step: new cap, new words, and a new light wave from the other corner
     finish:function(){return new Promise(function(ok){done=ok;var s=(performance.now()-t0)/1000;
@@ -875,8 +883,10 @@ function start(h,kind){if(busy)return;busy=true;var oi=document.querySelector(".
     // the reveal has been playing in the email box since the start; now it writes, then the last wave opens the email
     var mail=mail0;if(rv){rv.stage(96,"Writing your email…",1);setTimeout(function(){toView(mail)},60)}
     var w=EXRUN?await gx("/api/public/write"):compose(me,c);if(rv)await rv.finish();else await wait(EXRUN?0:1200);DEMO_ID="";st("write","ok");
+    var rvC=mail.querySelector(".mg-rv");   // keep the reveal card: it goes back on top of the email and melts into it
     mail.innerHTML="<div class='mg-to'><span><span class='k'>To</span><b>The "+esc(c.name)+" team</b></span><span class='mg-lock'>Their email: found after you sign up</span></div><h3>"+esc(w.subject||"Quick idea for "+c.name)+"</h3><div class='mg-body' id='mgBody'></div>"+
       (EXRUN?"<div class='mg-end'><p>This was an example. Sign up free to find startups that need your work and send emails like this from your Gmail.</p><a class='btn btn-mark mg-send' href='"+signup("")+"'><svg viewBox='0 0 24 24' aria-hidden='true'><path d='M21 3 10 14M21 3l-7 18-4-7-7-4z'/></svg>Send this email</a><small>Free account, no card needed.</small></div>":"<div class='mg-end'><p>Their email comes with your free account. It sends from your own Gmail, and you can find more startups like these.</p><a class='btn btn-mark mg-send' href='"+signup(h)+"'><svg viewBox='0 0 24 24' aria-hidden='true'><path d='M21 3 10 14M21 3l-7 18-4-7-7-4z'/></svg>Send this email</a><small>Free account, no card needed.</small></div>");
+    if(rvC)mail.appendChild(rvC);
     mail.classList.add("wait");toView(mail.querySelector("h3"));var body=document.getElementById("mgBody"),txt=String(w.body),tn=document.createTextNode(""),car=document.createElement("i");car.className="tw-car";body.appendChild(tn);body.appendChild(car);
     // typed by the clock, one paint per frame: smooth on phones too (about 70 letters a second, short pauses at full stops)
     await new Promise(function(done){var i=0,carry=0,last=performance.now(),pause=0,CPS=matchMedia("(max-width:760px)").matches?80:65;
