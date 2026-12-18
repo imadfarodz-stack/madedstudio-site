@@ -780,6 +780,9 @@ html.su-lock{overflow:hidden}
 .su-b:hover{border-color:var(--ink)}
 .su-b svg{width:18px;height:18px;flex-shrink:0}
 .su-b .x{fill:var(--ink)}
+.su-gb{display:flex;justify-content:center;height:44px;margin-top:10px;color-scheme:normal}
+.su-gb[hidden],.su-b[hidden]{display:none}
+.su-box.busy{opacity:.55;pointer-events:none;transition:opacity .2s}
 .su-or{display:flex;align-items:center;gap:12px;margin:18px 0 14px;color:var(--mute);font-size:13px}
 .su-or::before,.su-or::after{content:"";flex:1;height:1px;background:var(--line)}
 .su-f label{display:block;font:600 13.5px/1 var(--body);margin-bottom:8px}
@@ -983,6 +986,7 @@ html.su-lock{overflow:hidden}
       <button type="button" class="su-x" aria-label="Close" data-su-close><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
       <h3 id="suT">Create your account</h3>
       <p class="m">You'll finish on the Outreach sign-in page.</p>
+      <div class="su-gb" id="suG" hidden></div>
       <a class="su-b" href="https://outreach.maded.studio/?signup&amp;g=1"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#4285F4" d="M23.5 12.3c0-.8-.1-1.6-.2-2.3H12v4.4h6.5a5.6 5.6 0 0 1-2.4 3.6v3h3.9c2.2-2.1 3.5-5.1 3.5-8.7z"/><path fill="#34A853" d="M12 24c3.2 0 6-1.1 8-2.9l-3.9-3c-1.1.7-2.4 1.2-4.1 1.2-3.1 0-5.8-2.1-6.7-5H1.3v3.1A12 12 0 0 0 12 24z"/><path fill="#FBBC05" d="M5.3 14.3a7.2 7.2 0 0 1 0-4.6V6.6H1.3a12 12 0 0 0 0 10.8z"/><path fill="#EA4335" d="M12 4.8c1.8 0 3.3.6 4.6 1.8l3.4-3.4A12 12 0 0 0 1.3 6.6l4 3.1c.9-2.9 3.6-4.9 6.7-4.9z"/></svg>Continue with Google</a>
       <a class="su-b" href="https://outreach.maded.studio/api/auth/x"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="x" d="M18.24 2.25h3.31l-7.23 8.26 8.5 11.24h-6.66l-5.21-6.82-5.97 6.82H1.67l7.73-8.84L1.25 2.25h6.83l4.71 6.23zm-1.16 17.52h1.83L7.08 4.13H5.12z"/></svg>Continue with X</a>
       <div class="su-or">or with email</div>
@@ -1675,6 +1679,31 @@ drawLeads();
     if(su||(u.host===location.host&&u.hash==="#start")){e.preventDefault();open()}});
   if(location.hash==="#start")open();
   addEventListener("hashchange",function(){if(location.hash==="#start")open()})})();</script>
+<script>/* Google sign-in right in the sign-up box: Google's own button, then the app signs the visitor in and opens straight away.
+   Until the app answers (or if Google's script can't load), the plain "Continue with Google" link stays. ?app=dev tries it against the test copy. */
+(function(){var d=document.getElementById("start"),box=document.getElementById("suG");if(!d||!box||!window.fetch)return;
+  var APP=/[?&]app=dev\b/.test(location.search)?"https://dev--madedstudio-outreach.netlify.app":"https://outreach.maded.studio";
+  var link=box.nextElementSibling,note=d.querySelector(".su-box > .m"),ref=(location.search.match(/[?&]ref=([a-z0-9]{5,8})\b/i)||[])[1]||"";
+  var started=false,ready=false,drawn=false;
+  function start(){if(started)return;started=true;
+    fetch(APP+"/api/auth/landing",{credentials:"omit"}).then(function(r){return r.ok?r.json():null}).then(function(c){if(!c||!c.google_client_id)return;
+      var s=document.createElement("script");s.src="https://accounts.google.com/gsi/client";s.async=true;
+      s.onload=function(){if(!window.google||!google.accounts)return;
+        google.accounts.id.initialize({client_id:c.google_client_id,ux_mode:"popup",callback:signIn});ready=true;if(d.open)draw()};
+      document.head.appendChild(s)}).catch(function(){})}
+  function draw(){if(drawn||!ready)return;drawn=true;box.hidden=false;
+    var dark=document.documentElement.getAttribute("data-theme")==="dark",w=Math.min(400,Math.max(200,box.clientWidth||320));
+    google.accounts.id.renderButton(box,{theme:dark?"filled_black":"outline",size:"large",shape:"pill",text:"continue_with",width:w,logo_alignment:"center"});
+    link.hidden=true;if(note)note.hidden=true;
+    setTimeout(function(){if(!box.querySelector("iframe")){box.hidden=true;link.hidden=false;if(note)note.hidden=false}},3000)}
+  function signIn(r){if(!r||!r.credential)return;d.querySelector(".su-box").classList.add("busy");
+    var f=document.createElement("form");f.method="POST";f.action=APP+"/api/auth/google/landing";f.hidden=true;
+    [["credential",r.credential],["ref",ref.toLowerCase()]].forEach(function(p){var i=document.createElement("input");i.type="hidden";i.name=p[0];i.value=p[1];f.appendChild(i)});
+    document.body.appendChild(f);f.submit()}
+  addEventListener("pageshow",function(){var b=d.querySelector(".su-box");if(b)b.classList.remove("busy")});
+  new MutationObserver(function(){if(d.open){start();draw()}}).observe(d,{attributes:true,attributeFilter:["open"]});
+  ["pointerover","touchstart","focusin"].forEach(function(t){document.addEventListener(t,function h(e){var a=e.target.closest&&e.target.closest('a[href*="signup"],a[href="#start"]');if(a){start();document.removeEventListener(t,h,true)}},{capture:true,passive:true})});
+  if(d.open)start()})();</script>
 <script>/* Start free: each button hands over to the app's own sign-in page. Email goes in the address after #, so it never reaches a server log. */
 (function(){var f=document.getElementById("suForm");if(!f)return;var i=document.getElementById("suEmail"),er=document.getElementById("suErr");
   var ref=(location.search.match(/[?&]ref=([a-z0-9]{5,8})\b/i)||[])[1];
