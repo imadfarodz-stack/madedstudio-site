@@ -777,9 +777,14 @@ html.su-lock{overflow:hidden}
 .su-b:hover{border-color:var(--ink)}
 .su-b svg{width:18px;height:18px;flex-shrink:0}
 .su-b .x{fill:var(--ink)}
-.su-gb{display:flex;justify-content:center;height:44px;margin-top:10px;color-scheme:normal}
+.su-gb{display:flex;justify-content:center;align-items:center;height:44px;margin-top:10px;color-scheme:normal;border-radius:999px}
+.su-gb.wait{border:1px solid var(--line);background:linear-gradient(90deg,transparent 30%,color-mix(in srgb,var(--ink) 7%,transparent),transparent 70%) var(--surface);background-size:220% 100%;animation:suSk 1.1s linear infinite}
+.su-gb.wait>div{opacity:0}
 .su-gb[hidden],.su-b[hidden]{display:none}
-.su-box.busy{opacity:.55;pointer-events:none;transition:opacity .2s}
+.su-box.busy{pointer-events:none}
+.su-wait{position:absolute;inset:0;z-index:5;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;border-radius:inherit;background:color-mix(in srgb,var(--surface) 90%,transparent);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);font:550 15px/1.2 var(--body);color:var(--ink);animation:suW .18s ease both}
+.su-wait i{width:30px;height:30px;border-radius:50%;border:3px solid var(--line);border-top-color:var(--blue);animation:suSp .7s linear infinite}
+@keyframes suW{from{opacity:0}}@keyframes suSp{to{transform:rotate(1turn)}}@keyframes suSk{from{background-position:120% 0}to{background-position:-120% 0}}
 .su-or{display:flex;align-items:center;gap:12px;margin:18px 0 14px;color:var(--mute);font-size:13px}
 .su-or::before,.su-or::after{content:"";flex:1;height:1px;background:var(--line)}
 .su-f label{display:block;font:600 13.5px/1 var(--body);margin-bottom:8px}
@@ -1676,26 +1681,37 @@ drawLeads();
 (function(){var d=document.getElementById("start"),box=document.getElementById("suG");if(!d||!box||!window.fetch)return;
   var APP=/[?&]app=dev\b/.test(location.search)?"https://dev--madedstudio-outreach.netlify.app":"https://outreach.maded.studio";
   var link=box.nextElementSibling,note=d.querySelector(".su-box > .m"),ref=(location.search.match(/[?&]ref=([a-z0-9]{5,8})\b/i)||[])[1]||"";
-  var started=false,ready=false,drawn=false;
-  function start(){if(started)return;started=true;
-    fetch(APP+"/api/auth/landing",{credentials:"omit"}).then(function(r){return r.ok?r.json():null}).then(function(c){if(!c||!c.google_client_id)return;
-      var s=document.createElement("script");s.src="https://accounts.google.com/gsi/client";s.async=true;
-      s.onload=function(){if(!window.google||!google.accounts)return;
-        google.accounts.id.initialize({client_id:c.google_client_id,ux_mode:"popup",callback:signIn});ready=true;if(d.open)draw()};
-      document.head.appendChild(s)}).catch(function(){})}
-  function draw(){if(drawn||!ready)return;drawn=true;box.hidden=false;
+  var KEY="os_gcid:"+APP,cid=null,lib=false,started=false,ready=false,drawn=false,failed=false,fb=0;
+  try{cid=localStorage.getItem(KEY)}catch(e){}
+  function hint(h){var l=document.createElement("link");l.rel="preconnect";l.href=h;document.head.appendChild(l)}
+  function init(){if(ready||!lib||!cid||!window.google||!google.accounts)return;
+    google.accounts.id.initialize({client_id:cid,ux_mode:"popup",callback:signIn});ready=true;if(d.open)draw()}
+  function giveUp(){failed=true;if(drawn)return;box.hidden=true;box.classList.remove("wait");link.hidden=false;if(note)note.hidden=false}
+  function start(){if(started)return;started=true;hint(APP);hint("https://accounts.google.com");
+    var s=document.createElement("script");s.src="https://accounts.google.com/gsi/client";s.async=true;
+    s.onload=function(){lib=true;init()};s.onerror=giveUp;document.head.appendChild(s);
+    fetch(APP+"/api/auth/landing",{credentials:"omit"}).then(function(r){return r.ok?r.json():null}).then(function(c){
+      if(!c||!c.google_client_id){if(!cid)giveUp();return}
+      if(c.google_client_id!==cid){try{localStorage.setItem(KEY,c.google_client_id)}catch(e){}if(!ready)cid=c.google_client_id}
+      init()}).catch(function(){if(!cid)giveUp()})}
+  function show(){if(failed||drawn)return;box.hidden=false;box.classList.add("wait");link.hidden=true;if(note)note.hidden=true;
+    clearTimeout(fb);fb=setTimeout(function(){if(!box.querySelector("iframe"))giveUp()},4000)}
+  function draw(){if(drawn||!ready)return;drawn=true;show();
     var dark=document.documentElement.getAttribute("data-theme")==="dark",w=Math.min(400,Math.max(200,box.clientWidth||320));
-    google.accounts.id.renderButton(box,{theme:dark?"filled_black":"outline",size:"large",shape:"pill",text:"continue_with",width:w,logo_alignment:"center"});
-    link.hidden=true;if(note)note.hidden=true;
-    setTimeout(function(){if(!box.querySelector("iframe")){box.hidden=true;link.hidden=false;if(note)note.hidden=false}},3000)}
-  function signIn(r){if(!r||!r.credential)return;d.querySelector(".su-box").classList.add("busy");
+    new MutationObserver(function(m,o){var f=box.querySelector("iframe");if(!f)return;o.disconnect();
+      f.addEventListener("load",function(){setTimeout(function(){box.classList.remove("wait")},120)});
+      setTimeout(function(){box.classList.remove("wait")},2500)}).observe(box,{childList:true,subtree:true});
+    google.accounts.id.renderButton(box,{theme:dark?"filled_black":"outline",size:"large",shape:"pill",text:"continue_with",width:w,logo_alignment:"center"})}
+  function signIn(r){if(!r||!r.credential)return;var b=d.querySelector(".su-box");b.classList.add("busy");
+    if(!b.querySelector(".su-wait")){var w=document.createElement("div");w.className="su-wait";w.setAttribute("role","status");w.innerHTML="<i aria-hidden='true'></i><span>Signing you in…</span>";b.appendChild(w)}
     var f=document.createElement("form");f.method="POST";f.action=APP+"/api/auth/google/landing";f.hidden=true;
     [["credential",r.credential],["ref",ref.toLowerCase()]].forEach(function(p){var i=document.createElement("input");i.type="hidden";i.name=p[0];i.value=p[1];f.appendChild(i)});
-    document.body.appendChild(f);f.submit()}
-  addEventListener("pageshow",function(){var b=d.querySelector(".su-box");if(b)b.classList.remove("busy")});
-  new MutationObserver(function(){if(d.open){start();draw()}}).observe(d,{attributes:true,attributeFilter:["open"]});
+    document.body.appendChild(f);requestAnimationFrame(function(){requestAnimationFrame(function(){f.submit()})})}
+  addEventListener("pageshow",function(e){var b=d.querySelector(".su-box");if(!b)return;b.classList.remove("busy");var w=b.querySelector(".su-wait");if(w)w.remove()});
+  new MutationObserver(function(){if(d.open){start();if(ready)draw();else show()}}).observe(d,{attributes:true,attributeFilter:["open"]});
   ["pointerover","touchstart","focusin"].forEach(function(t){document.addEventListener(t,function h(e){var a=e.target.closest&&e.target.closest('a[href*="signup"],a[href="#start"]');if(a){start();document.removeEventListener(t,h,true)}},{capture:true,passive:true})});
-  if(d.open)start()})();</script>
+  function idle(){(window.requestIdleCallback||setTimeout)(start,{timeout:2500})}
+  if(d.open)start();else if(document.readyState==="complete")setTimeout(idle,800);else addEventListener("load",function(){setTimeout(idle,800)})})();</script>
 <script>/* Start free: each button hands over to the app's own sign-in page. Email goes in the address after #, so it never reaches a server log. */
 (function(){var f=document.getElementById("suForm");if(!f)return;var i=document.getElementById("suEmail"),er=document.getElementById("suErr");
   var ref=(location.search.match(/[?&]ref=([a-z0-9]{5,8})\b/i)||[])[1];
