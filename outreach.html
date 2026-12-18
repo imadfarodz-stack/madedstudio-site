@@ -1052,7 +1052,7 @@ html.su-lock{overflow:hidden}
       <div class="cs-ticks" aria-hidden="true"><span style="--x:0">100</span><span style="--x:.677">1,000</span><span style="--x:1">3,000</span></div></div>
     <div class="cs-out" aria-live="polite">
       <div class="cs-big"><b id="csPrice">$0.06</b><span id="csPer">per email</span></div>
-      <div class="cs-side"><span id="csPlanL">Plan</span><b id="csPlan">Pro, $9 a month</b><span>You pay</span><b id="csTot">$9 for 150 emails</b><span>Replies (estimate)</span><b id="csRep">2 to 5</b></div>
+      <div class="cs-side"><span id="csPlanL">Plan</span><b id="csPlan">Pro</b><span>You pay</span><b id="csTot">$9 for 150 emails</b><span>Replies (estimate)</span><b id="csRep">2 to 5</b></div>
     </div>
     <p class="cs-note">The price per email is your plan&#39;s monthly price split over the emails you send. Replies estimated at 1 to 3 in every 100 emails, a common range for first emails. Yours depends on your offer and who you write to.</p>
   </div>
@@ -1720,7 +1720,7 @@ function up(){var v=+r.value,n=Math.max(100,Math.min(3000,emails(v))),y=yearly()
   r.style.setProperty("--k",v/1000);
   $("csN").innerHTML=n.toLocaleString("en-US")+"<small>emails</small>";tween(per);
   var lo=Math.max(1,Math.round(n*.01)),hi=Math.max(lo+1,Math.round(n*.03));$("csRep").textContent=lo+" to "+hi;
-  $("csPlan").textContent=plan[1]?plan[0]+", "+whole(plan[1])+" a month":"Free, $0";
+  $("csPlan").textContent=plan[0];
   $("csPlanL").textContent=plan[1]&&y?"Plan, billed yearly":"Plan";
   $("csTot").textContent=(plan[1]?whole(plan[1])+" a month for ":"$0 for ")+n.toLocaleString("en-US")+" emails";
   $("csPer").textContent=plan[1]?(per<.01?"per email, under 1 cent":"per email"):"per email, free";
