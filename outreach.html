@@ -1696,7 +1696,7 @@ drawLeads();
       init()}).catch(function(){if(!cid)giveUp()})}
   function show(){if(failed||drawn)return;box.hidden=false;box.classList.add("wait");link.hidden=true;if(note)note.hidden=true;
     clearTimeout(fb);fb=setTimeout(function(){if(!box.querySelector("iframe"))giveUp()},4000)}
-  function draw(){if(drawn||!ready)return;drawn=true;show();
+  function draw(){if(drawn||!ready||failed)return;show();drawn=true;
     var dark=document.documentElement.getAttribute("data-theme")==="dark",w=Math.min(400,Math.max(200,box.clientWidth||320));
     new MutationObserver(function(m,o){var f=box.querySelector("iframe");if(!f)return;o.disconnect();
       f.addEventListener("load",function(){setTimeout(function(){box.classList.remove("wait")},120)});
