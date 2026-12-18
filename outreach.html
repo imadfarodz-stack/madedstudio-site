@@ -554,21 +554,19 @@ body.mg-on .stage-k{display:none}
 .ex2.pin .ex2-pin{position:sticky;top:0;min-height:100vh;min-height:100svh;display:flex;flex-direction:column;justify-content:center;padding-top:72px}
 .ex2.pin .ex2-g{height:max(380px,min(clamp(420px,46vw,520px),calc(100svh - 300px)))}
 .ex2.pin .ex2-c.on .ex2-pr{opacity:1}
-.ex2-dt{display:none}
-@media (max-width:760px) and (max-height:740px){.ex2.pin .ex2-lb{display:none}}
 @media (max-width:760px){
-  .ex2-g{height:auto;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;overscroll-behavior-x:contain;touch-action:auto;margin-left:calc(-1*var(--ex2pad,20px));margin-right:calc(-1*var(--ex2pad,20px));padding:0 var(--ex2pad,20px);scroll-padding:0 var(--ex2pad,20px)}
-  .ex2-g::-webkit-scrollbar{display:none}
-  .ex2-c,.ex2-c.on{flex:0 0 86%;height:440px;scroll-snap-align:start;cursor:default}
-  .ex2.pin .ex2-g{height:auto}.ex2.pin .ex2-c,.ex2.pin .ex2-c.on{height:clamp(280px,calc(100svh - 330px),440px)}
-  .ex2.pin .ex2-pin{padding-top:60px}
-  .ex2-lb,.ex2-c.on .ex2-lb{left:22px;top:30px;bottom:auto;transform:none;opacity:.9}
-  .ex2-pr{top:18px;left:22px;right:22px}
-  .ex2-c .ex2-m{opacity:1;transform:none;filter:none;left:16px;right:16px;bottom:16px;width:auto;padding:18px 18px 20px}
-  .ex2-m p{font-size:14.5px}
-  .ex2-dt{display:flex;justify-content:center;gap:7px;margin-top:16px}
-  .ex2-dt i{width:6px;height:6px;border-radius:6px;background:var(--line);transition:width .35s cubic-bezier(.22,1,.36,1),background .35s}
-  .ex2-dt i.on{width:20px;background:currentColor}
+  .ex2-g,.ex2.pin .ex2-g{gap:6px;height:clamp(360px,calc(100svh - 250px),560px);margin-top:22px}
+  .ex2-c{flex:0 0 28px;border-radius:16px}
+  .ex2-c.on{flex:1 1 auto;border-radius:22px}
+  .ex2-lb{bottom:16px;font-size:12px}
+  .ex2-pr{top:16px;left:16px;right:16px}
+  .ex2-m{left:10px;bottom:10px;width:calc(100% - 20px);padding:16px 15px 17px;border-radius:16px}
+  .ex2-to{gap:10px;padding-bottom:11px;margin-bottom:11px}.ex2-lg{width:34px;height:34px;border-radius:9px}
+  .ex2-to b{font-size:13.5px}.ex2-to small{font-size:12px}
+  .ex2-m h3{font-size:17px}
+  .ex2-m p{font-size:14px;line-height:1.5}
+  .ex2.pin .ex2-pin{padding-top:76px;padding-bottom:16px}
+  .ex2-f{margin-top:14px}
 }
 /* feature grid around the middle */
 .bn-g{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-template-rows:repeat(4,minmax(150px,auto));gap:14px}
@@ -1028,8 +1026,7 @@ html.su-lock{overflow:hidden}
         <h3>Extra hands for Orvia</h3><p>Saw you're hiring two engineers. While you look, I can ship the next features with your team. I build web apps for small teams. Worth a chat?</p></div>
     </article>
   </div>
-  <div class="ex2-dt" aria-hidden="true"><i class="on"></i><i></i><i></i><i></i></div>
-  <div class="ex2-f"><p>Examples. These emails were not sent.</p><a class="btn btn-line" href="#try">Try yours</a></div>
+  <div class="ex2-f"><p>Examples. These emails were not sent.</p></div>
 </div></section>
 
 <section class="sx bn" id="all" aria-labelledby="bnT">
@@ -1505,14 +1502,13 @@ else{var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.is
    A side tab, the arrow keys, a sideways swipe or trackpad scroll also change it. With reduced motion,
    or a window too short to hold the box, it is a plain row people tap or swipe through. */
 (function(){var sec=document.querySelector(".ex2"),g=sec&&sec.querySelector(".ex2-g"),pin=sec&&sec.querySelector(".ex2-pin");if(!g||!pin)return;
-var cs=[].slice.call(g.querySelectorAll(".ex2-c")),dots=[].slice.call(sec.querySelectorAll(".ex2-dt i")),mq=matchMedia("(max-width:760px)"),n=cs.length;
+var cs=[].slice.call(g.querySelectorAll(".ex2-c")),mq=matchMedia("(max-width:760px)"),n=cs.length;
 var i=0,si=-1,lock=0,motion=document.documentElement.classList.contains("go"),raf=0;
 function mob(){return mq.matches}
-function row(k){if(!mob())return;lock=Date.now();g.scrollTo({left:cs[k].offsetLeft-cs[0].offsetLeft,behavior:reduce?"auto":"smooth"})}
-function mark(k){i=k;cs.forEach(function(x,j){var on=j===k;x.classList.toggle("on",on);x.setAttribute("aria-selected",String(on))});dots.forEach(function(d,j){d.classList.toggle("on",j===k)})}
+function mark(k){i=k;cs.forEach(function(x,j){var on=j===k;x.classList.toggle("on",on);x.setAttribute("aria-selected",String(on))})}
 function geo(){var r=sec.getBoundingClientRect(),pt=parseFloat(getComputedStyle(sec).paddingTop)||0,span=r.height-pt-pin.offsetHeight;return {top:r.top+pt,span:span}}
 function onScroll(){raf=0;if(!sec.classList.contains("pin"))return;var q=geo(),t=q.span>0?Math.min(1,Math.max(0,-q.top/q.span)):0,x=Math.min(n-.0001,t*n),k=Math.floor(x);
-  if(k!==si){si=k;if(k!==i){mark(k);row(k)}}
+  if(k!==si){si=k;if(k!==i)mark(k)}
   cs.forEach(function(c,j){var b=c.querySelector(".ex2-pr i");if(b)b.style.setProperty("--p",j===k&&j===i?String(Math.min(1,(x-k)*1.08)):j<k?"1":"0")})}
 function tick(){if(!raf)raf=requestAnimationFrame(onScroll)}
 /* pin only when the whole box fits in the window */
@@ -1521,22 +1517,19 @@ function fit(){if(!motion){sec.classList.remove("pin");return}var y=scrollY,was=
   var ok=need<=innerHeight;if(!ok)sec.classList.remove("pin");
   if(was!==ok)scrollTo(0,y);si=-1;onScroll()}
 /* picking one by hand: on a computer the page glides to that email's spot, so the next scroll carries on from it */
-function go(k){k=Math.max(0,Math.min(n-1,k));if(k===i)return;mark(k);row(k);
-  if(sec.classList.contains("pin")&&!mob()){var q=geo();si=k;scrollTo({top:scrollY+q.top+q.span*(k+.06)/n,behavior:reduce?"auto":"smooth"})}}
+function go(k){k=Math.max(0,Math.min(n-1,k));if(k===i)return;mark(k);
+  if(sec.classList.contains("pin")){var q=geo();si=k;scrollTo({top:scrollY+q.top+q.span*(k+.06)/n,behavior:reduce?"auto":"smooth"})}}
 cs.forEach(function(c,k){c.addEventListener("click",function(){go(k)});
   c.addEventListener("keydown",function(e){var d=e.key==="ArrowRight"||e.key==="ArrowDown"?1:e.key==="ArrowLeft"||e.key==="ArrowUp"?-1:0;
     if(e.key==="Enter"||e.key===" "){e.preventDefault();go(k)}else if(d){e.preventDefault();go(i+d);cs[i].focus({preventScroll:true})}})});
-/* computer: sideways trackpad scroll or a swipe moves one email */
-var wx=0,wt=0;g.addEventListener("wheel",function(e){if(mob()||Math.abs(e.deltaX)<=Math.abs(e.deltaY))return;e.preventDefault();
+/* sideways trackpad scroll or a sideways swipe moves one email */
+var wx=0,wt=0;g.addEventListener("wheel",function(e){if(Math.abs(e.deltaX)<=Math.abs(e.deltaY))return;e.preventDefault();
   var t=Date.now();if(t-wt>400)wx=0;wt=t;wx+=e.deltaX;if(Math.abs(wx)>60&&t-lock>650){lock=t;go(i+(wx>0?1:-1));wx=0}},{passive:false});
-var sx=null,sy=0;g.addEventListener("touchstart",function(e){if(mob())return;sx=e.touches[0].clientX;sy=e.touches[0].clientY},{passive:true});
+var sx=null,sy=0;g.addEventListener("touchstart",function(e){sx=e.touches[0].clientX;sy=e.touches[0].clientY},{passive:true});
 g.addEventListener("touchend",function(e){if(sx===null)return;var t=e.changedTouches[0],dx=t.clientX-sx,dy=t.clientY-sy;sx=null;if(Math.abs(dx)>40&&Math.abs(dx)>Math.abs(dy))go(i+(dx<0?1:-1))},{passive:true});
-/* phone: the row also swipes sideways; whichever email sits at the start is the open one */
-var st=0;g.addEventListener("scroll",function(){if(!mob())return;clearTimeout(st);st=setTimeout(function(){if(Date.now()-lock<700)return;
-  var x=g.scrollLeft,b=0,bd=1e9;cs.forEach(function(c,j){var d=Math.abs(c.offsetLeft-cs[0].offsetLeft-x);if(d<bd){bd=d;b=j}});if(b!==i){mark(b);onScroll()}},90)},{passive:true});
 addEventListener("scroll",tick,{passive:true});
 var rt=0;addEventListener("resize",function(){clearTimeout(rt);rt=setTimeout(fit,150)});
-if(mq.addEventListener)mq.addEventListener("change",function(){fit();row(i)});
+if(mq.addEventListener)mq.addEventListener("change",fit);
 mark(0);fit()})();
 /* closing box: runs the same demo up top */
 var f=document.getElementById("finForm"),fi=document.getElementById("finSite"),top=document.getElementById("mgSite"),mf=document.getElementById("mgForm");
