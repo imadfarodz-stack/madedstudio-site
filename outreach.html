@@ -727,16 +727,15 @@ html.go .sx:not(.seen)>*{opacity:0;transform:translateY(24px)}
 }
 /* phones: the demo becomes the app on a phone, with a bottom tab bar */
 @media (max-width:600px){
-  .ap{--apr:44px;max-width:370px;margin:0 auto;height:720px;display:flex;flex-direction:column;border:9px solid #0d0e12;border-radius:var(--apr);box-shadow:0 0 0 1px #2a2c33,0 40px 80px -40px rgba(10,40,110,.55)}
+  .ap{--apr:44px;max-width:370px;margin:0 auto;min-height:640px;scroll-margin-top:84px;display:flex;flex-direction:column;overflow:hidden;overflow:clip;border:9px solid #0d0e12;border-radius:var(--apr);box-shadow:0 0 0 1px #2a2c33,0 40px 80px -40px rgba(10,40,110,.55)}
   .ap-bar{position:relative;height:38px;flex-shrink:0;padding:0 18px 0 24px;border-bottom:0;background:var(--surface)}
   .ap-bar>i{display:none}
   .ap-bar::before{content:"9:41";font:600 14px/1 var(--body);letter-spacing:-.01em}
   .ap-bar::after{content:"";position:absolute;left:50%;top:8px;width:92px;height:24px;margin-left:-46px;border-radius:999px;background:#0d0e12}
   .ap-tag{margin-left:auto;font-size:10.5px;padding:4px 8px}
   .ap-body{display:flex;flex-direction:column;flex:1;min-height:0}
-  .ap-main{position:static;order:1;flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:14px 14px 24px;scrollbar-width:none}
-  .ap-main::-webkit-scrollbar{display:none}
-  .ap-nav{order:2;flex-direction:row;overflow:visible;-webkit-mask:none;mask:none;border-bottom:0;border-top:1px solid var(--line);padding:6px 4px 18px;gap:0;position:relative}
+  .ap-main{position:static;order:1;flex:1 0 auto;min-height:0;padding:14px 14px 24px}
+  .ap-nav{order:2;flex-direction:row;overflow:visible;-webkit-mask:none;mask:none;border-bottom:0;border-top:1px solid var(--line);padding:6px 4px 18px;gap:0;position:sticky;bottom:0;z-index:2;background:var(--surface)}
   .ap-nav::after{content:"";position:absolute;left:50%;bottom:6px;width:110px;height:4px;margin-left:-55px;border-radius:4px;background:var(--ink);opacity:.85}
   .ap-t{position:relative;flex:1 1 0;min-width:0;flex-direction:column;gap:3px;padding:6px 0 4px;border-radius:10px;font:600 9.5px/1.1 var(--body);text-align:center;white-space:nowrap;background:none!important}
   .ap-t svg{width:21px;height:21px}
@@ -750,7 +749,7 @@ html.go .sx:not(.seen)>*{opacity:0;transform:translateY(24px)}
   .ap-acts .ap-b{flex:1}.ap-acts .pri{margin-left:0;flex-basis:100%}
   .ap-li button{flex-basis:86%}
   .ap-bars{height:150px}
-  .ap-toast{bottom:78px;max-width:88%;white-space:normal;text-align:center}
+  .ap-toast{position:fixed;bottom:96px;max-width:88%;white-space:normal;text-align:center}
 }
 @media (prefers-reduced-motion:reduce){.ap-p.on,.ap-fl .ap-row,.ap-bars i,.ap-rv.out{animation:none}.ap-scan{animation:none;background:var(--blue)}}
 
@@ -1605,7 +1604,7 @@ var esc=function(s){return String(s).replace(/[&<>"']/g,function(c){return {"&":
 var tt;function toast(m){var t=$("#apToast");t.textContent=m;t.classList.add("on");clearTimeout(tt);tt=setTimeout(function(){t.classList.remove("on")},2400)}
 function go(p){$$(".ap-t").forEach(function(b){var on=b.dataset.p===p;b.setAttribute("aria-selected",on?"true":"false");b.tabIndex=on?0:-1;if(on&&b.scrollIntoView&&innerWidth<=860){var n=b.parentNode;n.scrollTo({left:b.offsetLeft-n.clientWidth/2+b.clientWidth/2,behavior:reduce?"auto":"smooth"})}});
   $$(".ap-p").forEach(function(x){x.classList.toggle("on",x.dataset.p===p)});
-  var mn=document.querySelector(".ap-main");if(mn&&mn.scrollHeight>mn.clientHeight)mn.scrollTop=0;
+  if(innerWidth<=600){var r=ap.getBoundingClientRect();if(r.top<0)ap.scrollIntoView({block:"start",behavior:reduce?"auto":"smooth"})}
   if(p==="leads")drawLeads();if(p==="review")drawRv();if(p==="replies")drawRp()}
 $$(".ap-t").forEach(function(b,i,all){b.tabIndex=i?-1:0;b.addEventListener("click",function(){go(b.dataset.p)});
   b.addEventListener("keydown",function(e){var d=e.key==="ArrowRight"||e.key==="ArrowDown"?1:e.key==="ArrowLeft"||e.key==="ArrowUp"?-1:0;if(!d)return;e.preventDefault();var n=all[(i+d+all.length)%all.length];n.focus();go(n.dataset.p)})});
