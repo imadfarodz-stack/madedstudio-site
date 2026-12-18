@@ -1718,7 +1718,7 @@ var ticks=document.querySelectorAll(".cs-ticks span");
 function up(){var v=+r.value,n=Math.max(100,Math.min(3000,emails(v))),y=yearly();
   var plan=n<=100?["Free",0,100]:n<=1000?["Pro",y?4.5:9,1000]:["Max",y?9.5:19,3000],per=plan[1]/n;
   r.style.setProperty("--k",v/1000);
-  $("csN").innerHTML=n.toLocaleString("en-US")+"<small>emails</small>";tween(per);
+  $("csN").innerHTML=n.toLocaleString("en-US")+"<small>emails</small>";$("csPrice").textContent=money(per);
   var lo=Math.max(1,Math.round(n*.01)),hi=Math.max(lo+1,Math.round(n*.03));$("csRep").textContent=lo+" to "+hi;
   $("csPlan").textContent=plan[0];
   $("csPlanL").textContent=plan[1]&&y?"Plan, billed yearly":"Plan";
