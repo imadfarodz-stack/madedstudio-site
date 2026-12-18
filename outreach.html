@@ -507,7 +507,26 @@ body.mg-on .stage-k{display:none}
 .ex2-m h3{font:650 19px/1.25 var(--display);letter-spacing:-.02em;margin:0 0 8px}
 .ex2-m p{font-size:15px;line-height:1.55;color:#2a2a2e}
 .ex2-f{display:flex;justify-content:space-between;align-items:center;gap:16px;margin-top:20px;flex-wrap:wrap}.ex2-f p{color:var(--mute)}
-@media (max-width:760px){.ex2-g{flex-direction:column;height:auto}.ex2-c{flex:0 0 56px}.ex2-c.on{flex:0 0 430px}.ex2-lb{left:22px;bottom:auto;top:50%;transform:translateY(-50%)}.ex2-c.on .ex2-lb{opacity:0}}
+.ex2-g{touch-action:pan-y}
+.ex2-pr{position:absolute;left:clamp(20px,3vw,40px);right:clamp(20px,3vw,40px);top:clamp(18px,2.4vw,28px);height:3px;border-radius:3px;background:rgba(255,255,255,.22);overflow:hidden;opacity:0;transition:opacity .4s;z-index:1}
+.ex2-pr i{display:block;height:100%;width:100%;background:rgba(255,255,255,.9);border-radius:inherit;transform:scaleX(0);transform-origin:left}
+.ex2.auto .ex2-c.on .ex2-pr{opacity:1}
+.ex2.auto .ex2-c.on .ex2-pr i{animation:ex2p var(--ex2t,6s) linear forwards}
+.ex2.hold .ex2-c.on .ex2-pr i{animation-play-state:paused}
+@keyframes ex2p{to{transform:scaleX(1)}}
+.ex2-dt{display:none}
+@media (max-width:760px){
+  .ex2-g{height:auto;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;overscroll-behavior-x:contain;touch-action:auto;margin-left:calc(-1*var(--ex2pad,20px));margin-right:calc(-1*var(--ex2pad,20px));padding:0 var(--ex2pad,20px);scroll-padding:0 var(--ex2pad,20px)}
+  .ex2-g::-webkit-scrollbar{display:none}
+  .ex2-c,.ex2-c.on{flex:0 0 86%;height:440px;scroll-snap-align:start;cursor:default}
+  .ex2-lb,.ex2-c.on .ex2-lb{left:22px;top:30px;bottom:auto;transform:none;opacity:.9}
+  .ex2-pr{top:18px;left:22px;right:22px}
+  .ex2-c .ex2-m{opacity:1;transform:none;filter:none;left:16px;right:16px;bottom:16px;width:auto;padding:18px 18px 20px}
+  .ex2-m p{font-size:14.5px}
+  .ex2-dt{display:flex;justify-content:center;gap:7px;margin-top:16px}
+  .ex2-dt i{width:6px;height:6px;border-radius:6px;background:var(--line);transition:width .35s cubic-bezier(.22,1,.36,1),background .35s}
+  .ex2-dt i.on{width:20px;background:currentColor}
+}
 /* feature grid around the middle */
 .bn-g{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-template-rows:repeat(4,minmax(150px,auto));gap:14px}
 .bn-mid{grid-column:2/4;grid-row:2/4;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:20px}
@@ -675,26 +694,31 @@ html.go .sx:not(.seen)>*{opacity:0;transform:translateY(24px)}
   <h2 id="exT" class="big l">Written by Outreach</h2>
   <div class="ex2-g" role="tablist" aria-label="Example emails">
     <article class="ex2-c on" data-k="0" role="tab" aria-selected="true" tabindex="0" style="--g1:#04122e;--g2:#0a84ff;--g3:#9fd0ff">
+      <span class="ex2-pr" aria-hidden="true"><i></i></span>
       <span class="ex2-lb">Motion</span>
       <div class="ex2-m"><div class="ex2-to"><span class="ex2-lg lgm"><svg viewBox="0 0 32 32"><use href="#m-subvocal"/></svg></span><span><b>To the Subvocal team</b><small>Just launched</small></span></div>
         <h3>A 30-second film for Subvocal</h3><p>Congrats on the launch. Talking to a computer without making a sound is hard to picture from text alone. I make short films that show a product working. Worth a quick look?</p></div>
     </article>
     <article class="ex2-c" data-k="1" role="tab" aria-selected="false" tabindex="0" style="--g1:#0a1a3a;--g2:#0070e0;--g3:#cfe6ff">
+      <span class="ex2-pr" aria-hidden="true"><i></i></span>
       <span class="ex2-lb">Web</span>
       <div class="ex2-m"><div class="ex2-to"><span class="ex2-lg lgm"><svg viewBox="0 0 32 32"><use href="#m-lumeno"/></svg></span><span><b>To the Lumeno team</b><small>Just launched</small></span></div>
         <h3>A launch page for Lumeno</h3><p>Congrats on the launch. Your page says what Lumeno does, but not why it beats typing a task. I design launch pages that show it in one screen. Want to see an idea?</p></div>
     </article>
     <article class="ex2-c" data-k="2" role="tab" aria-selected="false" tabindex="0" style="--g1:#020814;--g2:#1f5fd6;--g3:#7cc0ff">
+      <span class="ex2-pr" aria-hidden="true"><i></i></span>
       <span class="ex2-lb">Brand</span>
       <div class="ex2-m"><div class="ex2-to"><span class="ex2-lg lgm"><svg viewBox="0 0 32 32"><use href="#m-tidewell"/></svg></span><span><b>To the Tidewell team</b><small>Just raised</small></span></div>
         <h3>A sharper look for Tidewell</h3><p>Congrats on the round. The product is ready for big fleets, but the logo still looks like day one. I make identities for startups at this stage. Open to a quick idea?</p></div>
     </article>
     <article class="ex2-c" data-k="3" role="tab" aria-selected="false" tabindex="0" style="--g1:#071833;--g2:#0a84ff;--g3:#e6f2ff">
+      <span class="ex2-pr" aria-hidden="true"><i></i></span>
       <span class="ex2-lb">Dev</span>
       <div class="ex2-m"><div class="ex2-to"><span class="ex2-lg lgm"><svg viewBox="0 0 32 32"><use href="#m-orvia"/></svg></span><span><b>To the Orvia team</b><small>Hiring now</small></span></div>
         <h3>Extra hands for Orvia</h3><p>Saw you're hiring two engineers. While you look, I can ship the next features with your team. I build web apps for small teams. Worth a chat?</p></div>
     </article>
   </div>
+  <div class="ex2-dt" aria-hidden="true"><i class="on"></i><i></i><i></i><i></i></div>
   <div class="ex2-f"><p>Examples. These emails were not sent.</p><a class="btn btn-line" href="#try">Try yours</a></div>
 </section>
 
@@ -1157,10 +1181,44 @@ var who=document.getElementById("whoPick");if(who){var out=document.getElementBy
 var els=[].slice.call(document.querySelectorAll(".sx,.nm-c"));
 if(reduce||!("IntersectionObserver" in window))els.forEach(function(e){e.classList.add("seen")});
 else{var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.classList.add("seen");io.unobserve(e.target)}})},{rootMargin:"0px 0px -10% 0px",threshold:.08});els.forEach(function(e){io.observe(e)})}
-/* example emails: tap a slim tab to open it */
-var cs=[].slice.call(document.querySelectorAll(".ex2-c"));
-function open(c){cs.forEach(function(x){var on=x===c;x.classList.toggle("on",on);x.setAttribute("aria-selected",String(on))})}
-cs.forEach(function(c){c.addEventListener("click",function(){open(c)});c.addEventListener("keydown",function(e){if(e.key==="Enter"||e.key===" "){e.preventDefault();open(c)}})});
+/* example emails: open one at a time, move to the next by itself, tap a side tab or swipe to change.
+   Waits while hovered, focused, off screen or in a hidden tab; never moves by itself with reduced motion. */
+(function(){var sec=document.querySelector(".ex2"),g=sec&&sec.querySelector(".ex2-g");if(!g)return;
+var cs=[].slice.call(g.querySelectorAll(".ex2-c")),dots=[].slice.call(sec.querySelectorAll(".ex2-dt i")),mq=matchMedia("(max-width:760px)");
+var T=6500,i=0,left=T,t0=0,tm=0,seen=false,hov=false,foc=false,stop=false,lock=0;
+sec.style.setProperty("--ex2t",T+"ms");
+function mob(){return mq.matches}
+function mark(k){i=k;cs.forEach(function(x,j){var on=j===k;x.classList.toggle("on",on);x.setAttribute("aria-selected",String(on));
+  var b=x.querySelector(".ex2-pr i");if(b&&on){b.style.animation="none";void b.offsetWidth;b.style.animation=""}});
+  dots.forEach(function(d,j){d.classList.toggle("on",j===k)})}
+function go(k,user){k=(k+cs.length)%cs.length;if(user)stop=false;
+  if(mob()){lock=Date.now();g.scrollTo({left:cs[k].offsetLeft-cs[0].offsetLeft,behavior:reduce?"auto":"smooth"})}
+  mark(k);left=T;plan()}
+function held(){return reduce||!seen||hov||foc||document.hidden||stop}
+function plan(){clearTimeout(tm);sec.classList.toggle("auto",!reduce);sec.classList.toggle("hold",held());
+  if(held())return;t0=Date.now();tm=setTimeout(function(){go(i+1)},left)}
+function pause(){if(!held()&&t0)left=Math.max(300,left-(Date.now()-t0))}
+function upd(fn){pause();fn();plan()}
+cs.forEach(function(c,k){c.addEventListener("click",function(){if(k!==i)go(k,true)});
+  c.addEventListener("keydown",function(e){var d=e.key==="ArrowRight"||e.key==="ArrowDown"?1:e.key==="ArrowLeft"||e.key==="ArrowUp"?-1:0;
+    if(e.key==="Enter"||e.key===" "){e.preventDefault();go(k,true)}else if(d){e.preventDefault();go(i+d,true);cs[i].focus({preventScroll:true})}})});
+/* desktop: sideways trackpad scroll or a swipe moves one email */
+var wx=0,wt=0;g.addEventListener("wheel",function(e){if(mob()||Math.abs(e.deltaX)<=Math.abs(e.deltaY))return;e.preventDefault();
+  var n=Date.now();if(n-wt>400)wx=0;wt=n;wx+=e.deltaX;if(Math.abs(wx)>60&&n-lock>650){lock=n;go(i+(wx>0?1:-1),true);wx=0}},{passive:false});
+var sx=null,sy=0;g.addEventListener("touchstart",function(e){if(mob())return;sx=e.touches[0].clientX;sy=e.touches[0].clientY},{passive:true});
+g.addEventListener("touchend",function(e){if(sx===null)return;var t=e.changedTouches[0],dx=t.clientX-sx,dy=t.clientY-sy;sx=null;if(Math.abs(dx)>40&&Math.abs(dx)>Math.abs(dy))go(i+(dx<0?1:-1),true)},{passive:true});
+/* phone: the row scrolls sideways; whichever email sits at the start is the open one */
+var st=0;g.addEventListener("scroll",function(){if(!mob())return;clearTimeout(st);st=setTimeout(function(){
+  var x=g.scrollLeft,b=0,bd=1e9;cs.forEach(function(c,j){var d=Math.abs(c.offsetLeft-cs[0].offsetLeft-x);if(d<bd){bd=d;b=j}});
+  if(b!==i){mark(b);left=T;if(Date.now()-lock>900)stop=false;plan()}},90)},{passive:true});
+g.addEventListener("touchstart",function(){if(mob())upd(function(){hov=true})},{passive:true});
+g.addEventListener("touchend",function(){if(mob())setTimeout(function(){hov=false;left=T;plan()},600)},{passive:true});
+g.addEventListener("pointerenter",function(e){if(e.pointerType==="mouse")upd(function(){hov=true})});g.addEventListener("pointerleave",function(e){if(e.pointerType==="mouse"){hov=false;plan()}});
+g.addEventListener("focusin",function(e){var v=true;try{v=e.target.matches(":focus-visible")}catch(_){}if(v)upd(function(){foc=true})});g.addEventListener("focusout",function(e){if(!g.contains(e.relatedTarget)){foc=false;plan()}});
+document.addEventListener("visibilitychange",function(){if(document.hidden)pause();plan()});
+if("IntersectionObserver" in window)new IntersectionObserver(function(es){var v=es[0].isIntersecting;if(v===seen)return;if(!v)pause();seen=v;plan()},{threshold:.35}).observe(g);else{seen=true}
+mq.addEventListener&&mq.addEventListener("change",function(){go(i)});
+mark(0);plan()})();
 /* closing box: runs the same demo up top */
 var f=document.getElementById("finForm"),fi=document.getElementById("finSite"),top=document.getElementById("mgSite"),mf=document.getElementById("mgForm");
 if(f&&top&&mf)f.addEventListener("submit",function(e){e.preventDefault();var v=fi.value.trim();if(!v){fi.focus();return}
