@@ -238,22 +238,39 @@ html.go:not(.hi-done) .hero .mg-form::after{animation:hig 1.1s ease-out 1s both}
 .per button[aria-pressed="true"]{background:var(--ink);color:var(--paper)}
 .per em{font-style:normal;font-weight:500;margin-left:6px;opacity:.75}
 .plans{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:28px}
-.plan{display:flex;flex-direction:column;border:1px solid var(--line);border-radius:20px;padding:28px;background:var(--surface)}
-.plan.pro{--ink:#fff;--paper:#0a84ff;--mute:rgba(255,255,255,.8);--line:rgba(255,255,255,.3);background:#0a84ff;border-color:#0a84ff;color:#fff}
-.plan.pro .btn-mark:hover{background:#0b0b0f;color:#fff}
-.plan.max{--ink:#fff;--paper:#0b0b0f;--mute:#a1a1aa;--line:#2b2b32;background:#0b0b0f;border-color:#2b2b32;color:#fff}
-.plan.max li::before{border-color:#0a84ff}
-.plan.max .btn-mark{background:#0a84ff;color:#fff}.plan.max .btn-mark:hover{background:#fff;color:#0b0b0f}
+/* plan cards: same look as the plans screen in the app. Free white, Pro black with blue, Max deep purple */
+.plan{--acc:var(--ink);position:relative;display:flex;flex-direction:column;border:1px solid var(--line);border-radius:22px;padding:28px;background:var(--surface);box-shadow:0 1px 2px rgba(0,0,0,.04),0 14px 34px -22px rgba(0,0,0,.28)}
+.plan.pro{--acc:#0a84ff;--ink:#fff;--paper:#0b0b0f;--mute:rgba(255,255,255,.6);--line:rgba(255,255,255,.12);background:#0b0b0f;border-color:#0b0b0f;color:#fff;box-shadow:0 22px 44px -26px rgba(0,0,0,.55)}
+.plan.pro .btn-mark{background:#0a84ff;color:#fff}.plan.pro .btn-mark:hover{background:#0071e3;color:#fff}
+.plan.max{--acc:#C2A4F4;--ink:#fff;--paper:#190B2E;--mute:rgba(255,255,255,.72);--line:rgba(255,255,255,.16);overflow:hidden;isolation:isolate;background:#0b0a10;border-color:transparent;color:#fff;box-shadow:0 0 0 1px rgba(194,164,244,.16),0 30px 60px -30px rgba(124,92,246,.55)}
+.plan.max>*{position:relative;z-index:1}
+.plan.max .btn-mark{background:#fff;color:#4A1D78}.plan.max .btn-mark:hover{background:#efe8ff;color:#4A1D78}
+.plan.max h3{font:600 15px/1 var(--body);letter-spacing:.14em;text-transform:uppercase;background:linear-gradient(90deg,#fff,#d9c8ff 60%,#a78bfa);-webkit-background-clip:text;background-clip:text;color:transparent}
+.plan.max li{color:rgba(255,255,255,.86)}
+.mgrad{position:absolute!important;inset:0;z-index:0!important;border-radius:inherit;overflow:hidden;pointer-events:none;background:#190B2E;opacity:.62;filter:saturate(1.1)}
+.mgrad i{position:absolute;border-radius:50%;filter:blur(40px);will-change:transform}
+.mgrad i:nth-child(1){width:130%;height:110%;left:-55%;bottom:-45%;background:radial-gradient(circle,#F0E8FF 0%,#C2A4F4 18%,#8B4AE3 42%,rgba(74,29,120,0) 70%);opacity:.9;animation:mg1 14s ease-in-out infinite alternate}
+.mgrad i:nth-child(2){width:120%;height:100%;left:-20%;top:5%;background:radial-gradient(circle,rgba(139,74,227,.85) 0%,rgba(74,29,120,.6) 45%,rgba(25,11,46,0) 72%);animation:mg2 18s ease-in-out infinite alternate}
+.mgrad i:nth-child(3){width:90%;height:80%;right:-40%;top:-30%;background:radial-gradient(circle,rgba(74,29,120,.9) 0%,rgba(25,11,46,0) 70%);animation:mg3 22s ease-in-out infinite alternate}
+@keyframes mg1{0%{transform:translate(0,0) scale(1)}50%{transform:translate(12%,-8%) scale(1.12)}100%{transform:translate(4%,6%) scale(.94)}}
+@keyframes mg2{0%{transform:translate(0,0) scale(1)}100%{transform:translate(-14%,10%) scale(1.15)}}
+@keyframes mg3{0%{transform:translate(0,0)}100%{transform:translate(-18%,14%) scale(1.2)}}
+@media (prefers-reduced-motion:reduce){.mgrad i{animation:none}}
 @media (hover:hover){.plan{transition:transform .35s var(--ease)}.plan:hover{transform:translateY(-4px)}}
-.plan h3{font-size:22px;letter-spacing:-.03em}
-.plan .price{font:600 48px/1 var(--display);letter-spacing:-.05em;margin:18px 0 6px;font-variant-numeric:tabular-nums}
-.plan .price small{font:400 15px var(--body);color:var(--mute);letter-spacing:0}
-.bill{font-size:13.5px;color:var(--mute);min-height:1.4em}
-.plan .for{margin-top:10px;font-size:15px}
-.plan ul{list-style:none;margin:20px 0 28px;padding-top:20px;border-top:1px solid var(--line);display:grid;gap:10px;font-size:15px}
-.plan li{padding-left:22px;position:relative}
-.plan li::before{content:"";position:absolute;left:2px;top:8px;width:9px;height:5px;border:1.75px solid var(--ink);border-top:0;border-right:0;transform:rotate(-45deg)}
+.plan .pop{position:absolute;top:30px;right:28px;font:600 13px var(--body);color:var(--acc)}
+.plan h3{display:flex;align-items:center;gap:10px;font-size:20px;letter-spacing:-.02em}
+.plan h3::before{content:"";width:14px;height:11px;border-radius:0 5.5px 5.5px 0;background:var(--acc);flex-shrink:0}
+.plan.max h3::before{background:#C2A4F4}
+.plan .price{font:700 48px/1 var(--display);letter-spacing:-.05em;margin:18px 0 6px;font-variant-numeric:tabular-nums}
+.plan .price small{font:500 15px var(--body);color:var(--mute);letter-spacing:0;margin-left:4px}
+.bill{font-size:13px;color:var(--mute);min-height:1.4em}.bill s{margin-right:6px}
+.plan ul{list-style:none;margin:18px 0 28px;padding-top:18px;border-top:1px solid var(--line);display:grid;gap:11px;font-size:15px}
+.plan li{padding-left:27px;position:relative}
+.plan li::before{content:"";position:absolute;left:0;top:3px;width:16px;height:16px;background:var(--acc);
+  -webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3.5 8.5l3 3 6-7' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/contain no-repeat;
+  mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3.5 8.5l3 3 6-7' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/contain no-repeat}
 .plan li b{font-weight:600}
+.pay-note{margin:18px auto 0;max-width:72ch;text-align:center;font-size:13.5px;color:var(--mute)}
 .plan .btn{margin-top:auto;align-self:stretch}
 @media (max-width:960px){.plans{grid-template-columns:1fr;max-width:520px}}
 
@@ -778,16 +795,17 @@ html.go .sx:not(.seen)>*{opacity:0;transform:translateY(24px)}
   <p class="lead sub">Start free. Upgrade when it works for you.</p>
   <div class="per" role="group" aria-label="Billing"><button type="button" aria-pressed="true" data-per="m">Monthly</button><button type="button" aria-pressed="false" data-per="y">Yearly <em>save 50%</em></button></div>
   <div class="plans">
-    <div class="plan"><h3>Free</h3><div class="price">$0<small> forever</small></div><p class="bill">&nbsp;</p><p class="for">To try it with real leads.</p>
-      <ul><li>100 AI-written emails a month</li><li>100 new leads a month, 30 a day</li><li>Up to 100 leads</li><li>Outreach AI: 100 companies per search</li><li>Replies with suggested answers</li></ul>
+    <div class="plan"><h3>Free</h3><div class="price">$0<small> forever</small></div><p class="bill">&nbsp;</p>
+      <ul><li>Outreach AI: 50 companies per search</li><li>New launches from across the web</li><li>100 AI-written emails a month</li><li>Up to 100 leads</li><li>Replies with AI drafts</li><li>100 new leads a month, 30 a day</li></ul>
       <a class="btn btn-line" href="https://outreach.maded.studio/?signup">Start free</a></div>
-    <div class="plan pro"><h3>Pro</h3><div class="price"><span data-m="$9" data-y="$4.50">$9</span><small> / month</small></div><p class="bill" data-m="Billed monthly" data-y="$54 billed once a year">Billed monthly</p><p class="for">For steady outreach every week.</p>
-      <ul><li><b>10x more new leads</b> than Free: 1,000 a month</li><li>More places to search, including startups that just raised money and ones hiring now</li><li>Deep research on any company, 60 a month</li><li>1,000 AI-written emails a month</li><li>Cancel any time</li></ul>
+    <div class="plan pro"><span class="pop">Most popular</span><h3>Pro</h3><div class="price"><span data-m="$9" data-y="$4.50">$9</span><small> / month</small></div><p class="bill" data-m="&amp;nbsp;" data-y="&lt;s&gt;$9&lt;/s&gt; Billed $54 a year">&nbsp;</p>
+      <ul><li><b>2x more search</b> than Free: 100 companies each time</li><li><b>Unlocks</b> startup programs, startups that just raised money, and startups hiring now</li><li><b>Deep research</b> on any company: 60 a month</li><li><b>10x more</b> AI-written emails than Free</li><li>Up to 3,000 leads</li><li>1,000 new leads a month</li></ul>
       <a class="btn btn-mark" href="https://outreach.maded.studio/?signup">Start free, upgrade inside</a></div>
-    <div class="plan max"><h3>Max</h3><div class="price"><span data-m="$19" data-y="$9.50">$19</span><small> / month</small></div><p class="bill" data-m="Billed monthly" data-y="$114 billed once a year">Billed monthly</p><p class="for">For agencies and big lists.</p>
-      <ul><li><b>3x more new leads</b> than Pro: 3,000 a month</li><li><b>2.5x more search</b> than Pro: 250 companies each time</li><li>Every source unlocked</li><li>5x more deep research than Pro</li><li>3,000 AI-written emails a month</li><li>Cancel any time</li></ul>
+    <div class="plan max"><div class="mgrad" aria-hidden="true"><i></i><i></i><i></i></div><h3>Max</h3><div class="price"><span data-m="$19" data-y="$9.50">$19</span><small> / month</small></div><p class="bill" data-m="&amp;nbsp;" data-y="&lt;s&gt;$19&lt;/s&gt; Billed $114 a year">&nbsp;</p>
+      <ul><li><b>2.5x more search</b> than Pro: 250 companies each time</li><li><b>Everywhere we search</b>, including new startups hiring now</li><li><b>5x more deep research</b> than Pro</li><li><b>3x more</b> AI-written emails than Pro</li><li>Up to 10,000 leads, for agencies and big lists</li><li>3,000 new leads a month</li></ul>
       <a class="btn btn-mark" href="https://outreach.maded.studio/?signup">Start free, upgrade inside</a></div>
   </div>
+  <p class="pay-note">Payments are handled securely by Whop, which also sends your receipts. Cancel any time from "Manage subscription"; your plan stays on until the end of the period you paid for.</p>
 </section>
 
 <section class="blk" id="partners">
@@ -1162,7 +1180,7 @@ again.onclick=function(){phase("");EXRUN=false;var ex=document.querySelector(".m
 (function(){var per=document.querySelector(".per");if(!per)return;
 per.addEventListener("click",function(e){var b=e.target.closest("button");if(!b)return;var y=b.dataset.per==="y";
   per.classList.toggle("y",y);[].forEach.call(per.querySelectorAll("button"),function(x){x.setAttribute("aria-pressed",String(x===b))});
-  [].forEach.call(document.querySelectorAll(".plans [data-m]"),function(el){el.textContent=el.dataset[y?"y":"m"]})})})();</script>
+  [].forEach.call(document.querySelectorAll(".plans [data-m]"),function(el){el.innerHTML=el.dataset[y?"y":"m"]})})})();</script>
 
 <script>(function(){var reduce=matchMedia("(prefers-reduced-motion: reduce)").matches;
 /* rise-in for each block below the hero; items side by side come in one after another */
