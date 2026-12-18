@@ -1049,16 +1049,16 @@ html.su-lock{overflow:hidden}
 </section>
 
 <section class="blk" id="cost">
-  <h2>What 100 emails cost you</h2>
+  <h2>What each email costs you</h2>
   <div class="cs">
-    <div class="cs-top"><label class="cs-lbl" for="csRange">Emails you send a month</label><output class="cs-n" id="csN" for="csRange">1,000</output></div>
-    <div class="cs-slide"><input type="range" id="csRange" min="0" max="1000" step="1" value="677">
-      <div class="cs-ticks" aria-hidden="true"><span style="--x:0">Free</span><span style="--x:.677">Pro</span><span style="--x:1">Max</span></div></div>
+    <div class="cs-top"><label class="cs-lbl" for="csRange">Emails you send a month</label><output class="cs-n" id="csN" for="csRange">150</output></div>
+    <div class="cs-slide"><input type="range" id="csRange" min="0" max="1000" step="1" value="119">
+      <div class="cs-ticks" aria-hidden="true"><span style="--x:0">100</span><span style="--x:.677">1,000</span><span style="--x:1">3,000</span></div></div>
     <div class="cs-out" aria-live="polite">
-      <div class="cs-big"><b id="csPrice">$0.90</b><span>per 100 emails</span></div>
-      <div class="cs-side"><span id="csPlanL">Plan</span><b id="csPlan">Pro, $9 a month</b><span>Replies (estimate)</span><b id="csRep">10 to 30</b></div>
+      <div class="cs-big"><b id="csPrice">$0.06</b><span id="csPer">per email</span></div>
+      <div class="cs-side"><span id="csPlanL">Plan</span><b id="csPlan">Pro, $9 a month</b><span>You pay</span><b id="csTot">$9 for 150 emails</b><span>Replies (estimate)</span><b id="csRep">2 to 5</b></div>
     </div>
-    <p class="cs-note">Replies estimated at 1 to 3 in every 100 emails, a common range for first emails. Yours depends on your offer and who you write to.</p>
+    <p class="cs-note">The price per email is your plan&#39;s monthly price split over the emails you send. Replies estimated at 1 to 3 in every 100 emails, a common range for first emails. Yours depends on your offer and who you write to.</p>
   </div>
 </section>
 
@@ -1712,26 +1712,28 @@ drawLeads();
     location.href="https://outreach.maded.studio/?signup"+(ref?"&ref="+ref.toLowerCase():"")+"#su="+encodeURIComponent(v)});
   i.addEventListener("input",function(){i.classList.remove("bad");er.textContent=""})})();</script>
 <script src="site.js" defer></script>
-<script>/* cost slider: drag how many emails a month; the cheapest plan that covers it, what 100 emails cost on it,
+<script>/* cost slider: drag how many emails a month; the cheapest plan that covers it, the price per email (plan price split over the emails sent),
    and a reply estimate. Follows the Monthly / Yearly switch in the plans below. */
 (function(){var r=document.getElementById("csRange");if(!r)return;
-var $=function(id){return document.getElementById(id)},reduce=matchMedia("(prefers-reduced-motion: reduce)").matches,shown=0.9,anim=0;
+var $=function(id){return document.getElementById(id)},reduce=matchMedia("(prefers-reduced-motion: reduce)").matches,shown=0.06,anim=0;
 function yearly(){var p=document.querySelector(".per");return !!(p&&p.classList.contains("y"))}
 function emails(v){var t=v/1000,n=100*Math.pow(30,t);return n<1000?Math.round(n/50)*50:Math.round(n/100)*100}
-function money(x){return x===0?"$0":"$"+(x<10?x.toFixed(2):x.toFixed(0))}
+function money(x){if(x<=0)return "$0";var d=x>=.1?2:x>=.01?3:4,t=x.toFixed(d);while(/\.\d\d+0$/.test(t))t=t.slice(0,-1);return "$"+t}
 function whole(x){return "$"+(x%1?x.toFixed(2):x.toFixed(0))}
 function tween(to){cancelAnimationFrame(anim);var pE=$("csPrice");if(reduce){shown=to;pE.textContent=money(to);return}
   var from=shown,t0=performance.now();(function f(now){var k=Math.min(1,(now-t0)/380),e=1-Math.pow(1-k,3);shown=from+(to-from)*e;pE.textContent=money(k<1?shown:to);if(k<1)anim=requestAnimationFrame(f)})(t0)}
 var ticks=document.querySelectorAll(".cs-ticks span");
 function up(){var v=+r.value,n=Math.max(100,Math.min(3000,emails(v))),y=yearly();
-  var plan=n<=100?["Free",0,100]:n<=1000?["Pro",y?4.5:9,1000]:["Max",y?9.5:19,3000],per=plan[1]/plan[2]*100;
+  var plan=n<=100?["Free",0,100]:n<=1000?["Pro",y?4.5:9,1000]:["Max",y?9.5:19,3000],per=plan[1]/n;
   r.style.setProperty("--k",v/1000);
   $("csN").innerHTML=n.toLocaleString("en-US")+"<small>emails</small>";tween(per);
   var lo=Math.max(1,Math.round(n*.01)),hi=Math.max(lo+1,Math.round(n*.03));$("csRep").textContent=lo+" to "+hi;
   $("csPlan").textContent=plan[1]?plan[0]+", "+whole(plan[1])+" a month":"Free, $0";
   $("csPlanL").textContent=plan[1]&&y?"Plan, billed yearly":"Plan";
-  [].forEach.call(ticks,function(t){t.classList.toggle("on",t.textContent===plan[0])});
-  r.setAttribute("aria-valuetext",n+" emails a month, "+plan[0]+" plan, "+money(per)+" per 100 emails")}
+  $("csTot").textContent=(plan[1]?whole(plan[1])+" a month for ":"$0 for ")+n.toLocaleString("en-US")+" emails";
+  $("csPer").textContent=plan[1]?(per<.01?"per email, under 1 cent":"per email"):"per email, free";
+  [].forEach.call(ticks,function(t){t.classList.toggle("on",+t.textContent.replace(",","")===plan[2])});
+  r.setAttribute("aria-valuetext",n+" emails a month, "+plan[0]+" plan, "+money(per)+" per email")}
 r.addEventListener("input",up);
 var per=document.querySelector(".per");if(per)per.addEventListener("click",function(){setTimeout(up,0)});
 up()})();</script>
