@@ -201,25 +201,39 @@ html.go:not(.hi-done) .hero .mg-form::after{animation:hig 1.1s ease-out 1s both}
 @media (max-width:900px){.rows{grid-template-columns:1fr}}
 @media (max-width:540px){.rows>div{grid-template-columns:1fr;gap:4px}}
 
-/* cost slider */
+/* cost slider: the slider sets the emails, the answer is one big number, then the plan and the replies */
 .cs{margin-top:40px;max-width:900px}
 .cs-top{display:flex;justify-content:space-between;align-items:baseline;gap:16px;flex-wrap:wrap}
 .cs-lbl{font-weight:600}
-.cs-bub{font:600 15px var(--body);color:var(--mute)}
-.cs-slide{margin-top:14px}
-.cs-fill{display:none}
-.cs input[type=range]{width:100%;height:28px;accent-color:var(--blue);cursor:pointer;margin:0}
-.cs-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));margin-top:28px;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
-.cs-c{padding:20px 20px 20px 0}
-.cs-c+.cs-c{padding-left:20px;border-left:1px solid var(--line)}
-.cs-c b{display:block;font:600 clamp(26px,3vw,34px)/1.1 var(--display);letter-spacing:-.04em;font-variant-numeric:tabular-nums}
-.cs-c span{display:block;margin-top:6px;color:var(--mute);font-size:14px}
+.cs-n{font:600 clamp(22px,2.4vw,28px) var(--display);letter-spacing:-.03em;font-variant-numeric:tabular-nums}
+.cs-n small{font:500 15px var(--body);letter-spacing:0;color:var(--mute);margin-left:6px}
+.cs-slide{position:relative;margin-top:14px;padding-bottom:30px}
+.cs input[type=range]{-webkit-appearance:none;appearance:none;display:block;width:100%;height:28px;margin:0;background:transparent;cursor:pointer;--k:.677}
+.cs input::-webkit-slider-runnable-track{height:6px;border-radius:999px;background:linear-gradient(90deg,var(--blue) calc(11px + (100% - 22px)*var(--k)),var(--line) 0)}
+.cs input::-moz-range-track{height:6px;border-radius:999px;background:var(--line)}
+.cs input::-moz-range-progress{height:6px;border-radius:999px;background:var(--blue)}
+.cs input::-webkit-slider-thumb{-webkit-appearance:none;width:22px;height:22px;margin-top:-8px;border-radius:50%;background:#fff;border:2px solid var(--blue);box-shadow:0 2px 8px rgba(0,0,0,.18);transition:transform .2s}
+.cs input::-moz-range-thumb{box-sizing:border-box;width:22px;height:22px;border-radius:50%;background:#fff;border:2px solid var(--blue);box-shadow:0 2px 8px rgba(0,0,0,.18)}
+.cs input:active::-webkit-slider-thumb{transform:scale(1.12)}
+.cs input:focus-visible{outline:none}
+.cs input:focus-visible::-webkit-slider-thumb{box-shadow:0 0 0 4px color-mix(in srgb,var(--blue) 30%,transparent)}
+.cs input:focus-visible::-moz-range-thumb{box-shadow:0 0 0 4px color-mix(in srgb,var(--blue) 30%,transparent)}
+.cs-ticks{position:absolute;left:11px;right:11px;top:34px;height:18px;pointer-events:none}
+.cs-ticks span{position:absolute;left:calc(var(--x)*100%);transform:translateX(-50%);font:500 13px var(--body);color:var(--mute);transition:color .25s}
+.cs-ticks span:first-child{transform:translateX(-11px)}.cs-ticks span:last-child{transform:translateX(calc(-100% + 11px))}
+.cs-ticks span.on{color:var(--ink);font-weight:600}
+.cs-out{display:flex;align-items:flex-end;justify-content:space-between;gap:24px 40px;flex-wrap:wrap;margin-top:18px;padding:26px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.cs-big{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}
+.cs-big b{font:700 clamp(54px,7.5vw,88px)/.9 var(--display);letter-spacing:-.055em;color:var(--blue);font-variant-numeric:tabular-nums}
+.cs-big span{font:500 17px var(--body);color:var(--mute)}
+.cs-side{display:grid;grid-template-columns:auto auto;gap:6px 28px;align-items:baseline}
+.cs-side span{font-size:14px;color:var(--mute)}
+.cs-side b{font:600 18px var(--display);letter-spacing:-.02em;font-variant-numeric:tabular-nums;text-align:right}
 .cs-note{margin-top:16px;font-size:13.5px;color:var(--mute);max-width:70ch}
-.cs-go{margin-top:26px}
-@media (max-width:700px){.cs-grid{grid-template-columns:1fr 1fr}.cs-c:nth-child(3){padding-left:0;border-left:0}.cs-c:nth-child(n+3){border-top:1px solid var(--line)}}
+@media (max-width:620px){.cs-out{flex-direction:column;align-items:flex-start}.cs-side{width:100%;grid-template-columns:1fr auto}}
 
 /* plans */
-.per{display:inline-flex;margin-top:28px;padding:3px;border-radius:999px;border:1px solid var(--line)}
+.per{display:flex;width:fit-content;margin:28px auto 0;padding:3px;border-radius:999px;border:1px solid var(--line)}
 .per button{height:38px;padding:0 18px;border-radius:999px;font:600 14.5px var(--body);color:var(--mute);white-space:nowrap;transition:background .2s,color .2s}
 .per button[aria-pressed="true"]{background:var(--ink);color:var(--paper)}
 .per em{font-style:normal;font-weight:500;margin-left:6px;opacity:.75}
@@ -435,7 +449,15 @@ html.go .fc.on .fl-foot{opacity:1;transition:opacity .6s;transition-delay:.9s}
 .rh-t{font:700 clamp(54px,8.4vw,124px)/.92 var(--display);letter-spacing:-.06em;display:flex;flex-direction:column;align-items:center}
 .rh-r{justify-self:end;max-width:380px;padding-bottom:10px}
 .rh-r p{font-size:clamp(17px,1.5vw,20px);line-height:1.45;color:var(--ink)}
-html.go .rh-l{animation:hiw .9s cubic-bezier(.16,.84,.3,1) calc(var(--i)*90ms) both}
+/* headings rise up out of a mask, same move and timing as the maded.studio home hero */
+@keyframes lnUp{from{transform:translateY(105%)}to{transform:none}}
+.rh-l{display:block;overflow:hidden;padding:0 .08em .09em;margin:0 -.08em -.09em}
+.rh-l>span{display:inline-block}
+html.go .rh-l>span{animation:lnUp 1.1s var(--ease) calc(.1s + var(--i)*90ms) both}
+.rw{display:inline-block;overflow:hidden;vertical-align:top;padding:0 .07em .1em;margin:0 -.07em -.1em}
+.rw>span{display:inline-block}
+html.go .rl .rw>span{transform:translateY(105%)}
+html.go .rl.rl-in .rw>span{transform:none;transition:transform 1.1s var(--ease);transition-delay:calc(var(--l,0)*90ms)}
 html.go .rh-r{animation:hiu .8s cubic-bezier(.16,.84,.3,1) .3s both}
 @media (max-width:760px){.rh{grid-template-columns:1fr;text-align:center;justify-items:center}.rh-t{align-items:center}.rh-r{justify-self:center}.rh-r .rh-ctas{justify-content:center}}
 /* who it's for: slow strip */
@@ -594,7 +616,7 @@ html.go .sx:not(.seen)>*{opacity:0;transform:translateY(24px)}
 <main class="wrap">
 <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs><symbol id="m-subvocal" viewBox="0 0 32 32"><rect width="32" height="32" rx="9" fill="#5b4bff"/><g fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round"><path d="M9 16h2.5M20.5 16H23"/><path d="M13.5 12.5v7M18.5 10.5v11" opacity=".55"/></g><circle cx="16" cy="16" r="2.2" fill="#fff"/></symbol><symbol id="m-lumeno" viewBox="0 0 32 32"><rect width="32" height="32" rx="9" fill="#ff7a1a"/><g fill="#fff"><rect x="7.5" y="13" width="3" height="6" rx="1.5"/><rect x="12.5" y="8.5" width="3" height="15" rx="1.5"/><rect x="17.5" y="11" width="3" height="10" rx="1.5"/><rect x="22.5" y="14" width="3" height="4" rx="1.5"/></g></symbol><symbol id="m-tidewell" viewBox="0 0 32 32"><rect width="32" height="32" rx="9" fill="#0e9f8e"/><path d="M7 13c3-3 6 3 9 0s6 3 9 0M7 19.5c3-3 6 3 9 0s6 3 9 0" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/></symbol><symbol id="m-orvia" viewBox="0 0 32 32"><rect width="32" height="32" rx="9" fill="#5b4bf5"/><rect x="8" y="13.2" width="16" height="5.6" rx="2.8" fill="#fff" fill-opacity=".55"/><rect x="13.2" y="8" width="5.6" height="16" rx="2.8" fill="#fff"/></symbol></defs></svg>
 <section class="rh" aria-labelledby="rhT">
-  <h1 id="rhT" class="rh-t"><span class="rh-l" style="--i:0">Find your</span><span class="rh-l" style="--i:1">next client.</span></h1>
+  <h1 id="rhT" class="rh-t"><span class="rh-l" style="--i:0"><span>Find your</span></span><span class="rh-l" style="--i:1"><span>next client.</span></span></h1>
 </section>
 <div class="tryw">
   <canvas class="hero-lines" id="heroLines" aria-hidden="true"></canvas>
@@ -740,16 +762,14 @@ html.go .sx:not(.seen)>*{opacity:0;transform:translateY(24px)}
 <section class="blk" id="cost">
   <h2>What 100 emails cost you</h2>
   <div class="cs">
-    <div class="cs-top"><label class="cs-lbl" for="csRange">Emails you send a month</label><output class="cs-bub" id="csBub" for="csRange">$9 a month</output></div>
-    <div class="cs-slide"><i class="cs-fill" id="csFill" aria-hidden="true"></i><input type="range" id="csRange" min="0" max="1000" step="1" value="677"></div>
-    <div class="cs-grid" aria-live="polite">
-      <div class="cs-c"><b id="csN">1,000</b><span>Emails a month</span></div>
-      <div class="cs-c"><b id="csPrice">$0.90</b><span>Per 100 emails</span></div>
-      <div class="cs-c"><b id="csRep">~10&ndash;30</b><span>Replies (estimate)</span></div>
-      <div class="cs-c"><b id="csPlan">Pro</b><span id="csEach">$9 a month, 1,000 emails</span></div>
+    <div class="cs-top"><label class="cs-lbl" for="csRange">Emails you send a month</label><output class="cs-n" id="csN" for="csRange">1,000</output></div>
+    <div class="cs-slide"><input type="range" id="csRange" min="0" max="1000" step="1" value="677">
+      <div class="cs-ticks" aria-hidden="true"><span style="--x:0">Free</span><span style="--x:.677">Pro</span><span style="--x:1">Max</span></div></div>
+    <div class="cs-out" aria-live="polite">
+      <div class="cs-big"><b id="csPrice">$0.90</b><span>per 100 emails</span></div>
+      <div class="cs-side"><span id="csPlanL">Plan</span><b id="csPlan">Pro, $9 a month</b><span>Replies (estimate)</span><b id="csRep">10 to 30</b></div>
     </div>
     <p class="cs-note">Replies estimated at 1 to 3 in every 100 emails, a common range for first emails. Yours depends on your offer and who you write to.</p>
-    
   </div>
 </section>
 
@@ -1146,7 +1166,7 @@ per.addEventListener("click",function(e){var b=e.target.closest("button");if(!b)
 
 <script>(function(){var reduce=matchMedia("(prefers-reduced-motion: reduce)").matches;
 /* rise-in for each block below the hero; items side by side come in one after another */
-var rvs=document.querySelectorAll(".blk>h2,.blk>.sub,.ex>div,.leads,.feat>div,.who,.cs,.per,.plan,.aff>div,.faq details");
+var rvs=document.querySelectorAll(".blk>.sub,.ex>div,.leads,.feat>div,.who,.cs,.per,.plan,.aff>div,.faq details");
 if(reduce||!("IntersectionObserver" in window))[].forEach.call(rvs,function(el){el.classList.add("rv-in")});
 else{var rio=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.classList.add("rv-in");rio.unobserve(e.target)}})},{rootMargin:"0px 0px -8% 0px",threshold:.08});
  [].forEach.call(rvs,function(el){var sib=[].filter.call(el.parentNode.children,function(c){return c.matches&&c.matches(".ex>div,.feat>div,.plan,.aff>div,.faq details")}),k=sib.indexOf(el);
@@ -1156,6 +1176,17 @@ var who=document.getElementById("whoPick");if(who){var out=document.getElementBy
  bs.forEach(function(b){b.addEventListener("click",function(){if(b.getAttribute("aria-selected")==="true")return;bs.forEach(function(x){x.setAttribute("aria-selected",String(x===b))});
    if(reduce){out.textContent=b.dataset.t;return}out.classList.add("sw");setTimeout(function(){out.textContent=b.dataset.t;out.classList.remove("sw")},220)})})}
 })();</script>
+
+<script>/* big headings: each line rises out of a mask as it scrolls in, same move and timing as the home page hero */
+(function(){if(!document.documentElement.classList.contains("go")||!("IntersectionObserver" in window))return;
+var hs=document.querySelectorAll("#how h2,#cost>h2,#plans>h2,#partners h2,#faq>h2,#bnT,#finT");
+function split(h){[].slice.call(h.childNodes).forEach(function(n){if(n.nodeType!==3)return;var f=document.createDocumentFragment();
+  n.textContent.split(/(\s+)/).forEach(function(w){if(!w)return;if(/^\s+$/.test(w)){f.appendChild(document.createTextNode(w));return}
+    var o=document.createElement("span"),i=document.createElement("span");o.className="rw";i.textContent=w;o.appendChild(i);f.appendChild(o)});
+  h.replaceChild(f,n)})}
+function lines(h){var top=null,l=-1;[].forEach.call(h.querySelectorAll(".rw"),function(w){var t=w.offsetTop;if(top===null||t>top+4){l++;top=t}w.style.setProperty("--l",l)})}
+var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){lines(e.target);e.target.classList.add("rl-in");io.unobserve(e.target)}})},{rootMargin:"0px 0px -8% 0px",threshold:.2});
+[].forEach.call(hs,function(h){h.setAttribute("aria-label",h.textContent.replace(/\s+/g," ").trim());split(h);h.classList.add("rl");io.observe(h)})})();</script>
 
 <script>/* Watch it work: the scroll moves through the cards. Each card opens from a slim bar below and folds into one above,
    eased toward the scroll position so it feels smooth. Only transform, clip-path and opacity change. */
@@ -1287,14 +1318,15 @@ function money(x){return x===0?"$0":"$"+(x<10?x.toFixed(2):x.toFixed(0))}
 function whole(x){return "$"+(x%1?x.toFixed(2):x.toFixed(0))}
 function tween(to){cancelAnimationFrame(anim);var pE=$("csPrice");if(reduce){shown=to;pE.textContent=money(to);return}
   var from=shown,t0=performance.now();(function f(now){var k=Math.min(1,(now-t0)/380),e=1-Math.pow(1-k,3);shown=from+(to-from)*e;pE.textContent=money(k<1?shown:to);if(k<1)anim=requestAnimationFrame(f)})(t0)}
+var ticks=document.querySelectorAll(".cs-ticks span");
 function up(){var v=+r.value,n=Math.max(100,Math.min(3000,emails(v))),y=yearly();
   var plan=n<=100?["Free",0,100]:n<=1000?["Pro",y?4.5:9,1000]:["Max",y?9.5:19,3000],per=plan[1]/plan[2]*100;
-  var k=v/1000;$("csFill").style.setProperty("--k",k);$("csBub").style.setProperty("--k",k);
-  $("csN").textContent=n.toLocaleString("en-US");tween(per);
-  var lo=Math.max(1,Math.round(n*.01)),hi=Math.max(lo+1,Math.round(n*.03));$("csRep").textContent="~"+lo+"\u2013"+hi;
-  $("csPlan").textContent=plan[0];
-  $("csEach").textContent=plan[1]?whole(plan[1])+" a month"+(y?", yearly":"")+", "+plan[2].toLocaleString("en-US")+" emails":"$0, up to 100 emails";
-  $("csBub").textContent=plan[1]?whole(plan[1])+" a month":"Free";
+  r.style.setProperty("--k",v/1000);
+  $("csN").innerHTML=n.toLocaleString("en-US")+"<small>emails</small>";tween(per);
+  var lo=Math.max(1,Math.round(n*.01)),hi=Math.max(lo+1,Math.round(n*.03));$("csRep").textContent=lo+" to "+hi;
+  $("csPlan").textContent=plan[1]?plan[0]+", "+whole(plan[1])+" a month":"Free, $0";
+  $("csPlanL").textContent=plan[1]&&y?"Plan, billed yearly":"Plan";
+  [].forEach.call(ticks,function(t){t.classList.toggle("on",t.textContent===plan[0])});
   r.setAttribute("aria-valuetext",n+" emails a month, "+plan[0]+" plan, "+money(per)+" per 100 emails")}
 r.addEventListener("input",up);
 var per=document.querySelector(".per");if(per)per.addEventListener("click",function(){setTimeout(up,0)});
