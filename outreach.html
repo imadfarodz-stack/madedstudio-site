@@ -611,6 +611,143 @@ body.mg-on .stage-k{display:none}
 .sx>*,.fin>*{transition:opacity .9s cubic-bezier(.22,1,.36,1),transform .9s cubic-bezier(.22,1,.36,1)}
 html.go .sx:not(.seen)>*{opacity:0;transform:translateY(24px)}
 @media (prefers-reduced-motion:reduce){.rh-mq-in,.ch-in{animation:none}.ex2-c,.ex2-m,.nm-b i{transition:none}html.go .sx:not(.seen)>*{opacity:1;transform:none}}
+/* Look inside: a clickable copy of the app with sample data */
+.ap-wrap{margin-top:clamp(28px,4vw,44px)}
+.ap{--apr:22px;position:relative;border:1px solid var(--line);border-radius:var(--apr);background:var(--mist);overflow:hidden;box-shadow:0 40px 90px -50px rgba(10,40,110,.45);font:400 14.5px/1.45 var(--body);color:var(--ink)}
+.ap-bar{display:flex;align-items:center;gap:7px;height:42px;padding:0 16px;border-bottom:1px solid var(--line);background:var(--surface)}
+.ap-bar>i{width:10px;height:10px;border-radius:50%;background:var(--line)}
+.ap-url{margin:0 auto;padding:4px 14px;border-radius:8px;background:var(--mist);color:var(--mute);font:500 12.5px/1.2 var(--body)}
+.ap-tag{font:600 11.5px/1 var(--body);letter-spacing:.02em;color:var(--blue-tx);background:color-mix(in srgb,var(--blue) 12%,transparent);padding:5px 9px;border-radius:999px}
+.ap-body{display:grid;grid-template-columns:200px 1fr;min-height:560px}
+.ap-nav{display:flex;flex-direction:column;gap:2px;padding:16px 12px;border-right:1px solid var(--line);background:var(--surface)}
+.ap-nb{display:flex;align-items:center;gap:7px;padding:4px 8px 16px;font:600 14px/1 var(--display);letter-spacing:-.03em}
+.ap-nb i{width:18px;height:15px;background:var(--ink);border-radius:0 8px 8px 0}
+.ap-nb small{color:var(--mute);font:500 12px/1 var(--body);letter-spacing:0;border-left:1px solid var(--line);padding-left:8px;margin-left:2px}
+.ap-t{display:flex;align-items:center;gap:10px;width:100%;padding:9px 10px;border-radius:11px;color:var(--mute);font:550 14px/1.2 var(--body);text-align:left;transition:background .15s,color .15s}
+.ap-t svg{width:18px;height:18px;flex-shrink:0;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.ap-t:hover{background:var(--mist);color:var(--ink)}
+.ap-t[aria-selected=true]{background:var(--mist);color:var(--ink)}
+.ap-t b{margin-left:auto;min-width:20px;padding:2px 6px;border-radius:999px;background:var(--blue);color:#fff;font:600 11px/1.3 var(--body);text-align:center}
+.ap-t b[hidden]{display:none}
+.ap-main{position:relative;padding:26px 28px;min-width:0}
+.ap-p{display:none}.ap-p.on{display:block;animation:apIn .35s var(--ease)}
+@keyframes apIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.ap-h{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;margin-bottom:18px;flex-wrap:wrap}
+.ap-h h3{font:600 24px/1.1 var(--display);letter-spacing:-.035em}
+.ap-h p{color:var(--mute);margin-top:4px}
+.ap-c{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:16px 18px}
+.ap-st{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:12px}
+.ap-st div{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:14px 16px}
+.ap-st b{display:block;font:600 26px/1 var(--display);letter-spacing:-.04em}
+.ap-st span{color:var(--mute);font-size:13px}
+.ap-c h4{font:600 15px/1.2 var(--display);letter-spacing:-.02em;margin-bottom:6px}
+.ap-row{display:flex;align-items:center;gap:12px;padding:11px 0;border-top:1px solid var(--line)}
+.ap-row:first-of-type{border-top:0}
+.ap-row>div{flex:1;min-width:0}
+.ap-row p{color:var(--mute);font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ap-row b{font-weight:600}
+.ap-lg{width:34px;height:34px;flex-shrink:0;border-radius:10px;overflow:hidden}.ap-lg svg{width:100%;height:100%;display:block}
+.ap-dot{width:34px;height:34px;flex-shrink:0;border-radius:10px;display:grid;place-items:center;background:var(--mist);color:var(--blue-tx)}
+.ap-dot svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.ap-b{display:inline-flex;align-items:center;justify-content:center;gap:6px;height:34px;padding:0 14px;border-radius:999px;border:1px solid var(--line);background:var(--surface);font:550 13.5px/1 var(--body);white-space:nowrap;transition:background .15s,border-color .15s,transform .1s}
+.ap-b:hover{border-color:var(--ink)}.ap-b:active{transform:scale(.97)}
+.ap-b.pri{background:var(--ink);border-color:var(--ink);color:var(--paper)}.ap-b.pri:hover{background:var(--blue);border-color:var(--blue);color:#fff}
+.ap-b.lg{height:42px;padding:0 20px;font-size:14.5px}
+.ap-chip{display:inline-block;padding:4px 9px;border-radius:999px;font:600 11.5px/1.2 var(--body);background:var(--mist);color:var(--mute);white-space:nowrap}
+.ap-chip.bl{background:color-mix(in srgb,var(--blue) 12%,transparent);color:var(--blue-tx)}
+.ap-chip.gr{background:color-mix(in srgb,#16a34a 13%,transparent);color:#15803d}
+:root[data-theme="dark"] .ap-chip.gr{color:#4ade80}
+.ap-ok{color:#16a34a;font-size:13px;font-weight:600;white-space:nowrap}
+:root[data-theme="dark"] .ap-ok{color:#4ade80}
+/* find */
+.ap-fbar{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+.ap-pick{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;height:42px;padding:0 16px;border:1px solid var(--line);border-radius:12px;background:var(--surface);text-align:left;min-width:170px}
+.ap-pick small{color:var(--mute);font-size:11px;line-height:1.1}.ap-pick b{font:600 14px/1.25 var(--body)}
+.ap-pick:hover{border-color:var(--ink)}
+.ap-fl{position:relative;min-height:300px}
+.ap-empty{display:grid;place-items:center;text-align:center;min-height:280px;color:var(--mute);gap:6px;padding:20px}
+.ap-empty b{color:var(--ink);font:600 16px/1.2 var(--display)}
+.ap-scan{height:3px;border-radius:3px;background:linear-gradient(90deg,transparent,var(--blue),transparent);background-size:40% 100%;background-repeat:no-repeat;animation:apScan 1s linear infinite;margin:2px 0 10px}
+@keyframes apScan{from{background-position:-40% 0}to{background-position:140% 0}}
+.ap-fl .ap-row{animation:apIn .4s var(--ease) both;animation-delay:calc(var(--i)*90ms)}
+.ap-foot{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:12px;flex-wrap:wrap}
+.ap-foot p{color:var(--mute);font-size:13px}
+/* review */
+.ap-rv{max-width:620px}
+.ap-to{display:flex;align-items:center;gap:12px;margin-bottom:14px}
+.ap-to p{color:var(--mute);font-size:13px}
+.ap-subj{font:600 17px/1.3 var(--display);letter-spacing:-.02em;margin-bottom:8px}
+.ap-tx{color:var(--ink);line-height:1.6;border-radius:10px;padding:2px 0;outline:none}
+.ap-tx[contenteditable=true]{background:var(--mist);padding:10px 12px;box-shadow:inset 0 0 0 1.5px var(--blue)}
+.ap-fu{display:flex;gap:8px;align-items:center;margin-top:14px;padding-top:12px;border-top:1px solid var(--line);color:var(--mute);font-size:13px}
+.ap-fu svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.ap-acts{display:flex;gap:8px;margin-top:16px;flex-wrap:wrap}
+.ap-acts .pri{margin-left:auto}
+.ap-rv.out{animation:apOut .32s var(--ease) forwards}
+@keyframes apOut{to{opacity:0;transform:translateX(-24px)}}
+/* replies */
+.ap-two{display:grid;grid-template-columns:240px 1fr;gap:12px}
+.ap-li{display:flex;flex-direction:column;gap:6px}
+.ap-li button{display:flex;align-items:center;gap:10px;padding:10px 12px;border:1px solid var(--line);border-radius:14px;background:var(--surface);text-align:left;transition:border-color .15s}
+.ap-li button>span{flex:1;min-width:0}
+.ap-li button p{color:var(--mute);font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ap-li button[aria-pressed=true]{border-color:var(--ink)}
+.ap-msg{background:var(--mist);border-radius:14px;padding:12px 14px;margin:6px 0 14px;line-height:1.55}
+.ap-lab{display:block;color:var(--mute);font-size:12px;font-weight:600;margin-top:4px}
+/* results */
+.ap-bars{display:flex;align-items:flex-end;gap:10px;height:170px;padding-top:10px}
+.ap-bars div{flex:1;display:flex;flex-direction:column;align-items:center;gap:6px;height:100%;justify-content:flex-end}
+.ap-bars i{display:block;width:100%;max-width:42px;height:var(--h);border-radius:8px 8px 4px 4px;background:color-mix(in srgb,var(--blue) 22%,transparent);transform-origin:bottom;animation:apGrow .7s var(--ease) both;animation-delay:calc(var(--i)*60ms)}
+.ap-bars i.hi{background:var(--blue)}
+.ap-bars span{color:var(--mute);font-size:12px}
+@keyframes apGrow{from{transform:scaleY(0)}to{transform:none}}
+/* toast */
+.ap-toast{position:absolute;left:50%;bottom:18px;transform:translate(-50%,16px);opacity:0;pointer-events:none;background:var(--ink);color:var(--paper);padding:10px 16px;border-radius:999px;font:550 13.5px/1.2 var(--body);white-space:nowrap;transition:opacity .25s,transform .25s var(--ease);z-index:3}
+.ap-toast.on{opacity:1;transform:translate(-50%,0)}
+.ap-note{margin-top:14px;color:var(--mute);font-size:13.5px;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:center}
+.ap-note a{color:var(--blue-tx);font-weight:600}
+@media (max-width:860px){
+  .ap-body{grid-template-columns:1fr;min-height:0}
+  .ap-nav{flex-direction:row;overflow-x:auto;border-right:0;border-bottom:1px solid var(--line);padding:8px;gap:4px;scrollbar-width:none;-webkit-mask:linear-gradient(90deg,#000 88%,transparent)}
+  .ap-nav::-webkit-scrollbar{display:none}
+  .ap-nb{display:none}
+  .ap-t{width:auto;flex-shrink:0;padding:8px 12px}
+  .ap-t svg{width:16px;height:16px}
+  .ap-main{padding:18px 14px 70px;min-height:540px}
+  .ap-st{grid-template-columns:repeat(2,1fr)}
+  .ap-two{grid-template-columns:1fr}
+  .ap-li{flex-direction:row;overflow-x:auto;scrollbar-width:none}.ap-li button{flex:0 0 78%}
+  .ap-url{display:none}.ap-tag{margin-left:auto}
+  .ap-h h3{font-size:21px}
+  .ap-pick{flex:1;min-width:0}.ap-fbar .ap-b{flex:1 0 100%}
+}
+@media (prefers-reduced-motion:reduce){.ap-p.on,.ap-fl .ap-row,.ap-bars i,.ap-rv.out{animation:none}.ap-scan{animation:none;background:var(--blue)}}
+
+/* Start free: sign-up box that hands over to the app's own sign-in */
+.su-g{display:grid;grid-template-columns:1fr minmax(320px,420px);gap:clamp(28px,6vw,90px);align-items:center}
+.su-pts{list-style:none;margin-top:26px;display:grid;gap:12px}
+.su-pts li{display:flex;gap:10px;align-items:center;font-weight:500}
+.su-pts li::before{content:"";width:20px;height:20px;flex-shrink:0;border-radius:50%;background:var(--blue) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23fff' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 12.5l4 4 8-9'/%3E%3C/svg%3E") center/12px no-repeat}
+.su-box{background:var(--surface);border:1px solid var(--line);border-radius:24px;padding:30px 28px;box-shadow:0 40px 90px -54px rgba(10,40,110,.5)}
+.su-box h3{font:600 24px/1.1 var(--display);letter-spacing:-.035em}
+.su-box>p.m{color:var(--mute);font-size:14.5px;margin:6px 0 20px}
+.su-b{display:flex;align-items:center;justify-content:center;gap:10px;height:46px;width:100%;border:1px solid var(--line);border-radius:999px;background:var(--surface);font:550 15px/1 var(--body);margin-top:10px;transition:border-color .15s,background .15s}
+.su-b:hover{border-color:var(--ink)}
+.su-b svg{width:18px;height:18px;flex-shrink:0}
+.su-b .x{fill:var(--ink)}
+.su-or{display:flex;align-items:center;gap:12px;margin:18px 0 14px;color:var(--mute);font-size:13px}
+.su-or::before,.su-or::after{content:"";flex:1;height:1px;background:var(--line)}
+.su-f label{display:block;font:600 13.5px/1 var(--body);margin-bottom:8px}
+.su-f input{width:100%;height:46px;padding:0 14px;border-radius:12px;border:1px solid var(--line);background:var(--paper);color:var(--ink);font:500 15px var(--body);outline:none}
+.su-f input:focus{border-color:var(--ink)}
+.su-f input.bad{border-color:var(--bad)}
+.su-f .err{color:var(--bad);font-size:13px;margin-top:6px;min-height:0}
+.su-f button{width:100%;height:48px;margin-top:14px;border-radius:999px;background:var(--ink);color:var(--paper);font:600 15px/1 var(--body);transition:background .2s}
+.su-f button:hover{background:var(--blue);color:#fff}
+.su-in{text-align:center;margin-top:16px;font-size:14px;color:var(--mute)}
+.su-in a,.su-ag a{color:var(--ink);text-decoration:underline;text-underline-offset:2px}
+.su-ag{text-align:center;margin-top:14px;font-size:12.5px;color:var(--mute)}
+@media (max-width:860px){.su-g{grid-template-columns:1fr}.su-box{padding:24px 20px}}
 </style>
 
 </head>
@@ -631,7 +768,7 @@ html.go .sx:not(.seen)>*{opacity:0;transform:translateY(24px)}
 </header>
 
 <main class="wrap">
-<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs><symbol id="m-subvocal" viewBox="0 0 32 32"><rect width="32" height="32" rx="9" fill="#5b4bff"/><g fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round"><path d="M9 16h2.5M20.5 16H23"/><path d="M13.5 12.5v7M18.5 10.5v11" opacity=".55"/></g><circle cx="16" cy="16" r="2.2" fill="#fff"/></symbol><symbol id="m-lumeno" viewBox="0 0 32 32"><rect width="32" height="32" rx="9" fill="#ff7a1a"/><g fill="#fff"><rect x="7.5" y="13" width="3" height="6" rx="1.5"/><rect x="12.5" y="8.5" width="3" height="15" rx="1.5"/><rect x="17.5" y="11" width="3" height="10" rx="1.5"/><rect x="22.5" y="14" width="3" height="4" rx="1.5"/></g></symbol><symbol id="m-tidewell" viewBox="0 0 32 32"><rect width="32" height="32" rx="9" fill="#0e9f8e"/><path d="M7 13c3-3 6 3 9 0s6 3 9 0M7 19.5c3-3 6 3 9 0s6 3 9 0" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/></symbol><symbol id="m-orvia" viewBox="0 0 32 32"><rect width="32" height="32" rx="9" fill="#5b4bf5"/><rect x="8" y="13.2" width="16" height="5.6" rx="2.8" fill="#fff" fill-opacity=".55"/><rect x="13.2" y="8" width="5.6" height="16" rx="2.8" fill="#fff"/></symbol></defs></svg>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs><symbol id="m-subvocal" viewBox="0 0 32 32"><rect width="32" height="32" rx="9" fill="#5b4bff"/><g fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round"><path d="M9 16h2.5M20.5 16H23"/><path d="M13.5 12.5v7M18.5 10.5v11" opacity=".55"/></g><circle cx="16" cy="16" r="2.2" fill="#fff"/></symbol><symbol id="m-lumeno" viewBox="0 0 32 32"><rect width="32" height="32" rx="9" fill="#ff7a1a"/><g fill="#fff"><rect x="7.5" y="13" width="3" height="6" rx="1.5"/><rect x="12.5" y="8.5" width="3" height="15" rx="1.5"/><rect x="17.5" y="11" width="3" height="10" rx="1.5"/><rect x="22.5" y="14" width="3" height="4" rx="1.5"/></g></symbol><symbol id="m-tidewell" viewBox="0 0 32 32"><rect width="32" height="32" rx="9" fill="#0e9f8e"/><path d="M7 13c3-3 6 3 9 0s6 3 9 0M7 19.5c3-3 6 3 9 0s6 3 9 0" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/></symbol><symbol id="m-orvia" viewBox="0 0 32 32"><rect width="32" height="32" rx="9" fill="#5b4bf5"/><rect x="8" y="13.2" width="16" height="5.6" rx="2.8" fill="#fff" fill-opacity=".55"/><rect x="13.2" y="8" width="5.6" height="16" rx="2.8" fill="#fff"/></symbol><symbol id="m-quillo" viewBox="0 0 32 32"><rect width="32" height="32" rx="9" fill="#e8a400"/><path d="M10 21.5 20.5 11a2.1 2.1 0 0 1 3 3L13 24.5l-4 1z" fill="#fff"/><path d="M9 9.5h8M9 13.5h5" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-opacity=".7"/></symbol><symbol id="m-brightdock" viewBox="0 0 32 32"><rect width="32" height="32" rx="9" fill="#111827"/><rect x="8" y="9" width="16" height="5" rx="2" fill="#38bdf8"/><rect x="8" y="17" width="16" height="5" rx="2" fill="#fff"/><circle cx="20.5" cy="19.5" r="1.2" fill="#111827"/></symbol><symbol id="m-fennic" viewBox="0 0 32 32"><rect width="32" height="32" rx="9" fill="#e5484d"/><path d="M9 22V10l7 6 7-6v12" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></symbol><symbol id="m-pebblo" viewBox="0 0 32 32"><rect width="32" height="32" rx="9" fill="#16a34a"/><ellipse cx="16" cy="18" rx="8" ry="5.5" fill="#fff"/><ellipse cx="13" cy="11.5" rx="4" ry="2.8" fill="#fff" fill-opacity=".6"/></symbol><symbol id="m-kitewave" viewBox="0 0 32 32"><rect width="32" height="32" rx="9" fill="#0a84ff"/><path d="M16 7l6 7-6 11-6-11z" fill="#fff"/><path d="M10 14h12" stroke="#0a84ff" stroke-width="1.6"/></symbol><symbol id="m-mintcart" viewBox="0 0 32 32"><rect width="32" height="32" rx="9" fill="#10b9a0"/><path d="M8 10h2.5l2 9h9l2-6.5H12" fill="none" stroke="#fff" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/><circle cx="14" cy="23" r="1.6" fill="#fff"/><circle cx="20.5" cy="23" r="1.6" fill="#fff"/></symbol></defs></svg>
 <section class="rh" aria-labelledby="rhT">
   <h1 id="rhT" class="rh-t"><span class="rh-l" style="--i:0"><span>Find your</span></span><span class="rh-l" style="--i:1"><span>next client.</span></span></h1>
 </section>
@@ -725,6 +862,98 @@ html.go .sx:not(.seen)>*{opacity:0;transform:translateY(24px)}
         </article>
       </div>
       </div>
+    </div>
+  </div>
+</section>
+
+<section class="blk" id="inside" aria-labelledby="apT">
+  <h2 id="apT">Look inside</h2>
+  <p class="lead sub">Click around the app before you sign up. It's a demo with sample data.</p>
+  <div class="ap-wrap">
+  <div class="ap" id="ap">
+    <div class="ap-bar" aria-hidden="true"><i></i><i></i><i></i><span class="ap-url">outreach.maded.studio</span><span class="ap-tag">Demo</span></div>
+    <div class="ap-body">
+      <div class="ap-nav" role="tablist" aria-label="App pages">
+        <div class="ap-nb" aria-hidden="true"><i></i>maded<small>outreach</small></div>
+        <button type="button" class="ap-t" role="tab" aria-selected="true" data-p="home"><svg viewBox="0 0 24 24"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/></svg>Home</button>
+        <button type="button" class="ap-t" role="tab" aria-selected="false" data-p="find"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>Find leads</button>
+        <button type="button" class="ap-t" role="tab" aria-selected="false" data-p="leads"><svg viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg>Leads<b id="apLdN">6</b></button>
+        <button type="button" class="ap-t" role="tab" aria-selected="false" data-p="review"><svg viewBox="0 0 24 24"><path d="M4 4h16v12H5.2L4 17.5z"/><path d="m9 10 2 2 4-4"/></svg>Review<b id="apRvN">3</b></button>
+        <button type="button" class="ap-t" role="tab" aria-selected="false" data-p="replies"><svg viewBox="0 0 24 24"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg>Replies<b>2</b></button>
+        <button type="button" class="ap-t" role="tab" aria-selected="false" data-p="results"><svg viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Results</button>
+      </div>
+      <div class="ap-main">
+        <div class="ap-p on" data-p="home" role="tabpanel" aria-label="Home">
+          <div class="ap-h"><div><h3>Good morning, Sam</h3><p>Here's where your outreach stands.</p></div></div>
+          <div class="ap-st"><div><b>128</b><span>Leads</span></div><div><b>64</b><span>Contacted</span></div><div><b>7</b><span>Replies</span></div><div><b>11%</b><span>Reply rate</span></div></div>
+          <div class="ap-c"><h4>Next steps</h4>
+            <div class="ap-row"><span class="ap-dot"><svg viewBox="0 0 24 24"><path d="M4 4h16v12H5.2L4 17.5z"/><path d="m9 10 2 2 4-4"/></svg></span><div><b>3 emails wait for your OK</b><p>Written for startups that launched this week.</p></div><button type="button" class="ap-b pri" data-go="review">Review</button></div>
+            <div class="ap-row"><span class="ap-dot"><svg viewBox="0 0 24 24"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg></span><div><b>Lumeno replied</b><p>Your answer is drafted.</p></div><button type="button" class="ap-b" data-go="replies">Open</button></div>
+            <div class="ap-row"><span class="ap-dot"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></span><div><b>New launches today</b><p>Startups in your field, with their emails.</p></div><button type="button" class="ap-b" data-go="find">Find leads</button></div>
+          </div>
+        </div>
+
+        <div class="ap-p" data-p="find" role="tabpanel" aria-label="Find leads">
+          <div class="ap-h"><div><h3>Find new clients</h3><p>New startups that could need you.</p></div></div>
+          <div class="ap-fbar">
+            <button type="button" class="ap-pick" id="apTopic"><small>Topic</small><b>Video and motion</b></button>
+            <button type="button" class="ap-pick" id="apWhen"><small>Launched</small><b>This week</b></button>
+            <button type="button" class="ap-b pri lg" id="apFind">Find leads</button>
+          </div>
+          <div class="ap-fl" id="apFl"><div class="ap-empty"><div><b>Pick a topic, then press Find leads</b><p>You'll get startups with a business email for each.</p></div></div></div>
+        </div>
+
+        <div class="ap-p" data-p="leads" role="tabpanel" aria-label="Leads">
+          <div class="ap-h"><div><h3>Leads</h3><p>Everyone you found, and where each one is.</p></div></div>
+          <div class="ap-c" id="apLeads"></div>
+        </div>
+
+        <div class="ap-p" data-p="review" role="tabpanel" aria-label="Review">
+          <div class="ap-h"><div><h3>Review</h3><p id="apRvSub">Approve, change or skip. Nothing sends without you.</p></div><span class="ap-chip" id="apRvPos"></span></div>
+          <div id="apRv"></div>
+        </div>
+
+        <div class="ap-p" data-p="replies" role="tabpanel" aria-label="Replies">
+          <div class="ap-h"><div><h3>Replies</h3><p>Follow-ups stop on a reply, and your answer is drafted.</p></div></div>
+          <div class="ap-two"><div class="ap-li" id="apRpL"></div><div class="ap-c" id="apRp"></div></div>
+        </div>
+
+        <div class="ap-p" data-p="results" role="tabpanel" aria-label="Results">
+          <div class="ap-h"><div><h3>Results</h3><p>Your last 7 weeks.</p></div></div>
+          <div class="ap-st"><div><b>64</b><span>Emails sent</span></div><div><b>7</b><span>Replies</span></div><div><b>11%</b><span>Reply rate</span></div><div><b>2</b><span>Calls booked</span></div></div>
+          <div class="ap-c"><h4>Replies each week</h4>
+            <div class="ap-bars" aria-hidden="true"><div><i style="--h:18%;--i:0"></i><span>W1</span></div><div><i style="--h:30%;--i:1"></i><span>W2</span></div><div><i style="--h:24%;--i:2"></i><span>W3</span></div><div><i style="--h:46%;--i:3"></i><span>W4</span></div><div><i style="--h:40%;--i:4"></i><span>W5</span></div><div><i style="--h:62%;--i:5"></i><span>W6</span></div><div><i class="hi" style="--h:92%;--i:6"></i><span>Now</span></div></div>
+          </div>
+        </div>
+        <div class="ap-toast" id="apToast" role="status" aria-live="polite"></div>
+      </div>
+    </div>
+  </div>
+  <p class="ap-note"><span>Sample data. The companies and people are made up, and nothing is sent.</span><a href="#start">Make your free account</a></p>
+  </div>
+</section>
+
+<section class="blk" id="start" aria-labelledby="suT">
+  <div class="su-g">
+    <div>
+      <h2 id="suT">Start free</h2>
+      <p class="lead sub">Make your account in a minute. The AI is built in and there's no card.</p>
+      <ul class="su-pts"><li>100 AI-written emails a month, free</li><li>Emails go out from your own Gmail</li><li>Nothing sends until you approve it</li></ul>
+    </div>
+    <div class="su-box">
+      <h3>Create your account</h3>
+      <p class="m">You'll finish on the Outreach sign-in page.</p>
+      <a class="su-b" href="https://outreach.maded.studio/?signup"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#4285F4" d="M23.5 12.3c0-.8-.1-1.6-.2-2.3H12v4.4h6.5a5.6 5.6 0 0 1-2.4 3.6v3h3.9c2.2-2.1 3.5-5.1 3.5-8.7z"/><path fill="#34A853" d="M12 24c3.2 0 6-1.1 8-2.9l-3.9-3c-1.1.7-2.4 1.2-4.1 1.2-3.1 0-5.8-2.1-6.7-5H1.3v3.1A12 12 0 0 0 12 24z"/><path fill="#FBBC05" d="M5.3 14.3a7.2 7.2 0 0 1 0-4.6V6.6H1.3a12 12 0 0 0 0 10.8z"/><path fill="#EA4335" d="M12 4.8c1.8 0 3.3.6 4.6 1.8l3.4-3.4A12 12 0 0 0 1.3 6.6l4 3.1c.9-2.9 3.6-4.9 6.7-4.9z"/></svg>Continue with Google</a>
+      <a class="su-b" href="https://outreach.maded.studio/api/auth/x"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="x" d="M18.24 2.25h3.31l-7.23 8.26 8.5 11.24h-6.66l-5.21-6.82-5.97 6.82H1.67l7.73-8.84L1.25 2.25h6.83l4.71 6.23zm-1.16 17.52h1.83L7.08 4.13H5.12z"/></svg>Continue with X</a>
+      <div class="su-or">or with email</div>
+      <form class="su-f" id="suForm" novalidate>
+        <label for="suEmail">Email</label>
+        <input id="suEmail" type="email" inputmode="email" autocomplete="email" autocapitalize="off" spellcheck="false" placeholder="you@example.com">
+        <p class="err" id="suErr" aria-live="polite"></p>
+        <button type="submit">Create account</button>
+      </form>
+      <p class="su-in">Have an account? <a href="https://outreach.maded.studio/">Log in</a></p>
+      <p class="su-ag">By continuing, you agree to the <a href="https://outreach.maded.studio/terms.html">Terms</a> and <a href="https://outreach.maded.studio/privacy.html">Privacy policy</a>.</p>
     </div>
   </div>
 </section>
@@ -1325,6 +1554,83 @@ if("ResizeObserver" in window)new ResizeObserver(function(){var keep=S;build();S
 if("IntersectionObserver" in window)new IntersectionObserver(function(es){var was=live;live=es[0].isIntersecting&&!document.hidden;if(live&&!was&&!reduce)requestAnimationFrame(loop)}).observe(hero);
 document.addEventListener("visibilitychange",function(){var was=live;live=!document.hidden;if(live&&!was&&!reduce)requestAnimationFrame(loop)});
 if(reduce){draw(0);addEventListener("scroll",function(){draw(0)},{passive:true})}else requestAnimationFrame(loop)})();</script>
+<script>/* Look inside: a clickable copy of the app. All sample data and made-up companies; nothing is saved or sent. */
+(function(){var ap=document.getElementById("ap");if(!ap)return;
+var $=function(s,r){return (r||ap).querySelector(s)},$$=function(s,r){return Array.prototype.slice.call((r||ap).querySelectorAll(s))};
+var reduce=matchMedia("(prefers-reduced-motion: reduce)").matches;
+var lg=function(k){return "<span class='ap-lg' aria-hidden='true'><svg viewBox='0 0 32 32'><use href='#m-"+k+"'/></svg></span>"};
+var esc=function(s){return String(s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})};
+var tt;function toast(m){var t=$("#apToast");t.textContent=m;t.classList.add("on");clearTimeout(tt);tt=setTimeout(function(){t.classList.remove("on")},2400)}
+function go(p){$$(".ap-t").forEach(function(b){var on=b.dataset.p===p;b.setAttribute("aria-selected",on?"true":"false");b.tabIndex=on?0:-1;if(on&&b.scrollIntoView&&innerWidth<=860){var n=b.parentNode;n.scrollTo({left:b.offsetLeft-n.clientWidth/2+b.clientWidth/2,behavior:reduce?"auto":"smooth"})}});
+  $$(".ap-p").forEach(function(x){x.classList.toggle("on",x.dataset.p===p)});
+  if(p==="leads")drawLeads();if(p==="review")drawRv();if(p==="replies")drawRp()}
+$$(".ap-t").forEach(function(b,i,all){b.tabIndex=i?-1:0;b.addEventListener("click",function(){go(b.dataset.p)});
+  b.addEventListener("keydown",function(e){var d=e.key==="ArrowRight"||e.key==="ArrowDown"?1:e.key==="ArrowLeft"||e.key==="ArrowUp"?-1:0;if(!d)return;e.preventDefault();var n=all[(i+d+all.length)%all.length];n.focus();go(n.dataset.p)})});
+ap.addEventListener("click",function(e){var g=e.target.closest("[data-go]");if(g)go(g.dataset.go)});
+
+/* sample leads */
+var LEADS=[
+  {k:"lumeno",n:"Lumeno",d:"Turns voice notes into tasks",who:"Maya, founder",s:"Replied"},
+  {k:"tidewell",n:"Tidewell",d:"Keeps delivery vans on the road",who:"Jon, co-founder",s:"Sent"},
+  {k:"orvia",n:"Orvia",d:"Booking software for small clinics",who:"Priya, head of growth",s:"Draft ready"},
+  {k:"quillo",n:"Quillo",d:"Meeting notes that write themselves",who:"Leo, founder",s:"Draft ready"},
+  {k:"brightdock",n:"Brightdock",d:"Test servers in one click",who:"Ana, CTO",s:"Draft ready"},
+  {k:"fennic",n:"Fennic",d:"Invoices for freelancers",who:"Noor, founder",s:"Sent"}];
+var FOUND={
+  "Video and motion":[{k:"pebblo",n:"Pebblo",d:"Turns spreadsheets into dashboards",t:"Just launched"},{k:"kitewave",n:"Kitewave",d:"Surf forecasts for your phone",t:"Just launched"},{k:"mintcart",n:"Mintcart",d:"Checkout for small online shops",t:"Just raised"}],
+  "Web design":[{k:"kitewave",n:"Kitewave",d:"Surf forecasts for your phone",t:"Just launched"},{k:"mintcart",n:"Mintcart",d:"Checkout for small online shops",t:"Hiring now"},{k:"pebblo",n:"Pebblo",d:"Turns spreadsheets into dashboards",t:"Just launched"}],
+  "Branding":[{k:"mintcart",n:"Mintcart",d:"Checkout for small online shops",t:"Just raised"},{k:"pebblo",n:"Pebblo",d:"Turns spreadsheets into dashboards",t:"Just launched"},{k:"kitewave",n:"Kitewave",d:"Surf forecasts for your phone",t:"Just launched"}]};
+var TOPICS=Object.keys(FOUND),ti=0,WHEN=["This week","Today","This month"],wi=0,added=false;
+$("#apTopic").onclick=function(){ti=(ti+1)%TOPICS.length;$("b",this).textContent=TOPICS[ti]};
+$("#apWhen").onclick=function(){wi=(wi+1)%WHEN.length;$("b",this).textContent=WHEN[wi]};
+$("#apFind").onclick=function(){var fl=$("#apFl"),b=this;b.disabled=true;fl.innerHTML="<div class='ap-scan'></div><div class='ap-empty' style='min-height:240px'><p>Outreach AI is searching new launches…</p></div>";
+  setTimeout(function(){b.disabled=false;var L=FOUND[TOPICS[ti]];added=false;
+    fl.innerHTML="<div class='ap-c'>"+L.map(function(x,i){return "<div class='ap-row' style='--i:"+i+"'>"+lg(x.k)+"<div><b>"+esc(x.n)+"</b><p>"+esc(x.d)+"</p></div><span class='ap-chip bl'>"+esc(x.t)+"</span><span class='ap-ok'>Email found</span></div>"}).join("")+"</div>"+
+    "<div class='ap-foot'><p>3 new startups, each with a business email.</p><button type='button' class='ap-b pri' id='apAdd'>Add 3 to leads</button></div>";
+    $("#apAdd").onclick=function(){if(added)return;added=true;FOUND[TOPICS[ti]].forEach(function(x){if(!LEADS.some(function(l){return l.n===x.n}))LEADS.unshift({k:x.k,n:x.n,d:x.d,who:"Email found",s:"New"})});
+      $("#apLdN").textContent=LEADS.length;this.textContent="Added";this.disabled=true;toast("Added to your leads. Drafts are being written.")}},reduce?100:1100)};
+
+var CH={"Replied":"gr","Sent":"","Draft ready":"bl","New":""};
+function drawLeads(){$("#apLeads").innerHTML=LEADS.map(function(x){var go=x.s==="Draft ready"?" data-go='review'":x.s==="Replied"?" data-go='replies'":"";
+  return "<div class='ap-row'>"+lg(x.k)+"<div><b>"+esc(x.n)+"</b><p>"+esc(x.d)+" · "+esc(x.who)+"</p></div>"+(go?"<button type='button' class='ap-chip "+CH[x.s]+"'"+go+">"+x.s+"</button>":"<span class='ap-chip "+CH[x.s]+"'>"+x.s+"</span>")+"</div>"}).join("")}
+
+/* review: three drafts waiting */
+var RV=[
+  {k:"orvia",n:"Orvia",who:"Priya, head of growth",s:"A 30-second film for Orvia",t:"Hi Priya, congrats on the launch. Booking software is hard to picture from a list of features. I make 30-second films that show a product working, so a clinic owner gets it before the first scroll. Worth a quick look?"},
+  {k:"quillo",n:"Quillo",who:"Leo, founder",s:"Showing Quillo in 30 seconds",t:"Hi Leo, saw Quillo launched this week. Notes that write themselves is a great idea, and it's even better when people see it happen. I make short product films for launches like yours. Want to see an idea?"},
+  {k:"brightdock",n:"Brightdock",who:"Ana, CTO",s:"A launch film for Brightdock",t:"Hi Ana, congrats on the launch. A test server in one click is easy to show and hard to explain. I make short films that show a product working, in your colours. Open to a quick idea?"}];
+var ri=0,ok=0;
+function drawRv(){var w=$("#apRv"),n=RV.length-ri;$("#apRvN").textContent=n;$("#apRvN").hidden=!n;
+  if(!n){$("#apRvPos").textContent="";w.innerHTML="<div class='ap-c ap-empty'><div><b>All done</b><p>"+ok+" approved. They go out from your Gmail, a few an hour.</p><p style='margin-top:12px'><button type='button' class='ap-b' id='apRvAgain'>See the drafts again</button></p></div></div>";
+    $("#apRvAgain").onclick=function(){ri=0;ok=0;drawRv()};return}
+  var x=RV[ri];$("#apRvPos").textContent=(ri+1)+" of "+RV.length;
+  w.innerHTML="<div class='ap-c ap-rv'><div class='ap-to'>"+lg(x.k)+"<div><b>To "+esc(x.n)+"</b><p>"+esc(x.who)+"</p></div></div><p class='ap-subj'>"+esc(x.s)+"</p><p class='ap-tx' id='apTx'>"+esc(x.t)+"</p>"+
+    "<p class='ap-fu'><svg viewBox='0 0 24 24'><path d='M3 12a9 9 0 1 0 3-6.7L3 8'/><path d='M3 3v5h5'/></svg>2 follow-ups, in 3 and 7 days. They stop on a reply.</p>"+
+    "<div class='ap-acts'><button type='button' class='ap-b' id='apEd'>Edit</button><button type='button' class='ap-b' id='apSk'>Skip</button><button type='button' class='ap-b pri' id='apOk'>Approve</button></div></div>";
+  $("#apEd").onclick=function(){var t=$("#apTx"),on=t.getAttribute("contenteditable")==="true";t.setAttribute("contenteditable",on?"false":"true");this.textContent=on?"Edit":"Done";if(!on){t.focus();var r=document.createRange();r.selectNodeContents(t);r.collapse(false);var s=getSelection();s.removeAllRanges();s.addRange(r)}};
+  var next=function(m){var c=$(".ap-rv");c.classList.add("out");if(m)toast(m);setTimeout(function(){ri++;drawRv()},reduce?0:300)};
+  $("#apOk").onclick=function(){ok++;next("Approved. Sends from your Gmail at "+["09:12","09:34","09:58"][ri]+".")};
+  $("#apSk").onclick=function(){next("Skipped. It won't be sent.")}}
+
+/* replies */
+var RP=[
+  {k:"lumeno",n:"Lumeno",who:"Maya, founder",m:"Hi Sam, good timing. We want a launch video for our next update. Can you send a few examples and a price?",a:"Hi Maya, thanks for getting back to me. Here are three short films I made this year. For a 30-second film like these, most projects take two weeks. Would a 15-minute call on Thursday work?"},
+  {k:"fennic",n:"Fennic",who:"Noor, founder",m:"Thanks, not right now. Maybe after our next release in March.",a:"Thanks Noor, that makes sense. I'll check back in March. Good luck with the release."}];
+var pi=0;
+function drawRp(){$("#apRpL").innerHTML=RP.map(function(x,i){return "<button type='button' aria-pressed='"+(i===pi)+"' data-i='"+i+"'>"+lg(x.k)+"<span><b>"+esc(x.n)+"</b><p>"+esc(x.m)+"</p></span></button>"}).join("");
+  $$("#apRpL button").forEach(function(b){b.onclick=function(){pi=+b.dataset.i;drawRp()}});
+  var x=RP[pi];$("#apRp").innerHTML="<div class='ap-to'>"+lg(x.k)+"<div><b>"+esc(x.n)+" replied</b><p>"+esc(x.who)+" · follow-ups stopped</p></div></div><div class='ap-msg'>"+esc(x.m)+"</div>"+
+    "<span class='ap-lab'>Your answer, drafted</span><p class='ap-tx' style='margin-top:6px'>"+esc(x.a)+"</p><div class='ap-acts'><button type='button' class='ap-b pri' id='apSend'>Send</button></div>";
+  $("#apSend").onclick=function(){toast("In the app, this sends from your Gmail.")}}
+drawLeads();
+})();</script>
+<script>/* Start free: each button hands over to the app's own sign-in page. Email goes in the address after #, so it never reaches a server log. */
+(function(){var f=document.getElementById("suForm");if(!f)return;var i=document.getElementById("suEmail"),er=document.getElementById("suErr");
+  var ref=(location.search.match(/[?&]ref=([a-z0-9]{5,8})\b/i)||[])[1];
+  f.addEventListener("submit",function(e){e.preventDefault();var v=i.value.trim();
+    if(!/^[^\s@]+@[^\s@]+\.[a-z]{2,}$/i.test(v)){i.classList.add("bad");er.textContent=v?"Use the whole address, like you@gmail.com.":"Enter your email address.";i.focus();return}
+    location.href="https://outreach.maded.studio/?signup"+(ref?"&ref="+ref.toLowerCase():"")+"#su="+encodeURIComponent(v)});
+  i.addEventListener("input",function(){i.classList.remove("bad");er.textContent=""})})();</script>
 <script src="site.js" defer></script>
 <script>/* cost slider: drag how many emails a month; the cheapest plan that covers it, what 100 emails cost on it,
    and a reply estimate. Follows the Monthly / Yearly switch in the plans below. */
