@@ -13,6 +13,7 @@
     web3formsKey: "03747bba-af3c-44f6-a63a-7d5aadabe8b4", // Web3Forms public access key (delivers briefs to your inbox)
     ga: "",          // Google Analytics 4 ID, e.g. "G-XXXXXXX" (leave empty if unused)
     plausible: "",   // Plausible domain, e.g. "maded.studio" (leave empty if unused)
+    posthog: { key: "phc_p9VYG97J6kDc4QQHhREcxYdPfoMaW8WGDu9USXHWQMFU", host: "https://us.i.posthog.com" }, // Outreach visit counts, Outreach page only (public key)
     social: {        // paste full URLs; empty ones are hidden automatically
       instagram: "",
       tiktok: "",
@@ -38,6 +39,7 @@
     try { localStorage.setItem(KEY, JSON.stringify(v)); } catch (e) {}
     if (window.nxTrack) window.nxTrack("cookie_choice", { analytics: !!analytics });
     if (v.analytics) loadAnalytics();
+    else if (window.posthog && window.posthog.opt_out_capturing) window.posthog.opt_out_capturing();
     return v;
   }
 
@@ -55,6 +57,11 @@
       window.gtag = function () { window.dataLayer.push(arguments); };
       window.gtag("js", new Date()); window.gtag("config", SITE.ga, { anonymize_ip: true });
       ld("https://www.googletagmanager.com/gtag/js?id=" + encodeURIComponent(SITE.ga));
+    }
+    if (SITE.posthog.key && /^\/outreach/.test(location.pathname)) {
+      // PostHog's own loader, as in its docs; same project as outreach.maded.studio, so a visit and a sign-up join up
+      !function(t,e){var o,n,p,r;e.__SV||(window.posthog=e,e._i=[],e.init=function(i,s,a){function g(t,e){var o=e.split(".");2==o.length&&(t=t[o[0]],e=o[1]),t[e]=function(){t.push([e].concat(Array.prototype.slice.call(arguments,0)))}}(p=t.createElement("script")).type="text/javascript",p.crossOrigin="anonymous",p.async=!0,p.src=s.api_host.replace(".i.posthog.com","-assets.i.posthog.com")+"/static/array.js",(r=t.getElementsByTagName("script")[0]).parentNode.insertBefore(p,r);var u=e;for(void 0!==a?u=e[a]=[]:a="posthog",u.people=u.people||[],Object.defineProperty(u,"toString",{configurable:!0,enumerable:!0,writable:!0,value:function(t){var e="posthog";return"posthog"!==a&&(e+="."+a),t||(e+=" (stub)"),e}}),Object.defineProperty(u.people,"toString",{configurable:!0,enumerable:!0,writable:!0,value:function(){return u.toString(1)+".people (stub)"}}),o="init capture register register_once register_for_session unregister unregister_for_session getFeatureFlag getFeatureFlagResult isFeatureEnabled reloadFeatureFlags updateEarlyAccessFeatureEnrollment getEarlyAccessFeatures on onFeatureFlags onSessionId getSurveys getActiveMatchingSurveys renderSurvey canRenderSurvey getNextSurveyStep identify setPersonProperties group resetGroups setPersonPropertiesForFlags resetPersonPropertiesForFlags setGroupPropertiesForFlags resetGroupPropertiesForFlags reset get_distinct_id getGroups get_session_id get_session_replay_url alias set_config startSessionRecording stopSessionRecording sessionRecordingStarted captureException loadToolbar get_property getSessionProperty createPersonProfile opt_in_capturing opt_out_capturing has_opted_in_capturing has_opted_out_capturing clear_opt_in_out_capturing debug".split(" "),n=0;n<o.length;n++)g(u,o[n]);e._i.push([i,s,a])},e.__SV=1)}(document,window.posthog||[]);
+      window.posthog.init(SITE.posthog.key, { api_host: SITE.posthog.host, defaults: "2026-08-30", person_profiles: "identified_only" });
     }
     if (SITE.plausible) {
       window.plausible = window.plausible || function () { (window.plausible.q = window.plausible.q || []).push(arguments); };
@@ -204,7 +211,7 @@
     cm.className = "md-cm"; cm.setAttribute("role", "dialog"); cm.setAttribute("aria-modal", "true"); cm.setAttribute("aria-labelledby", "mdCmT");
     cm.innerHTML = '<div class="md-cm-box"><h3 id="mdCmT">Cookie settings</h3><p>Choose what madedstudio may use. You can change this anytime from “Cookie settings” in the footer.</p>' +
       '<div class="md-row"><div><b>Strictly necessary</b><small>Theme, your cookie choice and basic site features. Always on.</small></div><span class="md-sw"><input type="checkbox" checked disabled aria-label="Strictly necessary, always on"><i></i></span></div>' +
-      '<div class="md-row"><div><b>Analytics</b><small>Anonymous visit stats (Google Analytics or Plausible) so we can see what’s working.</small></div><span class="md-sw"><input type="checkbox" id="mdAn" aria-label="Analytics"><i></i></span></div>' +
+      '<div class="md-row"><div><b>Analytics</b><small>Visit stats (PostHog on the Outreach page) so we can see what’s working.</small></div><span class="md-sw"><input type="checkbox" id="mdAn" aria-label="Analytics"><i></i></span></div>' +
       '<div class="md-cm-ac"><button type="button" class="md-b" data-ck="reject">Reject non-essential</button><button type="button" class="md-b pri" data-ck="save">Save choices</button></div></div>';
 
     d.body.appendChild(ck); d.body.appendChild(cm);
