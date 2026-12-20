@@ -798,6 +798,22 @@ html.su-lock{overflow:hidden}
 .su-in a,.su-ag a{color:var(--ink);text-decoration:underline;text-underline-offset:2px}
 .su-ag{text-align:center;margin-top:14px;font-size:12.5px;color:var(--mute)}
 @media (max-width:860px){.su-g{grid-template-columns:1fr}.su-box{padding:24px 20px}}
+
+/* Dec 20: feature panels plain, like the app's cards: white panels, black accents, no color blobs */
+.bn-c{background:var(--surface);border:1px solid var(--line);box-shadow:0 1px 2px rgba(0,0,0,.03)}
+.bn-c.g{background:var(--ink);border-color:transparent;color:var(--paper)}
+.bn-c.g h3{color:var(--paper)}.bn-c.g p{color:color-mix(in srgb,var(--paper) 68%,transparent)}
+.bn-c.g::after{display:none}
+.v-list .lg{border-radius:50%;box-shadow:0 0 0 3px var(--surface);filter:grayscale(1) contrast(1.1)}
+.v-pill{background:var(--mist);border-color:transparent}
+.v-pill i{background:var(--ink);color:var(--paper);border-radius:3px 999px 999px 3px}
+.v-bars i:first-child{background:var(--ink)}
+.v-dots i{background:var(--ink)}.v-dots i+i::before{background:color-mix(in srgb,var(--ink) 30%,transparent)}.v-dots i:last-child{background:transparent;box-shadow:inset 0 0 0 2px var(--ink)}
+.bn-c.g .v-dots i{background:var(--paper)}.bn-c.g .v-dots i+i::before{background:color-mix(in srgb,var(--paper) 45%,transparent)}.bn-c.g .v-dots i:last-child{background:transparent;box-shadow:inset 0 0 0 2px var(--paper)}
+.v-type{background:var(--mist);border-color:transparent}.v-type i.s{background:var(--ink)}
+.v-send{border-radius:6px 999px 999px 6px}
+.v-rep span{background:var(--mist);border-color:transparent}.v-rep span+span{background:var(--ink);border-color:var(--ink)}
+.v-free{color:var(--ink)}
 </style>
 
 <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"SoftwareApplication","name":"Outreach AI","url":"https://outreach.maded.studio/","applicationCategory":"BusinessApplication","operatingSystem":"Web","description":"Finds startups that just launched, gets their business email, and sends short personal emails from your own Gmail. Made for freelancers, motion designers and studios.","offers":{"@type":"AggregateOffer","priceCurrency":"USD","lowPrice":"0","highPrice":"19","offerCount":"3"},"image":"https://maded.studio/images/og-outreach.png","publisher":{"@type":"Organization","name":"madedstudio","url":"https://maded.studio/"},"sameAs":["https://maded.studio/outreach"]},{"@type":"FAQPage","url":"https://maded.studio/outreach","mainEntity":[{"@type":"Question","name":"Does it send emails without asking me?","acceptedAnswer":{"@type":"Answer","text":"No. Every email waits for your approval. Once approved, it goes out from your own Gmail during the hours you choose, a few minutes apart."}},{"@type":"Question","name":"What do I need to start?","acceptedAnswer":{"@type":"Answer","text":"Just a Gmail account. The AI is built in, so there's no key to find or paste. You can find clients and write emails right after you sign up; connecting Gmail to send takes about two minutes."}},{"@type":"Question","name":"Where do the leads come from?","acceptedAnswer":{"@type":"Answer","text":"Public places where new startups announce themselves, and on Pro and Max also news about funding and hiring. The email is the public business address on each company's own website. No scraping of LinkedIn, Instagram or X."}},{"@type":"Question","name":"Can I pay yearly?","acceptedAnswer":{"@type":"Answer","text":"Yes. Yearly plans are half price: Pro is $54 a year and Max $114 a year."}},{"@type":"Question","name":"Is this spam?","acceptedAnswer":{"@type":"Answer","text":"Each email is short, personal and about one company's real launch. Every email has an opt-out line, follow-ups stop when someone replies, and sending is limited per day. The terms ask you to follow anti-spam laws."}},{"@type":"Question","name":"How do payments work?","acceptedAnswer":{"@type":"Answer","text":"Pro and Max are billed monthly or yearly through Whop, which handles the payment, taxes and receipts. You can cancel or change plan from the app and keep your plan until the end of the period you paid for."}}]}]}</script>
@@ -1037,7 +1053,7 @@ html.su-lock{overflow:hidden}
 
 <section class="sx bn" id="all" aria-labelledby="bnT">
   <div class="bn-g">
-    <div class="bn-mid"><h2 id="bnT" class="big">Find them.<br>Then write.</h2><p>From a new startup to their reply, in one place.</p><a class="btn btn-line" href="#plans">See plans</a></div>
+    <div class="bn-mid"><h2 id="bnT" class="big">Find them.<br>Then write.</h2><p>From a new startup to their reply, in one place.</p></div>
     <article class="bn-c a"><h3>Outreach AI search</h3><p>Startups that just launched, raised or are hiring. Only in your field.</p>
       <div class="v v-list"><i class="lg lgm"><svg viewBox="0 0 32 32"><use href="#m-lumeno"/></svg></i><i class="lg lgm"><svg viewBox="0 0 32 32"><use href="#m-tidewell"/></svg></i><i class="lg lgm"><svg viewBox="0 0 32 32"><use href="#m-orvia"/></svg></i></div></article>
     <article class="bn-c b"><h3>Email finder</h3><p>A real business email for each one.</p><div class="v v-pill"><span></span><i>✓</i></div></article>
@@ -1060,7 +1076,6 @@ html.su-lock{overflow:hidden}
       <div class="cs-big"><b id="csPrice">$0.06</b><span id="csPer">per email</span></div>
       <div class="cs-side"><span id="csPlanL">Plan</span><b id="csPlan">Pro</b><span>You pay</span><b id="csTot">$9 for 150 emails</b><span>Replies (estimate)</span><b id="csRep">2 to 5</b></div>
     </div>
-    <p class="cs-note">The price per email is your plan&#39;s monthly price split over the emails you send. Replies estimated at 1 to 3 in every 100 emails, a common range for first emails. Yours depends on your offer and who you write to.</p>
   </div>
 </section>
 
@@ -1120,7 +1135,7 @@ html.su-lock{overflow:hidden}
   <div class="wrap">
     <div class="foot-cta">
       <h2>Who's your next client?</h2>
-      <div class="ctas"><a class="btn btn-mark" href="https://outreach.maded.studio/?signup">Start free</a><a class="btn btn-line" href="#plans">See plans</a></div>
+      <div class="ctas"><a class="btn btn-mark" href="https://outreach.maded.studio/?signup">Start free</a></div>
     </div>
     <div class="foot-grid">
       <div class="foot-brand">
