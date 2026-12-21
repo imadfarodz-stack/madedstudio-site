@@ -52,11 +52,15 @@ var stepLi=[].slice.call($("stepsL").children),slowLi=[].slice.call($("slowL").c
   new IntersectionObserver(function(e,o){if(e[0].isIntersecting){$("marks").classList.add("seen");o.disconnect()}},{threshold:.35}).observe($("marks"))})();
 
 /* fan of cards */
-var cards=[].slice.call($("hand").children),act=2,spread=0;
-function fan(){var n=cards.length;cards.forEach(function(c,i){var d=((i-act)%n+n)%n;if(d>n/2)d-=n;var a=Math.abs(d),s=spread;
-  c.style.zIndex=10-a;c.style.transform="rotate("+(d*(small?7:9.5)*s).toFixed(2)+"deg) translateX("+(d*(small?20:34)*s).toFixed(1)+"px) scale("+(1-a*.045)+")";
-  c.setAttribute("aria-pressed",d===0)})}
-cards.forEach(function(c,i){c.onclick=function(){act=i;fan()}});
+var fanS=$("written"),cards=[].slice.call($("hand").children),fanM=[].slice.call($("handN").children),n5=cards.length,at=0,spread=0,front=-1;
+/* at: which card is in the centre, in between two while they switch. The outermost card changes side while it is faded out */
+function fan(){cards.forEach(function(c,i){var d=((i-at)%n5+n5*1.5)%n5-n5/2,a=Math.abs(d),s=spread;
+  c.style.zIndex=Math.round(20-a*4);c.style.opacity=cl((2.45-a)*3);
+  c.style.transform="rotate("+(d*(small?7:9.5)*s).toFixed(2)+"deg) translate3d("+(d*(small?20:34)*s).toFixed(1)+"px,0,0) scale("+(1-a*.045).toFixed(4)+")"});
+  var f=Math.round(at)%n5;if(f!==front){front=f;cards.forEach(function(c,i){c.setAttribute("aria-pressed",i===f)});fanM.forEach(function(m,i){m.classList.toggle("on",i===f)})}}
+/* each card rests in the centre for a moment, then hands over to the next */
+function fanAt(p){var x=seg(p,.04,.94)*(n5-1),k=Math.min(n5-2,Math.floor(x));return k+ease(seg(x-k,.22,.78))}
+cards.forEach(function(c,i){c.onclick=function(){var r=fanS.getBoundingClientRect();scrollTo({top:scrollY+r.top+(r.height-H)*(.04+.9*i/(n5-1)),behavior:calm?"instant":"smooth"})}});
 
 /* black to white: brand marks fill in, row by row, until they close into a solid wall */
 function rnd(i){var x=Math.sin(i*127.1+3.7)*43758.5453;return x-Math.floor(x)}
@@ -190,7 +194,7 @@ function frame(now){raf=0;busy=false;var t=now/1000,items=[],S=prog(stage),Q=pro
     if(now2!==step){step=now2;stepLi.forEach(function(li,i){li.classList.toggle("on",i<=step);if(small)li.style.opacity=i===step?1:0});stepC.forEach(function(c,i){c.classList.toggle("on",i===step);c.classList.toggle("off",i<step)})}}
 
   flips.forEach(function(f){var fr=f.c.getBoundingClientRect();if(fr.top<H&&fr.bottom>0)drawFlip(f,cl((H-fr.top)/(H*.5+fr.height*.5)))});
-  var hr=cards[0].parentNode.getBoundingClientRect();if(hr.top<H&&hr.bottom>0){var ns=calm?1:ease(cl((H-hr.top-H*.12)/(H*.5)));if(Math.abs(ns-spread)>.002){spread=ns;fan()}}
+  var hr=cards[0].parentNode.getBoundingClientRect();if(hr.top<H&&hr.bottom>0){var ns=calm?1:ease(cl((H-hr.top-H*.12)/(H*.5)));var na=fanAt(soft("f",prog(fanS).p));if(Math.abs(ns-spread)>.002||Math.abs(na-at)>.0005){spread=ns;at=na;fan()}}
 
   if(Z.on){var z=soft("z",Z.p),n=Math.round(20*seg(z,.04,.96)),mins=540+480*seg(z,.04,.96);$("ckN").textContent=n;mins=Math.round(mins/5)*5;$("ckT").textContent=Math.floor(mins/60)+":"+("0"+mins%60).slice(-2);
     var act2=Math.min(2,Math.floor(z*3));slowLi.forEach(function(li,i){li.classList.toggle("on",i===act2);if(small)li.style.opacity=i===act2?1:0});
@@ -208,7 +212,9 @@ function frame(now){raf=0;busy=false;var t=now/1000,items=[],S=prog(stage),Q=pro
   var lt=lites.some(function(s){var r=s.getBoundingClientRect();return r.top<42&&r.bottom>42})||(F.top<42&&F.top>-20);
   var onM=false;flips.forEach(function(f){var r=f.c.getBoundingClientRect(),dk=f.k==="#000";if(r.top+r.height*(dk?.7:.55)<42&&r.bottom>42)lt=!dk;if(r.top<76&&r.bottom>12)onM=true});
   /* no colour reads well on top of the marks, so the bar steps aside while they pass under it */
-  top.classList.toggle("on-marks",onM);top.classList.toggle("on-lite",lt);
+  top.classList.toggle("on-marks",onM);
+  /* on phones the back-to-top button would sit on the app's own tab bar */
+  var ar=$("ap").getBoundingClientRect();R.classList.toggle("over-app",small&&ar.top<H-60&&ar.bottom>H-130);top.classList.toggle("on-lite",lt);
   /* the bar steps aside while you scroll down through content, and returns as soon as you scroll up */
   var sy=scrollY;if(Math.abs(sy-lastY)>6||sy<H){top.classList.toggle("away",sy>lastY&&sy>S.r.bottom+sy-H*.9);lastY=sy}
   if(busy&&!D.hidden)kick()}
