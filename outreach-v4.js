@@ -79,7 +79,7 @@ var FS="#version 300 es\nprecision highp float;in vec3 vL,vN,vW;out vec4 o;unifo
 "vec3 Rf=reflect(-V,N);float up=N.y*.5+.5;float key=max(dot(N,normalize(vec3(-.35,.75,.65))),0.),side=max(dot(N,normalize(vec3(.9,-.1,.35))),0.);"+
 "float fr=pow(1.-max(dot(N,V),0.),4.);float s1=box(Rf,vec3(-.15,.85,.6),.95,.32,.16),s2=box(Rf,vec3(-.95,.15,.35),.16,1.1,.08),s3=box(Rf,vec3(.95,.25,.1),.22,1.2,.1);"+
 "vec3 b=C;float ao=1.;"+
-"if(K==1.){if(N.z>-2.&&O<9.){vec2 u=vec2((vL.x+1.36)/2.72,1.-(vL.y-O+.89)/1.78);vec3 t=texture(S,u).rgb;b=t;}float d=vL.y-(abs(vL.x)*.7-.05);ao=mix(.5,1.,smoothstep(-.1,.42,d));if(Z.z>1.||O<0.)ao=1.;}"+
+"if(K==1.){if(N.z>-2.&&O<9.){vec2 u=vec2((vL.x+1.36)/2.72,1.-(vL.y-O+.89)/1.78);vec3 t=texture(S,u).rgb;b=t;}float d=vL.y-(abs(vL.x)*.7-.05);ao=mix(.5,1.,smoothstep(-.1,.42,d));if(Z.z>1.)ao=1.;}"+
 "if(K==2.&&O<.5){float d=(abs(vL.x)*.898-(vL.y+.32)*.0-0.)*0.+(-.32+abs(vL.x)*.898-vL.y);ao=mix(1.,mix(.42,1.,smoothstep(-.02,.30,d)),F);}"+
 "vec3 col=b*(.12+.2*up+.98*key+.18*side)*ao;"+
 "if(K==1.)col=b*(.62+.12*up+.52*key)*ao;else{vec3 sp=vec3(.045)+.75*fr;col+=(s1*vec3(1.,1.,1.)*1.5+s2*vec3(.75,.88,1.)*2.6+s3*vec3(.6,.8,1.)*2.2)*sp*(K==3.?.5:1.)*mix(.5,1.,ao);col+=s1*b*.22*ao+box(Rf,vec3(.1,.55,1.),.8,.3,.45)*vec3(.3,.55,1.)*.07*ao;}"+
@@ -125,16 +125,6 @@ function email(x){var m=small?1.12:1;x.textBaseline="alphabetic";if("letterSpaci
   wrap(x,"Congrats on the launch. Turning a voice note into a task is hard to picture from text alone. We make 30-second films that show it. Worth a quick look?",64,274,880,52*m);
   x.fillStyle=BLUE;x.beginPath();x.moveTo(64,570);x.lineTo(95,570);x.arc(95,592,22,-Math.PI/2,Math.PI/2);x.lineTo(64,614);x.fill();
   x.fillStyle="#5c5c63";x.font="500 "+26*m+"px Inter,sans-serif";x.fillText("Waiting for your OK",134,601)}
-function ls(x,v){if("letterSpacing" in x)x.letterSpacing=v+"px"}
-function dmark(x,X,Y,h){x.beginPath();x.moveTo(X,Y);x.lineTo(X+h*.7,Y);x.arc(X+h*.7,Y+h/2,h/2,-Math.PI/2,Math.PI/2);x.lineTo(X,Y+h);x.fill()}
-/* the address is drawn mirrored, because it is stuck to the back of the model */
-function address(x){x.translate(1020,0);x.scale(-1,1);x.textBaseline="alphabetic";x.fillStyle=BLUE;x.fillRect(800,64,156,186);x.fillStyle="#fff";dmark(x,836,124,66);
-  x.fillStyle="#5c5c63";ls(x,-.4);x.font="500 32px Inter,sans-serif";x.fillText("To",70,356);
-  x.fillStyle="#000";ls(x,-5);x.font="700 120px 'Inter Tight',Inter,sans-serif";x.fillText("Lumeno",64,472);
-  x.fillStyle="#0068d6";ls(x,-1.6);x.font="600 58px 'Inter Tight',Inter,sans-serif";x.fillText("hello@lumeno.io",68,572)}
-function reply(x){x.textBaseline="alphabetic";ls(x,-.3);x.fillStyle="#5c5c63";x.font="500 32px Inter,sans-serif";x.fillText("From Lumeno",64,102);
-  ls(x,-3);x.fillStyle="#000";x.font="700 78px 'Inter Tight',Inter,sans-serif";wrap(x,"Good timing. Can you send a few examples and a price?",62,214,880,84);
-  x.fillStyle=BLUE;dmark(x,64,570,44);x.fillStyle="#5c5c63";ls(x,-.3);x.font="500 32px Inter,sans-serif";x.fillText("Your answer is drafted",148,603)}
 function helloCard(x){x.save();x.translate(130,125);x.scale(1.1,1.1);x.strokeStyle=BLUE;x.lineWidth=19;x.lineCap=x.lineJoin="round";x.stroke(new Path2D(PATH));x.restore()}
 
 function initGL(){
@@ -150,64 +140,54 @@ function initGL(){
     flap:slab([[1.47,1,.09],[-1.47,1,.09],[0,-.32,.26]],.2,.31,.05,.05,0,.58),
     seal:slab([[-.2,.02,.02],[.03,.02,.175],[.21,.02,.175],[.21,.38,.175],[.03,.38,.175],[-.2,.38,.02]].map(function(q){return q}),.32,.4,.03,0,0,.2)};
   gl.enable(gl.DEPTH_TEST);gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA);gl.clearColor(0,0,0,0);
-  G.t1=paper(email);G.t2=paper(helloCard);G.t3=paper(address);G.t4=paper(reply);sizeGL();
+  G.t1=paper(email);G.t2=paper(helloCard);sizeGL();
   c.addEventListener("webglcontextlost",function(e){e.preventDefault();G=null;R.classList.remove("gl-on")});
 }
 var DIST=8,FOV=28*Math.PI/180;
 function sizeGL(){if(!gl)return;dpr=Math.min(devicePixelRatio||1,small?1.75:2);var c=$("gl");cW=c.clientWidth;cH=c.clientHeight;c.width=Math.round(cW*dpr);c.height=Math.round(cH*dpr);gl.viewport(0,0,c.width,c.height);
   var f=1/Math.tan(FOV/2),n=1,z=40;G.P=mul(new Float32Array([f*cH/cW,0,0,0,0,f,0,0,0,0,(z+n)/(n-z),-1,0,0,2*z*n/(n-z),0]),tr(0,0,-DIST));G.ppu=cH/(2*DIST*Math.tan(FOV/2));gl.uniformMatrix4fv(G.u.P,false,G.P);gl.uniform3f(G.u.E,0,0,DIST)}
-var ID=tr(0,0,0),EDGE=[.1,.265,.44,.66,.835,1];
+var ID=tr(0,0,0);
 function draw(o,M,L,k,c,O){gl.uniformMatrix4fv(G.u.M,false,M);gl.uniformMatrix4fv(G.u.L,false,L);gl.uniform1f(G.u.K,k);gl.uniform3f(G.u.C,c[0],c[1],c[2]);gl.uniform1f(G.u.O,O);gl.bindVertexArray(o.a);gl.drawElements(gl.TRIANGLES,o.n,gl.UNSIGNED_SHORT,0)}
-var CB=[.004,.205,1],CW=[.92,.94,1],CP=[.8,.84,.92];
+var CB=[.004,.205,1],CW=[.92,.94,1];
 /* e: x,y in px, u px per unit, rotations, flap 0..1, letter lift, texture, opacity, lens */
 function envelope(e){var M=e.M||mul(tr((e.x-cW/2)/G.ppu,(cH/2-e.y)/G.ppu,0),mul(mul(rz(e.rz||0),mul(ry(e.ry||0),rx(e.rx||0))),sc(e.u/G.ppu)));
   gl.uniform1f(G.u.A,e.a==null?1:e.a);gl.uniform1f(G.u.F,1-e.flap);var l=e.lens;gl.uniform4f(G.u.Z,l?l[0]*dpr:0,l?(cH-l[1])*dpr:0,l?l[2]*dpr:0,dpr);
   var F=mul(tr(0,1,.035),mul(rx(-e.flap*Math.PI),tr(0,-1,-.035)));
-  var c=e.col||CB,sl=e.seal||CW;draw(G.back,M,ID,0,c,0);
-  if(e.adr){gl.bindTexture(gl.TEXTURE_2D,e.adr);draw(G.letter,M,tr(0,0,-.15),1,CW,-.0001)}
+  draw(G.back,M,ID,0,CB,0);
   if(e.tex){gl.bindTexture(gl.TEXTURE_2D,e.tex);draw(G.letter,M,tr(0,e.lift,0),1,CW,e.lift)}
-  draw(G.pocket,M,ID,2,c,0);draw(G.bottom,M,ID,2,c,0);draw(G.flap,M,F,2,c,1);draw(G.seal,M,F,l?2:3,sl,1)}
+  draw(G.pocket,M,ID,2,CB,0);draw(G.bottom,M,ID,2,CB,0);draw(G.flap,M,F,2,CB,1);draw(G.seal,M,F,l?2:3,CW,1)}
 
 /* ---------- scenes ---------- */
-var stage=$("stage"),story=$("story"),okB=$("okB"),slow=$("slow"),foot=$("foot"),ftA=$("ftA"),say=D.querySelector("[data-say]"),fst=D.querySelector("[data-first]"),heroB=$("heroB"),hSvg=$("heroHello"),lites=[].slice.call(D.querySelectorAll(".lite"));
-var sm={},mx=-1,my=-1,lx=0,ly=0,lr=0,moved=0,busy=false;
+var stage=$("stage"),route=$("steps"),slow=$("slow"),foot=$("foot"),ftA=$("ftA"),say=D.querySelector("[data-say]"),fst=D.querySelector("[data-first]"),mq=$("mq"),mqP=[].slice.call(mq.children),heroB=$("heroB"),hSvg=$("heroHello"),lites=[].slice.call(D.querySelectorAll(".lite"));
+var sm={},mx=-1,my=-1,lx=0,ly=0,lr=0,moved=0,busy=false,mqW=[1,1];
 function prog(el){var r=el.getBoundingClientRect();return{r:r,p:cl(-r.top/(r.height-H)),on:r.top<H&&r.bottom>0}}
 /* smooth the wheel a little; touch scrolling is already smooth */
 function soft(k,v){if(touch||calm||sm[k]==null){sm[k]=v;return v}var d=v-sm[k];if(Math.abs(d)<.0004){sm[k]=v}else{sm[k]+=d*.16;busy=true}return sm[k]}
 addEventListener("pointermove",function(e){if(e.pointerType==="mouse"){mx=e.clientX;my=e.clientY;moved=1;kick()}},{passive:true});
 
 function heroU(){return small?Math.min(W*.86/3,H*(H<=720?.12:.133)):Math.min(W*.40/3,H*.6/2.1)}
-function frame(now){raf=0;busy=false;var t=now/1000,items=[],S=prog(stage),Z=prog(slow),F=foot.getBoundingClientRect();
+function frame(now){raf=0;busy=false;var t=now/1000,items=[],S=prog(stage),Q=prog(route),Z=prog(slow),F=foot.getBoundingClientRect();
 
-  if(S.on){var p=soft("s",S.p),o=ease(seg(p,.015,.115)),idle=calm?0:1-seg(p,.02,.2);
+  if(S.on){var p=soft("s",S.p),o=ease(seg(p,.03,.24)),idle=calm?0:1-seg(p,.02,.2);
     say.style.transform="translate3d("+(-o*(small?70:46))+"vw,0,0)";fst.style.transform="translate3d("+(o*(small?90:52))+"vw,0,0)";
     if(hIn<1){if(!hT0)hT0=now+350;hIn=cl((now-hT0)/1700);busy=true}
-    hh.style.strokeDashoffset=hL*(1-ease(hIn));hSvg.style.opacity=1-seg(p,.03,.085);
-    heroB.style.opacity=1-seg(p,.02,.08);heroB.style.visibility=p>.1?"hidden":"";
-    /* the story. Each step owns a stretch of the scroll; the same envelope acts all of them out */
-    var sv=seg(p,.105,.13);story.style.opacity=sv;story.style.visibility=sv?"visible":"hidden";
-    var n2=0;while(n2<4&&p>=EDGE[n2+1])n2++;
-    if(n2!==step){step=n2;stepLi.concat(stepC).forEach(function(x,i){i%=5;x.classList.toggle("on",i===step);x.classList.toggle("off",i<step)})}
-    var k=lerp(n2?cuts[n2-1]:0,n2>3?1:cuts[n2],seg(p,EDGE[n2],EDGE[n2+1]-.015));r1.style.strokeDashoffset=rL*(1-k);var pt=r1.getPointAtLength(rL*k);dot.setAttribute("cx",pt.x);dot.setAttribute("cy",pt.y);
-    if(G){var u0=heroU(),y0=small?H*(H<=720?.42:.46):H*.47,cx=small?W/2:W*.68,cy=small?H*.55:H*.5,us=small?Math.min(W*.8/3,H*.34/2):Math.min(W*.38/3,H*.5/2),ul=small?Math.min(W*.9/2.72,H*.4/1.78):Math.min(W*.52/2.72,H*.6/1.78),off=Math.min(0,S.r.bottom-H);
+    hh.style.strokeDashoffset=hL*(1-ease(hIn));hSvg.style.opacity=1-seg(p,.05,.15);
+    heroB.style.opacity=1-seg(p,.03,.1);heroB.style.visibility=p>.1?"hidden":"";
+    var m=seg(p,.26,.4);mq.style.opacity=m;if(m>0)mqP.forEach(function(el,i){var w=mqW[i],s=((p*(small?1.1:1.5)*W)%w);el.style.transform="translate3d("+(i?-w+s:-s)+"px,0,0)"});
+    if(G){var u0=heroU(),u1=small?W*.9/2.72:Math.min(W*.58/2.72,H*.6/1.78),a=ease(seg(p,.1,.5)),fl=ease(seg(p,.2,.42)),li=ease(seg(p,.38,.66)),u=lerp(lerp(u0,u0*.92,seg(p,.1,.3)),u1,li),y0=small?H*(H<=720?.42:.46):H*.47,lift=li*1.93;
       var hx=moved&&!small?(mx/W-.5):0,hy=moved&&!small?(my/H-.5):0;sm.hx=lerp(sm.hx||0,hx,.08);sm.hy=lerp(sm.hy||0,hy,.08);
-      var g=ease(seg(p,.03,.14)),fly=Math.pow(seg(p,.77,.85),1.7),turn=ease(seg(p,.26,.34))+ease(seg(p,.42,.49)),fl=ease(seg(p,.46,.54))-ease(seg(p,.715,.765)),li=ease(seg(p,.5,.59))-ease(seg(p,.665,.73)),lift=li*1.93,
-        u=lerp(lerp(u0,us,g),ul,li)*(1-fly*.5),low=(1-ease(seg(p,.24,.3)))*g*us*(small?.75:.42);
-      if(fly<1){var e={x:lerp(W/2,cx,g)+fly*W*.75,y:lerp(lerp(y0,cy,g),small?cy:H*.47,li)+lift*u+low-fly*H*.8+off,u:u,flap:fl,lift:lift,tex:G.t1,adr:turn>0&&turn<2?G.t3:0,clip:S.r.bottom,
-        ry:(lerp(-.34,-.2,g)+sm.hx*.5+Math.sin(t*.6)*.05*idle+Math.sin(p*26)*.1*g)*(1-li)+Math.PI*turn+fly*.9,rx:(lerp(.26,.12,g)+sm.hy*.35+Math.sin(t*.8)*.03*idle)*(1-li)+Math.sin(g*Math.PI)*.2-fly*.4,rz:lerp(.1,.05,g)*(1-li)-fly*.45};
+      var e={x:W/2,y:lerp(y0,H*(small?.44:.47),li)+lift*u+S.r.bottom*0+Math.min(0,S.r.bottom-H),u:u,flap:fl,lift:lift,tex:G.t1,clip:S.r.bottom,
+        ry:lerp(-.34+sm.hx*.5+Math.sin(t*.6)*.05*idle,0,ease(seg(p,.3,.62)))+Math.sin(seg(p,.05,.55)*Math.PI)*.5,rx:lerp(.26+sm.hy*.35+Math.sin(t*.8)*.03*idle,-.02,ease(seg(p,.3,.62)))+Math.sin(seg(p,.12,.5)*Math.PI)*.22,rz:lerp(.1,0,a)};
       e.y+=Math.sin(t*.9)*5*idle;
       /* lens: follows the mouse; on touch it drifts across the envelope by itself */
-      var on=p<.08&&!calm,tx,ty,near=moved&&!small&&Math.abs(mx-e.x)<u*1.75&&Math.abs(my-e.y)<u*1.35;
+      var on=p<.12&&!calm,tx,ty,near=moved&&!small&&Math.abs(mx-e.x)<u*1.75&&Math.abs(my-e.y)<u*1.35;
       if(near){tx=mx;ty=my}else{tx=e.x+Math.sin(t*.55)*u*.95;ty=e.y-u*.25+Math.sin(t*.83+1)*u*.4}
-      if(!lx){lx=tx;ly=ty}lx=lerp(lx,tx,near?.2:.05);ly=lerp(ly,ty,near?.2:.05);lr=lerp(lr,on&&hIn>.75?u*(near?.62:.5):0,.08);if(p>.12)lr=0;if(lr>1)e.lens=[lx,ly,lr];
-      items.push(e)}
-      /* the Approve button sits on the letter; once it is pressed the letter goes back in and leaves */
-      var ov=seg(li,.93,1);okB.style.opacity=ov;if(ov){var ly2=e.y-lift*u;okB.classList.toggle("done",p>.632);okB.style.transform="translate3d("+(e.x+1.27*u-okB.offsetWidth)+"px,"+(ly2+.8*u-okB.offsetHeight)+"px,0) scale("+(1-.09*Math.sin(Math.PI*seg(p,.622,.642)))+")";}
-      /* the answer comes back in their own white envelope */
-      if(p>.83){var q=out(seg(p,.83,.91)),rl=ease(seg(p,.92,.985)),ru=lerp(us,ul,rl)*lerp(.4,1,q),rf=rl*1.93;
-        items.push({x:lerp(W*1.25,cx,q),y:lerp(-H*.1,cy,q)*(1-rl)+rl*(small?cy:H*.47)+rf*ru+off,u:ru,flap:ease(seg(p,.89,.945)),lift:rf,tex:G.t4,col:CP,seal:CB,clip:S.r.bottom,ry:(1-q)*2.6-.22*(1-rl),rx:.14*(1-rl)+(1-q)*.6,rz:(1-q)*.7-.05*(1-rl)})}
-      rt.style.opacity=small&&li+(p>.92?1:0)>.3?0:1;   /* on a phone the open envelope needs that corner */
-      if(!calm&&p<.2)busy=true}$("poster").style.opacity=G?"":1-sv}
+      if(!lx){lx=tx;ly=ty}lx=lerp(lx,tx,near?.2:.05);ly=lerp(ly,ty,near?.2:.05);lr=lerp(lr,on&&hIn>.75?u*(near?.62:.5):0,.08);if(lr>1)e.lens=[lx,ly,lr];
+      items.push(e);if(!calm&&p<.2)busy=true}}
+
+  if(Q.on){var q=soft("r",Q.p),k=seg(q,.04,.9);r1.style.strokeDashoffset=rL*(1-k);var pt=r1.getPointAtLength(rL*k);dot.setAttribute("cx",pt.x);dot.setAttribute("cy",pt.y);
+    var now2=0;cuts.forEach(function(c,i){if(i<4&&k>=c+.03)now2=i+1});
+    if(now2!==step){step=now2;stepLi.forEach(function(li,i){li.classList.toggle("on",i<=step);if(small)li.style.opacity=i===step?1:0});stepC.forEach(function(c,i){c.classList.toggle("on",i===step);c.classList.toggle("off",i<step)})}}
 
   flips.forEach(function(f){var fr=f.c.getBoundingClientRect();if(fr.top<H&&fr.bottom>0)drawFlip(f,cl((H-fr.top)/(H*.5+fr.height*.5)))});
   var hr=cards[0].parentNode.getBoundingClientRect();if(hr.top<H&&hr.bottom>0){var ns=calm?1:ease(cl((H-hr.top-H*.12)/(H*.5)));if(Math.abs(ns-spread)>.002){spread=ns;fan()}}
@@ -233,9 +213,9 @@ function frame(now){raf=0;busy=false;var t=now/1000,items=[],S=prog(stage),Z=pro
   var sy=scrollY;if(Math.abs(sy-lastY)>6||sy<H){top.classList.toggle("away",sy>lastY&&sy>S.r.bottom+sy-H*.9);lastY=sy}
   if(busy&&!D.hidden)kick()}
 var raf=0,lastY=0;function kick(){if(!raf)raf=requestAnimationFrame(frame)}
-function size(){W=innerWidth;H=$("stage").querySelector(".x-pin").offsetHeight;small=W<=900;step=-1;slowLi.forEach(function(li){li.style.opacity=""});
+function size(){W=innerWidth;H=$("stage").querySelector(".x-pin").offsetHeight;small=W<=900;step=-1;stepLi.concat(slowLi).forEach(function(li){li.style.opacity=""});
   var u0=heroU();$("poster").style.width=u0*4+"px";hSvg.style.width=small?u0*2.72+"px":"";
-  sizeFlip();if(G)sizeGL();fan();kick()}
+  sizeFlip();if(G)sizeGL();mqW=mqP.map(function(p){return p.firstElementChild.offsetWidth});fan();kick()}
 var lastW=W;addEventListener("resize",function(){if(touch&&innerWidth===lastW)return;lastW=innerWidth;size()});
 addEventListener("scroll",kick,{passive:true});D.addEventListener("visibilitychange",kick);
 size();if(D.fonts)D.fonts.ready.then(size);
