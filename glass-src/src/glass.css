@@ -1,0 +1,10 @@
+/* Tailwind for the glass files only, with no reset, so the rest of the page keeps its own styles. */
+@import "tailwindcss/theme.css" layer(theme);
+@import "tailwindcss/utilities.css" layer(utilities) source(none);
+@source "./lg/glass-slide-to-confirm.tsx";
+@source "./lg/glass-layer.tsx";
+@source "./main.tsx";
+@custom-variant dark (&:where([data-theme=dark], [data-theme=dark] *));
+.mg-start{width:min(360px,86vw);margin:0 auto}
+.mg-splash{position:fixed;inset:0;z-index:2147483000;display:grid;place-items:center;background:var(--paper,#fff);color:var(--ink,#0a0a0a);font-family:var(--display,system-ui)}
+.mg-splash div{display:grid;gap:8px;text-align:center}.mg-splash b{font-size:28px;letter-spacing:-.02em}.mg-splash span{font-size:15px;color:var(--mute,#666)}
