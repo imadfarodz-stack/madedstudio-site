@@ -4,8 +4,6 @@ import { createRoot } from 'react-dom/client'
 import { useEffect, useRef, useState } from 'react'
 import { GlassSlideToConfirm } from './lg/glass-slide-to-confirm'
 import { GlassActionButton } from './lg/glass-action-button'
-import { SWEEP, pullPage, sweepFrom, sweepPage } from './lg/glass-sweep'
-import { gatherPage } from './lg/glass-gather'
 import './glass.css'
 
 function splash() {
@@ -16,29 +14,48 @@ function splash() {
   document.body.appendChild(d)
 }
 
+// Light page turn (no page snapshot, no WebGL): a brand-blue circle opens from the slider, the
+// "Opening" card fades in over it, and the app opens. Smooth on a mid-range phone.
+function turnPage(from: Element | null | undefined, open: () => void) {
+  const r = from?.getBoundingClientRect()
+  const x = r ? r.left + r.width - r.height / 2 : innerWidth / 2
+  const y = r ? r.top + r.height / 2 : innerHeight / 2
+  const w = document.createElement('div')
+  w.className = 'mg-wipe'
+  w.style.clipPath = `circle(0px at ${x}px ${y}px)`
+  document.body.appendChild(w)
+  const end = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y)) + 20
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches
+  const anim = w.animate?.([{ clipPath: `circle(0px at ${x}px ${y}px)` }, { clipPath: `circle(${end}px at ${x}px ${y}px)` }],
+    { duration: reduce ? 1 : 420, easing: 'cubic-bezier(.22,1,.36,1)', fill: 'forwards' })
+  const then = () => { splash(); window.setTimeout(open, 160) }
+  if (anim) anim.finished.then(then, then); else then()
+}
+function warm(href: string) {
+  // the app starts loading while the thumb is still moving
+  if (document.querySelector('link[data-mg-warm]')) return
+  for (const [rel, h] of [['preconnect', new URL(href).origin], ['prefetch', href]]) {
+    const l = document.createElement('link'); l.rel = rel; l.href = h; l.dataset.mgWarm = ''; document.head.appendChild(l)
+  }
+}
+
 function Start({ href, label }: { href: string; label: string }) {
   const box = useRef<HTMLDivElement>(null)
   useEffect(() => {
-    const pill = box.current?.querySelector('[role="slider"]')
-    if (pill) return pullPage(pill)
-  }, [])
-  useEffect(() => {
-    // Back from the app with the browser's back button: no leftover splash.
-    const back = () => document.querySelectorAll('.mg-splash').forEach((n) => n.remove())
+    const el = box.current
+    if (!el) return
+    const w = () => warm(href)
+    el.addEventListener('pointerdown', w, { passive: true })
+    el.addEventListener('focusin', w)
+    // Back from the app with the browser's back button: no leftover cover.
+    const back = () => document.querySelectorAll('.mg-splash,.mg-wipe').forEach((n) => n.remove())
     addEventListener('pageshow', back)
-    return () => removeEventListener('pageshow', back)
-  }, [])
-  const go = () => {
-    const work = new Promise<void>((done) => window.setTimeout(done, SWEEP.gather))
-    const pressed = box.current?.querySelector('[role="slider"]')
-    const open = () => { location.href = href }
-    if (pressed && sweepPage({ ...sweepFrom(pressed), work, change: splash })) {
-      work.then(() => window.setTimeout(open, SWEEP.snap + 900))
-      return work
-    }
-    window.setTimeout(open, 350)
-    return work
-  }
+    return () => { el.removeEventListener('pointerdown', w); el.removeEventListener('focusin', w); removeEventListener('pageshow', back) }
+  }, [href])
+  const go = () => new Promise<void>((done) => {
+    turnPage(box.current?.querySelector('[role="slider"]'), () => { location.href = href })
+    window.setTimeout(done, 300)
+  })
   return (
     <div ref={box} data-sweep-keep="" className="mg-start">
       <GlassSlideToConfirm size="lg" pendingLabel="Opening" successLabel="Opening" resetAfter={0} onConfirm={go} hint>
@@ -69,8 +86,6 @@ function TryGo({ form, input }: { form: HTMLFormElement; input: HTMLInputElement
     return () => input.removeEventListener('input', sync)
   }, [form, input])
   const go = async () => {
-    const r = btn.current?.getBoundingClientRect()
-    if (r) { try { gatherPage({ x: r.right - 24, y: r.top + r.height / 2 }) } catch { /* no WebGL2 */ } }
     const ok = SITE(input.value)
     form.requestSubmit()
     if (!ok) throw new Error('not a website')
@@ -98,21 +113,21 @@ document.querySelectorAll<HTMLFormElement>('form.mg-form').forEach((form) => {
 // Bottom of the page: a small email field; once it holds an email, the kit's Action Button rises in
 // beside it (its arrow a droplet). Pressed, the droplet melts in, "Opening", a blue ring of colour
 // opens from the button, and sign-up opens with the email filled in.
-const BLUE = ['#0b3fb8', '#0a6cff', '#5aa9ff', '#d6e9ff']
 const OK = (v: string) => /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v.trim())
 function EmailStart({ href }: { href: string }) {
   const [email, setEmail] = useState('')
   const ready = OK(email)
-  const go = () => new Promise<void>((done) => window.setTimeout(done, 900))
+  const btnRef = useRef<HTMLDivElement>(null)
+  const go = () => new Promise<void>((done) => { turnPage(btnRef.current?.querySelector('button'), () => open()); window.setTimeout(done, 300) })
   const open = () => { location.href = href + '#su=' + encodeURIComponent(email.trim()) }
   return (
     <form className={'mg-em' + (ready ? ' mg-em-on' : '')} onSubmit={(e) => { e.preventDefault(); if (ready) (e.currentTarget.querySelector('.mg-em-go button') as HTMLButtonElement | null)?.click() }}>
       <label className="sr-only" htmlFor="mgEmail">Your email</label>
       <input id="mgEmail" type="email" inputMode="email" autoComplete="email" placeholder="Your email" value={email} onChange={(e) => setEmail(e.target.value)} />
-      <div className="mg-em-go" aria-hidden={!ready}>
+      <div ref={btnRef} className="mg-em-go" aria-hidden={!ready}>
         <GlassActionButton size="lg" material="tinted" className="bg-[#0a6cff] text-white" pendingLabel="Opening" successLabel="Opening"
           disabled={!ready} tabIndex={ready ? 0 : -1} onAction={go}
-          sweep={{ from: 'center', colors: BLUE, change: () => { splash(); window.setTimeout(open, SWEEP.snap + 900) } }}>
+>
           Start free
         </GlassActionButton>
       </div>

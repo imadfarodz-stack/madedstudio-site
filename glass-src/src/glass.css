@@ -7,7 +7,8 @@
 @source "./main.tsx";
 @custom-variant dark (&:where([data-theme=dark], [data-theme=dark] *));
 .mg-start{width:min(360px,86vw);margin:0 auto}
-.mg-splash{position:fixed;inset:0;z-index:2147483000;display:grid;place-items:center;background:var(--paper,#fff);color:var(--ink,#0a0a0a);font-family:var(--display,system-ui)}
+.mg-wipe{position:fixed;inset:0;z-index:2147482999;background:#0a6cff;pointer-events:none;will-change:clip-path}
+.mg-splash{animation:mgFade .2s cubic-bezier(.22,1,.36,1) both;position:fixed;inset:0;z-index:2147483000;display:grid;place-items:center;background:var(--paper,#fff);color:var(--ink,#0a0a0a);font-family:var(--display,system-ui)}
 .mg-splash div{display:grid;gap:8px;text-align:center}.mg-splash b{font-size:28px;letter-spacing:-.02em}.mg-splash span{font-size:15px;color:var(--mute,#666)}
 
 /* the try-it field: a firmer edge, and the blue press */
@@ -31,3 +32,5 @@
 .mg-em-go{flex:none;max-width:0;opacity:0;filter:blur(8px);transform:translateY(8px) scale(.94);overflow:visible;pointer-events:none;transition:max-width .45s cubic-bezier(.22,1,.36,1),opacity .3s,filter .35s,transform .45s cubic-bezier(.34,1.4,.64,1)}
 .mg-em-on .mg-em-go{max-width:320px;opacity:1;filter:none;transform:none;pointer-events:auto}
 @media (max-width:560px){.mg-em input{flex-basis:100%}.mg-em-on .mg-em-go{max-width:100%}}
+
+@keyframes mgFade{from{opacity:0}}
