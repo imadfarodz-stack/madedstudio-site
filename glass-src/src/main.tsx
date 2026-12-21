@@ -95,8 +95,10 @@ function LiteStart({ href, label }: { href: string; label: string }) {
     const fill = el.querySelector<HTMLElement>('.ls-f')!, txt = el.querySelector<HTMLElement>('.ls-t')!
     const put = (v: number, anim: boolean) => {
       x = Math.max(0, Math.min(max, v)); const t = anim ? 'transform .45s cubic-bezier(.22,1,.36,1)' : 'none'
-      k.style.transition = t; fill.style.transition = anim ? 'transform .45s cubic-bezier(.22,1,.36,1)' : 'none'
-      k.style.transform = `translate3d(${x}px,0,0)`; fill.style.transform = `scaleX(${max ? (x + k.offsetWidth) / (max + k.offsetWidth) : 0})`
+      k.style.transition = t; fill.style.transition = anim ? 'clip-path .45s cubic-bezier(.22,1,.36,1)' : 'none'
+      k.style.transform = `translate3d(${x}px,0,0)`
+      // the blue trails the knob as a rounded pill (hidden at rest), like the desktop slider's fill
+      fill.style.clipPath = `inset(0 ${x > 0 ? Math.max(0, el.clientWidth - x - k.offsetWidth - 4) : el.clientWidth}px 0 0 round 999px)`
       txt.style.opacity = String(Math.max(0, 1 - x / (max * .6 || 1)))
       el.setAttribute('aria-valuenow', String(Math.round(max ? x / max * 100 : 0)))
     }

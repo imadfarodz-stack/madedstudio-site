@@ -103,8 +103,9 @@
   };
 
   /* ---------- sound effects ----------
-     Set SFX to false to turn every click / riser / whoosh sound off. */
-  var SFX = true;
+     Set SFX to false to turn every click / riser / whoosh sound off.
+     A page whose <html> has data-no-sfx (the Outreach landing page) plays no sounds at all. */
+  var SFX = !d.documentElement.hasAttribute("data-no-sfx");
   function mkA(u, v) { var a = new Audio(); a.preload = "none"; a.src = u; a.volume = v; return a; }
   var sfx = {
     click: mkA("audio/sfx/mouse-click.wav", .6),
