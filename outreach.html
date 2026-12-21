@@ -910,10 +910,10 @@ html.go .gc:not(.gc-in){opacity:0;transform:translateY(30px) scale(.965);filter:
 #plans .plan.pro .price small,#plans .plan.max .price small{color:var(--mute);opacity:1}
 #plans .plan .price span{display:inline-block;font-variant-numeric:tabular-nums}
 #plans .plan .price span.tick{animation:prTick .52s cubic-bezier(.22,1,.36,1)}
-#plans .plan .bill.in{animation:prBill .4s cubic-bezier(.22,1,.36,1)}
+#plans .plan .bill.bl-in{animation:prBill .4s cubic-bezier(.22,1,.36,1)}
 @keyframes prTick{0%{filter:blur(4px);transform:translateY(6px)}60%{filter:blur(0)}100%{transform:none}}
 @keyframes prBill{from{opacity:0;transform:translateY(4px)}}
-@media (prefers-reduced-motion:reduce){#plans .plan .price span.tick,#plans .plan .bill.in{animation:none}}
+@media (prefers-reduced-motion:reduce){#plans .plan .price span.tick,#plans .plan .bill.bl-in{animation:none}}
 /* pointer light on cards: a soft neutral light, no blue */
 :root{--gc-light:rgba(16,16,24,.035)}:root[data-theme=dark]{--gc-light:rgba(255,255,255,.05)}
 /* example companies: their logo marks, not letters */
@@ -943,6 +943,20 @@ html[data-theme=dark] .ap-td .lgs svg{box-shadow:0 0 0 2px var(--surface)}html[d
 /* the plain Google button in the sign-up panel looks like Google's own, so swapping one for the other doesn't show */
 .su-b[href*="?g=1"]{height:44px;background:#fff!important;border:1px solid #dadce0!important;color:#1f1f1f;font:500 14.5px/1 var(--body)}
 .su-b[href*="?g=1"]:hover{background:#f8f9fa!important;border-color:#c6c9cd!important}
+
+/* Max: the moving purple, same as the app's Max card */
+.mxs{position:absolute!important;inset:0;z-index:0!important;border-radius:inherit;overflow:hidden;pointer-events:none;background:#6d28d9;display:block!important;opacity:1!important;filter:none!important}
+.mxs i{position:absolute;border-radius:50%;filter:blur(38px);will-change:transform}
+.mxs i:nth-child(1){width:120%;height:100%;left:-45%;bottom:-40%;background:radial-gradient(circle,#ddd6fe 0%,#a78bfa 24%,rgba(139,92,246,0) 68%);opacity:.8;animation:mxs1 14s cubic-bezier(.45,0,.25,1) infinite alternate}
+.mxs i:nth-child(2){width:110%;height:95%;left:-10%;top:0;background:radial-gradient(circle,rgba(139,92,246,.95) 0%,rgba(124,58,237,.6) 45%,rgba(109,40,217,0) 72%);animation:mxs2 18s cubic-bezier(.45,0,.25,1) infinite alternate}
+.mxs i:nth-child(3){width:85%;height:75%;right:-35%;top:-28%;background:radial-gradient(circle,rgba(76,29,149,.9) 0%,rgba(76,29,149,0) 70%);animation:mxs3 22s cubic-bezier(.45,0,.25,1) infinite alternate}
+@keyframes mxs1{0%{transform:translate(0,0) scale(1)}50%{transform:translate(14%,-10%) scale(1.12)}100%{transform:translate(5%,6%) scale(.95)}}
+@keyframes mxs2{0%{transform:translate(0,0) scale(1)}100%{transform:translate(-14%,12%) scale(1.15)}}
+@keyframes mxs3{0%{transform:translate(0,0)}100%{transform:translate(-18%,16%) scale(1.2)}}
+@media (prefers-reduced-motion:reduce){.mxs i{animation:none}}
+#plans .plan.max{background:#6d28d9;overflow:hidden;isolation:isolate}
+#plans .plan.max>*:not(.mxs):not(.gc-l){position:relative;z-index:1}
+#plans .plan.max .gc-l{z-index:1!important}
 </style>
 
 <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"SoftwareApplication","name":"Outreach AI","url":"https://outreach.maded.studio/","applicationCategory":"BusinessApplication","operatingSystem":"Web","description":"Finds startups that just launched, gets their business email, and sends short personal emails from your own Gmail. Made for freelancers, motion designers and studios.","offers":{"@type":"AggregateOffer","priceCurrency":"USD","lowPrice":"0","highPrice":"19","offerCount":"3"},"image":"https://maded.studio/images/og-outreach.png","publisher":{"@type":"Organization","name":"madedstudio","url":"https://maded.studio/"},"sameAs":["https://maded.studio/outreach"]},{"@type":"FAQPage","url":"https://maded.studio/outreach","mainEntity":[{"@type":"Question","name":"Does it send emails without asking me?","acceptedAnswer":{"@type":"Answer","text":"No. Every email waits for your approval. Once approved, it goes out from your own Gmail during the hours you choose, a few minutes apart."}},{"@type":"Question","name":"What do I need to start?","acceptedAnswer":{"@type":"Answer","text":"Just a Gmail account. The AI is built in, so there's no key to find or paste. You can find clients and write emails right after you sign up; connecting Gmail to send takes about two minutes."}},{"@type":"Question","name":"Where do the leads come from?","acceptedAnswer":{"@type":"Answer","text":"Public places where new startups announce themselves, and on Pro and Max also news about funding and hiring. The email is the public business address on each company's own website. No scraping of LinkedIn, Instagram or X."}},{"@type":"Question","name":"Can I pay yearly?","acceptedAnswer":{"@type":"Answer","text":"Yes. Yearly plans are half price: Pro is $54 a year and Max $114 a year."}},{"@type":"Question","name":"Is this spam?","acceptedAnswer":{"@type":"Answer","text":"Each email is short, personal and about one company's real launch. Every email has an opt-out line, follow-ups stop when someone replies, and sending is limited per day. The terms ask you to follow anti-spam laws."}},{"@type":"Question","name":"How do payments work?","acceptedAnswer":{"@type":"Answer","text":"Pro and Max are billed monthly or yearly through Whop, which handles the payment, taxes and receipts. You can cancel or change plan from the app and keep your plan until the end of the period you paid for."}}]}]}</script>
@@ -1225,7 +1239,7 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
       <a class="btn btn-line" href="https://outreach.maded.studio/?signup">Start free</a><ul><li>50 companies per search</li><li>100 new leads a month</li><li>100 AI emails a month</li><li class="no">No deep research</li></ul><p class="ph">Sending</p><ul class="snd"><li>20 emails a day from your Gmail</li><li>Spaced out, in your own hours</li><li>Follow-ups stop when they reply</li></ul></div>
     <div class="plan pro"><h3>Pro</h3><p class="pfor">For steady outreach</p><div class="price"><span data-m="$9" data-y="$4.50">$9</span><small> / month</small></div><p class="bill" data-m="&amp;nbsp;" data-y="&lt;s&gt;$9&lt;/s&gt; Billed $54 a year">&nbsp;</p>
       <a class="btn btn-mark" href="https://outreach.maded.studio/?signup">Start free</a><ul><li>100 companies per search</li><li>1,000 new leads a month</li><li>1,000 AI emails a month</li><li>60 deep researches a month</li></ul><p class="ph">Sending</p><ul class="snd"><li>100 emails a day from your Gmail</li><li>Spaced out, in your own hours</li><li>Follow-ups stop when they reply</li></ul></div>
-    <div class="plan max"><div class="mgrad" aria-hidden="true"><i></i><i></i><i></i></div><h3>Max</h3><p class="pfor">For agencies and big lists</p><div class="price"><span data-m="$19" data-y="$9.50">$19</span><small> / month</small></div><p class="bill" data-m="&amp;nbsp;" data-y="&lt;s&gt;$19&lt;/s&gt; Billed $114 a year">&nbsp;</p>
+    <div class="plan max"><div class="mxs" aria-hidden="true"><i></i><i></i><i></i></div><h3>Max</h3><p class="pfor">For agencies and big lists</p><div class="price"><span data-m="$19" data-y="$9.50">$19</span><small> / month</small></div><p class="bill" data-m="&amp;nbsp;" data-y="&lt;s&gt;$19&lt;/s&gt; Billed $114 a year">&nbsp;</p>
       <a class="btn btn-mark" href="https://outreach.maded.studio/?signup">Start free</a><ul><li>250 companies per search</li><li>3,000 new leads a month</li><li>3,000 AI emails a month</li><li>300 deep researches a month</li></ul><p class="ph">Sending</p><ul class="snd"><li>250 emails a day from your Gmail</li><li>Spaced out, in your own hours</li><li>Follow-ups stop when they reply</li></ul></div>
   </div>
   <p class="pay-note">Payments are handled securely by Whop, which also sends your receipts. Cancel any time from "Manage subscription"; your plan stays on until the end of the period you paid for.</p>
@@ -1604,7 +1618,7 @@ again.onclick=function(){phase("");EXRUN=false;var ex=document.querySelector(".m
 per.addEventListener("click",function(e){var b=e.target.closest("button");if(!b)return;var y=b.dataset.per==="y";
   per.classList.toggle("y",y);[].forEach.call(per.querySelectorAll("button"),function(x){x.setAttribute("aria-pressed",String(x===b))});
   [].forEach.call(document.querySelectorAll(".plans [data-m]"),function(el){var to=el.dataset[y?"y":"m"],num=/^\$[\d.]+$/.test(to);
-    if(!num||matchMedia("(prefers-reduced-motion: reduce)").matches||!el.matches(".price span")){if(el.matches(".bill")){el.classList.remove("in");void el.offsetWidth;el.classList.add("in")}el.innerHTML=to;return}
+    if(!num||matchMedia("(prefers-reduced-motion: reduce)").matches||!el.matches(".price span")){if(el.matches(".bill")){el.classList.remove("bl-in");void el.offsetWidth;el.classList.add("bl-in")}el.innerHTML=to;return}
     // the price counts to the new one (two decimals only where the new price has cents)
     var a=parseFloat(el.textContent.replace(/[^\d.]/g,""))||0,b=parseFloat(to.slice(1)),dp=/\./.test(to)?2:0,t0=performance.now(),D=520;cancelAnimationFrame(el._r);
     el.classList.remove("tick");void el.offsetWidth;el.classList.add("tick");
