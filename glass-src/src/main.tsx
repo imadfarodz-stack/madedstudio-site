@@ -86,6 +86,21 @@ document.querySelectorAll<HTMLElement>('[data-glass-start]').forEach((el) => {
 // in towards it and ripples (the kit's gather), and the form's own code starts the search.
 const SITE = (v: string) => /^([a-z0-9-]+\.)+[a-z]{2,}(\/[a-z0-9._~-]+)*$/.test(
   v.trim().replace(/^https?:\/\//i, '').replace(/^www\./i, '').split(/[?#\s]/)[0].replace(/\/+$/, '').toLowerCase())
+
+// Phones: the kit's wave takes a picture of the whole page first, which is slow on a phone. There a light ring of
+// the same colours opens from the button instead (no picture, no WebGL), so it stays smooth.
+const BLUE4 = ['#0b2f8a', '#0a84ff', '#6cb6ff', '#dcecff']
+const PHONE = () => matchMedia('(max-width: 820px), (pointer: coarse)').matches
+function lightRing(from: Element, c: string[]) {
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return
+  const r = from.getBoundingClientRect(), x = r.left + r.width / 2, y = r.top + r.height / 2
+  const R = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y)) * 1.12
+  const d = document.createElement('div')
+  d.style.cssText = `position:fixed;z-index:2147482990;pointer-events:none;border-radius:50%;will-change:transform,opacity;left:${x - R}px;top:${y - R}px;width:${R * 2}px;height:${R * 2}px;background:radial-gradient(closest-side,${c[0]}00 58%,${c[0]}22 70%,${c[1]}66 80%,${c[2]}aa 88%,${c[3]}ee 93%,#ffffffcc 95.5%,${c[3]}00 100%)`
+  document.body.appendChild(d)
+  d.animate([{ transform: 'scale(.02)', opacity: 1 }, { transform: 'scale(.72)', opacity: 1, offset: .62 }, { transform: 'scale(1)', opacity: 0 }], { duration: 1100, easing: 'cubic-bezier(.2,.75,.25,1)', fill: 'forwards' })
+    .finished.then(() => d.remove(), () => d.remove())
+}
 function TryGo({ form, input }: { form: HTMLFormElement; input: HTMLInputElement }) {
   const [on, setOn] = useState(input.value.trim() !== '')
   const btn = useRef<HTMLDivElement>(null)
@@ -100,8 +115,9 @@ function TryGo({ form, input }: { form: HTMLFormElement; input: HTMLInputElement
     // the kit's blue sweep opens as a ring from under the button, and the search starts behind it
     const el = btn.current?.querySelector('button')
     let played = false
+    if (el && PHONE()) { lightRing(el, BLUE4); form.requestSubmit(); await new Promise((d) => window.setTimeout(d, 900)); return }
     try {
-      played = !!el && sweepPage({ ...sweepFrom(el, 'center'), colors: ['#0b2f8a', '#0a84ff', '#6cb6ff', '#dcecff'], work: Promise.resolve(), change: () => form.requestSubmit() })
+      played = !!el && sweepPage({ ...sweepFrom(el, 'center'), colors: BLUE4, work: Promise.resolve(), change: () => form.requestSubmit() })
     } catch { played = false }
     if (!played) form.requestSubmit()
     await new Promise((d) => window.setTimeout(d, 900))

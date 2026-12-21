@@ -31,6 +31,11 @@ function ring(c: string[], x: number, y: number) {
 function sweep(color = 'blue', from?: Element | null, change: () => void = () => {}) {
   const colors = COLORS[color] || COLORS.blue
   if (reduce()) { change(); return false }
+  // phones: the light ring only (the kit's wave takes a picture of the whole page first, which is slow on a phone)
+  if (matchMedia('(max-width: 820px), (pointer: coarse)').matches) {
+    const rr = from && from.isConnected ? from.getBoundingClientRect() : null
+    change(); ring(colors, rr && rr.width ? rr.left + rr.width / 2 : innerWidth / 2, rr && rr.width ? rr.top + rr.height / 2 : innerHeight * 0.45); return false
+  }
   let el = from && from.isConnected && (from as HTMLElement).offsetWidth ? from : null
   let tmp: HTMLElement | null = null
   if (!el) {
