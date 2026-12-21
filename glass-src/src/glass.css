@@ -8,8 +8,17 @@
 @custom-variant dark (&:where([data-theme=dark], [data-theme=dark] *));
 .mg-start{width:min(360px,86vw);margin:0 auto}
 .mg-wipe{position:fixed;inset:0;z-index:2147482999;background:#0a6cff;pointer-events:none;will-change:clip-path}
-.mg-splash{animation:mgFade .2s cubic-bezier(.22,1,.36,1) both;position:fixed;inset:0;z-index:2147483000;display:grid;place-items:center;background:var(--paper,#fff);color:var(--ink,#0a0a0a);font-family:var(--display,system-ui)}
-.mg-splash div{display:grid;gap:8px;text-align:center}.mg-splash b{font-size:28px;letter-spacing:-.02em}.mg-splash span{font-size:15px;color:var(--mute,#666)}
+.mg-splash{position:fixed;inset:0;z-index:2147483000;display:grid;place-items:center;background:#0a6cff;color:#fff;font-family:var(--display,system-ui);pointer-events:none}
+.mg-splash div{display:grid;justify-items:center;gap:18px;animation:mgIn .45s cubic-bezier(.22,1,.36,1) both}
+.mg-splash div{gap:26px}
+.mg-splash .lk{display:inline-flex;align-items:center;gap:4.5px;line-height:1}
+.mg-splash .mk{width:43px;height:32px;background:#fff;border-radius:0 16px 16px 0}
+.mg-splash .wm{display:flex;flex-direction:column;font:600 25px/.9 var(--display,system-ui);letter-spacing:-.062em;transform:translateY(-2.75px)}
+.mg-splash .wm span:last-child{color:#cfe3ff;font-size:.777em;letter-spacing:-.038em}
+.mg-splash .bar{width:64px;height:3px;border-radius:3px;background:rgba(255,255,255,.28);overflow:hidden}
+.mg-splash .bar i{display:block;width:40%;height:100%;border-radius:3px;background:#fff;animation:mgRun 1s cubic-bezier(.45,0,.25,1) infinite}
+@keyframes mgIn{from{opacity:0;transform:scale(.94) translateY(6px)}to{opacity:1;transform:none}}
+@keyframes mgRun{from{transform:translateX(-100%)}to{transform:translateX(250%)}}
 
 /* the try-it field: a firmer edge, and the blue press */
 .mg-form input{border-width:2px!important}
