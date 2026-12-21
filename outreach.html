@@ -1248,7 +1248,7 @@ html.go .fl.stk2 .fc .fc-b{flex:none;height:calc(var(--H) - var(--h))}
 html.go .fl.stk2 .fc.dk{border-color:#232328}
 :root:not([data-theme=dark]) .fl-pan{background:#ececef}
 @media (max-height:760px){html.go .fl.stk2 .fl-deck{--H:262px}}
-@media (max-width:860px){html.go .fl.stk2 .fl-deck{--H:clamp(210px,calc(100svh - 440px),270px);--h:50px;--G:10px}}
+@media (max-width:860px){html.go .fl-stage{height:100vh;height:100dvh;justify-content:center}html.go .fl.stk2 .fl-pan{height:auto;padding:22px 14px}html.go .fl.stk2 .fl-deck{--H:clamp(210px,calc(100svh - 440px),270px);--h:50px;--G:10px}}
 </style>
 </head>
 <body>
@@ -2001,18 +2001,18 @@ var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isInter
 <script>/* Watch it work: the scroll moves through the cards. Each card opens from a slim bar below and folds into one above,
    eased toward the scroll position so it feels smooth. Only transform, clip-path and opacity change. */
 (function(){var fl=document.getElementById("fl");if(!fl||!document.documentElement.classList.contains("go"))return;
- /* How it works, like imad's reference: the open card in the middle, the next step as a slim bar above, the last one below.
-    Scrolling down, the bar above slides down and opens while the open card closes into the bar below.
+ /* How it works, like imad's reference: the open card in the middle, the next step as a slim bar below, the last one above.
+    Scrolling down, the bar below slides up and opens while the open card closes into the bar above.
     Everything follows the scroll position directly (transform, clip and opacity only, nothing eased behind the finger). */
  var deck=fl.querySelector(".fl-deck"),cards=[].slice.call(fl.querySelectorAll(".fc")),steps=[].slice.call(fl.querySelectorAll(".fl-steps li")),n=cards.length,act=-1,raf=0,W=0,H=300,h=56,G=12;
  [].forEach.call(fl.querySelectorAll(".fl-tx"),function(p){p.innerHTML=p.textContent.split(" ").map(function(w,i){return "<span class='fl-w' style='--i:"+i+"'>"+w+"</span>"}).join(" ")});
  var bodies=cards.map(function(c){return c.querySelector(".fc-b")});fl.classList.add("stk2");
  function measure(){W=innerWidth;H=cards[0].offsetHeight||300;h=cards[0].querySelector(".fc-h").offsetHeight||56;G=Math.max(0,(deck.offsetHeight-H-2*h)/2)}
  function pos(){var r=fl.getBoundingClientRect(),span=r.height-innerHeight,t=span>0?Math.min(1,Math.max(0,-r.top/span)):0,x=Math.min(n-1,Math.max(0,t*n-.5)),k=Math.min(n-2,Math.floor(x)),f=x-k;
-   f=Math.min(1,Math.max(0,(f-.18)/.64));f=f*f*(3-2*f);return k+f}   // rests on each step, then glides to the next
+   f=Math.min(1,Math.max(0,(f-.12)/.76));f=f*f*(3-2*f);return k+f}   // rests on each step, then glides to the next
  function lerp(a,b,u){return a+(b-a)*u}
  function at(d,A){d=Math.max(-2,Math.min(2,d));var i=Math.floor(d),u=d-i;if(i>=2)return A[4];return lerp(A[i+2],A[i+3],u)}   // values for d = -2,-1,0,1,2
- function draw(){raf=0;var x=pos(),Y=[h+G*2+H+h*.8,h+G*2+H,h+G,0,-h*.8],S=[.88,.94,1,.94,.88],O=[0,1,1,.55,0];
+ function draw(){raf=0;var x=pos(),Y=[-h*.8,0,h+G,h+G*2+H,h+G*2+H+h*.8],S=[.88,.94,1,.94,.88],O=[0,.55,1,1,0];
    cards.forEach(function(c,k){var d=k-x,a=Math.abs(d);if(a>=2){if(c.style.visibility!=="hidden")c.style.visibility="hidden";return}
      var vis=h+(H-h)*Math.max(0,1-a);c.style.visibility="visible";
      c.style.transform="translate3d(0,"+at(d,Y).toFixed(1)+"px,0) scale("+at(d,S).toFixed(4)+")";c.style.opacity=at(d,O).toFixed(3);
