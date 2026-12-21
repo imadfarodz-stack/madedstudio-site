@@ -55,15 +55,44 @@ document.querySelectorAll<HTMLElement>('[data-glass-start]').forEach((el) => {
   createRoot(el).render(<Start href={href} label={label} />)
 })
 
-// The "Try it with your website" arrow: pressed, it turns blue, a blue ring leaves it, and the page
-// leans in towards it and lets go in a ripple (the kit's gather). The form's own code still runs.
-document.querySelectorAll<HTMLButtonElement>('.mg-form button[type=submit]').forEach((btn) => {
-  btn.addEventListener('click', () => {
-    const form = btn.closest('form')
-    if (form) { form.classList.remove('mg-press'); void form.offsetWidth; form.classList.add('mg-press'); window.setTimeout(() => form.classList.remove('mg-press'), 900) }
-    const r = btn.getBoundingClientRect()
-    try { gatherPage({ x: r.left + r.width / 2, y: r.top + r.height / 2 }) } catch { /* no WebGL2: the blue ring alone */ }
-  })
+// "Try it with your website": once something is typed, the kit's blue Action Button rises in at the
+// end of the field (its arrow a droplet). Pressed, the droplet melts in, "Finding", the page leans
+// in towards it and ripples (the kit's gather), and the form's own code starts the search.
+const SITE = (v: string) => /^([a-z0-9-]+\.)+[a-z]{2,}(\/[a-z0-9._~-]+)*$/.test(
+  v.trim().replace(/^https?:\/\//i, '').replace(/^www\./i, '').split(/[?#\s]/)[0].replace(/\/+$/, '').toLowerCase())
+function TryGo({ form, input }: { form: HTMLFormElement; input: HTMLInputElement }) {
+  const [on, setOn] = useState(input.value.trim() !== '')
+  const btn = useRef<HTMLDivElement>(null)
+  useEffect(() => {
+    const sync = () => { const v = input.value.trim() !== ''; setOn(v); form.classList.toggle('mg-t-on', v) }
+    input.addEventListener('input', sync); sync()
+    return () => input.removeEventListener('input', sync)
+  }, [form, input])
+  const go = async () => {
+    const r = btn.current?.getBoundingClientRect()
+    if (r) { try { gatherPage({ x: r.right - 24, y: r.top + r.height / 2 }) } catch { /* no WebGL2 */ } }
+    const ok = SITE(input.value)
+    form.requestSubmit()
+    if (!ok) throw new Error('not a website')
+    await new Promise((d) => window.setTimeout(d, 900))
+  }
+  return (
+    <div ref={btn} className="mg-tgo-in" aria-hidden={!on}>
+      <GlassActionButton size="lg" material="tinted" className="bg-[#0a6cff] text-white" pendingLabel="Finding" successLabel="Finding"
+        errorLabel="Check it" disabled={!on} tabIndex={on ? 0 : -1} resetAfter={1200} onAction={go}>
+        Find
+      </GlassActionButton>
+    </div>
+  )
+}
+document.querySelectorAll<HTMLFormElement>('form.mg-form').forEach((form) => {
+  const input = form.querySelector('input')
+  if (!input) return
+  const host = document.createElement('div')
+  host.className = 'mg-tgo'
+  form.appendChild(host)
+  form.classList.add('mg-gl')
+  createRoot(host).render(<TryGo form={form} input={input} />)
 })
 
 // Bottom of the page: a small email field; once it holds an email, the kit's Action Button rises in

@@ -12,14 +12,16 @@
 
 /* the try-it field: a firmer edge, and the blue press */
 .mg-form input{border-width:2px!important}
-.mg-form button[type=submit]{transition:background .2s,transform .15s cubic-bezier(.2,1.5,.4,1),box-shadow .3s}
-.mg-form.mg-press button[type=submit]{background:var(--blue,#0a84ff);color:#fff;transform:scale(1.06)}
-.mg-form.mg-press::before{content:"";position:absolute;right:31px;top:31px;width:2px;height:2px;border-radius:50%;pointer-events:none;z-index:0;
-  box-shadow:0 0 0 0 color-mix(in srgb,var(--blue,#0a84ff) 55%,transparent);animation:mgRing .8s cubic-bezier(.2,.8,.3,1) forwards}
-@keyframes mgRing{to{box-shadow:0 0 0 220px color-mix(in srgb,var(--blue,#0a84ff) 0%,transparent)}}
-.mg-form.mg-press input{border-color:var(--blue,#0a84ff)!important;box-shadow:0 0 0 4px color-mix(in srgb,var(--blue,#0a84ff) 18%,transparent)!important}
-@media (max-width:760px){.mg-form.mg-press::before{right:29px;top:29px}}
-@media (prefers-reduced-motion:reduce){.mg-form.mg-press::before{animation:none}}
+/* the old black arrow stays as the fallback; with the glass loaded the Action Button takes its place */
+.mg-form.mg-gl>button{display:none}
+.mg-form.mg-gl input{padding-right:22px;transition:border-color .2s,box-shadow .2s,padding .45s cubic-bezier(.2,1,.3,1)}
+.mg-form.mg-gl.mg-t-on input{padding-right:150px}
+.mg-tgo{position:absolute;right:7px;top:7px;z-index:2;display:flex;justify-content:flex-end;pointer-events:none}
+.mg-tgo-in{opacity:0;filter:blur(8px);transform:translateX(10px) scale(.94);transition:opacity .3s,filter .35s,transform .45s cubic-bezier(.2,1.4,.4,1)}
+.mg-t-on .mg-tgo-in{opacity:1;filter:none;transform:none;pointer-events:auto}
+.mg-tgo [data-glass-host]{background-color:#0a6cff;color:#fff}
+@media (max-width:760px){.mg-tgo{top:5px;right:5px}}
+@media (prefers-reduced-motion:reduce){.mg-tgo-in{transition:opacity .15s}}
 
 /* the email field and its Action Button */
 .mg-em{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:12px;width:100%;max-width:560px;margin:0 auto}
