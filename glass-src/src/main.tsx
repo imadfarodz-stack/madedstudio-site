@@ -82,11 +82,52 @@ function Start({ href, label }: { href: string; label: string }) {
   )
 }
 
+// Phones: the same slider drawn with plain CSS (no WebGL glass), so scrolling past it stays smooth.
+// It looks and behaves the same: drag the knob to the end (or press Enter) and the blue page turn opens the app.
+function LiteStart({ href, label }: { href: string; label: string }) {
+  const box = useRef<HTMLDivElement>(null)
+  const knob = useRef<HTMLDivElement>(null)
+  const [busy, setBusy] = useState(false)
+  useEffect(() => {
+    const el = box.current, k = knob.current
+    if (!el || !k) return
+    let x0 = 0, x = 0, max = 0, drag = false, pid = -1
+    const fill = el.querySelector<HTMLElement>('.ls-f')!, txt = el.querySelector<HTMLElement>('.ls-t')!
+    const put = (v: number, anim: boolean) => {
+      x = Math.max(0, Math.min(max, v)); const t = anim ? 'transform .45s cubic-bezier(.22,1,.36,1)' : 'none'
+      k.style.transition = t; fill.style.transition = anim ? 'transform .45s cubic-bezier(.22,1,.36,1)' : 'none'
+      k.style.transform = `translate3d(${x}px,0,0)`; fill.style.transform = `scaleX(${max ? (x + k.offsetWidth) / (max + k.offsetWidth) : 0})`
+      txt.style.opacity = String(Math.max(0, 1 - x / (max * .6 || 1)))
+      el.setAttribute('aria-valuenow', String(Math.round(max ? x / max * 100 : 0)))
+    }
+    const done = () => {
+      put(max, true); setBusy(true); warm(href)
+      turnPage(k, () => { location.href = slideHref(href) })
+    }
+    const down = (e: PointerEvent) => { if (busy) return; drag = true; pid = e.pointerId; max = el.clientWidth - k.offsetWidth - 8; x0 = e.clientX - x; k.setPointerCapture(pid); warm(href) }
+    const move = (e: PointerEvent) => { if (drag && e.pointerId === pid) put(e.clientX - x0, false) }
+    const up = (e: PointerEvent) => { if (!drag || e.pointerId !== pid) return; drag = false; if (x > max * .82) done(); else put(0, true) }
+    const key = (e: KeyboardEvent) => { if (e.key === 'Enter' || e.key === ' ' || e.key === 'End' || e.key === 'ArrowRight') { e.preventDefault(); max = el.clientWidth - k.offsetWidth - 8; done() } }
+    k.addEventListener('pointerdown', down); k.addEventListener('pointermove', move); k.addEventListener('pointerup', up); k.addEventListener('pointercancel', up)
+    el.addEventListener('keydown', key)
+    const back = () => { document.querySelectorAll('.mg-splash,.mg-wipe').forEach((n) => n.remove()); setBusy(false); max = el.clientWidth - k.offsetWidth - 8; put(0, false) }
+    addEventListener('pageshow', back)
+    return () => { k.removeEventListener('pointerdown', down); k.removeEventListener('pointermove', move); k.removeEventListener('pointerup', up); k.removeEventListener('pointercancel', up); el.removeEventListener('keydown', key); removeEventListener('pageshow', back) }
+  }, [href, busy])
+  return (
+    <div ref={box} className={'ls' + (busy ? ' ls-busy' : '')} role="slider" tabIndex={0} aria-label={label} aria-valuemin={0} aria-valuemax={100} aria-valuenow={0}>
+      <i className="ls-f" aria-hidden="true" />
+      <span className="ls-t" aria-hidden="true">{busy ? 'Opening' : label}</span>
+      <div ref={knob} className="ls-k" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m9 6 6 6-6 6" /></svg></div>
+    </div>
+  )
+}
+const LITE = matchMedia('(max-width: 820px), (pointer: coarse)').matches
 document.querySelectorAll<HTMLElement>('[data-glass-start]').forEach((el) => {
   const href = el.dataset.href || 'https://outreach.maded.studio/'
   const label = el.dataset.label || 'Slide to start free'
   el.innerHTML = ''
-  createRoot(el).render(<Start href={href} label={label} />)
+  createRoot(el).render(LITE ? <LiteStart href={href} label={label} /> : <Start href={href} label={label} />)
 })
 
 // "Try it with your website": once something is typed, the kit's blue Action Button rises in at the

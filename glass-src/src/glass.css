@@ -43,3 +43,18 @@
 @media (max-width:560px){.mg-em input{flex-basis:100%}.mg-em-on .mg-em-go{max-width:100%}}
 
 @keyframes mgFade{from{opacity:0}}
+
+/* phones: the light "Slide to start free" (plain CSS, same look as the glass one) */
+.ls{position:relative;width:340px;max-width:calc(100vw - 56px);height:58px;margin:0 auto;border-radius:999px;background:#e4e4e7;box-shadow:inset 0 1px 2px rgba(0,0,0,.06);overflow:hidden;touch-action:pan-y;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent;outline:none}
+.ls:focus-visible{box-shadow:0 0 0 2px #fff,0 0 0 4px #0a84ff}
+.ls-f{position:absolute;inset:0;border-radius:inherit;background:linear-gradient(90deg,rgba(10,132,255,.16),rgba(10,132,255,.28));transform-origin:0 50%;transform:scaleX(0);pointer-events:none}
+.ls-t{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding-left:44px;font:500 16px/1 var(--body,system-ui);letter-spacing:-.01em;white-space:nowrap;pointer-events:none;
+  color:transparent;background:linear-gradient(100deg,#9a9aa1 0 40%,#2a2a2e 50%,#9a9aa1 60% 100%);background-size:250% 100%;-webkit-background-clip:text;background-clip:text;animation:lsSh 2.6s linear infinite}
+@keyframes lsSh{from{background-position:100% 0}to{background-position:-50% 0}}
+.ls-k{position:absolute;left:4px;top:4px;width:50px;height:50px;border-radius:50%;background:linear-gradient(180deg,#fff,#f3f3f5);box-shadow:0 1px 1px rgba(0,0,0,.06),0 4px 12px rgba(0,0,0,.16),inset 0 0 0 1px rgba(255,255,255,.9);display:grid;place-items:center;touch-action:none;cursor:grab;will-change:transform;z-index:1}
+.ls-k svg{width:20px;height:20px;fill:none;stroke:#111;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+.ls-busy .ls-t{animation:none;color:#0a0a0a;background:none;opacity:1!important}
+[data-theme=dark] .ls{background:#1f1f23}
+[data-theme=dark] .ls-t{background-image:linear-gradient(100deg,#6c6c74 0 40%,#f2f2f4 50%,#6c6c74 60% 100%)}
+[data-theme=dark] .ls-busy .ls-t{color:#fff}
+@media (prefers-reduced-motion:reduce){.ls-t{animation:none;color:#8a8a90;background:none}}
