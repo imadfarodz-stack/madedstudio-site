@@ -165,7 +165,7 @@
   '.md-top:active{transform:scale(.92)}' +
   '.md-top:focus-visible{outline:2px solid #0a84ff;outline-offset:3px}' +
   '.md-top svg.ar{width:20px;height:20px;position:relative;z-index:1;transition:transform .35s cubic-bezier(.22,1,.36,1)}.md-top:hover svg.ar{transform:translateY(-2px)}' +
-  '.md-top svg.ring{position:absolute;inset:0;width:100%;height:100%;transform:rotate(-90deg);pointer-events:none}' +
+  '.md-top svg.ring{position:absolute;inset:0;width:100%;height:100%;transform:rotate(-90deg);pointer-events:none;box-shadow:none!important}' +
   '.md-top .ring circle{fill:none;stroke-width:2.5}.md-top .ring .tr{stroke:transparent}.md-top .ring .pr{stroke:#0a84ff;stroke-linecap:round;transition:stroke-dashoffset .15s linear}' +
   '.md-ck-open .md-top,.modal-on .md-top,.menu-open .md-top{opacity:0!important;visibility:hidden!important}' +
   '@media(max-width:980px){.has-dock{--md-top-b:96px}}' +
@@ -249,9 +249,11 @@
     d.body.appendChild(top);
     if (d.querySelector(".sum")) R.classList.add("has-dock");   /* estimate page: sit above the price bar on phones */
     var ring = top.querySelector(".pr"), tTick = 0;
+    var docH = R.scrollHeight;   /* page height, kept fresh without measuring on every scroll frame */
+    if ("ResizeObserver" in window) new ResizeObserver(function () { docH = R.scrollHeight; }).observe(d.body); else addEventListener("load", function () { docH = R.scrollHeight; });
     function topState() {
       tTick = 0;
-      var max = Math.max(1, R.scrollHeight - innerHeight), p = Math.min(1, scrollY / max);
+      var max = Math.max(1, docH - innerHeight), p = Math.min(1, scrollY / max);
       ring.setAttribute("stroke-dashoffset", (C * (1 - p)).toFixed(1));
       top.classList.toggle("on", scrollY > innerHeight * .8);
     }
