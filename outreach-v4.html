@@ -14,7 +14,7 @@
 <link rel="preload" href="fonts/inter-tight-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="site.css?v=2612210925">
 <link rel="stylesheet" href="outreach-v4-base.css?v=1">
-<link rel="stylesheet" href="outreach-v4.css?v=2">
+<link rel="stylesheet" href="outreach-v4.css?v=3">
 <link rel="stylesheet" href="lg/press.css?v=2612210925" media="print" onload="this.media='all'">
 <script src="lg/press.js?v=2612210925" defer></script>
 <script>/* the Liquid Glass parts load only when needed: when someone touches the try-it field, or the slider is about to scroll into view */
@@ -30,7 +30,7 @@ var go=function(){["scroll","pointerdown","touchstart","keydown","wheel"].forEac
 ["scroll","pointerdown","touchstart","keydown","wheel"].forEach(function(t){addEventListener(t,go,{passive:true})})}
 if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",arm);else arm()})();</script>
 <script src="outreach-v4-base.js?v=1" defer></script>
-<script src="outreach-v4.js?v=2" defer></script>
+<script src="outreach-v4.js?v=3" defer></script>
 <script src="site.js?v=2612212030" defer></script>
 </head>
 <body>
@@ -47,23 +47,42 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
   </div>
 </header>
 <nav class="x-menu" id="menu" aria-label="Main" inert>
-  <a href="#demo">Try it</a><a href="#all">Features</a><a href="#steps">Five steps</a><a href="#slow">Gmail safety</a><a href="#inside">Look inside</a><a href="#plans">Plans</a><a href="#faq">Questions</a><a class="x-mn-s" href="https://outreach.maded.studio/">Log in</a>
+  <a href="#how">How it works</a><a href="#demo">Try it</a><a href="#all">Features</a><a href="#slow">Gmail safety</a><a href="#inside">Look inside</a><a href="#plans">Plans</a><a href="#faq">Questions</a><a class="x-mn-s" href="https://outreach.maded.studio/">Log in</a>
 </nav>
 
 <main id="main">
-<!-- 1. Hero, then the envelope opens and the email comes out -->
-<section class="x x-stage" id="stage">
+<!-- 1. Hero, then the same envelope shows how it works: found, addressed, written and approved, sent, answered -->
+<section class="x x-stage" id="stage"><i class="x-how" id="how"></i>
   <div class="x-pin x-back" aria-hidden="true">
     <span class="x-w x-say" data-say>Say</span><span class="x-w x-first" data-first>first.</span>
-    <div class="x-mq" id="mq"><p data-dir="-1"><span>Just launched<b></b>Just raised<b></b>Hiring now<b></b></span><span>Just launched<b></b>Just raised<b></b>Hiring now<b></b></span><span>Just launched<b></b>Just raised<b></b>Hiring now<b></b></span></p><p data-dir="1"><span>Nothing sends without your OK<b></b></span><span>Nothing sends without your OK<b></b></span><span>Nothing sends without your OK<b></b></span></p></div>
+    
   </div>
   <div class="x-pin x-front">
     <h1 class="vh">Say hello first.</h1>
     <img class="x-poster" id="poster" src="images/outreach-v2-envelope.webp" width="1200" height="900" alt="" fetchpriority="high">
     <svg class="x-hello" id="heroHello" viewBox="0 0 696 340" aria-hidden="true"><path/></svg>
     <div class="x-hero-b" id="heroB">
-      <p>Outreach finds startups that just launched and writes the first email. It goes out from your own Gmail.</p>
-      <form class="x-site" id="heroSite" novalidate><p class="x-err" role="alert"></p><label class="vh" for="heroSiteIn">Your website</label><input id="heroSiteIn" type="text" inputmode="url" autocomplete="url" autocapitalize="off" spellcheck="false" placeholder="Paste your website"><button type="submit" aria-label="Show me who to email"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button></form>
+      <p><b>Get clients by email.</b> Outreach finds startups that need your work, writes to them, and sends it from your Gmail.</p>
+      <form class="x-site" id="heroSite" novalidate><p class="x-err" role="alert"></p><label class="vh" for="heroSiteIn">Your website</label><input id="heroSiteIn" type="text" inputmode="url" autocomplete="url" autocapitalize="off" spellcheck="false" placeholder="Paste your website"><button type="submit">Show me</button></form>
+    </div>
+    <div class="x-story" id="story">
+      <h2 class="vh">How it works</h2>
+      <ol id="stepsL">
+        <li><b>It finds startups that need you.</b><span>Just launched, just raised or hiring now.</span></li>
+        <li><b>It finds their email.</b><span>A real business address for each one.</span></li>
+        <li><b>It writes. You approve.</b><span>Nothing sends without your OK.</span></li>
+        <li><b>Your Gmail sends&nbsp;it.</b><span>A few an hour, like you would.</span></li>
+        <li><b>They reply.</b><span>Follow-ups stop and your answer is drafted.</span></li>
+      </ol>
+      <svg viewBox="-14 20 710 300" aria-hidden="true" id="route"><path class="x-r0"/><path class="x-r1"/><circle r="13"/></svg>
+      <div class="x-cs" id="stepCards" aria-hidden="true">
+        <div class="x-c"><header><b>Find leads</b>3 new today</header><ul><li><svg viewBox="0 0 32 32"><use href="#m-lumeno"/></svg><div><b>Lumeno</b>Turns voice notes into tasks</div><em>Just launched</em></li><li><svg viewBox="0 0 32 32"><use href="#m-tidewell"/></svg><div><b>Tidewell</b>Keeps delivery vans on the road</div><em>Just raised</em></li><li><svg viewBox="0 0 32 32"><use href="#m-orvia"/></svg><div><b>Orvia</b>Booking for small clinics</div><em>Hiring now</em></li></ul></div>
+        <div class="x-c"><header><b>Emails found</b>3 of 3</header><ul><li><svg viewBox="0 0 32 32"><use href="#m-lumeno"/></svg><div><b>Lumeno</b>Founder</div><em>Email found</em></li><li><svg viewBox="0 0 32 32"><use href="#m-tidewell"/></svg><div><b>Tidewell</b>Co-founder</div><em>Email found</em></li><li><svg viewBox="0 0 32 32"><use href="#m-orvia"/></svg><div><b>Orvia</b>Head of growth</div><em>Email found</em></li></ul></div>
+        <div class="x-c"><header><b>To Lumeno</b>Draft</header><h3>A 30-second film for Lumeno</h3><p>Congrats on the launch. Turning a voice note into a task is hard to picture from text alone. We make 30-second films that show it.</p><footer><span>Edit</span><span>Approve</span></footer></div>
+        <div class="x-c"><header><b>Sending</b>From your Gmail</header><ul><li><svg viewBox="0 0 32 32"><use href="#m-lumeno"/></svg><div><b>Lumeno</b>Sent</div><em>09:12</em></li><li><svg viewBox="0 0 32 32"><use href="#m-tidewell"/></svg><div><b>Tidewell</b>Sent</div><em>09:34</em></li><li><svg viewBox="0 0 32 32"><use href="#m-orvia"/></svg><div><b>Orvia</b>Next</div><em>09:58</em></li></ul></div>
+        <div class="x-c"><header><b>Lumeno replied</b>Follow-ups stopped</header><blockquote>Good timing. Can you send a few examples and a price?</blockquote><p>Your answer is drafted.</p><footer><span>Edit</span><span>Send</span></footer></div>
+      </div>
+      <span class="x-btn x-btn-blue x-ok" id="okB" aria-hidden="true"><i>Approve</i><i>Approved</i></span>
     </div>
     <div class="vh"><p>Example email to the Lumeno team. Subject: A 30-second film for Lumeno. Congrats on the launch. Turning a voice note into a task is hard to picture from text alone. We make 30-second films that show it. Worth a quick look?</p></div>
   </div>
@@ -133,30 +152,6 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
 </section>
 </div><canvas class="x-flip x-dark" aria-hidden="true"></canvas></div>
 
-<!-- 5. One word, five letters, five steps -->
-<section class="x x-route" id="steps">
-  <div class="x-pin">
-    <h2>One hello, <span>five steps.</span></h2>
-    <div class="x-rt">
-      <svg viewBox="0 0 696 340" aria-hidden="true" id="route"><path class="x-r0"/><path class="x-r1"/><circle r="9"/></svg>
-      <div class="x-cs" id="stepCards" aria-hidden="true">
-        <div class="x-c"><header><b>Find leads</b>3 new today</header><ul><li><svg viewBox="0 0 32 32"><use href="#m-lumeno"/></svg><div><b>Lumeno</b>Turns voice notes into tasks</div><em>Just launched</em></li><li><svg viewBox="0 0 32 32"><use href="#m-tidewell"/></svg><div><b>Tidewell</b>Keeps delivery vans on the road</div><em>Just raised</em></li><li><svg viewBox="0 0 32 32"><use href="#m-orvia"/></svg><div><b>Orvia</b>Booking for small clinics</div><em>Hiring now</em></li></ul></div>
-        <div class="x-c"><header><b>Emails found</b>3 of 3</header><ul><li><svg viewBox="0 0 32 32"><use href="#m-lumeno"/></svg><div><b>Lumeno</b>Founder</div><em>Email found</em></li><li><svg viewBox="0 0 32 32"><use href="#m-tidewell"/></svg><div><b>Tidewell</b>Co-founder</div><em>Email found</em></li><li><svg viewBox="0 0 32 32"><use href="#m-orvia"/></svg><div><b>Orvia</b>Head of growth</div><em>Email found</em></li></ul></div>
-        <div class="x-c"><header><b>To Lumeno</b>Draft</header><h3>A 30-second film for Lumeno</h3><p>Congrats on the launch. Turning a voice note into a task is hard to picture from text alone. We make 30-second films that show it.</p><footer><span>Edit</span><span>Approve</span></footer></div>
-        <div class="x-c"><header><b>Sending</b>From your Gmail</header><ul><li><svg viewBox="0 0 32 32"><use href="#m-lumeno"/></svg><div><b>Lumeno</b>Sent</div><em>09:12</em></li><li><svg viewBox="0 0 32 32"><use href="#m-tidewell"/></svg><div><b>Tidewell</b>Sent</div><em>09:34</em></li><li><svg viewBox="0 0 32 32"><use href="#m-orvia"/></svg><div><b>Orvia</b>Next</div><em>09:58</em></li></ul></div>
-        <div class="x-c"><header><b>Lumeno replied</b>Follow-ups stopped</header><blockquote>Good timing. Can you send a few examples and a price?</blockquote><p>Your answer is drafted.</p><footer><span>Edit</span><span>Send</span></footer></div>
-      </div>
-      <ol id="stepsL">
-        <li><b>It finds startups that need you</b><span>Just launched, just raised or hiring now.</span></li>
-        <li><b>It finds their email</b><span>A real business email for each one.</span></li>
-        <li><b>You approve the email</b><span>Change anything you like.</span></li>
-        <li><b>Your Gmail sends it</b><span>A few an hour, the way you would.</span></li>
-        <li><b>They reply</b><span>Follow-ups stop and your answer is drafted.</span></li>
-      </ol>
-    </div>
-  </div>
-</section>
-
 <!-- 6. Slow on purpose: the queue of envelopes -->
 <section class="x x-slow" id="slow">
   <div class="x-pin">
@@ -170,11 +165,11 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
   </div>
 </section>
 
-<!-- 7. The studio's own numbers -->
+<!-- 7. What free means: one mark per email -->
 <section class="x x-own" id="own">
-  <h2>120 emails. <span>9 replies.</span></h2>
-  <div class="x-marks" id="marks" role="img" aria-label="120 marks, one for each email. 9 are blue, one for each reply."></div>
-  <p>We're a studio that needed clients, so we built Outreach for ourselves first. These are our own numbers.</p>
+  <h2>100 emails a month. <span>Free.</span></h2>
+  <div class="x-marks" id="marks" role="img" aria-label="100 marks, one for each email in the free plan."></div>
+  <p>No card needed. We're a studio that needed clients, so we built Outreach for ourselves first.</p>
 </section>
 
 <canvas class="x-flip" aria-hidden="true"></canvas>
@@ -304,10 +299,10 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
   <div class="x-ft-frame" aria-hidden="true"><div class="x-ft-in"><i class="x-notch"></i></div></div>
   <div class="x-ft-c">
     <h2>Who's your next hello?</h2>
-    <nav class="x-ft-l" aria-label="Outreach"><a href="#demo">Try it</a><a href="#all">Features</a><a href="#steps">Five steps</a><a href="#slow">Gmail safety</a><a href="#plans">Plans</a><a href="#partners">Earn 20%</a><a href="#faq">Questions</a></nav>
+    <nav class="x-ft-l" aria-label="Outreach"><a href="#how">How it works</a><a href="#demo">Try it</a><a href="#all">Features</a><a href="#slow">Gmail safety</a><a href="#plans">Plans</a><a href="#partners">Earn 20%</a><a href="#faq">Questions</a></nav>
     <div class="x-ft-m" id="ftA"></div>
     <nav class="x-ft-r" aria-label="Studio"><a href="/">Studio</a><a href="/#work">Work</a><a href="/#pricing">Pricing</a><a href="quote">Instant estimate</a><a href="https://outreach.maded.studio/">Log in</a><a href="https://outreach.maded.studio/?signup">Sign up free</a><a href="mailto:help@maded.studio">Email us</a></nav>
-    <form class="x-site" id="footSite" novalidate><p class="x-err" role="alert"></p><label class="vh" for="footSiteIn">Your website</label><input id="footSiteIn" type="text" inputmode="url" autocomplete="url" autocapitalize="off" spellcheck="false" placeholder="Paste your website"><button type="submit" aria-label="Show me who to email"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button></form>
+    <form class="x-site" id="footSite" novalidate><p class="x-err" role="alert"></p><label class="vh" for="footSiteIn">Your website</label><input id="footSiteIn" type="text" inputmode="url" autocomplete="url" autocapitalize="off" spellcheck="false" placeholder="Paste your website"><button type="submit">Show me</button></form>
   </div>
   <p class="x-legal"><span>&copy; 2026 madedstudio</span><span><a href="https://outreach.maded.studio/privacy.html">Privacy</a><a href="https://outreach.maded.studio/terms.html">Terms</a><a href="https://outreach.maded.studio/refunds">Refunds</a><button type="button" data-cookie-settings>Cookies</button></span></p>
 </footer>
