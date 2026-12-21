@@ -78,7 +78,8 @@ function sceneStage(S,t){var p=soft("s",S.p),w=cardW(),grow=ease(seg(p,.03,.15))
     var a=Math.abs(u);if(a>1.7||shrink<.02){s.style.visibility="hidden";return}s.style.visibility="";s.style.opacity=1;s.style.zIndex=10-Math.round(a*2);
     put(s,W/2+u*w*(small?1.02:.93)+(1-shrink)*W*.5*(u>0?1:0),cy,1,0,-cl(u,-1,1)*42+sx*6*(1-Math.min(1,a)),0,-Math.min(1,a)*w*.22,18);s.style.setProperty("--sh",(Math.min(1,a)*.45).toFixed(3))});
   var n=shrink>.7?Math.round(pos):-1;if(n!==act){act=n;wkA.forEach(function(a,i){a.classList.toggle("on",i===act)})}
-  scr.forEach(function(s,i){useFilm(i,S.r.bottom>H*.15&&(p<.29?i===0:i===Math.round(pos)))})}
+  /* every film on screen keeps playing while you scroll; the next one starts before it comes into view */
+  scr.forEach(function(s,i){useFilm(i,p<.04?i===0:Math.abs(i-pos)<2.1)})}
 var hyS=0;
 function goFilm(i){i=cl(i,0,P.length-1);var r=stage.getBoundingClientRect();scrollTo({top:scrollY+r.top+(.29+.68*i/(P.length-1))*(r.height-H),behavior:calm?"auto":"smooth"})}
 D.addEventListener("click",function(e){var a=e.target.closest('a[href="#work"]');if(a){e.preventDefault();goFilm(0)}});
