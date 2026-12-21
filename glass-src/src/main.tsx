@@ -4,6 +4,7 @@ import { createRoot } from 'react-dom/client'
 import { useEffect, useRef, useState } from 'react'
 import { GlassSlideToConfirm } from './lg/glass-slide-to-confirm'
 import { GlassActionButton } from './lg/glass-action-button'
+import { sweepFrom, sweepPage } from './lg/glass-sweep'
 import './glass.css'
 
 function splash() {
@@ -95,8 +96,14 @@ function TryGo({ form, input }: { form: HTMLFormElement; input: HTMLInputElement
   }, [form, input])
   const go = async () => {
     const ok = SITE(input.value)
-    form.requestSubmit()
-    if (!ok) throw new Error('not a website')
+    if (!ok) { form.requestSubmit(); throw new Error('not a website') }
+    // the kit's blue sweep crosses from the left, and the search starts behind it
+    const el = btn.current?.querySelector('button')
+    let played = false
+    try {
+      played = !!el && sweepPage({ ...sweepFrom(el, 'left'), colors: ['#0b2f8a', '#0a84ff', '#6cb6ff', '#dcecff'], work: Promise.resolve(), change: () => form.requestSubmit() })
+    } catch { played = false }
+    if (!played) form.requestSubmit()
     await new Promise((d) => window.setTimeout(d, 900))
   }
   return (
