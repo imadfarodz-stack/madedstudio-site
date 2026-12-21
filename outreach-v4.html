@@ -14,7 +14,7 @@
 <link rel="preload" href="fonts/inter-tight-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="site.css?v=2612210925">
 <link rel="stylesheet" href="outreach-v4-base.css?v=1">
-<link rel="stylesheet" href="outreach-v4.css?v=4">
+<link rel="stylesheet" href="outreach-v4.css?v=5">
 <link rel="stylesheet" href="lg/press.css?v=2612210925" media="print" onload="this.media='all'">
 <script src="lg/press.js?v=2612210925" defer></script>
 <script>/* the Liquid Glass parts load only when needed: when someone touches the try-it field, or the slider is about to scroll into view */
@@ -33,7 +33,7 @@ var go=function(){["scroll","pointerdown","touchstart","keydown","wheel"].forEac
 ["scroll","pointerdown","touchstart","keydown","wheel"].forEach(function(t){addEventListener(t,go,{passive:true})})}
 if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",arm);else arm()})();</script>
 <script src="outreach-v4-base.js?v=1" defer></script>
-<script src="outreach-v4.js?v=4" defer></script>
+<script src="outreach-v4.js?v=5" defer></script>
 <script src="site.js?v=2612212030" defer></script>
 </head>
 <body>
@@ -106,7 +106,7 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
 </div></section>
 
 <!-- 3. The emails, as a hand of cards -->
-<section class="x lite x-fan" id="written">
+<section class="x lite x-fan" id="written"><div class="x-fpin">
   <h2>Written for one company.<br><span>Never for a list.</span></h2>
   <div class="x-hand" id="hand">
     <button type="button" class="x-card x-c-ink"><span class="x-c-t">Brand</span><span class="x-c-m"><small>To the Tidewell team, just raised</small><b>A sharper look for Tidewell</b>Congrats on the round. The product is ready for big fleets, but the logo still looks like day one. Open to a quick idea?</span></button>
@@ -115,8 +115,8 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
     <button type="button" class="x-card x-c-mist"><span class="x-c-t">Dev</span><span class="x-c-m"><small>To the Orvia team, hiring now</small><b>Extra hands for Orvia</b>Saw you're hiring two engineers. While you look, I can ship the next features with your team. Worth a chat?</span></button>
     <button type="button" class="x-card x-c-ink"><span class="x-c-t">Copy</span><span class="x-c-m"><small>To the Quillo team, just launched</small><b>Clearer words for Quillo</b>Your demo explains it in ten seconds. Your homepage takes two minutes. I can close that gap. Want to see a first line?</span></button>
   </div>
-  <p class="x-note">Example emails. Tap a card to read it.</p>
-</section>
+  <p class="x-note"><span id="handN" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>Example emails</p>
+</div></section>
 
 <!-- 4. Everything it does; the blue wave takes the page back to black -->
 <div class="lite x-all"><div class="wrap ow">
