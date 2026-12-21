@@ -4,6 +4,7 @@ import { createRoot } from 'react-dom/client'
 import { useEffect, useRef } from 'react'
 import { GlassSlideToConfirm } from './lg/glass-slide-to-confirm'
 import { SWEEP, pullPage, sweepFrom, sweepPage } from './lg/glass-sweep'
+import { gatherPage } from './lg/glass-gather'
 import './glass.css'
 
 function splash() {
@@ -51,4 +52,15 @@ document.querySelectorAll<HTMLElement>('[data-glass-start]').forEach((el) => {
   const label = el.dataset.label || 'Slide to start free'
   el.innerHTML = ''
   createRoot(el).render(<Start href={href} label={label} />)
+})
+
+// The "Try it with your website" arrow: pressed, it turns blue, a blue ring leaves it, and the page
+// leans in towards it and lets go in a ripple (the kit's gather). The form's own code still runs.
+document.querySelectorAll<HTMLButtonElement>('.mg-form button[type=submit]').forEach((btn) => {
+  btn.addEventListener('click', () => {
+    const form = btn.closest('form')
+    if (form) { form.classList.remove('mg-press'); void form.offsetWidth; form.classList.add('mg-press'); window.setTimeout(() => form.classList.remove('mg-press'), 900) }
+    const r = btn.getBoundingClientRect()
+    try { gatherPage({ x: r.left + r.width / 2, y: r.top + r.height / 2 }) } catch { /* no WebGL2: the blue ring alone */ }
+  })
 })
