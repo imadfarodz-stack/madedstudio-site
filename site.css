@@ -19,11 +19,11 @@
   --wrap:1240px; --gut:clamp(20px,4vw,40px);
 }
 :root[data-theme="dark"]{--paper:#000000; --mist:#0e0e10; --ink:#ffffff; --mute:#9b9ba3; --line:#27272c; --surface:#121214}
-*{box-sizing:border-box;margin:0;padding:0}
+/* resets sit in a layer so the Liquid Glass parts' own spacing (lg/) can win over them; every other rule here still wins as before */
+@layer reset{*{box-sizing:border-box;margin:0;padding:0}button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}}
 html{scroll-behavior:smooth;scroll-padding-top:100px;-webkit-text-size-adjust:100%}
 body{background:var(--paper);color:var(--ink);font:400 16px/1.55 var(--body);-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;overflow-x:hidden;transition:background .4s,color .4s}
 a{color:inherit;text-decoration:none}
-button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 img,video{display:block;max-width:100%}
 :focus-visible{outline:2px solid var(--blue);outline-offset:3px;border-radius:6px}
 ::selection{background:rgba(10,132,255,.25)}

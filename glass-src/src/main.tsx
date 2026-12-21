@@ -1,8 +1,9 @@
 // madedstudio landing page: the "Slide to start free" control and the page turn from Liquid Glass UI
 // (MIT, Bilal Abdullah Gürşen, src/lg/LICENSE), mounted on each [data-glass-start] placeholder.
 import { createRoot } from 'react-dom/client'
-import { useEffect, useRef } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { GlassSlideToConfirm } from './lg/glass-slide-to-confirm'
+import { GlassActionButton } from './lg/glass-action-button'
 import { SWEEP, pullPage, sweepFrom, sweepPage } from './lg/glass-sweep'
 import { gatherPage } from './lg/glass-gather'
 import './glass.css'
@@ -63,4 +64,34 @@ document.querySelectorAll<HTMLButtonElement>('.mg-form button[type=submit]').for
     const r = btn.getBoundingClientRect()
     try { gatherPage({ x: r.left + r.width / 2, y: r.top + r.height / 2 }) } catch { /* no WebGL2: the blue ring alone */ }
   })
+})
+
+// Bottom of the page: a small email field; once it holds an email, the kit's Action Button rises in
+// beside it (its arrow a droplet). Pressed, the droplet melts in, "Opening", a blue ring of colour
+// opens from the button, and sign-up opens with the email filled in.
+const BLUE = ['#0b3fb8', '#0a6cff', '#5aa9ff', '#d6e9ff']
+const OK = (v: string) => /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v.trim())
+function EmailStart({ href }: { href: string }) {
+  const [email, setEmail] = useState('')
+  const ready = OK(email)
+  const go = () => new Promise<void>((done) => window.setTimeout(done, 900))
+  const open = () => { location.href = href + '#su=' + encodeURIComponent(email.trim()) }
+  return (
+    <form className={'mg-em' + (ready ? ' mg-em-on' : '')} onSubmit={(e) => { e.preventDefault(); if (ready) (e.currentTarget.querySelector('.mg-em-go button') as HTMLButtonElement | null)?.click() }}>
+      <label className="sr-only" htmlFor="mgEmail">Your email</label>
+      <input id="mgEmail" type="email" inputMode="email" autoComplete="email" placeholder="Your email" value={email} onChange={(e) => setEmail(e.target.value)} />
+      <div className="mg-em-go" aria-hidden={!ready}>
+        <GlassActionButton size="lg" material="tinted" className="bg-[#0a6cff] text-white" pendingLabel="Opening" successLabel="Opening"
+          disabled={!ready} tabIndex={ready ? 0 : -1} onAction={go}
+          sweep={{ from: 'center', colors: BLUE, change: () => { splash(); window.setTimeout(open, SWEEP.snap + 900) } }}>
+          Start free
+        </GlassActionButton>
+      </div>
+    </form>
+  )
+}
+document.querySelectorAll<HTMLElement>('[data-glass-email]').forEach((el) => {
+  const href = el.dataset.href || 'https://outreach.maded.studio/?signup'
+  el.innerHTML = ''
+  createRoot(el).render(<EmailStart href={href} />)
 })

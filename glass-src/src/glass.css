@@ -3,6 +3,7 @@
 @import "tailwindcss/utilities.css" layer(utilities) source(none);
 @source "./lg/glass-slide-to-confirm.tsx";
 @source "./lg/glass-layer.tsx";
+@source "./lg/glass-action-button.tsx";
 @source "./main.tsx";
 @custom-variant dark (&:where([data-theme=dark], [data-theme=dark] *));
 .mg-start{width:min(360px,86vw);margin:0 auto}
@@ -19,3 +20,12 @@
 .mg-form.mg-press input{border-color:var(--blue,#0a84ff)!important;box-shadow:0 0 0 4px color-mix(in srgb,var(--blue,#0a84ff) 18%,transparent)!important}
 @media (max-width:760px){.mg-form.mg-press::before{right:29px;top:29px}}
 @media (prefers-reduced-motion:reduce){.mg-form.mg-press::before{animation:none}}
+
+/* the email field and its Action Button */
+.mg-em{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:12px;width:100%;max-width:560px;margin:0 auto}
+.mg-em-go [data-glass-host]{background-color:#0a6cff;color:#fff}
+.mg-em input{flex:1 1 240px;min-width:0;height:52px;padding:0 20px;border-radius:999px;border:2px solid color-mix(in srgb,var(--ink,#000) 18%,transparent);background:var(--surface,#fff);color:var(--ink,#000);font:500 16px var(--body,system-ui);outline:none;transition:border-color .2s,box-shadow .2s}
+.mg-em input:focus{border-color:var(--blue,#0a84ff);box-shadow:0 0 0 4px color-mix(in srgb,var(--blue,#0a84ff) 16%,transparent)}
+.mg-em-go{flex:none;max-width:0;opacity:0;filter:blur(8px);transform:translateY(8px) scale(.94);overflow:visible;pointer-events:none;transition:max-width .45s cubic-bezier(.2,1,.3,1),opacity .3s,filter .35s,transform .45s cubic-bezier(.2,1.4,.4,1)}
+.mg-em-on .mg-em-go{max-width:320px;opacity:1;filter:none;transform:none;pointer-events:auto}
+@media (max-width:560px){.mg-em input{flex-basis:100%}.mg-em-on .mg-em-go{max-width:100%}}
