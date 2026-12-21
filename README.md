@@ -18,10 +18,12 @@ To update the site, change the files and push to `main`. GitHub publishes it wit
 
 ## 3D homepage preview (`home-3d.html`, served at /home-3d)
 
-- Not linked and set to noindex; `index.html` is still the homepage. `home-3d.js` holds the 3D (own small WebGL2 renderer, no library), `home-3d.css` its layout.
-- `home-3d-base.css` and `home-3d-base.js` are copied from `index.html` (prices, booking, brief, questions, dialogs), so repeat changes there.
+- Not linked and set to noindex. `home-3d.js` holds the 3D (own small WebGL2 renderer, no library), `home-3d.css` its layout.
+- `home-3d-base.css` and `home-3d-base.js` are shared with the homepage (prices, booking, brief, questions, dialogs), so repeat changes there.
 - `videos/loops/`: short silent versions of the films for the 3D screens. The full films in `videos/` play in the video window.
 
-## Homepage version 2 preview (`home-v2.html`, served at /home-v2)
+## Homepage (`index.html`)
 
-- Mostly 2D: canvas drawings and moving type in `home-v2.js`; the only 3D is CSS perspective on the film screens. Not linked, noindex. Uses `home-3d-base.css`, `home-3d-base.js` and `videos/loops/` too.
+- Mostly 2D: canvas drawings and moving type in `home-v2.js`, layout in `home-v2.css`; the only 3D is CSS perspective on the film screens. Prices, booking, brief, questions and dialogs use `home-3d-base.css` and `home-3d-base.js`. Bump `?v=` in the page when a css or js file changes.
+- `home-classic.html` (/home-classic, noindex) is the previous homepage. To go back, copy it over `index.html` and remove its noindex line.
+- `/home-v2` forwards to the homepage.
