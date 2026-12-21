@@ -1,4 +1,4 @@
-/* Homepage version 2 (preview): 2D motion design, 3D only on the film screens. Shared parts are in home-3d-base.css. */
+/* Homepage: 2D motion design, 3D only on the film screens. Shared parts are in home-3d-base.css. */
 :root{--mark-r:999px;--sky:#dbeaff}
 html{scroll-behavior:auto;scroll-padding-top:40px}
 body{overflow-x:clip;background:#fff}

@@ -1,4 +1,4 @@
-/* Homepage version 2 (preview). One scroll loop. Drawings are 2D canvas; the only 3D is CSS perspective on the film screens. */
+/* Homepage. One scroll loop. Drawings are 2D canvas; the only 3D is CSS perspective on the film screens. */
 (function(){
 "use strict";
 var D=document,R=D.documentElement,$=function(i){return D.getElementById(i)};
@@ -13,7 +13,7 @@ function outc(t){return 1-Math.pow(1-t,3)}
 function back(t){t=cl(t);return 1+2.4*Math.pow(t-1,3)+1.4*Math.pow(t-1,2)}
 var W=innerWidth,H=innerHeight,small=W<=900,dpr=1;
 
-/* the films: same list as index.html */
+/* the films: same list as home-classic.html */
 var P=[
  {full:"Binance product launch",k:"Product launch film",f:"binance",yt:"https://www.youtube.com/watch?v=siYGsG7hyM8"},
  {full:"Gemini AI integration",k:"SaaS motion design",f:"gemini",yt:"https://www.youtube.com/watch?v=TGOlhSHScu0"},
@@ -81,7 +81,7 @@ function sceneStage(S,t){var p=soft("s",S.p),w=cardW(),grow=ease(seg(p,.03,.15))
   /* every film on screen keeps playing while you scroll; the next one starts before it comes into view */
   scr.forEach(function(s,i){useFilm(i,p<.04?i===0:Math.abs(i-pos)<2.1)})}
 var hyS=0;
-function goFilm(i){i=cl(i,0,P.length-1);var r=stage.getBoundingClientRect();scrollTo({top:scrollY+r.top+(.29+.68*i/(P.length-1))*(r.height-H),behavior:calm?"auto":"smooth"})}
+function goFilm(i,now){i=cl(i,0,P.length-1);var r=stage.getBoundingClientRect();scrollTo({top:scrollY+r.top+(.29+.68*i/(P.length-1))*(r.height-H),behavior:calm||now?"auto":"smooth"})}
 D.addEventListener("click",function(e){var a=e.target.closest('a[href="#work"]');if(a){e.preventDefault();goFilm(0)}});
 wkA.forEach(function(a,i){a.addEventListener("focus",function(){if(i!==act&&a.matches(":focus-visible"))goFilm(i)})});
 
@@ -196,5 +196,7 @@ var scrK=.94;
 var lastW=W;addEventListener("resize",function(){if(touch&&innerWidth===lastW)return;lastW=innerWidth;size()});
 addEventListener("scroll",kick,{passive:true});D.addEventListener("visibilitychange",kick);
 size();if(D.fonts)Promise.all(["600 60px 'Inter Tight'","500 38px Inter","600 30px Inter"].map(function(f){return D.fonts.load(f)})).catch(function(){}).then(size);
+/* arriving from another page on /#work */
+if(location.hash==="#work")addEventListener("load",function(){setTimeout(function(){goFilm(0,true)},60)});
 if(/^(localhost|127)/.test(location.hostname))window.__h={stop:function(){kick=function(){};cancelAnimationFrame(raf);raf=0;t0=1},at:function(t){sm={};frame(t)}};
 })();
