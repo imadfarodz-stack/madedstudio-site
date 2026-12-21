@@ -957,6 +957,16 @@ html[data-theme=dark] .ap-td .lgs svg{box-shadow:0 0 0 2px var(--surface)}html[d
 #plans .plan.max{background:#6d28d9;overflow:hidden;isolation:isolate}
 #plans .plan.max>*:not(.mxs):not(.gc-l){position:relative;z-index:1}
 #plans .plan.max .gc-l{z-index:1!important}
+
+/* the panel's password box */
+.su-pw{margin-top:14px}
+.su-pw[hidden]{display:none}
+.su-pwf{position:relative;display:block}
+.su-pwf input{padding-right:48px!important}
+.su-f .su-eye{position:absolute;right:6px;top:50%;transform:translateY(-50%);width:36px!important;height:36px!important;margin:0!important;padding:0!important;border:0!important;border-radius:10px!important;display:grid;place-items:center;color:var(--mute)!important;background:none!important;box-shadow:none!important}
+.su-f .su-eye:hover{color:var(--ink)!important;background:var(--mist)!important}
+.su-eye svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.su-f .su-eye.on{color:var(--ink)!important}
 </style>
 
 <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"SoftwareApplication","name":"Outreach AI","url":"https://outreach.maded.studio/","applicationCategory":"BusinessApplication","operatingSystem":"Web","description":"Finds startups that just launched, gets their business email, and sends short personal emails from your own Gmail. Made for freelancers, motion designers and studios.","offers":{"@type":"AggregateOffer","priceCurrency":"USD","lowPrice":"0","highPrice":"19","offerCount":"3"},"image":"https://maded.studio/images/og-outreach.png","publisher":{"@type":"Organization","name":"madedstudio","url":"https://maded.studio/"},"sameAs":["https://maded.studio/outreach"]},{"@type":"FAQPage","url":"https://maded.studio/outreach","mainEntity":[{"@type":"Question","name":"Does it send emails without asking me?","acceptedAnswer":{"@type":"Answer","text":"No. Every email waits for your approval. Once approved, it goes out from your own Gmail during the hours you choose, a few minutes apart."}},{"@type":"Question","name":"What do I need to start?","acceptedAnswer":{"@type":"Answer","text":"Just a Gmail account. The AI is built in, so there's no key to find or paste. You can find clients and write emails right after you sign up; connecting Gmail to send takes about two minutes."}},{"@type":"Question","name":"Where do the leads come from?","acceptedAnswer":{"@type":"Answer","text":"Public places where new startups announce themselves, and on Pro and Max also news about funding and hiring. The email is the public business address on each company's own website. No scraping of LinkedIn, Instagram or X."}},{"@type":"Question","name":"Can I pay yearly?","acceptedAnswer":{"@type":"Answer","text":"Yes. Yearly plans are half price: Pro is $54 a year and Max $114 a year."}},{"@type":"Question","name":"Is this spam?","acceptedAnswer":{"@type":"Answer","text":"Each email is short, personal and about one company's real launch. Every email has an opt-out line, follow-ups stop when someone replies, and sending is limited per day. The terms ask you to follow anti-spam laws."}},{"@type":"Question","name":"How do payments work?","acceptedAnswer":{"@type":"Answer","text":"Pro and Max are billed monthly or yearly through Whop, which handles the payment, taxes and receipts. You can cancel or change plan from the app and keep your plan until the end of the period you paid for."}}]}]}</script>
@@ -1164,6 +1174,8 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
       <form class="su-f" id="suForm" novalidate>
         <label for="suEmail">Email</label>
         <input id="suEmail" type="email" inputmode="email" autocomplete="email" autocapitalize="off" spellcheck="false" placeholder="you@example.com">
+        <div class="su-pw" id="suPwW" hidden><label for="suPw">Password</label>
+        <span class="su-pwf"><input id="suPw" type="password" autocomplete="new-password" placeholder="10+ characters" maxlength="200"><button type="button" class="su-eye" id="suEye" aria-label="Show password"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></button></span></div>
         <p class="err" id="suErr" aria-live="polite"></p>
         <button type="submit" id="suGo">Create account</button>
       </form>
@@ -1842,12 +1854,16 @@ drawLeads();
   document.addEventListener("click",function(e){var a=e.target.closest&&e.target.closest("a[href]");if(!a||d.contains(a)||e.metaKey||e.ctrlKey||e.shiftKey||e.button)return;
     var u;try{u=new URL(a.href)}catch(x){return}
     var su=u.host==="outreach.maded.studio"&&u.pathname==="/"&&u.searchParams.has("signup")&&!u.searchParams.has("site")&&!u.searchParams.has("demo");
-    if(su||(u.host===location.host&&u.hash==="#start")){e.preventDefault();open()}});
+    var li=u.host==="outreach.maded.studio"&&u.pathname==="/"&&!u.search&&!u.hash;
+    if(li){e.preventDefault();mode("login");open();return}
+    if(su||(u.host===location.host&&u.hash==="#start")){e.preventDefault();mode("signup");open()}});
   if(location.hash==="#start")open();
   addEventListener("hashchange",function(){if(location.hash==="#start")open()});
   // Log in / Create account inside the same panel. Google signs in or makes the account right here, then the app opens signed in.
   var T={signup:["Create your account","Create account"],login:["Welcome back","Log in"]};
   function mode(m){d.dataset.mode=m;document.getElementById("suT").textContent=T[m][0];var g=document.getElementById("suGo");if(g)g.textContent=T[m][1];
+    var pw=document.getElementById("suPw");if(pw){pw.autocomplete=m==="login"?"current-password":"new-password";pw.placeholder=m==="login"?"Your password":"10+ characters"}
+    var er=document.getElementById("suErr");if(er)er.textContent="";
     [].forEach.call(d.querySelectorAll("[data-su-show]"),function(x){x.hidden=x.getAttribute("data-su-show")!==m})}
   d.addEventListener("click",function(e){var a=e.target.closest&&e.target.closest("[data-su-mode]");if(!a)return;e.preventDefault();mode(a.getAttribute("data-su-mode"));var i=document.getElementById("suEmail");if(i&&matchMedia("(hover:hover)").matches)i.focus()});
   d.addEventListener("close",function(){mode("signup")});mode("signup");
@@ -1891,14 +1907,27 @@ drawLeads();
   ["pointerover","touchstart","focusin"].forEach(function(t){document.addEventListener(t,function h(e){var a=e.target.closest&&e.target.closest('a[href^="https://outreach.maded.studio"],a[href="#start"]');if(a){start();document.removeEventListener(t,h,true)}},{capture:true,passive:true})});
   function idle(){(window.requestIdleCallback||setTimeout)(start,{timeout:2500})}
   if(d.open)start();else if(document.readyState==="complete")setTimeout(idle,800);else addEventListener("load",function(){setTimeout(idle,800)})})();</script>
-<script>/* Start free: each button hands over to the app's own sign-in page. Email goes in the address after #, so it never reaches a server log. */
-(function(){var f=document.getElementById("suForm");if(!f)return;var i=document.getElementById("suEmail"),er=document.getElementById("suErr");
-  var ref=(location.search.match(/[?&]ref=([a-z0-9]{5,8})\b/i)||[])[1];
-  f.addEventListener("submit",function(e){e.preventDefault();var v=i.value.trim();
-    if(!/^[^\s@]+@[^\s@]+\.[a-z]{2,}$/i.test(v)){i.classList.add("bad");er.textContent=v?"Use the whole address, like you@gmail.com.":"Enter your email address.";i.focus();return}
-    var dlg=document.getElementById("start"),q=[];if(!dlg||dlg.dataset.mode!=="login")q.push("signup");if(ref)q.push("ref="+ref.toLowerCase());
-    location.href="https://outreach.maded.studio/"+(q.length?"?"+q.join("&"):"")+"#su="+encodeURIComponent(v)});
-  i.addEventListener("input",function(){i.classList.remove("bad");er.textContent=""})})();</script>
+<script>/* The panel's email form. With the app's password sign-in available: Create account or Log in right here with
+   email and password (a plain form post, so the app sets its own sign-in cookie), then the app opens signed in.
+   Without it: the email is handed to the app's sign-in page (after #, so it never reaches a server log). */
+(function(){var f=document.getElementById("suForm");if(!f)return;var i=document.getElementById("suEmail"),pw=document.getElementById("suPw"),er=document.getElementById("suErr"),dlg=document.getElementById("start");
+  var APP=/[?&]app=dev\b/.test(location.search)?"https://dev--madedstudio-outreach.netlify.app":"https://outreach.maded.studio";
+  var ref=(location.search.match(/[?&]ref=([a-z0-9]{5,8})\b/i)||[])[1]||"",PWOK=false;
+  function ready(){PWOK=true;document.getElementById("suPwW").hidden=false;var m=dlg&&dlg.querySelector(".su-box > .m");if(m)m.hidden=true}
+  if(window.fetch)fetch(APP+"/api/auth/landing",{credentials:"omit"}).then(function(r){return r.ok?r.json():null}).then(function(c){if(c&&c.email_landing)ready()}).catch(function(){});
+  var eye=document.getElementById("suEye");if(eye)eye.onclick=function(){var on=pw.type==="password";pw.type=on?"text":"password";eye.setAttribute("aria-label",on?"Hide password":"Show password");eye.classList.toggle("on",on)};
+  function bad(el,m){el.classList.add("bad");er.textContent=m;el.focus()}
+  f.addEventListener("submit",function(e){e.preventDefault();var v=i.value.trim(),login=dlg&&dlg.dataset.mode==="login";
+    if(!/^[^\s@]+@[^\s@]+\.[a-z]{2,}$/i.test(v))return bad(i,v?"Use the whole address, like you@gmail.com.":"Enter your email address.");
+    if(!PWOK){var q=[];if(!login)q.push("signup");if(ref)q.push("ref="+ref.toLowerCase());location.href=APP+"/"+(q.length?"?"+q.join("&"):"")+"#su="+encodeURIComponent(v);return}
+    var p=pw.value;if(!p)return bad(pw,login?"Enter your password.":"Choose a password.");
+    if(!login&&p.length<10)return bad(pw,"Use at least 10 characters.");
+    var b=document.getElementById("suGo");b.disabled=true;b.textContent=login?"Logging in…":"Creating your account…";
+    var form=document.createElement("form");form.method="POST";form.action=APP+"/api/auth/email/landing";form.hidden=true;
+    [["mode",login?"login":"signup"],["email",v],["password",p],["ref",ref.toLowerCase()]].forEach(function(x){var n=document.createElement("input");n.type="hidden";n.name=x[0];n.value=x[1];form.appendChild(n)});
+    document.body.appendChild(form);form.submit()});
+  [i,pw].forEach(function(x){if(x)x.addEventListener("input",function(){x.classList.remove("bad");er.textContent=""})});
+  addEventListener("pageshow",function(){var b=document.getElementById("suGo");if(b){b.disabled=false;b.textContent=dlg&&dlg.dataset.mode==="login"?"Log in":"Create account"}})})();</script>
 <script src="site.js" defer></script>
 <script>/* cost slider: drag how many emails a month; the cheapest plan that covers it, the price per email (plan price split over the emails sent),
    and a reply estimate. Follows the Monthly / Yearly switch in the plans below. */
