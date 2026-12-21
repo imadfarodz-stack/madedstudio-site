@@ -21,3 +21,7 @@ To update the site, change the files and push to `main`. GitHub publishes it wit
 - Not linked and set to noindex; `index.html` is still the homepage. `home-3d.js` holds the 3D (own small WebGL2 renderer, no library), `home-3d.css` its layout.
 - `home-3d-base.css` and `home-3d-base.js` are copied from `index.html` (prices, booking, brief, questions, dialogs), so repeat changes there.
 - `videos/loops/`: short silent versions of the films for the 3D screens. The full films in `videos/` play in the video window.
+
+## Homepage version 2 preview (`home-v2.html`, served at /home-v2)
+
+- Mostly 2D: canvas drawings and moving type in `home-v2.js`; the only 3D is CSS perspective on the film screens. Not linked, noindex. Uses `home-3d-base.css`, `home-3d-base.js` and `videos/loops/` too.
