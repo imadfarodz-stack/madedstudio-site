@@ -1241,23 +1241,22 @@ main>#all{margin-top:0}
 }
 </style>
 <style>
-/* How it works, card stack: next step as a bar above, the open card in the middle, the last step as a bar below */
-html.go .fl.stk .fl-deck{--H:300px;--h:56px;--G:12px;display:block;position:relative;width:min(440px,100%);height:calc(var(--h)*2 + var(--G)*2 + var(--H))}
-html.go .fl.stk .fc{position:absolute;left:0;right:0;top:0;height:var(--h);border-radius:22px;border:1px solid rgba(0,0,0,.05);box-shadow:0 1px 2px rgba(0,0,0,.04),0 14px 34px -14px rgba(0,0,0,.2);
-  transform-origin:50% 0;transform:translate3d(0,calc(var(--h)*-.8),0) scale(.88);opacity:0;clip-path:none;visibility:visible;will-change:transform,opacity;contain:layout;
-  transition:transform .8s cubic-bezier(.22,1,.36,1),height .8s cubic-bezier(.22,1,.36,1),opacity .55s ease}
-html.go .fl.stk .fc .fc-b{flex:none;height:calc(var(--H) - var(--h));opacity:0;transition:opacity .2s}
-html.go .fl.stk .fc[data-d="0"]{height:var(--H);transform:translate3d(0,calc(var(--h) + var(--G)),0);opacity:1;z-index:3}
-html.go .fl.stk .fc[data-d="0"] .fc-b{opacity:1;transition:opacity .5s .3s}
-html.go .fl.stk .fc[data-d="1"]{transform:translate3d(0,0,0) scale(.94);opacity:.55;z-index:2}
-html.go .fl.stk .fc[data-d="-1"]{transform:translate3d(0,calc(var(--h) + var(--G)*2 + var(--H)),0) scale(.94);opacity:1;z-index:2}
-html.go .fl.stk .fc[data-d="2"]{transform:translate3d(0,calc(var(--h)*-.8),0) scale(.88);opacity:0;z-index:1}
-html.go .fl.stk .fc[data-d="-2"]{transform:translate3d(0,calc(var(--h)*1.8 + var(--G)*2 + var(--H)),0) scale(.88);opacity:0;z-index:1}
-html.go .fl.stk .fc.dk{border-color:#232328}
-:root:not([data-theme=dark]) .fl-pan{background:linear-gradient(180deg,#f4f4f6,#e8e8eb)}
-@media (max-height:760px){html.go .fl.stk .fl-deck{--H:262px}}
-@media (max-width:860px){html.go .fl.stk .fl-deck{--H:clamp(210px,calc(100svh - 430px),270px);--h:50px;--G:10px}html.go .fl.stk .fc{border-radius:18px}}
-@media (prefers-reduced-motion:reduce){html.go .fl.stk .fc{transition:none}}
+/* How it works: one column of cards that scrolls up with the page, the open card in the middle, its neighbours peeking in faded */
+html.go .fl.trk .fl-deck{--H:300px;--pk:46px;--G:16px;display:block;position:relative;height:calc(var(--H) + var(--pk)*2);overflow:hidden;width:min(472px,calc(100% + 32px));margin:0 -16px;padding:0}
+html.go .fl.trk .fl-track{position:absolute;left:16px;right:16px;top:var(--pk);will-change:transform}
+html.go .fl.trk .fc{position:relative;inset:auto;height:var(--H);margin-bottom:var(--G);transform:none;clip-path:none;visibility:visible;z-index:auto;opacity:.5;
+  border-radius:22px;border:1px solid rgba(0,0,0,.05);box-shadow:0 1px 2px rgba(0,0,0,.04),0 12px 30px -16px rgba(0,0,0,.2);transition:opacity .45s ease;will-change:auto}
+html.go .fl.trk .fc.on{opacity:1}
+html.go .fl.trk .fc .fc-b{opacity:1}
+html.go .fl.trk .fc.dk{border-color:#232328}
+html.go .fl.trk .fl-deck::before,html.go .fl.trk .fl-deck::after{content:"";position:absolute;left:0;right:0;height:calc(var(--pk) + 8px);z-index:2;pointer-events:none}
+html.go .fl.trk .fl-deck::before{top:0;background:linear-gradient(var(--fade-t,#f4f4f6),transparent)}
+html.go .fl.trk .fl-deck::after{bottom:0;background:linear-gradient(transparent,var(--fade-b,#e8e8eb))}
+:root:not([data-theme=dark]) .fl-pan{background:#efeff1}
+.fl.trk .fl-deck{--fade-t:#efeff1;--fade-b:#efeff1}
+[data-theme=dark] .fl.trk .fl-deck{--fade-t:var(--mist);--fade-b:var(--mist)}
+@media (max-height:760px){html.go .fl.trk .fl-deck{--H:264px}}
+@media (max-width:860px){html.go .fl.trk .fl-deck{--H:clamp(220px,calc(100svh - 430px),280px);--pk:34px;--G:12px}html.go .fl.trk .fc{border-radius:18px}}
 </style>
 </head>
 <body>
@@ -2010,17 +2009,19 @@ var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isInter
 <script>/* Watch it work: the scroll moves through the cards. Each card opens from a slim bar below and folds into one above,
    eased toward the scroll position so it feels smooth. Only transform, clip-path and opacity change. */
 (function(){var fl=document.getElementById("fl");if(!fl||!document.documentElement.classList.contains("go"))return;
- /* How it works: like a stack of app cards. The open card sits in the middle, the next step waits above as a slim bar,
-    the step before rests below. Scrolling moves one step at a time; the bars glide and open with CSS transitions only. */
- var cards=[].slice.call(fl.querySelectorAll(".fc")),steps=[].slice.call(fl.querySelectorAll(".fl-steps li")),n=cards.length,act=-1,raf=0;
+ /* How it works: the cards sit in one column that follows the scroll. Scrolling down moves it up, one card per step,
+    resting on each card for a moment. One transform per frame, straight from the scroll position (no easing loop), so it never shakes. */
+ var deck=fl.querySelector(".fl-deck"),cards=[].slice.call(fl.querySelectorAll(".fc")),steps=[].slice.call(fl.querySelectorAll(".fl-steps li")),n=cards.length,act=-1,raf=0,STEP=314,W=0;
  [].forEach.call(fl.querySelectorAll(".fl-tx"),function(p){p.innerHTML=p.textContent.split(" ").map(function(w,i){return "<span class='fl-w' style='--i:"+i+"'>"+w+"</span>"}).join(" ")});
- function idx(){var r=fl.getBoundingClientRect(),span=r.height-innerHeight,t=span>0?Math.min(1,Math.max(0,-r.top/span)):0;return Math.min(n-1,Math.floor(t*n*.999))}
- function set(i){if(i===act)return;act=i;
-   cards.forEach(function(c,k){c.setAttribute("data-d",String(Math.max(-2,Math.min(2,k-i))));c.classList.toggle("on",k===i)});
-   steps.forEach(function(x,k){x.classList.toggle("on",k===i);x.classList.toggle("done",k<=i)})}
- function onScroll(){raf=0;set(idx())}
- addEventListener("scroll",function(){if(!raf)raf=requestAnimationFrame(onScroll)},{passive:true});addEventListener("resize",onScroll);
- fl.classList.add("stk");set(idx())})();</script>
+ var track=document.createElement("div");track.className="fl-track";cards.forEach(function(c){track.appendChild(c)});deck.appendChild(track);fl.classList.add("trk");
+ function measure(){W=innerWidth;STEP=cards[0].offsetHeight+(parseFloat(getComputedStyle(cards[0]).marginBottom)||0)}
+ function pos(){var r=fl.getBoundingClientRect(),span=r.height-innerHeight,t=span>0?Math.min(1,Math.max(0,-r.top/span)):0,x=Math.min(n-1,Math.max(0,t*n-.5)),k=Math.min(n-2,Math.floor(x)),f=x-k;
+   f=Math.min(1,Math.max(0,(f-.18)/.64));f=f*f*(3-2*f);return k+f}   // holds on each card, then glides to the next
+ function draw(){raf=0;var x=pos();track.style.transform="translate3d(0,"+(-x*STEP).toFixed(1)+"px,0)";var i=Math.round(x);
+   if(i!==act){act=i;cards.forEach(function(c,k){c.classList.toggle("on",k===i)});steps.forEach(function(s,k){s.classList.toggle("on",k===i);s.classList.toggle("done",k<=i)})}}
+ addEventListener("scroll",function(){if(!raf)raf=requestAnimationFrame(draw)},{passive:true});
+ addEventListener("resize",function(){if(innerWidth!==W){measure();draw()}});   // the phone's address bar showing or hiding doesn't move anything
+ measure();draw()})();</script>
 <script>(function(){var reduce=matchMedia("(prefers-reduced-motion: reduce)").matches;
 /* sections rise in when they reach the screen; the bars grow when the numbers card shows */
 var els=[].slice.call(document.querySelectorAll(".sx,.nm-c"));
