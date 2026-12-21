@@ -1,0 +1,27 @@
+/* Liquid glass action button (madedstudio). Plain CSS, no build step, so the landing page and the app can both use it.
+   Markup: <a class="lg-act" href="..."><span class="lg-body">Start free</span><span class="lg-drop" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></a>
+   The arrow floats apart as a glass droplet; pressing it melts the droplet into the body. */
+.lg-act{--lg:#0a84ff;--lg2:#3d7bff;--lgh:48px;position:relative;display:inline-flex;align-items:center;gap:10px;height:var(--lgh);text-decoration:none;color:#fff;font:600 16px/1 var(--body,system-ui);-webkit-tap-highlight-color:transparent;isolation:isolate;cursor:pointer}
+.lg-body,.lg-drop{position:relative;display:inline-flex;align-items:center;justify-content:center;height:var(--lgh);border-radius:999px;overflow:hidden;
+  background:linear-gradient(180deg,color-mix(in srgb,var(--lg) 78%,#fff) 0%,var(--lg) 46%,var(--lg2) 100%);
+  box-shadow:inset 0 1.5px 0 rgba(255,255,255,.55),inset 0 -2px 4px rgba(0,30,90,.35),inset 0 0 0 1px rgba(255,255,255,.18),0 10px 24px -10px color-mix(in srgb,var(--lg) 70%,transparent),0 2px 4px rgba(0,20,60,.18);
+  -webkit-backdrop-filter:blur(10px) saturate(1.6);backdrop-filter:blur(10px) saturate(1.6);
+  transition:transform .5s cubic-bezier(.2,1.4,.4,1),width .45s cubic-bezier(.2,1,.3,1),box-shadow .3s}
+.lg-body{padding:0 26px;white-space:nowrap}
+.lg-drop{width:var(--lgh);flex:none}
+.lg-drop svg{width:20px;height:20px;fill:none;stroke:#fff;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;transition:transform .35s cubic-bezier(.2,1.4,.4,1)}
+/* the glass: a bright lip on top and a soft caustic at the bottom */
+.lg-body::before,.lg-drop::before{content:"";position:absolute;left:10%;right:10%;top:3px;height:42%;border-radius:999px;background:linear-gradient(180deg,rgba(255,255,255,.5),rgba(255,255,255,0));pointer-events:none}
+.lg-body::after,.lg-drop::after{content:"";position:absolute;left:22%;right:22%;bottom:2px;height:30%;border-radius:999px;background:radial-gradient(60% 100% at 50% 100%,rgba(255,255,255,.35),transparent 70%);pointer-events:none}
+.lg-act:hover .lg-drop{transform:translateX(3px)}
+.lg-act:hover .lg-drop svg{transform:translateX(2px)}
+.lg-act:active .lg-body,.lg-act:active .lg-drop{transform:scale(.97)}
+.lg-act:focus-visible{outline:none}.lg-act:focus-visible .lg-body{box-shadow:0 0 0 3px color-mix(in srgb,var(--lg) 35%,transparent),inset 0 1.5px 0 rgba(255,255,255,.55)}
+/* pressed: the droplet slides into the body and melts; the body takes the arrow */
+.lg-act.lg-go .lg-drop{transform:translateX(calc(-1 * (var(--lgh) + 10px) / 1.6)) scale(.35);opacity:0;transition:transform .42s cubic-bezier(.5,0,.3,1),opacity .3s .12s}
+.lg-act.lg-go .lg-body{transform:scaleX(1.04);box-shadow:inset 0 1.5px 0 rgba(255,255,255,.65),inset 0 -2px 4px rgba(0,30,90,.35),0 14px 30px -10px color-mix(in srgb,var(--lg) 80%,transparent)}
+.lg-act .lg-in{display:inline-block;width:0;overflow:hidden;opacity:0;transition:width .35s .18s cubic-bezier(.2,1,.3,1),opacity .25s .25s;vertical-align:-3px}
+.lg-act .lg-in svg{width:18px;height:18px;fill:none;stroke:#fff;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;margin-left:8px}
+.lg-act.lg-go .lg-in{width:26px;opacity:1}
+.lg-act.lg-dark{--lg:#16161a;--lg2:#000}
+@media (prefers-reduced-motion:reduce){.lg-body,.lg-drop,.lg-drop svg,.lg-act .lg-in{transition:none}}
