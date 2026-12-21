@@ -66,7 +66,7 @@ function Start({ href, label }: { href: string; label: string }) {
 }
 
 document.querySelectorAll<HTMLElement>('[data-glass-start]').forEach((el) => {
-  const href = el.dataset.href || 'https://outreach.maded.studio/?signup'
+  const href = el.dataset.href || 'https://outreach.maded.studio/'
   const label = el.dataset.label || 'Slide to start free'
   el.innerHTML = ''
   createRoot(el).render(<Start href={href} label={label} />)
@@ -135,7 +135,7 @@ function EmailStart({ href }: { href: string }) {
   )
 }
 document.querySelectorAll<HTMLElement>('[data-glass-email]').forEach((el) => {
-  const href = el.dataset.href || 'https://outreach.maded.studio/?signup'
+  const href = el.dataset.href || 'https://outreach.maded.studio/'
   el.innerHTML = ''
   createRoot(el).render(<EmailStart href={href} />)
 })
