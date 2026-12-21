@@ -781,6 +781,7 @@ html.su-lock{overflow:hidden}
 .su-gb{display:flex;justify-content:center;align-items:center;height:44px;margin-top:10px;color-scheme:normal;border-radius:999px}
 .su-gb.wait{border:1px solid var(--line);background:linear-gradient(90deg,transparent 30%,color-mix(in srgb,var(--ink) 7%,transparent),transparent 70%) var(--surface);background-size:220% 100%;animation:suSk 1.1s linear infinite}
 .su-gb.wait>div{opacity:0}
+.su-gb.pend{height:0!important;margin:0!important;overflow:hidden;opacity:0;pointer-events:none}
 .su-gb[hidden],.su-b[hidden]{display:none}
 .su-box.busy{pointer-events:none}
 .su-wait{position:absolute;inset:0;z-index:5;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;border-radius:inherit;background:color-mix(in srgb,var(--surface) 90%,transparent);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);font:550 15px/1.2 var(--body);color:var(--ink);animation:suW .18s cubic-bezier(.22,1,.36,1) both}
@@ -893,6 +894,55 @@ html.go .gc:not(.gc-in){opacity:0;transform:translateY(30px) scale(.965);filter:
 .btn,.per button,.who-chips button,.mg-again,.mg-ex{transition:transform .4s var(--spring),background .25s var(--ease),color .25s var(--ease)}
 .btn:active,.per button:active,.who-chips button:active,.mg-again:active,.mg-ex:active{transform:scale(.96)}
 @media (prefers-reduced-motion:reduce){html.go .gc:not(.gc-in){opacity:1;transform:none;filter:none}.gc,.gc:hover{transition:none;transform:none}}
+
+/* Dec 21: plan colours. Free white, Pro black with blue, Max purple. A Sending part under the limits */
+#plans .plan.pro{--acc:#4da3ff;--ink:#fff;--mute:rgba(255,255,255,.62);--line:rgba(255,255,255,.12);--mist:rgba(255,255,255,.08);background:#0b0b0f;color:#fff;box-shadow:0 22px 44px -26px rgba(0,0,0,.55)}
+#plans .plan.pro h3,#plans .plan.pro li{color:#fff}#plans .plan.pro .pfor{color:#4da3ff}
+#plans .plan.pro .btn-mark{background:#0a84ff;color:#fff}#plans .plan.pro .btn-mark:hover{background:#2b95ff;color:#fff}
+#plans .plan.max{--acc:#e9ddff;--ink:#fff;--mute:rgba(255,255,255,.7);--line:rgba(255,255,255,.18);--mist:rgba(255,255,255,.1);background:#6d28d9;color:#fff;box-shadow:0 22px 44px -24px rgba(109,40,217,.6)}
+#plans .plan.max h3,#plans .plan.max li{color:#fff}#plans .plan.max .pfor{color:#e9ddff}
+#plans .plan.max .btn-mark{background:#fff;color:#4c1d95}#plans .plan.max .btn-mark:hover{background:#f3ecff;color:#4c1d95}
+#plans .plan.max .bill,#plans .plan.pro .bill{color:var(--mute)}
+#plans .plan .ph{margin:20px 0 10px;padding-top:16px;border-top:1px solid var(--line);font:600 11.5px/1 var(--body);letter-spacing:.08em;text-transform:uppercase;color:var(--mute)}
+#plans .plan ul.snd{margin-top:0;padding-top:0;border-top:0}
+#plans .plan h3,#plans .plan.max h3{height:19px;min-height:19px}
+#plans .plan.pro .price,#plans .plan.max .price{background:none!important;color:#fff}
+#plans .plan.pro .price small,#plans .plan.max .price small{color:var(--mute);opacity:1}
+#plans .plan .price span{display:inline-block;font-variant-numeric:tabular-nums}
+#plans .plan .price span.tick{animation:prTick .52s cubic-bezier(.22,1,.36,1)}
+#plans .plan .bill.in{animation:prBill .4s cubic-bezier(.22,1,.36,1)}
+@keyframes prTick{0%{filter:blur(4px);transform:translateY(6px)}60%{filter:blur(0)}100%{transform:none}}
+@keyframes prBill{from{opacity:0;transform:translateY(4px)}}
+@media (prefers-reduced-motion:reduce){#plans .plan .price span.tick,#plans .plan .bill.in{animation:none}}
+/* pointer light on cards: a soft neutral light, no blue */
+:root{--gc-light:rgba(16,16,24,.035)}:root[data-theme=dark]{--gc-light:rgba(255,255,255,.05)}
+/* example companies: their logo marks, not letters */
+.mg-lg.mk{background:transparent}.mg-lg.mk svg{width:100%;height:100%;display:block}
+/* the app demo: the real app's look (black active item, white cards with soft shadows, no outlines) */
+.ap{border:0;box-shadow:0 0 0 1px rgba(16,16,24,.06),0 40px 90px -50px rgba(16,16,24,.45);background:#f0f0f3}
+.ap-bar{border-bottom:0;box-shadow:0 1px 0 rgba(16,16,24,.06)}
+.ap-nav{border-right:0;box-shadow:1px 0 0 rgba(16,16,24,.06)}
+.ap-t[aria-selected=true]{background:var(--ink);color:var(--paper)}
+.ap-t[aria-selected=true] b{background:#fff;color:#0a84ff}
+.ap-c,.ap-st div,.ap-pick,.ap-li button{border:0!important;box-shadow:0 1px 2px rgba(16,16,24,.04),0 10px 26px -18px rgba(16,16,24,.28)}
+.ap-li button[aria-pressed=true]{box-shadow:inset 0 0 0 1.5px var(--ink),0 10px 26px -18px rgba(16,16,24,.28)}
+.ap-c{border-radius:18px;padding:18px 20px}
+.ap-st div{border-radius:16px;padding:16px 18px}
+.ap-st b{font-size:30px}
+.ap-b{border:0;background:var(--mist)}.ap-b:hover{background:color-mix(in srgb,var(--ink) 10%,var(--mist));border-color:transparent}
+.ap-dot{background:color-mix(in srgb,#0a84ff 10%,#fff)}
+.ap-body{min-height:520px}
+.ap-td{display:flex;align-items:center;gap:14px;margin-bottom:12px;padding:16px 18px;border-radius:18px;background:#fff;box-shadow:0 1px 2px rgba(16,16,24,.04),0 10px 26px -18px rgba(16,16,24,.28)}
+.ap-td b{flex:1;min-width:0;font:600 15.5px/1.3 var(--display);letter-spacing:-.015em}
+.ap-td .lgs{display:flex}.ap-td .lgs svg{width:30px;height:30px;border-radius:9px;box-shadow:0 0 0 2px #fff;display:block}.ap-td .lgs svg+svg{margin-left:-8px}
+.ap-td .ap-b{background:color-mix(in srgb,#0a84ff 10%,#fff);color:#0068d6;font-weight:600}
+html[data-theme=dark] .ap{background:#0f0f12}html[data-theme=dark] .ap-td,html[data-theme=dark] .ap-dot{background:var(--surface)}
+html[data-theme=dark] .ap-td .lgs svg{box-shadow:0 0 0 2px var(--surface)}html[data-theme=dark] .ap-t[aria-selected=true] b{background:#0a84ff;color:#fff}
+@media (max-width:760px){.ap-td{flex-wrap:wrap;padding:14px}.ap-td b{flex-basis:100%}}
+
+/* the plain Google button in the sign-up panel looks like Google's own, so swapping one for the other doesn't show */
+.su-b[href*="?g=1"]{height:44px;background:#fff!important;border:1px solid #dadce0!important;color:#1f1f1f;font:500 14.5px/1 var(--body)}
+.su-b[href*="?g=1"]:hover{background:#f8f9fa!important;border-color:#c6c9cd!important}
 </style>
 
 <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"SoftwareApplication","name":"Outreach AI","url":"https://outreach.maded.studio/","applicationCategory":"BusinessApplication","operatingSystem":"Web","description":"Finds startups that just launched, gets their business email, and sends short personal emails from your own Gmail. Made for freelancers, motion designers and studios.","offers":{"@type":"AggregateOffer","priceCurrency":"USD","lowPrice":"0","highPrice":"19","offerCount":"3"},"image":"https://maded.studio/images/og-outreach.png","publisher":{"@type":"Organization","name":"madedstudio","url":"https://maded.studio/"},"sameAs":["https://maded.studio/outreach"]},{"@type":"FAQPage","url":"https://maded.studio/outreach","mainEntity":[{"@type":"Question","name":"Does it send emails without asking me?","acceptedAnswer":{"@type":"Answer","text":"No. Every email waits for your approval. Once approved, it goes out from your own Gmail during the hours you choose, a few minutes apart."}},{"@type":"Question","name":"What do I need to start?","acceptedAnswer":{"@type":"Answer","text":"Just a Gmail account. The AI is built in, so there's no key to find or paste. You can find clients and write emails right after you sign up; connecting Gmail to send takes about two minutes."}},{"@type":"Question","name":"Where do the leads come from?","acceptedAnswer":{"@type":"Answer","text":"Public places where new startups announce themselves, and on Pro and Max also news about funding and hiring. The email is the public business address on each company's own website. No scraping of LinkedIn, Instagram or X."}},{"@type":"Question","name":"Can I pay yearly?","acceptedAnswer":{"@type":"Answer","text":"Yes. Yearly plans are half price: Pro is $54 a year and Max $114 a year."}},{"@type":"Question","name":"Is this spam?","acceptedAnswer":{"@type":"Answer","text":"Each email is short, personal and about one company's real launch. Every email has an opt-out line, follow-ups stop when someone replies, and sending is limited per day. The terms ask you to follow anti-spam laws."}},{"@type":"Question","name":"How do payments work?","acceptedAnswer":{"@type":"Answer","text":"Pro and Max are billed monthly or yearly through Whop, which handles the payment, taxes and receipts. You can cancel or change plan from the app and keep your plan until the end of the period you paid for."}}]}]}</script>
@@ -923,7 +973,7 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
 </header>
 
 <main class="wrap">
-<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs><symbol id="m-subvocal" viewBox="0 0 32 32"><rect width="32" height="32" rx="9" fill="#5b4bff"/><g fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round"><path d="M9 16h2.5M20.5 16H23"/><path d="M13.5 12.5v7M18.5 10.5v11" opacity=".55"/></g><circle cx="16" cy="16" r="2.2" fill="#fff"/></symbol><symbol id="m-lumeno" viewBox="0 0 32 32"><rect width="32" height="32" rx="9" fill="#ff7a1a"/><g fill="#fff"><rect x="7.5" y="13" width="3" height="6" rx="1.5"/><rect x="12.5" y="8.5" width="3" height="15" rx="1.5"/><rect x="17.5" y="11" width="3" height="10" rx="1.5"/><rect x="22.5" y="14" width="3" height="4" rx="1.5"/></g></symbol><symbol id="m-tidewell" viewBox="0 0 32 32"><rect width="32" height="32" rx="9" fill="#0e9f8e"/><path d="M7 13c3-3 6 3 9 0s6 3 9 0M7 19.5c3-3 6 3 9 0s6 3 9 0" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/></symbol><symbol id="m-orvia" viewBox="0 0 32 32"><rect width="32" height="32" rx="9" fill="#5b4bf5"/><rect x="8" y="13.2" width="16" height="5.6" rx="2.8" fill="#fff" fill-opacity=".55"/><rect x="13.2" y="8" width="5.6" height="16" rx="2.8" fill="#fff"/></symbol><symbol id="m-quillo" viewBox="0 0 32 32"><rect width="32" height="32" rx="9" fill="#e8a400"/><path d="M10 21.5 20.5 11a2.1 2.1 0 0 1 3 3L13 24.5l-4 1z" fill="#fff"/><path d="M9 9.5h8M9 13.5h5" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-opacity=".7"/></symbol><symbol id="m-brightdock" viewBox="0 0 32 32"><rect width="32" height="32" rx="9" fill="#111827"/><rect x="8" y="9" width="16" height="5" rx="2" fill="#38bdf8"/><rect x="8" y="17" width="16" height="5" rx="2" fill="#fff"/><circle cx="20.5" cy="19.5" r="1.2" fill="#111827"/></symbol><symbol id="m-fennic" viewBox="0 0 32 32"><rect width="32" height="32" rx="9" fill="#e5484d"/><path d="M9 22V10l7 6 7-6v12" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></symbol><symbol id="m-pebblo" viewBox="0 0 32 32"><rect width="32" height="32" rx="9" fill="#16a34a"/><ellipse cx="16" cy="18" rx="8" ry="5.5" fill="#fff"/><ellipse cx="13" cy="11.5" rx="4" ry="2.8" fill="#fff" fill-opacity=".6"/></symbol><symbol id="m-kitewave" viewBox="0 0 32 32"><rect width="32" height="32" rx="9" fill="#0a84ff"/><path d="M16 7l6 7-6 11-6-11z" fill="#fff"/><path d="M10 14h12" stroke="#0a84ff" stroke-width="1.6"/></symbol><symbol id="m-mintcart" viewBox="0 0 32 32"><rect width="32" height="32" rx="9" fill="#10b9a0"/><path d="M8 10h2.5l2 9h9l2-6.5H12" fill="none" stroke="#fff" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/><circle cx="14" cy="23" r="1.6" fill="#fff"/><circle cx="20.5" cy="23" r="1.6" fill="#fff"/></symbol></defs></svg>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs><symbol id="m-subvocal" viewBox="0 0 32 32"><rect width="32" height="32" rx="9" fill="#5b4bff"/><g fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round"><path d="M9 16h2.5M20.5 16H23"/><path d="M13.5 12.5v7M18.5 10.5v11" opacity=".55"/></g><circle cx="16" cy="16" r="2.2" fill="#fff"/></symbol><symbol id="m-lumeno" viewBox="0 0 32 32"><rect width="32" height="32" rx="9" fill="#ff7a1a"/><g fill="#fff"><rect x="7.5" y="13" width="3" height="6" rx="1.5"/><rect x="12.5" y="8.5" width="3" height="15" rx="1.5"/><rect x="17.5" y="11" width="3" height="10" rx="1.5"/><rect x="22.5" y="14" width="3" height="4" rx="1.5"/></g></symbol><symbol id="m-tidewell" viewBox="0 0 32 32"><rect width="32" height="32" rx="9" fill="#0e9f8e"/><path d="M7 13c3-3 6 3 9 0s6 3 9 0M7 19.5c3-3 6 3 9 0s6 3 9 0" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/></symbol><symbol id="m-orvia" viewBox="0 0 32 32"><rect width="32" height="32" rx="9" fill="#5b4bf5"/><rect x="8" y="13.2" width="16" height="5.6" rx="2.8" fill="#fff" fill-opacity=".55"/><rect x="13.2" y="8" width="5.6" height="16" rx="2.8" fill="#fff"/></symbol><symbol id="m-quillo" viewBox="0 0 32 32"><rect width="32" height="32" rx="9" fill="#e8a400"/><path d="M10 21.5 20.5 11a2.1 2.1 0 0 1 3 3L13 24.5l-4 1z" fill="#fff"/><path d="M9 9.5h8M9 13.5h5" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-opacity=".7"/></symbol><symbol id="m-brightdock" viewBox="0 0 32 32"><rect width="32" height="32" rx="9" fill="#111827"/><rect x="8" y="9" width="16" height="5" rx="2" fill="#38bdf8"/><rect x="8" y="17" width="16" height="5" rx="2" fill="#fff"/><circle cx="20.5" cy="19.5" r="1.2" fill="#111827"/></symbol><symbol id="m-fennic" viewBox="0 0 32 32"><rect width="32" height="32" rx="9" fill="#e5484d"/><path d="M9 22V10l7 6 7-6v12" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></symbol><symbol id="m-pebblo" viewBox="0 0 32 32"><rect width="32" height="32" rx="9" fill="#16a34a"/><ellipse cx="16" cy="18" rx="8" ry="5.5" fill="#fff"/><ellipse cx="13" cy="11.5" rx="4" ry="2.8" fill="#fff" fill-opacity=".6"/></symbol><symbol id="m-kitewave" viewBox="0 0 32 32"><rect width="32" height="32" rx="9" fill="#0a84ff"/><path d="M16 7l6 7-6 11-6-11z" fill="#fff"/><path d="M10 14h12" stroke="#0a84ff" stroke-width="1.6"/></symbol><symbol id="m-mintcart" viewBox="0 0 32 32"><rect width="32" height="32" rx="9" fill="#10b9a0"/><path d="M8 10h2.5l2 9h9l2-6.5H12" fill="none" stroke="#fff" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/><circle cx="14" cy="23" r="1.6" fill="#fff"/><circle cx="20.5" cy="23" r="1.6" fill="#fff"/></symbol><symbol id="m-bayworks" viewBox="0 0 32 32"><rect width="32" height="32" rx="9" fill="#0f766e"/><g fill="none" stroke="#fff" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M7 19.5V12h11v7.5M18 14.5h3.6l3.4 3.2v1.8"/></g><circle cx="11.5" cy="21.5" r="2" fill="#fff"/><circle cx="21.5" cy="21.5" r="2" fill="#fff"/></symbol><symbol id="m-volaren" viewBox="0 0 32 32"><rect width="32" height="32" rx="9" fill="#1d4ed8"/><path d="M7 18.5 25 11l-5.5 12-3.2-4.6z" fill="#fff"/><path d="m16.3 18.4 3.2-3.9" stroke="#1d4ed8" stroke-width="1.6" stroke-linecap="round"/></symbol><symbol id="m-fernway" viewBox="0 0 32 32"><rect width="32" height="32" rx="9" fill="#0284c7"/><path d="M9 22c3-1 4-4 7-5.5S21.5 14 23 9" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/><circle cx="9" cy="22" r="2.2" fill="#fff"/><circle cx="23" cy="9" r="2.2" fill="#fff"/></symbol><symbol id="m-ledgerly" viewBox="0 0 32 32"><rect width="32" height="32" rx="9" fill="#111827"/><g fill="#fff"><rect x="9" y="16" width="3.4" height="7" rx="1.2"/><rect x="14.3" y="12" width="3.4" height="11" rx="1.2"/><rect x="19.6" y="8.5" width="3.4" height="14.5" rx="1.2" opacity=".55"/></g></symbol><symbol id="m-quietdesk" viewBox="0 0 32 32"><rect width="32" height="32" rx="9" fill="#4f46e5"/><path d="M9 11.5A2.5 2.5 0 0 1 11.5 9h9A2.5 2.5 0 0 1 23 11.5v6a2.5 2.5 0 0 1-2.5 2.5H15l-4 3.5V20h.5" fill="none" stroke="#fff" stroke-width="2.2" stroke-linejoin="round"/></symbol><symbol id="m-patchwork" viewBox="0 0 32 32"><rect width="32" height="32" rx="9" fill="#ea580c"/><g fill="#fff"><rect x="8.5" y="8.5" width="6.5" height="6.5" rx="1.8"/><rect x="17" y="8.5" width="6.5" height="6.5" rx="1.8" opacity=".55"/><rect x="8.5" y="17" width="6.5" height="6.5" rx="1.8" opacity=".55"/><rect x="17" y="17" width="6.5" height="6.5" rx="1.8"/></g></symbol><symbol id="m-greenroom" viewBox="0 0 32 32"><rect width="32" height="32" rx="9" fill="#15803d"/><path d="M13.5 21.5V10.5l9-2v11" fill="none" stroke="#fff" stroke-width="2.3" stroke-linejoin="round"/><circle cx="11.5" cy="21.5" r="2.4" fill="#fff"/><circle cx="20.5" cy="19.5" r="2.4" fill="#fff"/></symbol></defs></svg>
 <section class="rh" aria-labelledby="rhT">
   <h1 id="rhT" class="rh-t"><span class="rh-l" style="--i:0"><span>Find your</span></span><span class="rh-l" style="--i:1"><span>next client.</span></span></h1>
 </section>
@@ -1040,6 +1090,7 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
       <div class="ap-main">
         <div class="ap-p on" data-p="home" role="tabpanel" aria-label="Home">
           <div class="ap-h"><div><h3>Good morning, Sam</h3><p>Here's where your outreach stands.</p></div></div>
+          <div class="ap-td"><b>26 new startups that fit you today</b><span class="lgs" aria-hidden="true"><svg viewBox="0 0 32 32"><use href="#m-lumeno"/></svg><svg viewBox="0 0 32 32"><use href="#m-tidewell"/></svg><svg viewBox="0 0 32 32"><use href="#m-orvia"/></svg></span><button type="button" class="ap-b" data-go="find">Browse leads</button></div>
           <div class="ap-st"><div><b>128</b><span>Leads</span></div><div><b>64</b><span>Contacted</span></div><div><b>7</b><span>Replies</span></div><div><b>11%</b><span>Reply rate</span></div></div>
           <div class="ap-c"><h4>Next steps</h4>
             <div class="ap-row"><span class="ap-dot"><svg viewBox="0 0 24 24"><path d="M4 4h16v12H5.2L4 17.5z"/><path d="m9 10 2 2 4-4"/></svg></span><div><b>3 emails wait for your OK</b><p>Written for startups that launched this week.</p></div><button type="button" class="ap-b pri" data-go="review">Review</button></div>
@@ -1084,7 +1135,6 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
       </div>
     </div>
   </div>
-  <p class="ap-note"><span>Sample data. The companies and people are made up, and nothing is sent.</span><a href="https://outreach.maded.studio/?signup">Make your free account</a></p>
   </div>
 </section>
 
@@ -1136,7 +1186,6 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
         <h3>Extra hands for Orvia</h3><p>Saw you're hiring two engineers. While you look, I can ship the next features with your team. I build web apps for small teams. Worth a chat?</p></div>
     </article>
   </div>
-  <div class="ex2-f"><p>Examples. These emails were not sent.</p></div>
 </div></section>
 
 <section class="sx bn" id="all" aria-labelledby="bnT">
@@ -1173,11 +1222,11 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
   <div class="per" role="group" aria-label="Billing"><button type="button" aria-pressed="true" data-per="m">Monthly</button><button type="button" aria-pressed="false" data-per="y">Yearly <em>save 50%</em></button></div>
   <div class="plans">
     <div class="plan"><h3>Free</h3><p class="pfor">To try it out</p><div class="price">$0<small> forever</small></div><p class="bill">&nbsp;</p>
-      <a class="btn btn-line" href="https://outreach.maded.studio/?signup">Start free</a><ul><li>50 companies per search</li><li>100 new leads a month</li><li>100 AI emails a month</li><li class="no">No deep research</li></ul></div>
+      <a class="btn btn-line" href="https://outreach.maded.studio/?signup">Start free</a><ul><li>50 companies per search</li><li>100 new leads a month</li><li>100 AI emails a month</li><li class="no">No deep research</li></ul><p class="ph">Sending</p><ul class="snd"><li>20 emails a day from your Gmail</li><li>Spaced out, in your own hours</li><li>Follow-ups stop when they reply</li></ul></div>
     <div class="plan pro"><h3>Pro</h3><p class="pfor">For steady outreach</p><div class="price"><span data-m="$9" data-y="$4.50">$9</span><small> / month</small></div><p class="bill" data-m="&amp;nbsp;" data-y="&lt;s&gt;$9&lt;/s&gt; Billed $54 a year">&nbsp;</p>
-      <a class="btn btn-mark" href="https://outreach.maded.studio/?signup">Start free</a><ul><li>100 companies per search</li><li>1,000 new leads a month</li><li>1,000 AI emails a month</li><li>60 deep researches a month</li></ul></div>
+      <a class="btn btn-mark" href="https://outreach.maded.studio/?signup">Start free</a><ul><li>100 companies per search</li><li>1,000 new leads a month</li><li>1,000 AI emails a month</li><li>60 deep researches a month</li></ul><p class="ph">Sending</p><ul class="snd"><li>100 emails a day from your Gmail</li><li>Spaced out, in your own hours</li><li>Follow-ups stop when they reply</li></ul></div>
     <div class="plan max"><div class="mgrad" aria-hidden="true"><i></i><i></i><i></i></div><h3>Max</h3><p class="pfor">For agencies and big lists</p><div class="price"><span data-m="$19" data-y="$9.50">$19</span><small> / month</small></div><p class="bill" data-m="&amp;nbsp;" data-y="&lt;s&gt;$19&lt;/s&gt; Billed $114 a year">&nbsp;</p>
-      <a class="btn btn-mark" href="https://outreach.maded.studio/?signup">Start free</a><ul><li>250 companies per search</li><li>3,000 new leads a month</li><li>3,000 AI emails a month</li><li>300 deep researches a month</li></ul></div>
+      <a class="btn btn-mark" href="https://outreach.maded.studio/?signup">Start free</a><ul><li>250 companies per search</li><li>3,000 new leads a month</li><li>3,000 AI emails a month</li><li>300 deep researches a month</li></ul><p class="ph">Sending</p><ul class="snd"><li>250 emails a day from your Gmail</li><li>Spaced out, in your own hours</li><li>Follow-ups stop when they reply</li></ul></div>
   </div>
   <p class="pay-note">Payments are handled securely by Whop, which also sends your receipts. Cancel any time from "Manage subscription"; your plan stays on until the end of the period you paid for.</p>
 </section>
@@ -1339,18 +1388,18 @@ var TRYP=null;function tryList(){if(!TRYP)TRYP=get("/api/public/try",false,8000)
 var EXRUN=false,EXDATA={
   read:{ok:true,title:"Northlight, a small motion design studio",description:"",services:["Launch films","App promos","Product animation"]},
   try:{ok:true,picks:[
-    {name:"Subvocal",tagline:"Talk to your computer without making a sound.",site:"",thumb:"",why:"Just launched"},
-    {name:"Bayworks",tagline:"Keeps vehicle fleets running.",site:"",thumb:"",why:"Just launched"},
-    {name:"Volaren",tagline:"Software for small airlines.",site:"",thumb:"",why:"Hiring now"}]},
+    {name:"Subvocal",mark:"subvocal",tagline:"Talk to your computer without making a sound.",site:"",thumb:"",why:"Just launched"},
+    {name:"Bayworks",mark:"bayworks",tagline:"Keeps vehicle fleets running.",site:"",thumb:"",why:"Just launched"},
+    {name:"Volaren",mark:"volaren",tagline:"Software for small airlines.",site:"",thumb:"",why:"Hiring now"}]},
   write:{ok:true,subject:"Subvocal launch film",body:"Hi Subvocal team,\n\n\uE001Talking to your computer without a sound is a big idea\uE002, and it's hard to picture from text alone.\n\nI'm Sam, I run Northlight. We make \uE000short launch films\uE002 that show a product working in 30 seconds.\n\nWould a quick concept for your launch be useful?"}};
 // ---------------------------------------------------------------- the email, written from templates (no AI): what they do decides the template,
 // their site and the startup fill it in. Same site + same startup always gives the same email.
 var BACKUP=[
-  {name:"Fernway",tagline:"Plans group trips without the endless chat threads.",site:"",thumb:"",why:"Example"},
-  {name:"Ledgerly",tagline:"Bookkeeping that runs itself for small shops.",site:"",thumb:"",why:"Example"},
-  {name:"Quietdesk",tagline:"Turns support emails into answers in seconds.",site:"",thumb:"",why:"Example"},
-  {name:"Patchwork",tagline:"Lets teams test app changes before they ship.",site:"",thumb:"",why:"Example"},
-  {name:"Greenroom",tagline:"Booking software for small music venues.",site:"",thumb:"",why:"Example"}];
+  {name:"Fernway",mark:"fernway",tagline:"Plans group trips without the endless chat threads.",site:"",thumb:"",why:"Example"},
+  {name:"Ledgerly",mark:"ledgerly",tagline:"Bookkeeping that runs itself for small shops.",site:"",thumb:"",why:"Example"},
+  {name:"Quietdesk",mark:"quietdesk",tagline:"Turns support emails into answers in seconds.",site:"",thumb:"",why:"Example"},
+  {name:"Patchwork",mark:"patchwork",tagline:"Lets teams test app changes before they ship.",site:"",thumb:"",why:"Example"},
+  {name:"Greenroom",mark:"greenroom",tagline:"Booking software for small music venues.",site:"",thumb:"",why:"Example"}];
 var KINDS=[
   ["video",/video|motion|animat|film|explainer|\b3d\b|editing|editor|reel|youtube|commercial/i,"short launch videos"],
   ["ux",/ui\s*\/\s*ux|\bux\b|\bui\b|user experience|user interface|product design|interaction design|app design|saas design|usability/i,"UI/UX and product design"],
@@ -1503,7 +1552,7 @@ function start(h,kind){if(busy)return;busy=true;var oi=document.querySelector(".
     await phase("me");toView(document.getElementById("mgMe"));
     st("find","run");if(rv)rv.stage(68,"Finding startups…",1);var t;try{t=EXRUN?await gx("/api/public/try"):await tryList()}catch(_){t={}}TRYP=null;if(t.limit)t={};/* over today's limit: example startups */var ps=(t.picks||[]).filter(isProduct).sort(function(a,b){return (overlap(me,b)-overlap(me,a))*2+((b.thumb?1:0)-(a.thumb?1:0))}).slice(0,3);
     if(!ps.length)ps=BACKUP.slice().sort(function(){return Math.random()-.5}).slice(0,3);   // can't reach the list right now: show examples instead of stopping
-    document.getElementById("mgCos").innerHTML=ps.map(function(p,i){var n=esc(p.name);return "<div class='mg-co' style='--n:"+i+"'><span class='mg-lg'>"+(p.thumb?"<img src='"+esc(p.thumb)+"' alt='' loading='lazy' referrerpolicy='no-referrer' onerror=\"this.remove()\">":"")+n.charAt(0).toUpperCase()+"</span><span style='min-width:0'><b>"+n+"</b><small>"+esc(p.tagline)+"</small><em>"+esc(p.why)+"</em></span></div>"}).join("");
+    document.getElementById("mgCos").innerHTML=ps.map(function(p,i){var n=esc(p.name);return "<div class='mg-co' style='--n:"+i+"'><span class='mg-lg"+(p.mark?" mk":"")+"'>"+(p.mark?"<svg viewBox='0 0 32 32' aria-hidden='true'><use href='#m-"+esc(p.mark)+"'/></svg>":p.thumb?"<img src='"+esc(p.thumb)+"' alt='' loading='lazy' referrerpolicy='no-referrer' onerror=\"this.remove()\">":"")+(p.mark?"":n.charAt(0).toUpperCase())+"</span><span style='min-width:0'><b>"+n+"</b><small>"+esc(p.tagline)+"</small><em>"+esc(p.why)+"</em></span></div>"}).join("");
     await hold(2000);await phase("cos");setTimeout(function(){toView(document.getElementById("mgCos"))},60);
     // it weighs the three: a highlight hops between them, slows down, and lands on the best fit
     var cos=[].slice.call(document.querySelectorAll("#mgCos .mg-co"));
@@ -1554,7 +1603,12 @@ again.onclick=function(){phase("");EXRUN=false;var ex=document.querySelector(".m
 (function(){var per=document.querySelector(".per");if(!per)return;
 per.addEventListener("click",function(e){var b=e.target.closest("button");if(!b)return;var y=b.dataset.per==="y";
   per.classList.toggle("y",y);[].forEach.call(per.querySelectorAll("button"),function(x){x.setAttribute("aria-pressed",String(x===b))});
-  [].forEach.call(document.querySelectorAll(".plans [data-m]"),function(el){el.innerHTML=el.dataset[y?"y":"m"]})})})();</script>
+  [].forEach.call(document.querySelectorAll(".plans [data-m]"),function(el){var to=el.dataset[y?"y":"m"],num=/^\$[\d.]+$/.test(to);
+    if(!num||matchMedia("(prefers-reduced-motion: reduce)").matches||!el.matches(".price span")){if(el.matches(".bill")){el.classList.remove("in");void el.offsetWidth;el.classList.add("in")}el.innerHTML=to;return}
+    // the price counts to the new one (two decimals only where the new price has cents)
+    var a=parseFloat(el.textContent.replace(/[^\d.]/g,""))||0,b=parseFloat(to.slice(1)),dp=/\./.test(to)?2:0,t0=performance.now(),D=520;cancelAnimationFrame(el._r);
+    el.classList.remove("tick");void el.offsetWidth;el.classList.add("tick");
+    (function f(now){var k=Math.min(1,(now-t0)/D),e=1-Math.pow(1-k,3),v=a+(b-a)*e;el.textContent="$"+(k<1?v.toFixed(dp):b.toFixed(dp));if(k<1)el._r=requestAnimationFrame(f)})(t0)})})})();</script>
 
 <script>(function(){var reduce=matchMedia("(prefers-reduced-motion: reduce)").matches;
 /* rise-in for each block below the hero; items side by side come in one after another */
@@ -1804,13 +1858,14 @@ drawLeads();
       if(!c||!c.google_client_id){if(!cid)giveUp();return}
       if(c.google_client_id!==cid){try{localStorage.setItem(KEY,c.google_client_id)}catch(e){}if(!ready)cid=c.google_client_id}
       init()}).catch(function(){if(!cid)giveUp()})}
-  function show(){if(failed||drawn)return;box.hidden=false;box.classList.add("wait");link.hidden=true;if(note)note.hidden=true;
-    clearTimeout(fb);fb=setTimeout(function(){if(!box.querySelector("iframe"))giveUp()},4000)}
-  function draw(){if(drawn||!ready||failed)return;show();drawn=true;
+  // the plain "Continue with Google" button stays on screen and works at once; Google's own button takes its place
+  // only once it has fully drawn, so there is never an empty or loading box
+  function show(){}
+  function swap(){if(failed)return;box.classList.remove("pend");link.hidden=true;if(note)note.hidden=true}
+  function draw(){if(drawn||!ready||failed)return;drawn=true;box.hidden=false;box.classList.add("pend");
     var dark=document.documentElement.getAttribute("data-theme")==="dark",w=Math.min(400,Math.max(200,box.clientWidth||320));
     new MutationObserver(function(m,o){var f=box.querySelector("iframe");if(!f)return;o.disconnect();
-      f.addEventListener("load",function(){setTimeout(function(){box.classList.remove("wait")},120)});
-      setTimeout(function(){box.classList.remove("wait")},2500)}).observe(box,{childList:true,subtree:true});
+      f.addEventListener("load",function(){setTimeout(swap,150)})}).observe(box,{childList:true,subtree:true});
     google.accounts.id.renderButton(box,{theme:dark?"filled_black":"outline",size:"large",shape:"pill",text:"continue_with",width:w,logo_alignment:"center"})}
   function signIn(r){if(!r||!r.credential)return;var b=d.querySelector(".su-box");b.classList.add("busy");
     if(!b.querySelector(".su-wait")){var w=document.createElement("div");w.className="su-wait";w.setAttribute("role","status");w.innerHTML="<i aria-hidden='true'></i><span>Signing you in…</span>";b.appendChild(w)}

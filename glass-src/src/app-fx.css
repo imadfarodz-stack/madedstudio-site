@@ -1,0 +1,8 @@
+/* Tailwind for the glass files only, with no reset, so the app keeps its own styles. */
+@import "tailwindcss/theme.css" layer(theme);
+@import "tailwindcss/utilities.css" layer(utilities) source(none);
+@source "./lg/glass-badge.tsx";
+@source "./lg/glass-layer.tsx";
+@source "./app-fx.tsx";
+.mgfx-ring{position:fixed;z-index:2147482990;pointer-events:none;border-radius:50%;will-change:transform,opacity}
+.mgfx-tint{position:fixed;inset:0;z-index:2147482989;pointer-events:none}
