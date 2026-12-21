@@ -1612,7 +1612,7 @@ function gx(path){if(!EXRUN)return get(path);var k=/read/.test(path)?"read":/try
 var ref=(location.search.match(/[?&]ref=([a-z0-9]{5,8})\b/i)||[])[1];
 var DEMO_ID="";function signup(h){var q=(h?"&site="+encodeURIComponent(h):"")+(DEMO_ID?"&demo="+DEMO_ID:"")+(ref?"&ref="+ref.toLowerCase():"");return "https://outreach.maded.studio/"+(q?"?"+q.slice(1):"")}   // opens on Log in; the tried site and demo still carry over
 // the placeholder types example sites, like someone pasting theirs
-(function(){var EX=["maded.studio","yourstudio.com","behance.net/you","dribbble.com/you","yourname.design"],pre=innerWidth<560?"Your site, e.g. ":"Paste your website, e.g. ";
+(function(){var EX=["maded.studio","yourstudio.com","behance.net/you","dribbble.com/you","yourname.design"],pre=innerWidth<560?"e.g. ":"Paste your website, e.g. ";
   if(reduce){inp.placeholder=pre+EX[0];return}var ei=0,ci=0,del=false;
   (function tick(){if(document.activeElement===inp||inp.value)return setTimeout(tick,700);var w=EX[ei];
     if(!del){ci++;if(ci>w.length){del=true;return setTimeout(tick,1600)}}else{ci--;if(ci<=0){ci=0;del=false;ei=(ei+1)%EX.length;inp.placeholder=pre;return setTimeout(tick,350)}}
@@ -1830,7 +1830,7 @@ if(f&&top&&mf)f.addEventListener("submit",function(e){e.preventDefault();var v=f
 
 <script>/* hero lines: thin curves bend into the website box, and small blue marks (our logo shape) travel along them like new startups heading to you.
    They stay anchored to the box (and later the demo panel), glide when it moves, and speed up while the box is hovered or in use. */
-(function(){var cv=document.getElementById("heroLines");if(!cv||!cv.getContext)return;var hero=cv.parentNode,ctx=cv.getContext("2d");
+(function(){var cv=document.getElementById("heroLines");if(!cv||!cv.getContext||matchMedia("(max-width:760px)").matches)return;var hero=cv.parentNode,ctx=cv.getContext("2d");
 var reduce=matchMedia("(prefers-reduced-motion: reduce)").matches,R=document.documentElement,form=document.getElementById("mgForm"),inp=document.getElementById("mgSite");
 var W=0,H=0,dpr=1,lines=[],ink="0,0,0",live=true,boost=1,last=0,S=null,hot=false,V=false;
 function inkRGB(){ink=R.getAttribute("data-theme")==="dark"?"255,255,255":"0,0,0"}
@@ -2328,6 +2328,23 @@ html.go .rh-sub{animation:hiu .8s cubic-bezier(.22,1,.36,1) .35s both}
 #cost .cs-rep{border-left:1px solid var(--line)}
 #cost .cs-rep b{color:var(--ink,#0a0a0a)}
 @media (max-width:620px){#cost .cs-out{flex-direction:column;align-items:stretch}#cost .cs-big{flex:0 0 auto}#cost .cs-rep{border-left:0;border-top:1px solid var(--line);padding-top:28px}}
+/* "Written by Outreach": the open slide shows its name too */
+.ex2-c.on .ex2-lb{opacity:1;left:clamp(20px,3vw,40px);top:clamp(34px,4vw,52px);bottom:auto;transform:none;font:650 clamp(22px,2.6vw,34px)/1 var(--display);letter-spacing:-.03em;transition:opacity .5s .35s}
+/* "Find" sits in the middle of its pill (the arrow is its own drop) */
+.mg-tgo [data-glass-host]{padding-left:17px!important}
+/* phones: bigger title, lighter effects */
+@media (max-width:760px){
+  .rh-t{font-size:clamp(58px,16.5vw,84px)}
+  .hero-lines{display:none}
+  .mgrad i,.mxs i{animation:none!important;will-change:auto}
+  .ex2-c::after{display:none}
+  .ex2-c.on .ex2-lb{top:32px;left:16px;font-size:22px}
+  .zz,.zz *{animation-play-state:paused!important}
+}
 </style>
+<script>/* phones: animations pause while their section is off screen */
+(function(){if(!matchMedia("(max-width:760px)").matches||!("IntersectionObserver" in window))return;
+  var io=new IntersectionObserver(function(es){es.forEach(function(e){e.target.classList.toggle("zz",!e.isIntersecting)})},{rootMargin:"200px 0px"});
+  [].forEach.call(document.querySelectorAll("main section, footer"),function(el){io.observe(el)})})();</script>
 </body>
 </html>
