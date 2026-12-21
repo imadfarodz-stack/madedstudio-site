@@ -967,13 +967,19 @@ html[data-theme=dark] .ap-td .lgs svg{box-shadow:0 0 0 2px var(--surface)}html[d
 .su-f .su-eye:hover{color:var(--ink)!important;background:var(--mist)!important}
 .su-eye svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .su-f .su-eye.on{color:var(--ink)!important}
+
+/* try-it: a wrong or missing website, in red under the box */
+.mg-err{display:none;margin:10px auto 0;max-width:600px;text-align:center;color:#e5383b;font:500 14px/1.4 var(--body)}
+.mg-err.on{display:block;animation:mgErrIn .3s cubic-bezier(.22,1,.36,1)}
+.mg-form.bad input{border-color:#e5383b!important;box-shadow:0 0 0 4px rgba(229,56,59,.12)!important}
+@keyframes mgErrIn{from{opacity:0;transform:translateY(-4px)}}
 </style>
 
 <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"SoftwareApplication","name":"Outreach AI","url":"https://outreach.maded.studio/","applicationCategory":"BusinessApplication","operatingSystem":"Web","description":"Finds startups that just launched, gets their business email, and sends short personal emails from your own Gmail. Made for freelancers, motion designers and studios.","offers":{"@type":"AggregateOffer","priceCurrency":"USD","lowPrice":"0","highPrice":"19","offerCount":"3"},"image":"https://maded.studio/images/og-outreach.png","publisher":{"@type":"Organization","name":"madedstudio","url":"https://maded.studio/"},"sameAs":["https://maded.studio/outreach"]},{"@type":"FAQPage","url":"https://maded.studio/outreach","mainEntity":[{"@type":"Question","name":"Does it send emails without asking me?","acceptedAnswer":{"@type":"Answer","text":"No. Every email waits for your approval. Once approved, it goes out from your own Gmail during the hours you choose, a few minutes apart."}},{"@type":"Question","name":"What do I need to start?","acceptedAnswer":{"@type":"Answer","text":"Just a Gmail account. The AI is built in, so there's no key to find or paste. You can find clients and write emails right after you sign up; connecting Gmail to send takes about two minutes."}},{"@type":"Question","name":"Where do the leads come from?","acceptedAnswer":{"@type":"Answer","text":"Public places where new startups announce themselves, and on Pro and Max also news about funding and hiring. The email is the public business address on each company's own website. No scraping of LinkedIn, Instagram or X."}},{"@type":"Question","name":"Can I pay yearly?","acceptedAnswer":{"@type":"Answer","text":"Yes. Yearly plans are half price: Pro is $54 a year and Max $114 a year."}},{"@type":"Question","name":"Is this spam?","acceptedAnswer":{"@type":"Answer","text":"Each email is short, personal and about one company's real launch. Every email has an opt-out line, follow-ups stop when someone replies, and sending is limited per day. The terms ask you to follow anti-spam laws."}},{"@type":"Question","name":"How do payments work?","acceptedAnswer":{"@type":"Answer","text":"Pro and Max are billed monthly or yearly through Whop, which handles the payment, taxes and receipts. You can cancel or change plan from the app and keep your plan until the end of the period you paid for."}}]}]}</script>
 <link rel="stylesheet" href="lg/press.css?v=2612210925" media="print" onload="this.media='all'">
 <script src="lg/press.js?v=2612210925" defer></script>
 <script>/* the Liquid Glass parts load only when needed: when someone touches the try-it field, or the slider is about to scroll into view */
-(function(){var V="2612211525",done=0;function load(){if(done)return;done=1;var l=document.createElement("link");l.rel="stylesheet";l.href="lg/glass-start.css?v="+V;document.head.appendChild(l);
+(function(){var V="2612211540",done=0;function load(){if(done)return;done=1;var l=document.createElement("link");l.rel="stylesheet";l.href="lg/glass-start.css?v="+V;document.head.appendChild(l);
 var s=document.createElement("script");s.type="module";s.src="lg/glass-start.js?v="+V;s.onerror=function(){document.documentElement.classList.remove("mg-pre")};document.head.appendChild(s)}
 function arm(){var i=document.getElementById("mgSite");if(i)["focus","pointerdown","input"].forEach(function(e){i.addEventListener(e,load,{once:true,passive:true})});
 var els=[].slice.call(document.querySelectorAll("[data-glass-start],[data-glass-email]"));
@@ -1011,6 +1017,7 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
       <input id="mgSite" name="url" type="text" inputmode="url" autocomplete="url" placeholder="Paste your website, e.g. maded.studio" spellcheck="false" autocapitalize="off">
       <button type="submit" id="mgGo" aria-label="Show me"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
     </form>
+    <p class="mg-err" id="mgErr" role="alert"></p>
     <div class="mg" id="mg" hidden aria-live="polite">
       <div class="mg-bar"><span class="mk-ld" id="mgLd" aria-hidden="true"></span><span class="mg-url" id="mgUrl"></span><button type="button" class="mg-again" id="mgAgain" hidden>Try another site</button></div>
       <div class="mg-in">
@@ -1569,7 +1576,10 @@ function start(h,kind){if(busy)return;busy=true;var oi=document.querySelector(".
   (async function(){try{
     st("read","run");if(rv)rv.stage(32,h?"Reading your site…":"Learning what you sell…");var r=null;if(!EXRUN)tryList();
     if(h){try{r=EXRUN?await gx("/api/public/read"):await get("/api/public/read?site="+encodeURIComponent(h),false,6000)}catch(_){r={ok:false}}if(r.limit)r={ok:false,limited:true};/* over today's limit: keep going with just the site name */
-      if(r.ok){me.title=r.title||"";me.desc=r.description||"";me.services=(r.services||[]).slice(0,4)}}
+      if(r.ok){me.title=r.title||"";me.desc=r.description||"";me.services=(r.services||[]).slice(0,4)}
+      else if(!EXRUN&&!r.limited&&r.url){   // the server reached out and no site answered at that address
+        busy=false;phase("");panel.hidden=true;panel.classList.remove("work");document.body.classList.remove("mg-on");form.hidden=false;alt.hidden=false;form.classList.remove("ok");
+        showErr("We couldn't find "+h+". Check the address and try again.");inp.focus();return}}
     var icon=EXRUN?"":(r&&r.icon)||(h?"https://www.google.com/s2/favicons?sz=128&domain="+encodeURIComponent(h.split("/")[0]):"");me.icon=icon;
     if(icon){var bar=document.querySelector(".mg-bar"),old=bar.querySelector(".mg-ic");if(old)old.remove();var im=new Image();im.className="mg-ic";im.alt="";im.referrerPolicy="no-referrer";
       im.onerror=function(){if(!im.dataset.f&&h){im.dataset.f=1;im.src="https://www.google.com/s2/favicons?sz=128&domain="+encodeURIComponent(h.split("/")[0])}else im.remove()};im.src=icon;bar.insertBefore(im,document.getElementById("mgUrl"))}
@@ -1611,7 +1621,12 @@ function start(h,kind){if(busy)return;busy=true;var oi=document.querySelector(".
   }catch(e){if(!e||!e.quiet){var m=document.getElementById("mgMail");m.classList.remove("wait");m.innerHTML="<p class='mg-msg'>"+esc((e&&e.error)||"Something went wrong. Try again in a moment.")+(e&&!e.error&&e.message?"<small class='mg-why'>("+esc(String(e.message).slice(0,80))+")</small>":"")+"</p><div class='mg-end'><a class='btn btn-mark' href='"+signup(h)+"'>Sign up free</a></div>";steps().forEach(function(li){li.classList.remove("run")})}}
   panel.classList.add("done");panel.classList.remove("work");again.hidden=false;busy=false;setTimeout(function(){follow=false},900)})()}
 inp.addEventListener("focus",function(){if(!EXRUN)tryList()},{once:true});
-form.addEventListener("submit",function(e){e.preventDefault();if(document.activeElement===inp&&matchMedia("(hover:none)").matches)inp.blur();var h=host(inp.value);if(!h){form.classList.add("bad");inp.focus();return}start(h,"")});
+var errEl=document.getElementById("mgErr");
+function showErr(m){errEl.textContent=m;errEl.classList.add("on");form.classList.add("bad")}
+function clearErr(){errEl.textContent="";errEl.classList.remove("on");form.classList.remove("bad")}
+inp.addEventListener("input",clearErr);
+form.addEventListener("submit",function(e){e.preventDefault();if(document.activeElement===inp&&matchMedia("(hover:none)").matches)inp.blur();var h=host(inp.value);
+  if(!h){showErr(inp.value.trim()?"That doesn't look like a website. Try something like yourstudio.com.":"Paste your website first, like yourstudio.com.");inp.focus();return}clearErr();start(h,"")});
 document.getElementById("mgNoSite").onclick=function(){sell.hidden=false;alt.hidden=true};
 sell.addEventListener("click",function(e){var b=e.target.closest("button");if(b)start("",b.dataset.v)});
 panel.addEventListener("click",function(e){if(e.target.closest("[data-mine]"))again.onclick();var ed=e.target.closest(".mg-edit");if(ed){var b=document.getElementById("mgBody");if(!b)return;var on=b.contentEditable!=="true";b.contentEditable=on?"true":"false";ed.textContent=on?"Done":"Edit";if(on){b.focus();var r=document.createRange();r.selectNodeContents(b);r.collapse(false);var se=getSelection();se.removeAllRanges();se.addRange(r)}}});

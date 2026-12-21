@@ -97,11 +97,11 @@ function TryGo({ form, input }: { form: HTMLFormElement; input: HTMLInputElement
   const go = async () => {
     const ok = SITE(input.value)
     if (!ok) { form.requestSubmit(); throw new Error('not a website') }
-    // the kit's blue sweep crosses from the left, and the search starts behind it
+    // the kit's blue sweep opens as a ring from under the button, and the search starts behind it
     const el = btn.current?.querySelector('button')
     let played = false
     try {
-      played = !!el && sweepPage({ ...sweepFrom(el, 'left'), colors: ['#0b2f8a', '#0a84ff', '#6cb6ff', '#dcecff'], work: Promise.resolve(), change: () => form.requestSubmit() })
+      played = !!el && sweepPage({ ...sweepFrom(el, 'center'), colors: ['#0b2f8a', '#0a84ff', '#6cb6ff', '#dcecff'], work: Promise.resolve(), change: () => form.requestSubmit() })
     } catch { played = false }
     if (!played) form.requestSubmit()
     await new Promise((d) => window.setTimeout(d, 900))
