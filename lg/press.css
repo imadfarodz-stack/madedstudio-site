@@ -1,0 +1,39 @@
+/* Start free press effect (madedstudio). Plain CSS + lg/press.js, no build step; the app can reuse it.
+   Markup: <a class="px-go" href="..."><span class="px-b"><span class="px-t">Start free</span><span class="px-k"><svg class="px-ar" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></span></a>
+   Press: the button closes into its round knob with "Opening" beside it, the knob spins, turns blue with a check,
+   breaks into dots, and a soft lens opens over the page before the next page loads. */
+.px-go{--px-h:52px;position:relative;display:inline-flex;align-items:center;justify-content:flex-end;height:var(--px-h);text-decoration:none;-webkit-tap-highlight-color:transparent;vertical-align:middle}
+.px-b{position:relative;display:inline-flex;align-items:center;gap:14px;height:var(--px-h);padding:0 6px 0 24px;border-radius:999px;background:var(--ink,#0a0a0a);color:var(--paper,#fff);font:600 16px/1 var(--body,system-ui);white-space:nowrap;overflow:hidden;box-shadow:0 10px 24px -14px rgba(0,0,0,.55);transition:width .32s cubic-bezier(.6,0,.3,1),padding .32s cubic-bezier(.6,0,.3,1),background .25s,transform .15s}
+.px-go:hover .px-b{transform:translateY(-1px)}.px-go:active .px-b{transform:scale(.97)}
+.px-go:focus-visible{outline:none}.px-go:focus-visible .px-b{box-shadow:0 0 0 3px color-mix(in srgb,var(--blue,#0a84ff) 40%,transparent)}
+.px-t{transition:opacity .18s}
+.px-k{position:relative;flex:none;display:grid;place-items:center;width:calc(var(--px-h) - 12px);height:calc(var(--px-h) - 12px);border-radius:50%;background:var(--paper,#fff);color:var(--ink,#0a0a0a);transition:background .25s,transform .35s cubic-bezier(.2,1.5,.4,1),opacity .3s,filter .3s}
+.px-k svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2.3;stroke-linecap:round;stroke-linejoin:round}
+.px-go:hover .px-ar{transform:translateX(2px)}.px-ar{transition:transform .2s}
+.px-sp,.px-ok{position:absolute;opacity:0}
+.px-l{position:absolute;right:calc(var(--px-h) + 12px);top:50%;transform:translateY(-50%);font:600 15px/1 var(--body,system-ui);color:var(--ink,#0a0a0a);opacity:0;white-space:nowrap;pointer-events:none;transition:opacity .25s .15s}
+/* 1. closes into the knob */
+.px-go.px-run .px-b{padding:0 6px;gap:0;background:transparent;box-shadow:none}
+.px-go.px-run .px-t{opacity:0;width:0;overflow:hidden}
+.px-go.px-run .px-k{box-shadow:0 6px 18px -8px rgba(0,0,0,.45),0 0 0 1px color-mix(in srgb,var(--ink,#000) 8%,transparent)}
+.px-go.px-run .px-l{opacity:1}
+/* 2. spins */
+.px-go.px-run .px-ar{opacity:0}
+.px-go.px-run .px-sp{opacity:1;width:20px;height:20px;border-radius:50%;border:2.2px solid color-mix(in srgb,var(--ink,#000) 18%,transparent);border-top-color:var(--ink,#000);animation:pxSpin .7s linear infinite}
+@keyframes pxSpin{to{transform:rotate(360deg)}}
+/* 3. done: blue with a check */
+.px-go.px-done .px-k{background:var(--blue,#0a84ff);color:#fff;transform:scale(1.08)}
+.px-go.px-done .px-sp{opacity:0;animation:none}
+.px-go.px-done .px-ok{opacity:1;width:18px;height:18px;animation:pxPop .35s cubic-bezier(.2,1.6,.4,1)}
+@keyframes pxPop{from{transform:scale(.3)}}
+/* 4. breaks into dots */
+.px-go.px-out .px-k{transform:scale(1.5);opacity:0;filter:blur(3px);background:transparent;box-shadow:none;outline:2px dotted color-mix(in srgb,var(--blue,#0a84ff) 70%,transparent);outline-offset:-6px}
+.px-go.px-out .px-l{opacity:0;transition-delay:0s}
+/* 5. the lens that opens over the page */
+.px-lens{position:fixed;z-index:2147483000;width:40px;height:40px;margin:-20px 0 0 -20px;border-radius:50%;pointer-events:none;
+  background:rgba(255,255,255,.35);-webkit-backdrop-filter:blur(10px) saturate(1.5);backdrop-filter:blur(10px) saturate(1.5);
+  box-shadow:inset 0 0 6px 2px rgba(90,170,255,.75),inset 0 0 14px 4px rgba(170,140,255,.45);transform:scale(.2);opacity:0;
+  transition:transform .62s cubic-bezier(.55,0,.25,1),opacity .2s,background .3s .4s}
+.px-lens.on{opacity:1;transform:scale(var(--px-s,60));background:rgba(255,255,255,.92)}
+html[data-theme=dark] .px-lens.on{background:rgba(10,10,12,.92)}
+@media (prefers-reduced-motion:reduce){.px-b,.px-k,.px-lens{transition:none}}
