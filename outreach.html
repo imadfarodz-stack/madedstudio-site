@@ -20,7 +20,7 @@ if(/\.$/.test(location.hostname))location.replace(location.href.replace(location
 <link rel="apple-touch-icon" href="images/outreach-icon.png">
 <script>(function(){var R=document.documentElement,t;try{t=localStorage.getItem("md-theme")}catch(e){}if(t!=="dark")t="light";R.setAttribute("data-theme",t);if(!matchMedia("(prefers-reduced-motion: reduce)").matches)R.classList.add("go")})();</script>
 <link rel="preload" href="fonts/inter-tight-latin-600-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="site.css?v=2612210720">
+<link rel="stylesheet" href="site.css?v=2612210740">
 <style>
 /* Outreach page. One system: the site's black and white, one blue for actions and live state,
    Inter Tight for headings, thin lines instead of shadows. No glows, no gradients. */
@@ -48,12 +48,12 @@ body.mg-on #mgLead{display:none}
 @keyframes hib{from{opacity:.01;transform:translateY(16px) scale(.985)}to{opacity:1;transform:none}}
 @keyframes hig{0%{opacity:0}45%{opacity:1}100%{opacity:0}}
 .hero h1 .hw{display:inline-block}
-html.go:not(.hi-done) .hero h1 .hw{animation:hiw .8s cubic-bezier(.16,.84,.3,1) calc(var(--i)*70ms) both}
-html.go:not(.hi-done) .hero .lead{animation:hiu .7s cubic-bezier(.16,.84,.3,1) .32s both}
-html.go:not(.hi-done) .hero .mg-form{animation:hib .75s cubic-bezier(.16,.84,.3,1) .44s both}
-html.go:not(.hi-done) .hero .mg-alt{animation:hiu .6s cubic-bezier(.16,.84,.3,1) .58s both}
+html.go:not(.hi-done) .hero h1 .hw{animation:hiw .8s cubic-bezier(.22,1,.36,1) calc(var(--i)*70ms) both}
+html.go:not(.hi-done) .hero .lead{animation:hiu .7s cubic-bezier(.22,1,.36,1) .32s both}
+html.go:not(.hi-done) .hero .mg-form{animation:hib .75s cubic-bezier(.22,1,.36,1) .44s both}
+html.go:not(.hi-done) .hero .mg-alt{animation:hiu .6s cubic-bezier(.22,1,.36,1) .58s both}
 .mg-form::after{content:"";position:absolute;inset:0;border-radius:16px;pointer-events:none;opacity:0;box-shadow:0 0 0 3px color-mix(in srgb,var(--blue) 22%,transparent),0 10px 40px -8px color-mix(in srgb,var(--blue) 35%,transparent)}
-html.go:not(.hi-done) .hero .mg-form::after{animation:hig 1.1s ease-out 1s both}
+html.go:not(.hi-done) .hero .mg-form::after{animation:hig 1.1s cubic-bezier(.22,1,.36,1) 1s both}
 /* the website box */
 .mg-form{position:relative;width:min(600px,100%);margin-top:34px}
 .mg-form input{width:100%;height:62px;padding:0 70px 0 22px;border-radius:16px;border:1px solid color-mix(in srgb,var(--ink) 22%,transparent);background:var(--surface);color:var(--ink);font:500 17px var(--body);outline:none;transition:border-color .2s,box-shadow .2s}
@@ -92,7 +92,7 @@ html.go:not(.hi-done) .hero .mg-form::after{animation:hig 1.1s ease-out 1s both}
 :root[data-theme="dark"] .mg-steps li.ok i{background-color:#3a3a40}
 @keyframes mgSpin{to{transform:rotate(360deg)}}
 /* loader: our D mark, filled from left to right */
-.mk-ld{display:inline-block;width:22px;height:15px;flex:none;border-radius:3px 999px 999px 3px;background:linear-gradient(90deg,var(--ink) 50%,color-mix(in srgb,var(--ink) 18%,transparent) 50%) 100% 0/200% 100%;animation:mkFill 1.2s ease-in-out infinite alternate}
+.mk-ld{display:inline-block;width:22px;height:15px;flex:none;border-radius:3px 999px 999px 3px;background:linear-gradient(90deg,var(--ink) 50%,color-mix(in srgb,var(--ink) 18%,transparent) 50%) 100% 0/200% 100%;animation:mkFill 1.2s cubic-bezier(.45,0,.25,1) infinite alternate}
 @keyframes mkFill{to{background-position:0 0}}
 .mg.done .mg-bar .mk-ld{display:none}
 .mg-grid{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:16px;align-items:start}
@@ -132,7 +132,7 @@ html.go:not(.hi-done) .hero .mg-form::after{animation:hig 1.1s ease-out 1s both}
 .mg-mail h3{font-size:18px;letter-spacing:-.02em;line-height:1.25;margin:0 0 10px}
 .mg-body{white-space:pre-line;line-height:1.6;font-size:15px;min-height:7em;border-radius:8px;outline:0}
 .mg-body[contenteditable=true]{box-shadow:0 0 0 2px color-mix(in srgb,var(--blue) 45%,transparent);padding:6px 8px;margin:-6px -8px}
-.mg-body mark{background:transparent;color:inherit;border-radius:4px;padding:1px 2px;margin:-1px -2px;-webkit-box-decoration-break:clone;box-decoration-break:clone;transition:background-color .7s ease}
+.mg-body mark{background:transparent;color:inherit;border-radius:4px;padding:1px 2px;margin:-1px -2px;-webkit-box-decoration-break:clone;box-decoration-break:clone;transition:background-color .7s cubic-bezier(.22,1,.36,1)}
 .mg-mail.lit .mg-body mark.y{background:color-mix(in srgb,var(--blue) 17%,transparent)}
 .mg-mail.lit .mg-body mark.t{background:color-mix(in srgb,var(--ink) 9%,transparent)}
 .mg-src{display:flex;flex-wrap:wrap;gap:6px 16px;margin-top:14px;font-size:13px;color:var(--mute);opacity:0;transition:opacity .6s .2s}
@@ -145,14 +145,14 @@ html.go:not(.hi-done) .hero .mg-form::after{animation:hig 1.1s ease-out 1s both}
 .mg-end small{color:var(--mute);font-size:13px}
 .mg-mail.wait .mg-end{opacity:0;pointer-events:none}
 .mg-mail.mg-rvon{padding:0;background:none}
-.mg-rv{position:relative;height:230px;border-radius:14px;overflow:hidden;background:#131418;box-shadow:inset 0 0 0 1px rgba(255,255,255,.06);transition:opacity .38s ease,transform .38s ease}
+.mg-rv{position:relative;height:230px;border-radius:14px;overflow:hidden;background:#131418;box-shadow:inset 0 0 0 1px rgba(255,255,255,.06);transition:opacity .38s cubic-bezier(.22,1,.36,1),transform .38s cubic-bezier(.22,1,.36,1)}
 .mg-mail{position:relative}
 @media (max-width:760px){
   .mg[data-ph] .mg-me,.mg[data-ph] .mg-cos,.mg[data-ph] .mg-mail{display:none}
   .mg[data-ph=me] .mg-me,.mg[data-ph=cos] .mg-cos,.mg[data-ph=rv] .mg-mail{display:block}
   .mg[data-ph=me] .mg-me{margin-bottom:0}
 }
-.mg-rv.morph{position:absolute;inset:0;height:auto;z-index:2;border-radius:14px;transition:opacity .75s cubic-bezier(.22,1,.36,1) .2s,filter .75s ease .2s}
+.mg-rv.morph{position:absolute;inset:0;height:auto;z-index:2;border-radius:14px;transition:opacity .75s cubic-bezier(.22,1,.36,1) .2s,filter .75s cubic-bezier(.22,1,.36,1) .2s}
 .mg-rv.morph.fade{opacity:0;filter:blur(10px)}
 .mg-rv canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
 .mg-rv-ui{position:absolute;inset:0;display:grid;place-content:center;justify-items:center;gap:8px;color:#fff;opacity:0}
@@ -249,9 +249,9 @@ html.go:not(.hi-done) .hero .mg-form::after{animation:hig 1.1s ease-out 1s both}
 .plan.max li{color:rgba(255,255,255,.86)}
 .mgrad{position:absolute!important;inset:0;z-index:0!important;border-radius:inherit;overflow:hidden;pointer-events:none;background:#190B2E;opacity:.62;filter:saturate(1.1)}
 .mgrad i{position:absolute;border-radius:50%;filter:blur(40px);will-change:transform}
-.mgrad i:nth-child(1){width:130%;height:110%;left:-55%;bottom:-45%;background:radial-gradient(circle,#F0E8FF 0%,#C2A4F4 18%,#8B4AE3 42%,rgba(74,29,120,0) 70%);opacity:.9;animation:mg1 14s ease-in-out infinite alternate}
-.mgrad i:nth-child(2){width:120%;height:100%;left:-20%;top:5%;background:radial-gradient(circle,rgba(139,74,227,.85) 0%,rgba(74,29,120,.6) 45%,rgba(25,11,46,0) 72%);animation:mg2 18s ease-in-out infinite alternate}
-.mgrad i:nth-child(3){width:90%;height:80%;right:-40%;top:-30%;background:radial-gradient(circle,rgba(74,29,120,.9) 0%,rgba(25,11,46,0) 70%);animation:mg3 22s ease-in-out infinite alternate}
+.mgrad i:nth-child(1){width:130%;height:110%;left:-55%;bottom:-45%;background:radial-gradient(circle,#F0E8FF 0%,#C2A4F4 18%,#8B4AE3 42%,rgba(74,29,120,0) 70%);opacity:.9;animation:mg1 14s cubic-bezier(.45,0,.25,1) infinite alternate}
+.mgrad i:nth-child(2){width:120%;height:100%;left:-20%;top:5%;background:radial-gradient(circle,rgba(139,74,227,.85) 0%,rgba(74,29,120,.6) 45%,rgba(25,11,46,0) 72%);animation:mg2 18s cubic-bezier(.45,0,.25,1) infinite alternate}
+.mgrad i:nth-child(3){width:90%;height:80%;right:-40%;top:-30%;background:radial-gradient(circle,rgba(74,29,120,.9) 0%,rgba(25,11,46,0) 70%);animation:mg3 22s cubic-bezier(.45,0,.25,1) infinite alternate}
 @keyframes mg1{0%{transform:translate(0,0) scale(1)}50%{transform:translate(12%,-8%) scale(1.12)}100%{transform:translate(4%,6%) scale(.94)}}
 @keyframes mg2{0%{transform:translate(0,0) scale(1)}100%{transform:translate(-14%,10%) scale(1.15)}}
 @keyframes mg3{0%{transform:translate(0,0)}100%{transform:translate(-18%,14%) scale(1.2)}}
@@ -476,7 +476,7 @@ html.go .rh-l>span{animation:lnUp 1.1s var(--ease) calc(.1s + var(--i)*90ms) bot
 .rw>span{display:inline-block}
 html.go .rl .rw>span{transform:translateY(105%)}
 html.go .rl.rl-in .rw>span{transform:none;transition:transform 1.1s var(--ease);transition-delay:calc(var(--l,0)*90ms)}
-html.go .rh-r{animation:hiu .8s cubic-bezier(.16,.84,.3,1) .3s both}
+html.go .rh-r{animation:hiu .8s cubic-bezier(.22,1,.36,1) .3s both}
 @media (max-width:760px){.rh{grid-template-columns:1fr;text-align:center;justify-items:center}.rh-t{align-items:center}.rh-r{justify-self:center}.rh-r .rh-ctas{justify-content:center}}
 /* who it's for: slow strip */
 .rh-mq{margin:clamp(34px,4vw,50px) calc(50% - 50vw) 0;overflow:hidden;-webkit-mask:linear-gradient(90deg,transparent,#000 12%,#000 88%,transparent);mask:linear-gradient(90deg,transparent,#000 12%,#000 88%,transparent)}
@@ -757,7 +757,7 @@ html.go .sx:not(.seen)>*{opacity:0;transform:translateY(24px)}
 .su-dlg::backdrop{background:rgba(6,10,22,.5);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
 .su-dlg .su-box{position:relative;max-height:calc(100dvh - 32px);overflow:auto;box-shadow:0 50px 120px -40px rgba(0,0,0,.5)}
 .su-dlg[open] .su-box{animation:suIn .32s var(--ease) both}
-.su-dlg[open]::backdrop{animation:suFade .25s ease both}
+.su-dlg[open]::backdrop{animation:suFade .25s cubic-bezier(.22,1,.36,1) both}
 @keyframes suIn{from{opacity:0;transform:translateY(16px) scale(.98)}}
 @keyframes suFade{from{opacity:0}}
 .su-x{position:absolute;top:14px;right:14px;width:36px;height:36px;border-radius:50%;display:grid;place-items:center;background:var(--mist);color:var(--ink);transition:background .15s}
@@ -783,7 +783,7 @@ html.su-lock{overflow:hidden}
 .su-gb.wait>div{opacity:0}
 .su-gb[hidden],.su-b[hidden]{display:none}
 .su-box.busy{pointer-events:none}
-.su-wait{position:absolute;inset:0;z-index:5;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;border-radius:inherit;background:color-mix(in srgb,var(--surface) 90%,transparent);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);font:550 15px/1.2 var(--body);color:var(--ink);animation:suW .18s ease both}
+.su-wait{position:absolute;inset:0;z-index:5;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;border-radius:inherit;background:color-mix(in srgb,var(--surface) 90%,transparent);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);font:550 15px/1.2 var(--body);color:var(--ink);animation:suW .18s cubic-bezier(.22,1,.36,1) both}
 .su-wait i{width:30px;height:30px;border-radius:50%;border:3px solid var(--line);border-top-color:var(--blue);animation:suSp .7s linear infinite}
 @keyframes suW{from{opacity:0}}@keyframes suSp{to{transform:rotate(1turn)}}@keyframes suSk{from{background-position:120% 0}to{background-position:-120% 0}}
 .su-or{display:flex;align-items:center;gap:12px;margin:18px 0 14px;color:var(--mute);font-size:13px}
@@ -859,13 +859,19 @@ html.su-lock{overflow:hidden}
 #plans .plan li{font-size:14.5px}
 #plans .plan.pro .pfor{color:#0a84ff}
 #plans .plan.max .pfor{color:#c4b5fd}
+
+/* one card style with the app: no outlines; cards are separated by a soft shadow, chips by a light fill */
+:root{--soft:0 1px 2px rgba(16,16,24,.04),0 10px 30px -18px rgba(16,16,24,.18)}
+:root[data-theme=dark]{--soft:0 1px 0 rgba(255,255,255,.04) inset,0 14px 34px -20px rgba(0,0,0,.8)}
+.mg,.mg-me,.mg-co,.win,.fc,.bn-c,.nm-c,.ap,.ap-c,.ap-b,.su-box,.ch-p,.ch-t{border-color:transparent;box-shadow:var(--soft)}
+.mg-again,.mg-ex,.mg-tags span,.mg-sell button,.per,.tag,.who-chips button,.fl-tag,.v-pill,.v-type,.ap-pick,.ap-li button,.su-b{border-color:transparent;background:var(--mist)}
 </style>
 
 <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"SoftwareApplication","name":"Outreach AI","url":"https://outreach.maded.studio/","applicationCategory":"BusinessApplication","operatingSystem":"Web","description":"Finds startups that just launched, gets their business email, and sends short personal emails from your own Gmail. Made for freelancers, motion designers and studios.","offers":{"@type":"AggregateOffer","priceCurrency":"USD","lowPrice":"0","highPrice":"19","offerCount":"3"},"image":"https://maded.studio/images/og-outreach.png","publisher":{"@type":"Organization","name":"madedstudio","url":"https://maded.studio/"},"sameAs":["https://maded.studio/outreach"]},{"@type":"FAQPage","url":"https://maded.studio/outreach","mainEntity":[{"@type":"Question","name":"Does it send emails without asking me?","acceptedAnswer":{"@type":"Answer","text":"No. Every email waits for your approval. Once approved, it goes out from your own Gmail during the hours you choose, a few minutes apart."}},{"@type":"Question","name":"What do I need to start?","acceptedAnswer":{"@type":"Answer","text":"Just a Gmail account. The AI is built in, so there's no key to find or paste. You can find clients and write emails right after you sign up; connecting Gmail to send takes about two minutes."}},{"@type":"Question","name":"Where do the leads come from?","acceptedAnswer":{"@type":"Answer","text":"Public places where new startups announce themselves, and on Pro and Max also news about funding and hiring. The email is the public business address on each company's own website. No scraping of LinkedIn, Instagram or X."}},{"@type":"Question","name":"Can I pay yearly?","acceptedAnswer":{"@type":"Answer","text":"Yes. Yearly plans are half price: Pro is $54 a year and Max $114 a year."}},{"@type":"Question","name":"Is this spam?","acceptedAnswer":{"@type":"Answer","text":"Each email is short, personal and about one company's real launch. Every email has an opt-out line, follow-ups stop when someone replies, and sending is limited per day. The terms ask you to follow anti-spam laws."}},{"@type":"Question","name":"How do payments work?","acceptedAnswer":{"@type":"Answer","text":"Pro and Max are billed monthly or yearly through Whop, which handles the payment, taxes and receipts. You can cancel or change plan from the app and keep your plan until the end of the period you paid for."}}]}]}</script>
-<link rel="stylesheet" href="lg/press.css?v=2612210720">
-<script src="lg/press.js?v=2612210720" defer></script>
-<link rel="stylesheet" href="lg/glass-start.css?v=2612210720">
-<script type="module" src="lg/glass-start.js?v=2612210720"></script>
+<link rel="stylesheet" href="lg/press.css?v=2612210740">
+<script src="lg/press.js?v=2612210740" defer></script>
+<link rel="stylesheet" href="lg/glass-start.css?v=2612210740">
+<script type="module" src="lg/glass-start.js?v=2612210740"></script>
 </head>
 <body>
 
@@ -1427,8 +1433,8 @@ var SELL={video:"Launch films and product videos",web:"Websites and landing page
 // the box grows into the panel: same spot, same corners, then it opens up
 function morph(from){panel.hidden=false;document.body.classList.add("mg-on");if(reduce||!panel.animate||!from)return;
   var pr=panel.getBoundingClientRect(),t=Math.max(0,from.top-pr.top),l=Math.max(0,from.left-pr.left),r=Math.max(0,pr.right-from.right),b=Math.max(0,pr.bottom-from.bottom);
-  panel.animate([{clipPath:"inset("+t+"px "+r+"px "+b+"px "+l+"px round 20px)"},{clipPath:"inset(0px 0px 0px 0px round 28px)"}],{duration:800,easing:"cubic-bezier(.23,1,.32,1)"});
-  panel.querySelector(".mg-in").animate([{opacity:0,transform:"translateY(-8px)"},{opacity:0,offset:.3},{opacity:1,transform:"none"}],{duration:800,easing:"cubic-bezier(.23,1,.32,1)"})}
+  panel.animate([{clipPath:"inset("+t+"px "+r+"px "+b+"px "+l+"px round 20px)"},{clipPath:"inset(0px 0px 0px 0px round 28px)"}],{duration:800,easing:"cubic-bezier(.22,1,.36,1)"});
+  panel.querySelector(".mg-in").animate([{opacity:0,transform:"translateY(-8px)"},{opacity:0,offset:.3},{opacity:1,transform:"none"}],{duration:800,easing:"cubic-bezier(.22,1,.36,1)"})}
 var PH=matchMedia("(max-width:760px)"),follow=false,TOP=92;
 // a visitor's own swipe always wins: stop following as soon as they scroll themselves
 ["touchmove","wheel"].forEach(function(ev){addEventListener(ev,function(){follow=false},{passive:true})});
