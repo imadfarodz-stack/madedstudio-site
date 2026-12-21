@@ -11,7 +11,7 @@ function splash() {
   // What the wave leaves behind: a plain page saying where we're going, while the app loads.
   const d = document.createElement('div')
   d.className = 'mg-splash'
-  d.innerHTML = '<div><b>Outreach</b><span>Opening…</span></div>'
+  d.innerHTML = '<div><span class="lk"><span class="mk"></span><span class="wm"><span>maded</span><span>studio</span></span></span><span class="bar"><i></i></span></div>'
   document.body.appendChild(d)
 }
 
@@ -29,7 +29,7 @@ function turnPage(from: Element | null | undefined, open: () => void) {
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches
   const anim = w.animate?.([{ clipPath: `circle(0px at ${x}px ${y}px)` }, { clipPath: `circle(${end}px at ${x}px ${y}px)` }],
     { duration: reduce ? 1 : 420, easing: 'cubic-bezier(.22,1,.36,1)', fill: 'forwards' })
-  const then = () => { splash(); window.setTimeout(open, 160) }
+  const then = () => { splash(); window.setTimeout(open, 120) }
   if (anim) anim.finished.then(then, then); else then()
 }
 // The page's own sign-up / log-in panel (outreach.html, #start). Returns false when the page has none,
@@ -46,6 +46,13 @@ function warm(href: string) {
   }
 }
 
+function slideHref(href: string) {
+  const u = new URL(href, location.href)
+  u.searchParams.set('via', 'slide')
+  if (!u.searchParams.has('g')) u.searchParams.set('g', '1')
+  return u.toString().replace('signup=&', 'signup&').replace(/signup=$/, 'signup')
+}
+
 function Start({ href, label }: { href: string; label: string }) {
   const box = useRef<HTMLDivElement>(null)
   useEffect(() => {
@@ -60,9 +67,10 @@ function Start({ href, label }: { href: string; label: string }) {
     return () => { el.removeEventListener('pointerdown', w); el.removeEventListener('focusin', w); removeEventListener('pageshow', back) }
   }, [href])
   const go = () => new Promise<void>((done) => {
-    // the page's sign-up / log-in panel opens; the visitor goes to the app only once their account is ready
-    if (panel()) { window.setTimeout(done, 250); return }
-    turnPage(box.current?.querySelector('[role="slider"]'), () => { location.href = href })
+    // straight into the platform: the blue circle fills the page and the platform opens out of the same blue
+    // (no panel on this page). Signed-in people land in the app; new people land on its Create account page
+    // with Google's one-tap sign-in already offered.
+    turnPage(box.current?.querySelector('[role="slider"]'), () => { location.href = slideHref(href) })
     window.setTimeout(done, 300)
   })
   return (
