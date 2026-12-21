@@ -18,10 +18,10 @@ if(/\.$/.test(location.hostname))location.replace(location.href.replace(location
 <meta name="twitter:description" content="Paste your website. It finds new startups that need you and writes the first email."><meta name="twitter:image" content="https://maded.studio/images/og-outreach.png?v=3">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230a84ff'/%3E%3Cpath d='M15 19.5h23.5a12.5 12.5 0 0 1 0 25H15z' fill='%23fff'/%3E%3C/svg%3E">
 <link rel="apple-touch-icon" href="images/outreach-icon.png">
-<script>(function(){var R=document.documentElement,t;try{t=localStorage.getItem("md-theme")}catch(e){}if(t!=="dark")t="light";R.setAttribute("data-theme",t);if("noModule" in document.createElement("script")){R.classList.add("mg-pre");setTimeout(function(){if(!document.querySelector(".mg-tgo"))R.classList.remove("mg-pre")},6000)}if(!matchMedia("(prefers-reduced-motion: reduce)").matches)R.classList.add("go")})();</script>
+<script>(function(){var R=document.documentElement,t;try{t=localStorage.getItem("md-theme")}catch(e){}if(t!=="dark")t="light";R.setAttribute("data-theme",t);if("noModule" in document.createElement("script")){R.classList.add("mg-pre");}if(!matchMedia("(prefers-reduced-motion: reduce)").matches)R.classList.add("go")})();</script>
 <link rel="preload" href="fonts/inter-tight-latin-600-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="site.css?v=2612210850">
-<style>
+<link rel="stylesheet" href="site.css?v=2612210900">
+<style>.mg-pre .mg-form>button{display:none}.mg-pre .mg-form input{padding-right:22px}
 /* Outreach page. One system: the site's black and white, one blue for actions and live state,
    Inter Tight for headings, thin lines instead of shadows. No glows, no gradients. */
 main{display:block}
@@ -896,10 +896,15 @@ html.go .gc:not(.gc-in){opacity:0;transform:translateY(30px) scale(.965);filter:
 </style>
 
 <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"SoftwareApplication","name":"Outreach AI","url":"https://outreach.maded.studio/","applicationCategory":"BusinessApplication","operatingSystem":"Web","description":"Finds startups that just launched, gets their business email, and sends short personal emails from your own Gmail. Made for freelancers, motion designers and studios.","offers":{"@type":"AggregateOffer","priceCurrency":"USD","lowPrice":"0","highPrice":"19","offerCount":"3"},"image":"https://maded.studio/images/og-outreach.png","publisher":{"@type":"Organization","name":"madedstudio","url":"https://maded.studio/"},"sameAs":["https://maded.studio/outreach"]},{"@type":"FAQPage","url":"https://maded.studio/outreach","mainEntity":[{"@type":"Question","name":"Does it send emails without asking me?","acceptedAnswer":{"@type":"Answer","text":"No. Every email waits for your approval. Once approved, it goes out from your own Gmail during the hours you choose, a few minutes apart."}},{"@type":"Question","name":"What do I need to start?","acceptedAnswer":{"@type":"Answer","text":"Just a Gmail account. The AI is built in, so there's no key to find or paste. You can find clients and write emails right after you sign up; connecting Gmail to send takes about two minutes."}},{"@type":"Question","name":"Where do the leads come from?","acceptedAnswer":{"@type":"Answer","text":"Public places where new startups announce themselves, and on Pro and Max also news about funding and hiring. The email is the public business address on each company's own website. No scraping of LinkedIn, Instagram or X."}},{"@type":"Question","name":"Can I pay yearly?","acceptedAnswer":{"@type":"Answer","text":"Yes. Yearly plans are half price: Pro is $54 a year and Max $114 a year."}},{"@type":"Question","name":"Is this spam?","acceptedAnswer":{"@type":"Answer","text":"Each email is short, personal and about one company's real launch. Every email has an opt-out line, follow-ups stop when someone replies, and sending is limited per day. The terms ask you to follow anti-spam laws."}},{"@type":"Question","name":"How do payments work?","acceptedAnswer":{"@type":"Answer","text":"Pro and Max are billed monthly or yearly through Whop, which handles the payment, taxes and receipts. You can cancel or change plan from the app and keep your plan until the end of the period you paid for."}}]}]}</script>
-<link rel="stylesheet" href="lg/press.css?v=2612210850">
-<script src="lg/press.js?v=2612210850" defer></script>
-<link rel="stylesheet" href="lg/glass-start.css?v=2612210850">
-<script type="module" src="lg/glass-start.js?v=2612210850"></script>
+<link rel="stylesheet" href="lg/press.css?v=2612210900" media="print" onload="this.media='all'">
+<script src="lg/press.js?v=2612210900" defer></script>
+<script>/* the Liquid Glass parts load only when needed: when someone touches the try-it field, or the slider is about to scroll into view */
+(function(){var V="2612210900",done=0;function load(){if(done)return;done=1;var l=document.createElement("link");l.rel="stylesheet";l.href="lg/glass-start.css?v="+V;document.head.appendChild(l);
+var s=document.createElement("script");s.type="module";s.src="lg/glass-start.js?v="+V;s.onerror=function(){document.documentElement.classList.remove("mg-pre")};document.head.appendChild(s)}
+function arm(){var i=document.getElementById("mgSite");if(i)["focus","pointerdown","input"].forEach(function(e){i.addEventListener(e,load,{once:true,passive:true})});
+var els=[].slice.call(document.querySelectorAll("[data-glass-start],[data-glass-email]"));
+if(!("IntersectionObserver" in window))return load();var io=new IntersectionObserver(function(es){if(es.some(function(e){return e.isIntersecting})){io.disconnect();load()}},{rootMargin:"400px 0px"});els.forEach(function(e){io.observe(e)})}
+if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",arm);else arm()})();</script>
 </head>
 <body>
 
