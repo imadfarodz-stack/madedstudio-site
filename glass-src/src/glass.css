@@ -13,14 +13,14 @@
 /* the try-it field: a firmer edge, and the blue press */
 .mg-form input{border-width:2px!important}
 /* the old black arrow stays as the fallback; with the glass loaded the Action Button takes its place */
-.mg-form.mg-gl>button{display:none}
-.mg-form.mg-gl input{padding-right:22px;transition:border-color .2s,box-shadow .2s,padding .45s cubic-bezier(.22,1,.36,1)}
-.mg-form.mg-gl.mg-t-on input{padding-right:150px}
-.mg-tgo{position:absolute;right:7px;top:7px;z-index:2;display:flex;justify-content:flex-end;pointer-events:none}
-.mg-tgo-in{opacity:0;filter:blur(8px);transform:translateX(10px) scale(.94);transition:opacity .3s,filter .35s,transform .45s cubic-bezier(.34,1.4,.64,1)}
+.mg-form.mg-gl>button,.mg-pre .mg-form>button{display:none}
+.mg-form.mg-gl input,.mg-pre .mg-form input{padding-right:22px}
+/* the Find button sits under the field, centred, and rises in once something is typed */
+.mg-tgo{display:flex;justify-content:center;max-height:0;margin-top:0;transition:max-height .5s cubic-bezier(.22,1,.36,1),margin .5s cubic-bezier(.22,1,.36,1);pointer-events:none}
+.mg-t-on .mg-tgo{max-height:90px;margin-top:16px}
+.mg-tgo-in{opacity:0;filter:blur(8px);transform:translateY(-8px) scale(.94);transition:opacity .3s,filter .35s,transform .5s cubic-bezier(.34,1.4,.64,1)}
 .mg-t-on .mg-tgo-in{opacity:1;filter:none;transform:none;pointer-events:auto}
 .mg-tgo [data-glass-host]{background-color:#0a6cff;color:#fff}
-@media (max-width:760px){.mg-tgo{top:5px;right:5px}}
 @media (prefers-reduced-motion:reduce){.mg-tgo-in{transition:opacity .15s}}
 
 /* the email field and its Action Button */
