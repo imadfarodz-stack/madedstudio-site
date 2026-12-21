@@ -1250,6 +1250,21 @@ html.go .fl.stk2 .fc.dk{border-color:#232328}
 @media (max-height:760px){html.go .fl.stk2 .fl-deck{--H:262px}}
 @media (max-width:860px){html.go .fl-stage{height:100vh;height:100dvh;justify-content:center}html.go .fl.stk2 .fl-pan{height:auto;padding:22px 14px}html.go .fl.stk2 .fl-deck{--H:clamp(210px,calc(100svh - 440px),270px);--h:50px;--G:10px}}
 </style>
+<style>
+/* "Find them" blue reveal (experiment, imad 2026-12-21): a soft blue and white wave rises behind the panels
+   as the section scrolls in, fills the screen, and ends where the black "Written by Outreach" band starts.
+   To turn it off, delete the <div class="bz"> line in #all and the "bz-on" class. */
+.bn.bz-on{position:relative;isolation:isolate;padding-bottom:clamp(70px,9vw,130px)}
+.bn.bz-on~.ex2{margin-top:0}
+.bz{position:absolute;top:0;bottom:0;left:calc(50% - 50vw);right:calc(50% - 50vw);z-index:-1;overflow:clip;pointer-events:none}
+.bz-s{position:sticky;top:0;height:100vh;height:100lvh;overflow:clip}
+/* drawn at a third of the size and scaled up: the colours are soft, so it looks the same and costs a ninth */
+.bz-w{position:absolute;left:-40%;top:0;width:60%;height:73.334%;transform-origin:0 0;will-change:transform;transform:translate3d(0,100lvh,0) scale(3)}
+.bz-a{background:radial-gradient(ellipse 62% 62% at 55% 62%,#bfe6ff 0,#7cc4ff 22%,#3d9bff 46%,#0a6cff 70%,#0a5ae6 80%,rgba(255,255,255,.85) 89%,rgba(255,255,255,.45) 94%,rgba(255,255,255,0) 100%)}
+.bz-b{background:radial-gradient(ellipse 22% 16% at 34% 40%,rgba(255,255,255,.75),rgba(255,255,255,0) 100%),radial-gradient(ellipse 26% 18% at 72% 52%,rgba(160,225,255,.7),rgba(160,225,255,0) 100%),radial-gradient(ellipse 18% 12% at 52% 30%,rgba(255,255,255,.55),rgba(255,255,255,0) 100%)}
+@media (max-width:820px){.bz-b{display:none}}   /* phones: one layer, same speed as without the reveal */
+@media (prefers-reduced-motion:reduce){.bz-w{transform:translate3d(0,-80lvh,0) scale(3)!important}}
+</style>
 </head>
 <body>
 
@@ -1448,7 +1463,8 @@ if(reduce){draw(0);addEventListener("scroll",function(){draw(0)},{passive:true})
   </div>
 </section>
 
-<section class="sx bn" id="all" aria-labelledby="bnT">
+<section class="sx bn bz-on" id="all" aria-labelledby="bnT">
+  <div class="bz" aria-hidden="true"><div class="bz-s"><i class="bz-w bz-a"></i><i class="bz-w bz-b"></i></div></div>
   <div class="bn-g">
     <div class="bn-mid"><h2 id="bnT" class="big">Find them.<br>Then write.</h2><p>From a new startup to their reply, in one place.</p><div class="mg-glass" data-glass-start data-href="https://outreach.maded.studio/?signup"><a class="px-go" href="https://outreach.maded.studio/?signup"><span class="px-b"><span class="px-t">Start free</span><span class="px-k" aria-hidden="true"><svg class="px-ar" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></span></a></div></div>
     <article class="bn-c a"><h3>Outreach AI search</h3><p>Startups that just launched, raised or are hiring. Only in your field.</p><div class="w-live" aria-hidden="true"><span></span>Live</div><div class="w w-feed" aria-hidden="true"><ul><li><i><svg viewBox="0 0 32 32"><use href="#m-lumeno"/></svg></i><span><b>Lumeno</b><small>Launched today</small></span><em>96%</em></li><li><i><svg viewBox="0 0 32 32"><use href="#m-tidewell"/></svg></i><span><b>Tidewell</b><small>Raised $2M</small></span><em>91%</em></li><li><i><svg viewBox="0 0 32 32"><use href="#m-orvia"/></svg></i><span><b>Orvia</b><small>Hiring a designer</small></span><em>88%</em></li><li><i><svg viewBox="0 0 32 32"><use href="#m-quillo"/></svg></i><span><b>Quillo</b><small>On Product Hunt</small></span><em>93%</em></li><li><i><svg viewBox="0 0 32 32"><use href="#m-kitewave"/></svg></i><span><b>Kitewave</b><small>Launched this week</small></span><em>90%</em></li><li><i><svg viewBox="0 0 32 32"><use href="#m-lumeno"/></svg></i><span><b>Lumeno</b><small>Launched today</small></span><em>96%</em></li><li><i><svg viewBox="0 0 32 32"><use href="#m-tidewell"/></svg></i><span><b>Tidewell</b><small>Raised $2M</small></span><em>91%</em></li><li><i><svg viewBox="0 0 32 32"><use href="#m-orvia"/></svg></i><span><b>Orvia</b><small>Hiring a designer</small></span><em>88%</em></li><li><i><svg viewBox="0 0 32 32"><use href="#m-quillo"/></svg></i><span><b>Quillo</b><small>On Product Hunt</small></span><em>93%</em></li><li><i><svg viewBox="0 0 32 32"><use href="#m-kitewave"/></svg></i><span><b>Kitewave</b><small>Launched this week</small></span><em>90%</em></li></ul></div></article>
@@ -1462,6 +1478,23 @@ if(reduce){draw(0);addEventListener("scroll",function(){draw(0)},{passive:true})
   </div>
 </section>
 
+<script>
+/* the blue reveal: scroll-linked, only transforms (see the .bz styles) */
+(function(){var sec=document.getElementById("all"),bz=sec&&sec.querySelector(".bz");if(!bz||matchMedia("(prefers-reduced-motion: reduce)").matches)return;
+  var a=bz.querySelector(".bz-a"),b=bz.querySelector(".bz-b"),box=bz.querySelector(".bz-s"),H=0,qd=0,last=-1;
+  function measure(){H=box.offsetHeight||innerHeight}
+  function sm(t){return t*t*(3-2*t)}
+  function draw(){qd=0;var r=sec.getBoundingClientRect();if(r.bottom<0||r.top>innerHeight)return;
+    // the wave's edge rises from the bottom of the screen, always below the top of the section (no hard line);
+    // once the section reaches the top it keeps rising until the whole screen is blue
+    var p=Math.max(0,Math.min(1,(innerHeight-r.top)/(innerHeight*1.1))),x=Math.max(0,Math.min(1,-r.top/(innerHeight*.45)));
+    var k=sm(p)*.95+sm(x)*.85;if(k===last&&r.top<0)return;last=k;
+    var off=Math.max(0,r.top),ya=H-k*H-off,yb=ya+H*.1+(1-x)*H*.06;
+    a.style.transform="translate3d(0,"+ya.toFixed(1)+"px,0) scale(3)";b.style.transform="translate3d(0,"+yb.toFixed(1)+"px,0) scale(3)"}
+  function q(){if(!qd){qd=1;requestAnimationFrame(draw)}}
+  measure();draw();addEventListener("scroll",q,{passive:true});addEventListener("resize",function(){measure();last=-1;q()},{passive:true});
+})();
+</script>
 <section class="sx ex2" aria-labelledby="exT"><div class="ex2-pin">
   <h2 id="exT" class="big l">Written by Outreach</h2>
   <div class="ex2-g" role="tablist" aria-label="Example emails">
