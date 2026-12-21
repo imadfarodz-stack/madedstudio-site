@@ -899,7 +899,7 @@ html.go .gc:not(.gc-in){opacity:0;transform:translateY(30px) scale(.965);filter:
 <link rel="stylesheet" href="lg/press.css?v=2612210925" media="print" onload="this.media='all'">
 <script src="lg/press.js?v=2612210925" defer></script>
 <script>/* the Liquid Glass parts load only when needed: when someone touches the try-it field, or the slider is about to scroll into view */
-(function(){var V="2612210910",done=0;function load(){if(done)return;done=1;var l=document.createElement("link");l.rel="stylesheet";l.href="lg/glass-start.css?v="+V;document.head.appendChild(l);
+(function(){var V="2612211320",done=0;function load(){if(done)return;done=1;var l=document.createElement("link");l.rel="stylesheet";l.href="lg/glass-start.css?v="+V;document.head.appendChild(l);
 var s=document.createElement("script");s.type="module";s.src="lg/glass-start.js?v="+V;s.onerror=function(){document.documentElement.classList.remove("mg-pre")};document.head.appendChild(s)}
 function arm(){var i=document.getElementById("mgSite");if(i)["focus","pointerdown","input"].forEach(function(e){i.addEventListener(e,load,{once:true,passive:true})});
 var els=[].slice.call(document.querySelectorAll("[data-glass-start],[data-glass-email]"));
@@ -917,7 +917,7 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
         <svg class="sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M4.6 4.6l1.4 1.4M18 18l1.4 1.4M2.5 12h2M19.5 12h2M4.6 19.4L6 18M18 6l1.4-1.4"/></svg>
         <svg class="moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg>
       </button>
-      <a class="btn btn-mark" href="https://outreach.maded.studio/">Start free</a>
+      <a class="btn btn-mark" href="https://outreach.maded.studio/?signup">Start free</a>
     </div>
   </div>
 </header>
@@ -1084,7 +1084,7 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
       </div>
     </div>
   </div>
-  <p class="ap-note"><span>Sample data. The companies and people are made up, and nothing is sent.</span><a href="https://outreach.maded.studio/">Make your free account</a></p>
+  <p class="ap-note"><span>Sample data. The companies and people are made up, and nothing is sent.</span><a href="https://outreach.maded.studio/?signup">Make your free account</a></p>
   </div>
 </section>
 
@@ -1101,9 +1101,9 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
         <label for="suEmail">Email</label>
         <input id="suEmail" type="email" inputmode="email" autocomplete="email" autocapitalize="off" spellcheck="false" placeholder="you@example.com">
         <p class="err" id="suErr" aria-live="polite"></p>
-        <button type="submit">Create account</button>
+        <button type="submit" id="suGo">Create account</button>
       </form>
-      <p class="su-in">Have an account? <a href="https://outreach.maded.studio/">Log in</a></p>
+      <p class="su-in"><span data-su-show="signup">Have an account? <a href="https://outreach.maded.studio/" data-su-mode="login">Log in</a></span><span data-su-show="login" hidden>New to Outreach? <a href="https://outreach.maded.studio/?signup" data-su-mode="signup">Create an account</a></span></p>
       <p class="su-ag">By continuing, you agree to the <a href="https://outreach.maded.studio/terms.html">Terms</a> and <a href="https://outreach.maded.studio/privacy.html">Privacy policy</a>.</p>
     </div>
 </dialog>
@@ -1141,7 +1141,7 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
 
 <section class="sx bn" id="all" aria-labelledby="bnT">
   <div class="bn-g">
-    <div class="bn-mid"><h2 id="bnT" class="big">Find them.<br>Then write.</h2><p>From a new startup to their reply, in one place.</p><div class="mg-glass" data-glass-start data-href="https://outreach.maded.studio/"><a class="px-go" href="https://outreach.maded.studio/"><span class="px-b"><span class="px-t">Start free</span><span class="px-k" aria-hidden="true"><svg class="px-ar" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></span></a></div></div>
+    <div class="bn-mid"><h2 id="bnT" class="big">Find them.<br>Then write.</h2><p>From a new startup to their reply, in one place.</p><div class="mg-glass" data-glass-start data-href="https://outreach.maded.studio/?signup"><a class="px-go" href="https://outreach.maded.studio/?signup"><span class="px-b"><span class="px-t">Start free</span><span class="px-k" aria-hidden="true"><svg class="px-ar" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></span></a></div></div>
     <article class="bn-c a"><h3>Outreach AI search</h3><p>Startups that just launched, raised or are hiring. Only in your field.</p>
       <div class="v v-list"><i class="lg lgm"><svg viewBox="0 0 32 32"><use href="#m-lumeno"/></svg></i><i class="lg lgm"><svg viewBox="0 0 32 32"><use href="#m-tidewell"/></svg></i><i class="lg lgm"><svg viewBox="0 0 32 32"><use href="#m-orvia"/></svg></i></div></article>
     <article class="bn-c b"><h3>Email finder</h3><p>A real business email for each one.</p><div class="v v-pill"><span></span><i>✓</i></div></article>
@@ -1173,11 +1173,11 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
   <div class="per" role="group" aria-label="Billing"><button type="button" aria-pressed="true" data-per="m">Monthly</button><button type="button" aria-pressed="false" data-per="y">Yearly <em>save 50%</em></button></div>
   <div class="plans">
     <div class="plan"><h3>Free</h3><p class="pfor">To try it out</p><div class="price">$0<small> forever</small></div><p class="bill">&nbsp;</p>
-      <a class="btn btn-line" href="https://outreach.maded.studio/">Start free</a><ul><li>50 companies per search</li><li>100 new leads a month</li><li>100 AI emails a month</li><li class="no">No deep research</li></ul></div>
+      <a class="btn btn-line" href="https://outreach.maded.studio/?signup">Start free</a><ul><li>50 companies per search</li><li>100 new leads a month</li><li>100 AI emails a month</li><li class="no">No deep research</li></ul></div>
     <div class="plan pro"><h3>Pro</h3><p class="pfor">For steady outreach</p><div class="price"><span data-m="$9" data-y="$4.50">$9</span><small> / month</small></div><p class="bill" data-m="&amp;nbsp;" data-y="&lt;s&gt;$9&lt;/s&gt; Billed $54 a year">&nbsp;</p>
-      <a class="btn btn-mark" href="https://outreach.maded.studio/">Start free</a><ul><li>100 companies per search</li><li>1,000 new leads a month</li><li>1,000 AI emails a month</li><li>60 deep researches a month</li></ul></div>
+      <a class="btn btn-mark" href="https://outreach.maded.studio/?signup">Start free</a><ul><li>100 companies per search</li><li>1,000 new leads a month</li><li>1,000 AI emails a month</li><li>60 deep researches a month</li></ul></div>
     <div class="plan max"><div class="mgrad" aria-hidden="true"><i></i><i></i><i></i></div><h3>Max</h3><p class="pfor">For agencies and big lists</p><div class="price"><span data-m="$19" data-y="$9.50">$19</span><small> / month</small></div><p class="bill" data-m="&amp;nbsp;" data-y="&lt;s&gt;$19&lt;/s&gt; Billed $114 a year">&nbsp;</p>
-      <a class="btn btn-mark" href="https://outreach.maded.studio/">Start free</a><ul><li>250 companies per search</li><li>3,000 new leads a month</li><li>3,000 AI emails a month</li><li>300 deep researches a month</li></ul></div>
+      <a class="btn btn-mark" href="https://outreach.maded.studio/?signup">Start free</a><ul><li>250 companies per search</li><li>3,000 new leads a month</li><li>3,000 AI emails a month</li><li>300 deep researches a month</li></ul></div>
   </div>
   <p class="pay-note">Payments are handled securely by Whop, which also sends your receipts. Cancel any time from "Manage subscription"; your plan stays on until the end of the period you paid for.</p>
 </section>
@@ -1220,7 +1220,7 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
   <div class="wrap">
     <div class="foot-cta">
       <h2>Who's your next client?</h2>
-      <div class="ctas"><div class="mg-glass" data-glass-email data-href="https://outreach.maded.studio/"><a class="btn btn-mark" href="https://outreach.maded.studio/">Start free</a></div></div>
+      <div class="ctas"><div class="mg-glass" data-glass-email data-href="https://outreach.maded.studio/?signup"><a class="btn btn-mark" href="https://outreach.maded.studio/?signup">Start free</a></div></div>
     </div>
     <div class="foot-grid">
       <div class="foot-brand">
@@ -1230,7 +1230,7 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
       </div>
       <nav aria-label="Outreach"><h3>Outreach</h3><a href="#how">How it works</a><a href="#all">Features</a><a href="#plans">Plans</a><a href="#partners">Earn 20%</a><a href="#faq">Questions</a></nav>
       <nav aria-label="Studio"><h3>Studio</h3><a href="/#work">Work</a><a href="/#pricing">Pricing</a><a href="quote">Instant estimate</a></nav>
-      <nav aria-label="Account"><h3>Account</h3><a href="https://outreach.maded.studio/">Log in</a><a href="https://outreach.maded.studio/">Sign up free</a><a href="https://outreach.maded.studio/privacy.html">Privacy</a><a href="https://outreach.maded.studio/terms.html">Terms</a><a href="https://outreach.maded.studio/refunds">Refunds</a><a href="mailto:help@maded.studio">help@maded.studio</a><button type="button" data-cookie-settings>Cookie settings</button></nav>
+      <nav aria-label="Account"><h3>Account</h3><a href="https://outreach.maded.studio/">Log in</a><a href="https://outreach.maded.studio/?signup">Sign up free</a><a href="https://outreach.maded.studio/privacy.html">Privacy</a><a href="https://outreach.maded.studio/terms.html">Terms</a><a href="https://outreach.maded.studio/refunds">Refunds</a><a href="mailto:help@maded.studio">help@maded.studio</a><button type="button" data-cookie-settings>Cookie settings</button></nav>
     </div>
     <div class="foot-bot"><span>&copy; <span data-year>2026</span> madedstudio. All rights reserved.</span></div>
   </div>
@@ -1776,7 +1776,16 @@ drawLeads();
     var su=u.host==="outreach.maded.studio"&&u.pathname==="/"&&u.searchParams.has("signup")&&!u.searchParams.has("site")&&!u.searchParams.has("demo");
     if(su||(u.host===location.host&&u.hash==="#start")){e.preventDefault();open()}});
   if(location.hash==="#start")open();
-  addEventListener("hashchange",function(){if(location.hash==="#start")open()})})();</script>
+  addEventListener("hashchange",function(){if(location.hash==="#start")open()});
+  // Log in / Create account inside the same panel. Google signs in or makes the account right here, then the app opens signed in.
+  var T={signup:["Create your account","Create account"],login:["Welcome back","Log in"]};
+  function mode(m){d.dataset.mode=m;document.getElementById("suT").textContent=T[m][0];var g=document.getElementById("suGo");if(g)g.textContent=T[m][1];
+    [].forEach.call(d.querySelectorAll("[data-su-show]"),function(x){x.hidden=x.getAttribute("data-su-show")!==m})}
+  d.addEventListener("click",function(e){var a=e.target.closest&&e.target.closest("[data-su-mode]");if(!a)return;e.preventDefault();mode(a.getAttribute("data-su-mode"));var i=document.getElementById("suEmail");if(i&&matchMedia("(hover:hover)").matches)i.focus()});
+  d.addEventListener("close",function(){mode("signup")});mode("signup");
+  // the slider and the email field at the bottom open this panel too (email filled in), instead of leaving the page
+  window.mgStart=function(email){var w=document.querySelectorAll(".mg-splash,.mg-wipe");[].forEach.call(w,function(n){n.remove()});mode("signup");
+    var i=document.getElementById("suEmail");if(i&&email)i.value=email;open();if(i&&email&&matchMedia("(hover:hover)").matches)setTimeout(function(){var b=document.getElementById("suGo");if(b)b.focus()},60);return true}})();</script>
 <script>/* Google sign-in right in the sign-up box: Google's own button, then the app signs the visitor in and opens straight away.
    Until the app answers (or if Google's script can't load), the plain "Continue with Google" link stays. ?app=dev tries it against the test copy. */
 (function(){var d=document.getElementById("start"),box=document.getElementById("suG");if(!d||!box||!window.fetch)return;
@@ -1818,7 +1827,8 @@ drawLeads();
   var ref=(location.search.match(/[?&]ref=([a-z0-9]{5,8})\b/i)||[])[1];
   f.addEventListener("submit",function(e){e.preventDefault();var v=i.value.trim();
     if(!/^[^\s@]+@[^\s@]+\.[a-z]{2,}$/i.test(v)){i.classList.add("bad");er.textContent=v?"Use the whole address, like you@gmail.com.":"Enter your email address.";i.focus();return}
-    location.href="https://outreach.maded.studio/"+(ref?"&ref="+ref.toLowerCase():"")+"#su="+encodeURIComponent(v)});
+    var dlg=document.getElementById("start"),q=[];if(!dlg||dlg.dataset.mode!=="login")q.push("signup");if(ref)q.push("ref="+ref.toLowerCase());
+    location.href="https://outreach.maded.studio/"+(q.length?"?"+q.join("&"):"")+"#su="+encodeURIComponent(v)});
   i.addEventListener("input",function(){i.classList.remove("bad");er.textContent=""})})();</script>
 <script src="site.js" defer></script>
 <script>/* cost slider: drag how many emails a month; the cheapest plan that covers it, the price per email (plan price split over the emails sent),

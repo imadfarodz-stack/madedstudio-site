@@ -31,6 +31,12 @@ function turnPage(from: Element | null | undefined, open: () => void) {
   const then = () => { splash(); window.setTimeout(open, 160) }
   if (anim) anim.finished.then(then, then); else then()
 }
+// The page's own sign-up / log-in panel (outreach.html, #start). Returns false when the page has none,
+// and the control then opens the app as before.
+function panel(email = ''): boolean {
+  const w = window as unknown as { mgStart?: (email?: string) => boolean }
+  return typeof w.mgStart === 'function' ? !!w.mgStart(email) : false
+}
 function warm(href: string) {
   // the app starts loading while the thumb is still moving
   if (document.querySelector('link[data-mg-warm]')) return
@@ -53,12 +59,14 @@ function Start({ href, label }: { href: string; label: string }) {
     return () => { el.removeEventListener('pointerdown', w); el.removeEventListener('focusin', w); removeEventListener('pageshow', back) }
   }, [href])
   const go = () => new Promise<void>((done) => {
+    // the page's sign-up / log-in panel opens; the visitor goes to the app only once their account is ready
+    if (panel()) { window.setTimeout(done, 250); return }
     turnPage(box.current?.querySelector('[role="slider"]'), () => { location.href = href })
     window.setTimeout(done, 300)
   })
   return (
     <div ref={box} data-sweep-keep="" className="mg-start">
-      <GlassSlideToConfirm size="lg" pendingLabel="Opening" successLabel="Opening" resetAfter={0} onConfirm={go} hint>
+      <GlassSlideToConfirm size="lg" pendingLabel="Opening" successLabel="Opening" resetAfter={900} onConfirm={go} hint>
         {label}
       </GlassSlideToConfirm>
     </div>
@@ -118,7 +126,10 @@ function EmailStart({ href }: { href: string }) {
   const [email, setEmail] = useState('')
   const ready = OK(email)
   const btnRef = useRef<HTMLDivElement>(null)
-  const go = () => new Promise<void>((done) => { turnPage(btnRef.current?.querySelector('button'), () => open()); window.setTimeout(done, 300) })
+  const go = () => new Promise<void>((done) => {
+    if (panel(email.trim())) { window.setTimeout(done, 250); return }
+    turnPage(btnRef.current?.querySelector('button'), () => open()); window.setTimeout(done, 300)
+  })
   const open = () => { location.href = href + '#su=' + encodeURIComponent(email.trim()) }
   return (
     <form className={'mg-em' + (ready ? ' mg-em-on' : '')} onSubmit={(e) => { e.preventDefault(); if (ready) (e.currentTarget.querySelector('.mg-em-go button') as HTMLButtonElement | null)?.click() }}>
@@ -126,8 +137,7 @@ function EmailStart({ href }: { href: string }) {
       <input id="mgEmail" type="email" inputMode="email" autoComplete="email" placeholder="Your email" value={email} onChange={(e) => setEmail(e.target.value)} />
       <div ref={btnRef} className="mg-em-go" aria-hidden={!ready}>
         <GlassActionButton size="lg" material="tinted" className="bg-[#0a6cff] text-white" pendingLabel="Opening" successLabel="Opening"
-          disabled={!ready} tabIndex={ready ? 0 : -1} onAction={go}
->
+          disabled={!ready} tabIndex={ready ? 0 : -1} resetAfter={900} onAction={go}>
           Start free
         </GlassActionButton>
       </div>
