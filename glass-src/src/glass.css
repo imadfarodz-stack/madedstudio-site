@@ -13,9 +13,9 @@
 .mg-splash div{gap:26px}
 .mg-splash .lk{display:inline-flex;align-items:center;gap:4.5px;line-height:1}
 .mg-splash .mk{width:43px;height:32px;background:#fff;border-radius:0 16px 16px 0}
-.mg-splash .wm{display:flex;flex-direction:column;font:600 25px/.9 var(--display,system-ui);letter-spacing:-.062em;transform:translateY(-2.75px)}
-.mg-splash .wm span:last-child{color:#cfe3ff;font-size:.777em;letter-spacing:-.038em}
-.mg-splash .bar{width:64px;height:3px;border-radius:3px;background:rgba(255,255,255,.28);overflow:hidden}
+.mg-splash .wm{display:flex;flex-direction:column;font:600 25.28px/.9 -apple-system,BlinkMacSystemFont,"SF Pro Display","Inter Tight","Inter",system-ui,sans-serif;letter-spacing:-.062em;transform:translateY(-2.75px)}
+.mg-splash .wm span:last-child{color:#fff;font-size:.777em;letter-spacing:-.038em}
+.mg-splash .bar{width:72px;height:3px;border-radius:3px;background:rgba(255,255,255,.28);overflow:hidden}
 .mg-splash .bar i{display:block;width:40%;height:100%;border-radius:3px;background:#fff;animation:mgRun 1s cubic-bezier(.45,0,.25,1) infinite}
 @keyframes mgIn{from{opacity:0;transform:scale(.94) translateY(6px)}to{opacity:1;transform:none}}
 @keyframes mgRun{from{transform:translateX(-100%)}to{transform:translateX(250%)}}
