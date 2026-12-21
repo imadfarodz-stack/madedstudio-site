@@ -1452,7 +1452,7 @@ function overlap(me,p){var stop=/^(the|and|for|with|your|you|our|that|this|from|
   return ws(p.name+" "+p.tagline).filter(function(w){return a[w.slice(0,6)]}).length}
 function gx(path){if(!EXRUN)return get(path);var k=/read/.test(path)?"read":/try/.test(path)?"try":"write";return new Promise(function(r){setTimeout(function(){r(EXDATA[k])},k==="read"?900:600)})}
 var ref=(location.search.match(/[?&]ref=([a-z0-9]{5,8})\b/i)||[])[1];
-var DEMO_ID="";function signup(h){return "https://outreach.maded.studio/?signup"+(h?"&site="+encodeURIComponent(h):"")+(DEMO_ID?"&demo="+DEMO_ID:"")+(ref?"&ref="+ref.toLowerCase():"")}
+var DEMO_ID="";function signup(h){var q=(h?"&site="+encodeURIComponent(h):"")+(DEMO_ID?"&demo="+DEMO_ID:"")+(ref?"&ref="+ref.toLowerCase():"");return "https://outreach.maded.studio/"+(q?"?"+q.slice(1):"")}   // opens on Log in; the tried site and demo still carry over
 // the placeholder types example sites, like someone pasting theirs
 (function(){var EX=["maded.studio","yourstudio.com","behance.net/you","dribbble.com/you","yourname.design"],pre=innerWidth<560?"Your site, e.g. ":"Paste your website, e.g. ";
   if(reduce){inp.placeholder=pre+EX[0];return}var ei=0,ci=0,del=false;
