@@ -12,7 +12,7 @@
 <link rel="icon" href="/images/arm/icon-192.png">
 <link rel="apple-touch-icon" href="/images/arm/icon-192.png">
 <link rel="preload" href="/fonts/montserrat-latin-var.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/ms-arm/style.css?v=5">
+<link rel="stylesheet" href="/ms-arm/style.css?v=6">
 <script type="importmap">{"imports":{"three":"/vendor/three/three.module.min.js","three/addons/":"/vendor/three/addons/"}}</script>
 </head>
 <body class="wait">
@@ -79,12 +79,14 @@
     <div class="way" id="wStu"><i><svg class="ic" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.500 9.500a12 12 0 0 1 17 0M6.500 13a7.500 7.500 0 0 1 11 0M9.500 16.300a3.500 3.500 0 0 1 5 0"/></svg></i><p><b data-t="Room"></b><small></small></p>
       <button type="button" class="btn wide" id="rNew"><svg class="ic" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span></span></button>
       <div id="room" hidden><p dir="ltr"><b id="rCode"></b><button type="button" class="btn" id="rShare" data-t="Share"></button></p>
-        <label><span data-t="Others can drive"></span><input type="checkbox" role="switch" id="rAll"></label>
+        <label><span data-t="Others can drive"></span><input type="checkbox" role="switch" class="tog" id="rAll"></label>
         <button type="button" class="btn lite wide" id="rEnd" data-t="Close the room"></button></div>
       <form id="join" dir="ltr"><input id="code" maxlength="4" autocapitalize="characters" autocomplete="off" autocorrect="off" spellcheck="false" placeholder="ABCD"><button class="btn" id="bJoin"></button></form></div>
     <div class="card list">
       <label for="spd"><span data-t="Speed"></span><input type="range" id="spd" min="20" max="100" step="5"><b id="spdO"></b></label>
       <div><span data-t="Language"></span><p id="lang" dir="ltr"><button type="button" data-l="en" lang="en">EN</button><button type="button" data-l="fr" lang="fr">FR</button><button type="button" data-l="ar" lang="ar" aria-label="العربية">ع</button></p></div>
+      <div id="gfx"></div>
+      <label for="fpsOn"><span data-t="Show FPS"></span><input type="checkbox" role="switch" class="tog" id="fpsOn"></label>
       <div id="inst"><span data-t="Install on this phone"></span><button type="button" class="btn sm" id="bInst" data-t="Install" hidden></button><small id="instTxt" data-t="In the browser menu: Add to Home screen"></small></div>
       <a href="https://maded.studio/files/MS_ARM.apk" id="apk" hidden><span data-t="Android app"></span><b class="btn sm" data-t="Get it"></b></a>
       <div id="ver" hidden><span data-t="Version"></span><b></b></div>
@@ -95,9 +97,10 @@
   <nav aria-label="MS ARM"><svg viewBox="0 0 390 112" preserveAspectRatio="none" aria-hidden="true"><path d="M0 26Q195-24 390 26V112H0z" fill="#fff"/></svg><div><a href="#home" data-go="home"><svg class="ic" width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10.5L12 4l8 6.500V18a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2zM10 15.500h4"/></svg><span data-t="Home"></span></a><a href="#moves" data-go="moves"><svg class="ic" width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="6" cy="18" r="2.200"/><circle cx="18" cy="6" r="2.200"/><path d="M8.200 18H15a3 3 0 0 0 0-6H9a3 3 0 0 1 0-6h6.800"/></svg><span data-t="Moves"></span></a><a href="#drive" data-go="drive" class="mid"><span><svg class="ic" width="33" height="33" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 20h9M9.500 20v-4M9.500 16L7 8.500l9-3"/><circle cx="7" cy="8.500" r="1.600"/><path d="M16 5.500l3.500-1M16 5.500l3 2.500"/></svg></span></a><a href="#sort" data-go="sort"><svg class="ic" width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.500" y="13" width="7" height="7" rx="1.500"/><rect x="13.500" y="13" width="7" height="7" rx="1.500"/><rect x="8.500" y="4" width="7" height="7" rx="1.500"/></svg><span data-t="Sort"></span></a><a href="#connect" data-go="connect"><svg class="ic" width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 8l10 8-5 4V4l5 4-10 8"/></svg><span data-t="Connect"></span></a></div></nav>
 </div>
 
+<output id="fps" hidden></output>
 <div id="vr" hidden><small id="vrTxt" data-t="Tap to center, double tap to leave"></small></div>
 <dialog id="dlg"><form method="dialog"><h2 id="dT"></h2><div id="dB"></div><div class="dr"><button class="btn lite" value="no" id="dNo"></button><button class="btn" value="ok" id="dOk"></button></div></form></dialog>
 <div id="toast" role="status"></div>
-<script type="module" src="/ms-arm/app.js?v=6"></script>
+<script type="module" src="/ms-arm/app.js?v=7"></script>
 </body>
 </html>
