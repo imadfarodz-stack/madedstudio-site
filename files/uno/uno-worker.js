@@ -4,10 +4,11 @@ importScripts('avr8js.js');
 // In:  {t:'load',hex} {t:'bytes',data:[..]} {t:'pause',v} {t:'reset'}
 //      {t:'env',col,pot:[B,S,E]}: what the color sensor sees (0 red, 1 green, 2 blue, 3 empty belt)
 //      and where the arm's base, shoulder and elbow really are, in servo degrees
+//      {t:'servo',on}: for the validation tests, the position wires follow servos that take time to move
 // Out: {t:'line',s} {t:'state',us:{B,S,E,G},belt,speed,simMs,run} {t:'err',s}
 (function(){
 const F=16e6, PINS=[['D',3,'B'],['D',5,'S'],['D',6,'E'],['B',1,'G']];
-let cpu=null,ports=null,env={col:3,pot:[90,100,80]},ee=new Uint8Array(1024).fill(255),usart=null,hex=null,paused=false,q=[],line='',rise={},width={},lastEdge={},simMs=0,speed=0,runT=null;
+let cpu=null,ports=null,env={col:3,pot:[90,100,80]},sim=null,ee=new Uint8Array(1024).fill(255),usart=null,hex=null,paused=false,q=[],line='',rise={},width={},lastEdge={},simMs=0,speed=0,runT=null;
 const post=m=>self.postMessage(m);
 function parseHex(src){
   const mem=new Uint8Array(0x8000);let base=0,any=false;
@@ -30,7 +31,7 @@ function boot(){
   usart=new AVR.AVRUSART(cpu,AVR.usart0Config,F);
   usart.onByteTransmit=b=>{if(b===10){post({t:'line',s:line.replace(/\r$/,'')});line='';}else if(line.length<200)line+=String.fromCharCode(b);};
   usart.onRxComplete=pump;
-  eeprom();adc();sensor();
+  eeprom();adc();sensor();sim=null;
   q=[];line='';rise={};width={};lastEdge={};simMs=0;
   for(const name of ['B','D']){
     let old=0;
@@ -53,11 +54,24 @@ function eeprom(){   // writes finish at once; what is learned survives a reset
 const POT_CH={4:0,5:1,0:2};
 function adc(){
   const ADCL=0x78,ADCSRA=0x7A,ADMUX=0x7C;
+  const me=cpu;
   cpu.writeHooks[ADCSRA]=v=>{
-    if(v&0x40){const i=POT_CH[cpu.data[ADMUX]&7],volt=i==null?0:0.4+env.pot[i]/180*2.2;
-      const r=Math.max(0,Math.min(1023,Math.round(volt/5*1023+(Math.random()-.5)*2)));
-      cpu.data[ADCL]=r&255;cpu.data[ADCL+1]=r>>8;cpu.cycles+=1600;v&=~0x40;}
+    if((v&0x40)&&!(cpu.data[ADCSRA]&0x40)){const ch=cpu.data[ADMUX]&7;   // a conversion takes 13 ADC clocks, and interrupts still run meanwhile
+      cpu.addClockEvent(()=>{if(cpu!==me)return;const i=POT_CH[ch],volt=i==null?0:0.4+(sim?simPot(i):env.pot[i])/180*2.2;
+        const r=Math.max(0,Math.min(1023,Math.round(volt/5*1023+(Math.random()-.5)*2)));
+        cpu.data[ADCL]=r&255;cpu.data[ADCL+1]=r>>8;cpu.data[ADCSRA]&=~0x40;},1664);}
     cpu.data[ADCSRA]=v;return true;};
+}
+// a pretend servo: waits, closes the gap with a lag, has a top speed, and stops a little short like a real one
+const SERVO={wait:.012,lag:[.07,.095,.085],top:[290,210,240],dead:.5};
+function simPot(i){
+  const s=sim[i],t=cpu.cycles/F,w=width['BSE'[i]],goal=w?(w-544)/1856*180:s.goal;
+  if(Math.abs(goal-s.goal)>.3){s.q.push([t+SERVO.wait,goal]);s.goal=goal;}
+  for(let n=Math.min(2000,Math.round((t-s.t)*1000));n-->0;){
+    s.t+=.001;while(s.q.length&&s.q[0][0]<=s.t){s.now=s.q.shift()[1];s.dead=Math.random()*SERVO.dead;}
+    const e=s.now-s.y;if(Math.abs(e)>s.dead)s.y+=Math.max(-SERVO.top[i],Math.min(SERVO.top[i],e/SERVO.lag[i]))*.001;}
+  if(t-s.t>.002)s.t=t;
+  return s.y;
 }
 // half periods in µs through the red, green and blue filter
 const TCS=[[50,150,120],[130,80,110],[150,110,60],[220,240,200]];
@@ -104,6 +118,7 @@ self.onmessage=e=>{
     else if(m.t==='reset'){if(hex){boot();start();}}
     else if(m.t==='bytes'){for(const b of m.data)q.push(b&255);if(q.length>4096)q.splice(0,q.length-4096);pump();}
     else if(m.t==='env')env={col:m.col,pot:m.pot};
+    else if(m.t==='servo')sim=m.on?env.pot.map(y=>({y,now:y,goal:y,t:cpu.cycles/F,q:[],dead:0})):null;
     else if(m.t==='pause'){paused=!!m.v;if(!paused)start();else post({t:'state',us:{},speed:0,simMs:Math.round(simMs),run:false});}
   }catch(err){post({t:'err',s:err.message||String(err)});}
 };

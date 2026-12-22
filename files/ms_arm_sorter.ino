@@ -25,6 +25,8 @@
     CR CG CB CE        learn red, green, blue or the empty belt (saved)
     K                  read the color once
     F1 / F0            send the servo positions / stop sending them
+    TS130 0            test: move the shoulder to 130 at once and record it
+    TS130 1500         the same, eased over 1500 ms (B, S or E)
     H                  still here: a page that started a sort sends this
     ?                  report the position
 */
@@ -250,6 +252,63 @@ void sortStep() {
   }
 }
 
+/* ---------- test recorder ----------
+   Moves one joint and reads its position wire 150 times on the Arduino's own
+   clock, so the link can't blur the timing. Sends the readings afterwards. */
+#if POSITION_WIRES
+const byte REC_N = 150;
+const unsigned int REC_WAIT = 100;             // ms recorded before the move starts
+unsigned int rec[REC_N];
+byte recAt = 0, recJoint = 0, recStage = 0;    // stage: 0 off, 1 recording, 2 sending
+unsigned int recGap = 10, recMove = 0;
+int recTo = 0;
+bool recGo = false;
+unsigned long recT = 0;
+
+void recStart(const char *l) {
+  const char *n = "BSE", *c = strchr(n, toupper(l[1]));
+  if (!l[1] || !c || stage != OFF) { out.println(F("REC X")); return; }
+  char *end;
+  recJoint = c - n;
+  recTo = constrain((int)strtol(l + 2, &end, 10), MIN_DEG[recJoint], MAX_DEG[recJoint]);
+  recMove = constrain(atoi(end), 0, 4000);
+  recGap = max(10, (REC_WAIT + recMove + 900) / REC_N + 1);
+  holdStill();
+  recAt = 0; recGo = false; recStage = 1; recT = millis();
+}
+void recStop() {
+  if (recStage) { recStage = 0; out.println(F("REC X")); }
+}
+void recStep() {
+  if (recStage == 1) {
+    unsigned long t = millis() - recT;
+    if (!recGo && t >= REC_WAIT) {
+      recGo = true;
+      for (byte i = 0; i < 4; i++) from[i] = target[i] = current[i];
+      target[recJoint] = recTo;
+      moveMs = recMove + 1;                    // 1 ms: the servo gets the whole step at once
+      moveT = millis(); easing = true;
+      lastStep = moveT - STEP_MS;
+    }
+    if (t >= (unsigned long)recAt * recGap) {
+      unsigned int s = 0;
+      for (byte n = 0; n < 8; n++) s += analogRead(POT[recJoint]);
+      rec[recAt] = s;                          // the sum of 8 reads: finer than one read
+      if (++recAt == REC_N) {
+        recStage = 2; recAt = 0;
+        out.print(F("REC ")); out.print("BSE"[recJoint]);
+        out.print(' '); out.print(recGap); out.print(' '); out.println(REC_WAIT);
+      }
+    }
+  } else if (recStage == 2 && qHead == qTail) {  // one line at a time, so Bluetooth keeps up
+    out.print(F("R ")); out.print(recAt);
+    for (byte i = 0; i < 10; i++) { out.print(' '); out.print(rec[recAt++]); }
+    out.println();
+    if (recAt == REC_N) { recStage = 0; out.println(F("REC OK")); }
+  }
+}
+#endif
+
 /* ---------- input ---------- */
 void moveLine(char *line) {
   bool any = false;
@@ -267,6 +326,9 @@ void moveLine(char *line) {
 }
 void handle(char *l) {
   lastHeard = millis();
+#if POSITION_WIRES
+  if (strchr("ABSEG", toupper(l[0]))) recStop();   // any move or stop ends a test
+#endif
   switch (toupper(l[0])) {
     case 'A': if (l[1] == '1') startSort(true); else stopSort(); break;
     case 'M': if (stage == OFF) setBelt(l[1] == '1'); break;
@@ -279,6 +341,11 @@ void handle(char *l) {
               if (sendPos) { sendPos = false; out.println(F("NOWIRES")); }
 #endif
               break;
+#if POSITION_WIRES
+    case 'T': recStart(l); break;
+#else
+    case 'T': out.println(F("NOWIRES")); break;
+#endif
     case 'H': break;
     case '?': out.println(F("MS ARM sorter")); sayPose(); break;
     default:  if (stage == OFF) moveLine(l);
@@ -320,6 +387,9 @@ void loop() {
   readFrom(bt, btBuf, btLen);
   pumpBt();
   sortStep();
+#if POSITION_WIRES
+  recStep();
+#endif
 
   unsigned long now = millis();
   if (now - lastStep >= STEP_MS) {
@@ -334,7 +404,7 @@ void loop() {
   }
   if (stage != OFF && now - lastPose >= 150) { lastPose = now; sayPose(); }
 #if POSITION_WIRES
-  if (sendPos && now - lastPot >= 100) {
+  if (sendPos && !recStage && now - lastPot >= 100) {
     lastPot = now;
     out.print('F');
     for (byte i = 0; i < 3; i++) {
