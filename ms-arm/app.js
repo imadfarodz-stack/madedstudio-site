@@ -5,7 +5,8 @@ import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 import { buildArm, buildCell, beltTex, mesh, BINS, BELT, CUBE, COLORS, DEG, fk, ik, jointsOk, surfaceAt, clamp, lerp } from '/arm-studio-model.js?v=6';
-import { WORDS } from './words.js?v=1';
+import { WORDS } from './words.js?v=2';
+import { lighten } from './light.js?v=1';
 import * as login from './login.js?v=1';
 import { calm, SOFT, POP, run, done, rect, clip, enter, swap, digits, resize, glide, island, openFrom, closeTo } from './anim.js?v=1';
 
@@ -82,12 +83,12 @@ floor.rotation.x = -Math.PI / 2; floor.position.y = -.004; floor.visible = false
 function make3D() {
   gl = new THREE.WebGLRenderer({antialias: true, alpha: true, powerPreference: 'high-performance'});
   gl.toneMapping = THREE.NeutralToneMapping; gl.toneMappingExposure = .8;
-  gl.shadowMap.enabled = true; gl.shadowMap.type = THREE.PCFSoftShadowMap;
+  gl.shadowMap.enabled = true; gl.shadowMap.type = THREE.PCFSoftShadowMap; gl.shadowMap.autoUpdate = false;
   const pm = new THREE.PMREMGenerator(gl); scene.environment = pm.fromScene(new RoomEnvironment(), .04).texture; scene.environmentIntensity = .7;
   const key = new THREE.DirectionalLight(0xffffff, 2.4); key.position.set(3, 7, 4); key.castShadow = true; key.shadow.mapSize.set(1024, 1024);
   Object.assign(key.shadow.camera, {left: -4.5, right: 4.5, top: 4.5, bottom: -4.5, near: 1, far: 18}); key.shadow.normalBias = .02; key.shadow.radius = 5; scene.add(key);
   const g = new THREE.Mesh(new THREE.PlaneGeometry(40, 40), new THREE.ShadowMaterial({opacity: .16})); g.rotation.x = -Math.PI / 2; g.receiveShadow = true; scene.add(g, floor);
-  A = buildArm('#f0560c', '/files/ms-parts.bin?v=2'); scene.add(A.arm); A.ready.then(assemble, () => toast('Could not load the arm. Check the connection.'));
+  A = buildArm('#f0560c', '/files/ms-parts.bin?v=2'); scene.add(A.arm); A.ready.then(warm).then(assemble, () => toast('Could not load the arm. Check the connection.'));
   cell = buildCell(); scene.add(cell.cell);
   controls = new OrbitControls(camera, gl.domElement);
   Object.assign(controls, {enablePan: false, minPolarAngle: .15, maxPolarAngle: 1.5, minDistance: 3, maxDistance: 22, enableDamping: false});
@@ -124,6 +125,13 @@ function glideCam(dt) {
   const want = usesCell() ? 1 : 0; if (G.cell === want) return;             // the belt and boxes rise from the table
   G.cell = calm || VR.on || Math.abs(want - G.cell) < .004 ? want : lerp(G.cell, want, 1 - Math.exp(-dt * (want ? 9 : 16))); wake = Math.max(wake, .2);
 }
+// everything that will ever be drawn is prepared now, so the first visit to a page doesn't stop for it
+async function warm() {
+  await lighten(A.arm).catch(() => {});
+  const c = mesh(cubeGeo, new THREE.MeshStandardMaterial({color: COLORS[0], roughness: .42})), y = cell.cell.scale.y, f = floor.visible; c.position.y = .2; scene.add(c); cell.cell.visible = floor.visible = true; cell.cell.scale.y = .001;
+  const all = gl.compileAsync(scene, camera); scene.remove(c); floor.visible = f; await Promise.race([all.catch(() => {}), new Promise(k => setTimeout(k, 2500))]);
+  cell.cell.visible = true; cell.cell.scale.y = .001; gl.shadowMap.needsUpdate = true; gl.render(scene, camera); cell.cell.scale.y = y; c.material.dispose();
+}
 // the opening: every part flies in from its own place in the air, one after the other
 function assemble() {
   wake = 2; if (calm) return; A.applyPose(st.cur); A.arm.updateMatrixWorld(true); G.off = []; const v = new THREE.Vector3();
@@ -135,11 +143,20 @@ function flyParts(dt) {
   G.off.forEach(([k, x, y, z], i) => { const p = clamp((G.fly - .1 - i * .75 / n) / 1.15, 0, 1); if (p >= 1) return; end = false; const e = (1 - p) ** 3 * (1 - p * 1.15); A.shift(k, x * e, y * e, z * e); });
   if (end) G.off = null;
 }
-let fitW = 0, fitH = 0;
+// How sharp the picture is drawn. It starts sharp and steps down by itself on a phone that can't keep 60 pictures a second.
+const SHARP = [2, 1.6, 1.3, 1], Q = {i: 0, n: 0, sum: 0, skip: 0, ...read('msarm.phone.sharp', {})};
+if (!(Q.day > Date.now() - 7 * 864e5)) Q.i = 0;               // try the sharp picture again after a week
+function pace(ms) {                                           // time between two drawn pictures
+  if (Q.skip > 0) { Q.skip--; return; }
+  Q.sum += Math.min(ms, 60); if (++Q.n < 45) return; const mean = Q.sum / Q.n; Q.n = Q.sum = 0;
+  if (mean > 20.5 && Q.i < SHARP.length - 1 && !G.on && !VR.on) { Q.i++; Q.skip = 20; save('msarm.phone.sharp', {i: Q.i, day: Date.now()}); fit(true); }
+}
+let fitW = 0, fitH = 0, fitR = 0;
+let sized = true; const watchSize = new ResizeObserver(() => sized = true); $$('.view').concat($('#vr')).forEach(e => watchSize.observe(e));   // asking for the size in every picture is slow
 function fit(force) {
   const box = VR.on ? $('#vr') : gl.domElement.parentElement; if (!box) return;
-  const w = box.clientWidth, h = box.clientHeight; if (!w || !h || (!force && w === fitW && h === fitH)) return;
-  if (!force) land(); fitW = w; fitH = h; gl.setPixelRatio(Math.min(devicePixelRatio, VR.on ? 1.6 : 2)); gl.setSize(w, h); wake = 1;
+  if (!force && !sized) return; sized = false; const w = box.clientWidth, h = box.clientHeight; if (!w || !h || (!force && w === fitW && h === fitH)) return;
+  if (!force) land(); const ratio = Math.min(devicePixelRatio, SHARP[Q.i], VR.on ? 1.6 : 2); if (w !== fitW || h !== fitH || ratio !== fitR) { fitW = w; fitH = h; fitR = ratio; gl.setPixelRatio(ratio); gl.setSize(w, h); } wake = 1;
   if (VR.on || !CAMS[view]) return;
   camera.aspect = w / h; camera.updateProjectionMatrix();
   const c = CAMS[view], tan = Math.tan(camera.fov * DEG / 2), dist = Math.max(c.h / tan, c.w / (tan * camera.aspect));
@@ -705,7 +722,7 @@ function draw() {
 }
 
 /* ---------- the loop ---------- */
-let last = 0, uiT = 0;
+let last = 0, uiT = 0, drew = false;
 function step(dt) {
   st.time += dt; const pad = gamepad(); let x = sticks[0].x, y = sticks[0].y, h = sticks[1].y;
   if (pad && (pad[0] || pad[1] || pad[2]) && !st.stop && !(LINK.kind === 'studio' && !RM.drive) && !(LINK.kind === 'ble' && !BLE.ready)) { byHand(); x += pad[0]; y += pad[1]; h += pad[2]; }
@@ -716,14 +733,19 @@ function step(dt) {
   A.applyPose(st.cur, !!st.held); A.arm.updateMatrixWorld(true);
   if (sim()) moveCubes(dt); stepBle(dt);
 }
+let shade = '';
+function shadows() {                                          // the shadow is drawn again only when the arm or a cube moved
+  const c = st.cur, k = [c.yaw.toFixed(2), c.sh.toFixed(2), c.el.toFixed(2), c.grip.toFixed(2), G.cell.toFixed(2), G.off ? G.fly : '', st.cubes.length, ...st.cubes.concat(RM.cubes.map(m => ({m}))).map(({m}) => (m.position.x + m.position.y * 7 + m.position.z * 49).toFixed(2)), VR.on || view === 'drive' || view === 'sort'].join();
+  if (k !== shade) { shade = k; gl.shadowMap.needsUpdate = true; }
+}
 function render() {
-  if (VR.on) { fit(); cell.cell.visible = true; cell.cell.scale.y = G.cell = 1; st.cubes.forEach(c => c.m.visible = true); drawVR(); return; }
-  if (!view) return; fit(); cell.cell.visible = G.cell > .01; cell.cell.scale.y = Math.max(G.cell, .001); const all = G.cell > .96 && usesCell(); st.cubes.forEach(c => c.m.visible = all || c === st.held); RM.cubes.forEach(m => m.visible = all); gl.render(scene, camera);
+  if (VR.on) { fit(); cell.cell.visible = true; cell.cell.scale.y = G.cell = 1; st.cubes.forEach(c => c.m.visible = true); shadows(); drawVR(); return; }
+  if (!view) return; fit(); cell.cell.visible = G.cell > .01; cell.cell.scale.y = Math.max(G.cell, .001); const all = G.cell > .96 && usesCell(); st.cubes.forEach(c => c.m.visible = all || c === st.held); RM.cubes.forEach(m => m.visible = all); shadows(); gl.render(scene, camera);
 }
 function frame(now) {
-  requestAnimationFrame(frame); const dt = Math.min(.05, (now - last) / 1000 || 0); last = now; step(dt); glideCam(dt); if (G.off) flyParts(dt);
+  requestAnimationFrame(frame); const gap = now - last, dt = Math.min(.05, gap / 1000 || 0); last = now; step(dt); glideCam(dt); if (G.off) flyParts(dt);
   if (st.mode || st.belt || sticks.some(s => s.on) || !there(.02) || st.cubes.some(c => c.state === 'fall')) wake = Math.max(wake, .4);
-  if (VR.on || wake > 0) { wake -= dt; render(); } else if (view) { fit(); if (wake > 0) render(); }    // nothing moves: save the battery
+  if (VR.on || wake > 0) { wake -= dt; render(); if (drew) pace(gap); drew = true; } else if (view) { drew = false; fit(); if (wake > 0) render(); }    // nothing moves: save the battery
   uiT += dt; if (uiT > .12) { uiT = 0; draw(); }
 }
 
@@ -745,7 +767,10 @@ function opening(to, was) {
   run(o.firstElementChild, [{opacity: 1}, {opacity: 0}], 420, 'ease-out', {fill: 'both', delay: 100});
 }
 words();
-if ('serviceWorker' in navigator) navigator.serviceWorker.register('/ms-arm/sw.js').catch(() => {});
+if ('serviceWorker' in navigator) {                           // a new version loads by itself and waits for a tap
+  const had = navigator.serviceWorker.controller; navigator.serviceWorker.register('/ms-arm/sw.js').catch(() => {});
+  if (had) navigator.serviceWorker.addEventListener('controllerchange', () => toast('A new version is ready', 'Open it', () => location.reload()), {once: true});
+}
 login.known().catch(() => false).then(ok => {
   if (ok) return start();
   document.body.classList.remove('wait'); const f = $('#login'), b = f.querySelector('.btn'); f.hidden = false; opening(f.querySelector('.logo svg')); [...f.children].slice(1).forEach((e, i) => enter(e, i, 180, 40));
@@ -755,4 +780,4 @@ login.known().catch(() => false).then(ok => {
     b.disabled = false;
   };
 });
-if (location.hostname === 'localhost') window.__ms = {st, S, P, REC, BLE, RM, LINK, HAND, VR, MV, step, render, draw, heard, stop, play, startSort, endSort, pickOne, goHome, go, start, jog, fk, G, glideCam, flyParts, camera};
+if (location.hostname === 'localhost') window.__ms = {st, S, P, REC, BLE, RM, LINK, HAND, VR, MV, step, render, draw, heard, stop, play, startSort, endSort, pickOne, goHome, go, start, jog, fk, G, gl: () => gl, glideCam, flyParts, camera};

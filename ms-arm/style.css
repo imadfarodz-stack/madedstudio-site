@@ -90,7 +90,7 @@ header{display:flex;align-items:center;justify-content:space-between;padding:max
 #lang{display:flex}#lang button{width:48px;height:44px;border-radius:14px;background:none;color:var(--mute);font-weight:600}#lang button[aria-pressed=true]{background:var(--ink);color:#fff}
 
 nav{position:absolute;left:0;right:0;bottom:0;height:calc(var(--nav) + var(--sb));z-index:3;pointer-events:none}
-nav>svg{position:absolute;inset:0;width:100%;height:100%;filter:drop-shadow(0 -6px 14px rgba(20,24,35,.06))}
+nav,header{will-change:transform}nav>svg{position:absolute;inset:0;width:100%;height:100%;filter:drop-shadow(0 -6px 14px rgba(20,24,35,.06))}
 nav>div{position:relative;display:flex;padding:14px 10px 0}nav a{pointer-events:auto;flex:1;min-width:0;height:80px;padding-top:12px;display:flex;flex-direction:column;align-items:center;gap:5px;font-size:12.500px;color:var(--mute)}
 nav a[aria-current]{color:var(--ink);font-weight:600}nav a[aria-current] .ic{stroke-width:2.1}
 nav .mid{flex:0 0 78px;padding:0}nav .mid span{width:64px;height:64px;border-radius:50%;background:var(--ink);color:#fff;display:grid;place-items:center;box-shadow:0 0 0 7px #fff,0 0 0 8px #e4e6eb,0 10px 20px rgba(12,13,15,.22)}

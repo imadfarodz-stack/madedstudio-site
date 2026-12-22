@@ -1,5 +1,6 @@
 // English text: [French, Arabic]. English with no entry stays English.
 export const WORDS = {
+  'A new version is ready': ['Une nouvelle version est prête', 'نسخة جديدة جاهزة'],
   'Simulation': ['Simulation', 'محاكاة'], 'Bluetooth': ['Bluetooth', 'بلوتوث'], 'Studio': ['Studio', 'الاستوديو'], 'Watching': ['Lecture seule', 'مشاهدة فقط'],
   'Stop': ['Stop', 'إيقاف'], 'Release': ['Relâcher', 'تحرير'], 'Stopped': ['Arrêté', 'متوقف'],
   'Home': ['Accueil', 'الرئيسية'], 'Moves': ['Gestes', 'الحركات'], 'Sort': ['Tri', 'الفرز'], 'Connect': ['Connexion', 'الاتصال'], 'Drive': ['Piloter', 'تحكم'], 'Drive the arm': ['Piloter le bras', 'تحكم في الذراع'],
@@ -19,7 +20,7 @@ export const WORDS = {
   'Off': ['Arrêt', 'متوقف'], 'Running': ['En marche', 'يعمل'], 'Waits while the arm picks': ['Attend pendant la prise', 'ينتظر أثناء الالتقاط'], 'Waiting for a cube': ['Attend un cube', 'ينتظر مكعبًا'], 'Each cube to its box': ['Chaque cube dans sa boîte', 'كل مكعب إلى صندوقه'],
   'Red cube, to its box': ['Cube rouge, vers sa boîte', 'مكعب أحمر إلى صندوقه'], 'Green cube, to its box': ['Cube vert, vers sa boîte', 'مكعب أخضر إلى صندوقه'], 'Blue cube, to its box': ['Cube bleu, vers sa boîte', 'مكعب أزرق إلى صندوقه'],
   'How to reach the arm': ['Comment joindre le bras', 'كيف تتصل بالذراع'], 'Try everything without the arm': ['Tout essayer sans le bras', 'جرّب كل شيء بدون الذراع'], 'Next to the arm, with the HM-10': ['Près du bras, avec le HM-10', 'قرب الذراع، مع HM-10'], 'Find': ['Chercher', 'بحث'], 'Leave': ['Quitter', 'قطع'],
-  'Through the studio': ['Par le studio', 'عبر الاستوديو'], 'From anywhere. On the computer: Live, Remote, Share': ['De partout. Sur l\'ordinateur : Live, Remote, Share', 'من أي مكان. على الحاسوب: Live ثم Remote ثم Share'], 'Studio code': ['Code du studio', 'رمز الاستوديو'], 'Join': ['Rejoindre', 'انضم'],
+  'Through the studio': ['Par le studio', 'عبر الاستوديو'], 'From anywhere. On the computer: Drive, Remote, Share': ['De partout. Sur l\'ordinateur : Drive, Remote, Share', 'من أي مكان. على الحاسوب: Drive ثم Remote ثم Share'], 'Studio code': ['Code du studio', 'رمز الاستوديو'], 'Join': ['Rejoindre', 'انضم'],
   'Speed': ['Vitesse', 'السرعة'], 'Language': ['Langue', 'اللغة'], 'Install on this phone': ['Installer sur ce téléphone', 'ثبّت على هذا الهاتف'], 'Install': ['Installer', 'تثبيت'], 'Full studio': ['Studio complet', 'الاستوديو الكامل'], 'Lab, build guide and code': ['Labo, montage et code', 'المختبر ودليل البناء والكود'],
   'In the browser menu: Add to Home screen': ['Menu du navigateur : Ajouter à l\'écran d\'accueil', 'من قائمة المتصفح: أضف إلى الشاشة الرئيسية'],
   'Password': ['Mot de passe', 'كلمة المرور'], 'The same as for the studio': ['Le même que pour le studio', 'نفس كلمة مرور الاستوديو'], 'Enter': ['Entrer', 'دخول'], 'Wrong password': ['Mot de passe incorrect', 'كلمة المرور غير صحيحة'], 'Check the connection and try again': ['Vérifiez la connexion et réessayez', 'تحقق من الاتصال ثم أعد المحاولة'],

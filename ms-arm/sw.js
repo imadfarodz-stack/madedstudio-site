@@ -1,8 +1,8 @@
-// Keeps the phone app working without internet. The network comes first, the saved copy is the fallback.
-// Raise CACHE when a file in the list is added or renamed.
-const CACHE = 'msphone-2';
+// Opens the phone app from the saved copy, at once and without internet, and fetches changes in the background.
+// Raise CACHE with every update: the open app then offers the new version. Only the password file asks the network first.
+const CACHE = 'msphone-3';
 const FILES = [
-  '/ms-arm/', '/ms-arm/app.js', '/ms-arm/anim.js', '/ms-arm/style.css', '/ms-arm/words.js', '/ms-arm/login.js', '/ms-arm/hero.webp', '/ms-arm/app.webmanifest', '/arm-login.txt',
+  '/ms-arm/', '/ms-arm/app.js', '/ms-arm/anim.js', '/ms-arm/light.js', '/ms-arm/arm-light.bin', '/ms-arm/style.css', '/ms-arm/words.js', '/ms-arm/login.js', '/ms-arm/hero.webp', '/ms-arm/app.webmanifest', '/arm-login.txt',
   '/arm-studio-model.js', '/arm-build.js', '/files/ms-parts.bin',
   '/vendor/three/three.module.min.js', '/vendor/three/addons/controls/OrbitControls.js',
   '/vendor/three/addons/environments/RoomEnvironment.js', '/vendor/three/addons/geometries/RoundedBoxGeometry.js',
@@ -22,9 +22,9 @@ self.addEventListener('fetch', e => {
   if (!FILES.includes(path)) return;
   e.respondWith((async () => {
     const cache = await caches.open(CACHE), saved = await cache.match(path);
-    const net = fetch(e.request).then(r => { if (r.ok) cache.put(path, r.clone()); return r; });
+    const net = fetch(e.request, {cache: 'no-cache'}).then(r => { if (r.ok) cache.put(path, r.clone()); return r; });
     if (!saved) return net;
-    net.catch(() => {});
+    if (path !== '/arm-login.txt') { e.waitUntil(net.catch(() => {})); return saved; }
     return Promise.race([net.then(r => r.ok ? r : saved), new Promise(k => setTimeout(k, 4000, saved))]).catch(() => saved);
   })());
 });
