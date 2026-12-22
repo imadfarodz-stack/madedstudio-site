@@ -220,6 +220,10 @@ input::-webkit-inner-spin-button{display:none}
 .empty b{font-weight:500}
 
 /* forms */
+.grid4{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}.grid4 .btn{padding-inline:4px}
+.jr>select.inp{grid-column:2/4;height:40px}
+.fbrow{align-items:center;justify-content:space-between;margin:2px 0 14px;font-size:14px;color:var(--mute)}
+#nameDlg .inp{margin:12px 0 14px}#nameDlg h4{margin:0}
 .field{display:flex;flex-direction:column;gap:6px;margin:12px 0}
 .field label{color:var(--mute);font-size:14px}
 .inp,.rmjoin input{width:100%;height:44px;border:1px solid var(--line2);border-radius:var(--r);background:var(--panel);padding:0 10px;font-size:16px}
@@ -620,6 +624,7 @@ body.vr .vrui{display:block;position:absolute;inset:0;pointer-events:none;z-inde
     <div class="pane" id="p-auto">
       <div class="sec">
         <h3>Pick and sort <button type="button" class="i" data-t="Pick and sort" aria-label="About: Pick and sort"></button><span class="info" hidden>The belt brings cubes to the sensor. The arm picks each one and drops it in the bin of its color.</span><small id="autoState">Stopped</small></h3>
+        <div class="jr"><label>Run on <button type="button" class="i" data-t="Run on" aria-label="About: Run on"></button><span class="info" hidden><span class="p">Screen: the page decides every move. If the real arm is connected, it copies them.</span><span class="p">Arduino: the Sorter code on the board reads the color sensor, runs the belt and moves the arm by itself. This page only starts it, stops it and shows what it does.</span><span class="p">Keep this page open while it sorts. If the page goes quiet for 4 seconds, the arm stops.</span></span></label><div class="seg" id="runSeg" role="group" aria-label="Run on"><button type="button" data-v="page" class="on">Screen</button><button type="button" data-v="ino">Arduino</button></div></div>
         <div class="grid2">
           <button type="button" class="btn pri" id="btnAuto">Start</button>
           <button type="button" class="btn" id="btnAutoReset">Reset counts</button>
@@ -654,6 +659,16 @@ body.vr .vrui{display:block;position:absolute;inset:0;pointer-events:none;z-inde
       </div>
 
       <div class="sub on" data-group="code" data-sub="teach">
+        <div class="sec">
+          <h3><label for="pgSel">Program</label> <small id="pgCount"></small></h3>
+          <select class="inp" id="pgSel" data-raw></select>
+          <div class="row" style="margin-top:8px">
+            <button type="button" class="btn sm" id="pgNew">New</button>
+            <button type="button" class="btn sm" id="pgName">Rename</button>
+            <button type="button" class="btn sm" id="pgCopy">Duplicate</button>
+            <button type="button" class="btn sm ghost danger" id="pgDel">Delete</button>
+          </div>
+        </div>
         <div class="sec">
           <h3>Steps <button type="button" class="i" data-t="Steps" aria-label="About: Steps"></button><span class="info" hidden><span class="p">Move the arm, set the gripper, then add the pose. Each step waits the seconds you set before the next one.</span><span class="p">The number box on each step is its wait in seconds.</span></span><small id="progCount">0 steps</small></h3>
           <div class="steps" id="steps"></div>
@@ -715,9 +730,11 @@ body.vr .vrui{display:block;position:absolute;inset:0;pointer-events:none;z-inde
           <h3>Arduino code <button type="button" class="i" data-t="Arduino code" aria-label="About: Arduino code"></button><span class="info" hidden id="inoHint"></span></h3>
           <div class="seg" id="inoSeg">
             <button type="button" class="on" data-ino="recv">Receiver</button>
-            <button type="button" data-ino="mk2">MK2 full</button>
-            <button type="button" data-ino="steps">From my steps</button>
+            <button type="button" data-ino="sort">Sorter</button>
+            <button type="button" data-ino="mk2">MK2</button>
+            <button type="button" data-ino="steps">My steps</button>
           </div>
+          <label class="sw" id="inoWires" hidden><span>Position wires soldered <button type="button" class="i" data-t="Position wires" aria-label="About: Position wires"></button><span class="info" hidden><span class="p">Turn this on only after you solder one thin wire to the middle leg of the potentiometer inside the base, shoulder and elbow servos. The Health tab can then see where the real joints are.</span><span class="p">Base wire to A4, shoulder to A5, elbow to A0. Move the color sensor's S0 wire from A0 to D12 to make room.</span><span class="p">Opening a servo is easy to get wrong. Try it on a spare one first.</span></span></span><input type="checkbox" id="inoWiresIn"><i></i></label>
           <pre class="code" id="inoCode">Loading…</pre>
           <div class="grid2">
             <button type="button" class="btn" id="inoCopy">Copy</button>
@@ -956,6 +973,7 @@ body.vr .vrui{display:block;position:absolute;inset:0;pointer-events:none;z-inde
           <div class="field"><label for="unoProg">Program</label>
             <select class="inp" id="unoProg">
               <option value="link">MS ARM receiver</option>
+              <option value="sort">MS ARM sorter</option>
               <option value="mk2">MK2 full control</option>
               <option value="file" disabled>Your .hex file</option>
             </select></div>
@@ -970,6 +988,15 @@ body.vr .vrui{display:block;position:absolute;inset:0;pointer-events:none;z-inde
             <button type="button" class="btn" id="unoLoad">Load .hex</button>
           </div>
           <input type="file" id="unoFile" accept=".hex,.ihex,text/plain" hidden>
+        </div>
+        <div class="sec" id="srtSec" hidden>
+          <h3>Belt and color sensor <button type="button" class="i" data-t="Belt and color sensor" aria-label="About: Belt and color sensor"></button><span class="info" hidden><span class="p">Teach the sensor once with your own cubes and light: put a cube under it, then press its color. Press Empty with nothing on the belt.</span><span class="p">Belt time is how long a cube takes from the sensor to the pick point. If the cube stops too early, raise it.</span><span class="p">Both are saved on the Arduino.</span></span></h3>
+          <div class="grid4" id="srtLearn"><button type="button" class="btn" data-c="R">Red</button><button type="button" class="btn" data-c="G">Green</button><button type="button" class="btn" data-c="B">Blue</button><button type="button" class="btn" data-c="E">Empty</button></div>
+          <div class="grid2" style="margin-top:10px;align-items:end">
+            <div class="field" style="margin:0"><label for="srtW">Belt time (ms)</label><input class="inp" id="srtW" type="number" min="0" max="20000" step="50" value="1400"></div>
+            <button type="button" class="btn" id="srtRead">Read color</button>
+          </div>
+          <div class="cmdline" id="srtOut" hidden></div>
         </div>
         <div class="sec">
           <h3>Command format <button type="button" class="i" data-t="Command format" aria-label="About: Command format"></button><span class="info" hidden>The line sent to the Arduino for each move. {B}, {S}, {E} and {G} are replaced by the servo angles of the base, shoulder, elbow and gripper.</span></h3>
@@ -1043,10 +1070,12 @@ body.vr .vrui{display:block;position:absolute;inset:0;pointer-events:none;z-inde
       <div class="sub" data-group="live" data-sub="health">
       <div class="sec">
         <h3>Health monitor <button type="button" class="i" data-t="Health monitor" aria-label="About: Health monitor"></button><span class="info" hidden><span class="p">A model of each servo runs beside the arm. The monitor compares what each joint should be doing with what it reports. When the gap (the residual) stays above the learned noise level, it names the joint and the likely fault.</span><span class="p"><span id="fdNoise"></span></span></span><span class="badge" id="fdBadge">Healthy</span></h3>
+        <label class="sw"><span>Read the real joints <button type="button" class="i" data-t="Read the real joints" aria-label="About: Read the real joints"></button><span class="info" hidden><span class="p">Uses the position wires inside the servos, through the Sorter code on the Arduino. The monitor then compares the real arm with the model, so the faults it names are real ones.</span><span class="p">Calibrate once: the arm moves slowly to two poses and learns what each wire reads there. Clear the space around it first.</span><span class="p">The virtual Uno has position wires too, so you can try this without any hardware.</span></span></span><input type="checkbox" id="fbOn"><i></i></label>
+        <div class="row fbrow" id="fbRow" hidden><span id="fbTxt"></span><button type="button" class="btn sm" id="fbCal">Calibrate</button></div>
         <div class="fdrows" id="fdRows"></div>
         <canvas id="fdChart" class="fdchart" aria-label="Residual of each joint over time"></canvas>
         <div class="fddiag" id="fdDiag">All joints follow the model.</div>
-        <h3 class="mt2">Test a fault <button type="button" class="i" data-t="Test a fault" aria-label="About: Test a fault"></button><span class="info" hidden>Move the arm after you pick a fault, then watch the monitor find it. On the real arm, the measured angles come from a wire soldered to each servo's potentiometer.</span><small>Simulation</small></h3>
+        <h3 class="mt2" id="fdTestH">Test a fault <button type="button" class="i" data-t="Test a fault" aria-label="About: Test a fault"></button><span class="info" hidden>Move the arm after you pick a fault, then watch the monitor find it. On the real arm, the measured angles come from a wire soldered to each servo's potentiometer.</span><small>Simulation</small></h3>
         <div class="seg fdseg" id="fdSeg">
           <button type="button" data-f="jam">Jam base</button>
           <button type="button" data-f="weak">Weak shoulder</button>
@@ -1130,6 +1159,7 @@ body.vr .vrui{display:block;position:absolute;inset:0;pointer-events:none;z-inde
     <div class="sec">
       <h3>Look</h3>
       <div class="jr"><label>Theme</label><div class="seg" id="themeSeg" role="group" aria-label="Theme"><button type="button" data-v="auto">Auto</button><button type="button" data-v="light">Light</button><button type="button" data-v="dark">Dark</button></div></div>
+      <div class="jr"><label for="langSel">Language</label><select class="inp" id="langSel" data-raw><option value="en">English</option><option value="fr">Français</option><option value="ar">العربية</option></select></div>
       <div class="jr"><label>Arm color</label><div class="sws" id="armCol" role="group" aria-label="Arm color"></div></div>
       <div class="jr"><label>Units</label><div class="seg" id="unitSeg" role="group" aria-label="Units"><button type="button" data-v="mm">mm</button><button type="button" data-v="cm">cm</button><button type="button" data-v="in">inch</button></div></div>
       <div class="jr"><label>3D quality</label><div class="seg" id="qualSeg" role="group" aria-label="3D quality"><button type="button" data-g="battery">Battery</button><button type="button" data-g="balanced">Balanced</button><button type="button" data-g="sharp">Sharp</button></div></div>
@@ -1166,11 +1196,16 @@ body.vr .vrui{display:block;position:absolute;inset:0;pointer-events:none;z-inde
       <div class="jr"><label for="setRange">Base range</label><input type="range" id="setRange" min="15" max="90" step="5"><output id="oSetRange"></output></div>
       <div class="jr"><label for="setFloor">Min height</label><input type="range" id="setFloor" min="0" max="150" step="10"><output id="oSetFloor"></output></div>
     </div>
+    <div class="sec" id="appSec">
+      <h3>App <button type="button" class="i" data-t="App" aria-label="About: App"></button><span class="info" hidden><span class="p">Installed, the studio gets its own icon, opens full screen and starts without internet.</span><span class="p">Without internet the 3D arm, sorting, programs, scripts, the Lab, wiring, the virtual Uno and the USB or Bluetooth link all work. The hand camera and remote access need a connection.</span><span class="p">On iPhone: tap Share, then Add to Home Screen.</span></span><small id="appState"></small></h3>
+      <button type="button" class="btn wide" id="appGet">Install the app</button>
+    </div>
     <div class="sec"><button type="button" class="btn wide" id="setReset">Reset settings</button></div>
   </div>
 </div>
 
 <dialog id="info" aria-labelledby="infoH"><h4 id="infoH"></h4><div id="infoP"></div><form method="dialog"><button class="btn wide">Close</button></form></dialog>
+<dialog id="nameDlg" aria-labelledby="nameH"><form method="dialog"><h4 id="nameH">Name</h4><input class="inp" id="nameIn" maxlength="40" autocomplete="off" enterkeyhint="done" aria-labelledby="nameH"><div class="grid2"><button type="button" class="btn" id="nameNo">Cancel</button><button class="btn pri" value="ok">Save</button></div></form></dialog>
 <div class="toast" id="toast"></div>
 
 <script>
@@ -1259,7 +1294,7 @@ const st = {
 
 /* ---------- settings (saved on this device) ---------- */
 const SKEY='msarm.settings.v1';
-const CFG_DEF={theme:'auto',arm:'#e8590c',units:'mm',step:'5',range:90,floor:0,invX:false,invH:false,speed:60,v:{yaw:95,sh:80,el:80,grip:160},acc:4,motion:'smooth',jog:100,stick:'fine',haptics:true,quality:'balanced',shadows:true,trail:true,rings:true};
+const CFG_DEF={theme:'auto',runOn:'page',arm:'#e8590c',units:'mm',step:'5',range:90,floor:0,invX:false,invH:false,speed:60,v:{yaw:95,sh:80,el:80,grip:160},acc:4,motion:'smooth',jog:100,stick:'fine',haptics:true,quality:'balanced',shadows:true,trail:true,rings:true};
 const CFG=JSON.parse(JSON.stringify(CFG_DEF));
 try{const s=JSON.parse(localStorage.getItem(SKEY)||'null');if(s&&typeof s==='object')for(const k in CFG_DEF){if(k==='v'){if(s.v&&typeof s.v==='object')for(const j in CFG.v)if(isFinite(s.v[j]))CFG.v[j]=+s.v[j];}else if(k in s&&typeof s[k]===typeof CFG_DEF[k])CFG[k]=s[k];}}catch{}
 const saveCfg=()=>{try{localStorage.setItem(SKEY,JSON.stringify(CFG))}catch{}};
@@ -2111,12 +2146,12 @@ const STAGE_TXT={idle:'Waiting for a cube',above:'Moving over the cube',down:'Lo
 function autoTarget(yaw,r,y,grip){const j=ik(yaw,r,y);if(!j)return false;st.tgt={...j,grip};return true;}
 function startAuto(){
   if(st.estop){toast('Release the stop first');return;}
-  stopProg();stopScript();A.on=true;A.stage='back';A.t=0;st.belt=true;A.spawnT=99;if(!A.startT)A.startT=st.time;
+  stopSorter();stopProg();stopScript();A.on=true;A.stage='back';A.t=0;st.belt=true;A.spawnT=99;if(!A.startT)A.startT=st.time;
   if(st.held)release();
   autoTarget(0,BELT.x,BELT.top+0.95,1);
   syncUI();
 }
-function stopAuto(){if(!A.on)return;A.on=false;A.stage='idle';syncUI();}
+function stopAuto(){stopSorter();if(!A.on)return;A.on=false;A.stage='idle';syncUI();}
 function updateAuto(dt){
   const spawnEvery=+$('#aSpawn').value;
   A.spawnT+=dt;
@@ -2148,12 +2183,27 @@ function updateAuto(dt){
    ========================================================================= */
 const P=st.prog;
 const PKEY='msarm.program.v1';
-try{const s=JSON.parse(localStorage.getItem(PKEY)||'null');if(Array.isArray(s))P.steps=s;}catch{}
-const saveProg=()=>{try{localStorage.setItem(PKEY,JSON.stringify(P.steps))}catch{}};
+// the program library: every program keeps its own steps and loop setting
+const PLKEY='msarm.programs.v1',PL={cur:0,list:[]};
+const okSteps=a=>Array.isArray(a)?a.filter(x=>x&&isFinite(x.yaw)&&isFinite(x.sh)&&isFinite(x.el)).map(x=>({yaw:+x.yaw,sh:+x.sh,el:+x.el,grip:clamp(+x.grip||0,0,1),wait:clamp(+x.wait||0,0,20)})):[];
+try{const s=JSON.parse(localStorage.getItem(PLKEY)||'null');
+  if(s&&Array.isArray(s.list))PL.list=s.list.map(x=>({name:String(x.name||'Program').slice(0,40),loop:!!x.loop,steps:okSteps(x.steps)}));
+  if(s)PL.cur=clamp(s.cur|0,0,Math.max(0,PL.list.length-1));}catch{}
+if(!PL.list.length){let old=[];try{old=okSteps(JSON.parse(localStorage.getItem(PKEY)||'null'));}catch{}PL.list=[{name:'Program 1',loop:false,steps:old}];}
+P.steps=PL.list[PL.cur].steps;P.loop=PL.list[PL.cur].loop;
+const saveProg=()=>{const c=PL.list[PL.cur];c.steps=P.steps;c.loop=P.loop;try{localStorage.setItem(PLKEY,JSON.stringify(PL))}catch{}};
+const freeName=n=>{const has=x=>PL.list.some(p=>p.name===x);if(!has(n))return n;for(let i=2;;i++)if(!has(n+' '+i))return n+' '+i;};
+function renderPL(){$('#pgSel').innerHTML='';PL.list.forEach((p,i)=>$('#pgSel').add(new Option(p.name,i,false,i===PL.cur)));$('#pgSel').value=PL.cur;$('#pgCount').textContent=PL.list.length>1?PL.list.length+' saved':'';}
+function useProg(i){stopProg();PL.cur=i;P.steps=PL.list[i].steps;P.loop=PL.list[i].loop;saveProg();renderPL();renderSteps();syncUI();}
+function addProg(name,steps=[],loop=false){saveProg();PL.list.push({name:freeName(name.slice(0,36)),loop,steps});useProg(PL.list.length-1);}
+// asks for a name in a small dialog; resolves to null when cancelled
+function askName(title,val){return new Promise(ok=>{const d=$('#nameDlg'),i=$('#nameIn');$('#nameH').textContent=title;i.value=val;d.returnValue='';d.showModal();i.select();
+  d.onclose=()=>ok(d.returnValue==='ok'&&i.value.trim()?i.value.trim():null);});}
 function addStep(){P.steps.push({yaw:+st.tgt.yaw.toFixed(1),sh:+st.tgt.sh.toFixed(1),el:+st.tgt.el.toFixed(1),grip:+st.tgt.grip.toFixed(2),wait:0.3});saveProg();renderSteps();toast(`Step ${P.steps.length} added`);}
 function demoProg(){
   const pick=(yaw,r,y,g,w=0.2)=>({...ik(yaw,r,y),grip:g,wait:w});
   const by=BELT.top+CUBE/2;
+  if(P.steps.length)addProg('Demo');
   P.steps=[pick(0,BELT.x,by+0.7,1),pick(0,BELT.x,by,1),pick(0,BELT.x,by,0,0.4),pick(0,BELT.x,by+0.8,0),pick(58,BINS[1].r,BINS[1].h+0.62,0),pick(58,BINS[1].r,BINS[1].h+0.62,1,0.4),{...HOME,wait:0.5}]
     .map(s=>({yaw:+s.yaw.toFixed(1),sh:+s.sh.toFixed(1),el:+s.el.toFixed(1),grip:s.grip,wait:s.wait}));
   saveProg();renderSteps();
@@ -2261,13 +2311,15 @@ async function connect(){
       let chr=null,rx=null;
       try{const s=await gatt.getPrimaryService(HM10);chr=await s.getCharacteristic('0000ffe1-0000-1000-8000-00805f9b34fb');rx=chr;}
       catch{const s=await gatt.getPrimaryService(NUS);chr=await s.getCharacteristic('6e400002-b5a3-f393-e0a9-e50e24dcca9e');rx=await s.getCharacteristic('6e400003-b5a3-f393-e0a9-e50e24dcca9e');}
-      try{await rx.startNotifications();let buf='';rx.addEventListener('characteristicvaluechanged',e=>{buf+=new TextDecoder().decode(e.target.value);let k;while((k=buf.indexOf('\n'))>=0){const l=buf.slice(0,k).trim();buf=buf.slice(k+1);if(l)log(l,'rx');}});}catch{}
-      dev.addEventListener('gattserverdisconnected',()=>{if(link.kind){log('Bluetooth disconnected','er');link.kind=null;link.dev=null;link.chr=null;L.mirror=false;$('#mirror').checked=false;linkStatus();}});
+      try{await rx.startNotifications();let buf='';rx.addEventListener('characteristicvaluechanged',e=>{buf+=new TextDecoder().decode(e.target.value);let k;while((k=buf.indexOf('\n'))>=0){const l=buf.slice(0,k).trim();buf=buf.slice(k+1);if(l)fromArm(l);}});}catch{}
+      dev.addEventListener('gattserverdisconnected',()=>{if(link.kind){sorterGone();log('Bluetooth disconnected','er');link.kind=null;link.dev=null;link.chr=null;L.mirror=false;$('#mirror').checked=false;linkStatus();}});
       link.dev=dev;link.chr=chr;link.kind='ble';
     }
     if(link.kind==='emu'){log('Virtual Uno started: '+unoName(),'sys');toast('Virtual Uno running');}
     else{log('Connected','sys');toast('Connected to the arm');}
-    haptic(20);
+    haptic(20);SRT.has=false;SRT.belt=false;
+    // ask what is running; a board that restarts when the USB port opens says so by itself a moment later
+    if(link.kind!=='emu'){ctl('?');setTimeout(()=>link.kind&&!SRT.has&&ctl('?'),2500);}
   }catch(e){
     if(e&&e.name==='NotFoundError') return;        // picker closed
     const m=(e&&e.name==='SecurityError')?'The browser blocked the connection here. Open this file in its own tab.':(e?.message||String(e));
@@ -2279,10 +2331,12 @@ async function readSerial(port){
   try{
     const dec=new TextDecoderStream();port.readable.pipeTo(dec.writable).catch(()=>{});
     const r=dec.readable.getReader();link.reader=r;let buf='';
-    for(;;){const {value,done}=await r.read();if(done)break;buf+=value;let k;while((k=buf.indexOf('\n'))>=0){const l=buf.slice(0,k).trim();buf=buf.slice(k+1);if(l)log(l,'rx');}}
+    for(;;){const {value,done}=await r.read();if(done)break;buf+=value;let k;while((k=buf.indexOf('\n'))>=0){const l=buf.slice(0,k).trim();buf=buf.slice(k+1);if(l)fromArm(l);}}
   }catch{}
 }
 async function disconnect(){
+  if(link.kind&&link.kind!=='emu'&&SRT.has)try{await rawWrite('A0');}catch{}
+  sorterGone();
   const k=link.kind;link.kind=null;L.mirror=false;$('#mirror').checked=false;
   try{if(k==='emu')unoStop();
     if(k==='usb'){link.reader?.cancel().catch(()=>{});link.writer?.releaseLock();await link.port?.close();}
@@ -2296,17 +2350,25 @@ async function rawWrite(line){
   else if(link.kind==='ble'){ for(let i=0;i<data.length;i+=20){const part=data.slice(i,i+20); if(link.chr.writeValueWithoutResponse) await link.chr.writeValueWithoutResponse(part); else await link.chr.writeValue(part);} }
 }
 // only the newest command waits; older ones are dropped so the arm never lags behind
+const ctlQ=[];
+// commands that must arrive, in order: they go out before the next move
+function ctl(line){if(!link.kind)return;ctlQ.push(line);if(!link.busy)sendLine(null);}
 async function sendLine(line,show=true){
-  if(!link.kind) return;
+  if(!link.kind){ctlQ.length=0;return;}
+  if(ctlQ.length&&!link.busy){if(line)link.pending=line;line=ctlQ.shift();show=line!=='H';}
+  if(!line) return;
   if(link.busy){link.pending=line;return;}
   link.busy=true;
   try{await rawWrite(line); benchBlink('RX'); if(show) log('→ '+line,'tx');}catch(e){log('Send failed: '+(e.message||e),'er');}
   link.busy=false;
-  if(link.pending){const p=link.pending;link.pending=null;sendLine(p,show);}
+  if(ctlQ.length)sendLine(null);
+  else if(link.pending){const p=link.pending;link.pending=null;sendLine(p,show);}
 }
 let txCount=0;
 function updateLink(dt){
   link.sendT+=dt;
+  sorterLink(dt);
+  if(SRT.on||SRT.sync>0) return;
   if(!link.kind||!L.mirror||st.estop) return;
   if(link.sendT<1/L.rate) return;
   link.sendT=0;
@@ -2320,8 +2382,8 @@ function updateLink(dt){
    D3, D5, D6 and D9 move the 3D arm (through the servo calibration).
    ========================================================================= */
 const UNO={w:null,prog:'link',fileHex:null,fileName:'',us:{},deg:{},speed:0,simMs:0,running:false,paused:false,plan:null,seen:false};
-try{const p=localStorage.getItem('msarm.uno.prog');if(p==='link'||p==='mk2')UNO.prog=p;}catch{}
-const UNO_PROGS={link:{hex:'/files/uno/ms_arm_link.hex',name:'the MS ARM receiver'},mk2:{hex:'/files/uno/arm_mk2_serial.hex',name:'the MK2 full control sketch'}};
+const UNO_PROGS={link:{hex:'/files/uno/ms_arm_link.hex',name:'the MS ARM receiver'},mk2:{hex:'/files/uno/arm_mk2_serial.hex',name:'the MK2 full control sketch'},sort:{hex:'/files/uno/ms_arm_sorter.hex',name:'the MS ARM sorter'}};
+try{const p=localStorage.getItem('msarm.uno.prog');if(UNO_PROGS[p])UNO.prog=p;}catch{}
 const UNO_PINS=[['B','D3','Base'],['S','D5','Shoulder'],['E','D6','Elbow'],['G','D9','Gripper']];
 const unoName=()=>UNO.prog==='file'?(UNO.fileName||'your program'):UNO_PROGS[UNO.prog].name;
 const usToDeg=u=>u==null?null:clamp(Math.round((u-544)*180/1856),0,180);   // Servo library: 544 to 2400 µs
@@ -2335,24 +2397,25 @@ async function unoHex(){
 async function unoStart(){
   const hex=await unoHex();
   if(!UNO.w){
-    UNO.w=new Worker('/files/uno/uno-worker.js?v=2');
+    UNO.w=new Worker('/files/uno/uno-worker.js?v=3');
     UNO.w.onmessage=unoMsg;
     UNO.w.onerror=e=>{e.preventDefault?.();log('The virtual Uno stopped: '+(e.message||'its files did not load'),'er');unoStop();if(link.kind==='emu'){link.kind=null;L.mirror=false;$('#mirror').checked=false;linkStatus();}};
   }
-  UNO.us={};UNO.deg={};UNO.seen=false;UNO.plan=null;UNO.paused=false;UNO.simMs=0;
+  sorterGone();UNO.us={};UNO.deg={};UNO.seen=false;UNO.plan=null;UNO.paused=false;UNO.simMs=0;
   UNO.w.postMessage({t:'load',hex});UNO.running=true;link.last='';unoUI();
 }
 async function unoRestart(){try{await unoStart();log('Virtual Uno restarted with '+unoName());linkStatus();}catch(e){log(e.message||String(e),'er');toast(e.message||String(e));}}
 function unoStop(){if(UNO.w){UNO.w.terminate();UNO.w=null;}UNO.running=false;UNO.paused=false;UNO.plan=null;UNO.us={};UNO.deg={};UNO.seen=false;unoUI();}
 function unoMsg(e){
   const m=e.data;
-  if(m.t==='line'){benchBlink('TX');const l=m.s.trim();if(l)log(l,'rx');}
+  if(m.t==='line'){benchBlink('TX');const l=m.s.trim();if(l)fromArm(l);}
   else if(m.t==='err'){log('Virtual Uno: '+m.s,'er');toast(m.s);}
-  else if(m.t==='state'){UNO.speed=m.speed;UNO.simMs=m.simMs;if(m.run){UNO.us=m.us;for(const k in m.us)UNO.deg[k]=usToDeg(m.us[k]);UNO.seen=true;}}
+  else if(m.t==='state'){UNO.speed=m.speed;UNO.simMs=m.simMs;if(m.run){UNO.belt=m.belt;UNO.us=m.us;for(const k in m.us)UNO.deg[k]=usToDeg(m.us[k]);UNO.seen=true;}}
 }
 // With the Uno driving, the page's own motion runs on a plan that is sent to the Uno,
 // and what's on screen is where the Uno's servo pulses put each joint.
 function stepArm(dt){
+  if(SRT.on){sorterPose(dt);return;}
   if(!unoDrives()){UNO.plan=null;stepServos(dt);return;}
   if(!UNO.plan)UNO.plan={cur:{...st.cur},vel:{...st.vel}};
   const cur=st.cur,vel=st.vel;st.cur=UNO.plan.cur;st.vel=UNO.plan.vel;
@@ -2384,7 +2447,7 @@ $('#unoProg').addEventListener('change',e=>{
   UNO.prog=e.target.value;try{if(UNO.prog!=='file')localStorage.setItem('msarm.uno.prog',UNO.prog);}catch{}
   if(link.kind==='emu')unoRestart(); else linkStatus();
 });
-$('#unoReset').onclick=()=>{if(!UNO.running){toast('Start the Uno first');return;}UNO.w.postMessage({t:'reset'});UNO.seen=false;UNO.plan=null;link.last='';log('Virtual Uno reset');};
+$('#unoReset').onclick=()=>{if(!UNO.running){toast('Start the Uno first');return;}sorterGone();UNO.w.postMessage({t:'reset'});UNO.seen=false;UNO.plan=null;link.last='';log('Virtual Uno reset');};
 $('#unoPause').onclick=()=>{if(!UNO.running){toast('Start the Uno first');return;}UNO.paused=!UNO.paused;UNO.w.postMessage({t:'pause',v:UNO.paused});unoUI();toast(UNO.paused?'Uno paused: its servos hold still':'Uno running again');};
 $('#unoLoad').onclick=()=>$('#unoFile').click();
 $('#unoFile').addEventListener('change',e=>{
@@ -2400,12 +2463,170 @@ $('#unoFile').addEventListener('change',e=>{
 });
 
 /* =========================================================================
+   Sorter code on the Arduino (files/ms_arm_sorter.ino): it sorts by itself,
+   this page starts it, keeps it alive and shows what it reports.
+   Position wires: the pot inside each servo, sent as "F base shoulder elbow".
+   ========================================================================= */
+const SRT={has:false,on:false,belt:false,see:-1,txt:'',pose:null,hold:null,sync:0,hT:0,wT:0,grabbed:false};
+const CI={R:0,G:1,B:2,E:3},CNAME=['Red','Green','Blue','Empty belt'];
+const jointOf=(k,d)=>{const c=L.cal[k];return (d-c.off)/(c.dir||1);};
+const gripOf=d=>L.gOpen===L.gClosed?st.cur.grip:clamp((d-L.gClosed)/(L.gOpen-L.gClosed),0,1);
+// every line the Arduino sends comes through here
+function fromArm(l){
+  let m;
+  if((m=/^P B(\d+) S(\d+) E(\d+) G(\d+)$/.exec(l))){const j={yaw:jointOf('B',+m[1]),sh:jointOf('S',+m[2]),el:jointOf('E',+m[3]),grip:gripOf(+m[4])};
+    if(SRT.on)SRT.pose=j;else if(SRT.sync>0){SRT.sync=0;st.cur=j;if(st.tgt===SRT.hold)st.tgt={...j};}   // where it really stopped
+    return;}
+  if((m=/^F (\d+) (\d+) (\d+)$/.exec(l))){fbRaw([+m[1],+m[2],+m[3]]);return;}
+  log(l,'rx');
+  if(/^MS ARM sorter/.test(l)){
+    if(/ready$/.test(l)&&SRT.on)sorterEnded('The Arduino restarted');
+    SRT.has=true;$('#srtSec').hidden=false;if(FB.on)ctl('F1');return;}
+  if(!SRT.has)return;
+  if((m=/^BELT ([01])$/.exec(l))){SRT.belt=m[1]==='1';
+    if(SRT.on){st.belt=SRT.belt;if(!SRT.belt&&SRT.see>=0){SRT.txt='Picking it up';A.cycleStart=st.time;
+      // the real belt has no cubes on screen: show the one it just stopped with
+      if(link.kind!=='emu'&&!cubeAtPick())addCube(COLORS[SRT.see],BELT.x,BELT.top+CUBE/2,BELT.pickZ+0.02);}
+      else if(SRT.belt)SRT.txt='Waiting for a cube';}
+    return;}
+  if((m=/^SEE ([RGB])$/.exec(l))){SRT.see=CI[m[1]];SRT.txt=CNAME[SRT.see]+' cube seen';return;}
+  if((m=/^SORTED ([RGB])$/.exec(l))){A.sorted[CI[m[1]]]++;A.times.push(st.time-A.cycleStart);if(A.times.length>20)A.times.shift();SRT.see=-1;SRT.txt='Going back';haptic(8);return;}
+  if(l==='SORT 0'){if(SRT.on)sorterEnded('The Arduino stopped sorting');return;}
+  if(l==='LOST'){if(SRT.on)sorterEnded('Sorting stopped: the link was too slow');return;}
+  if(l==='NOWIRES'){FB.on=false;saveFB();toast('The code on the Arduino was made without position wires');return;}
+  if((m=/^COLOR (.) (\d+) (\d+) (\d+)$/.exec(l))){const o=$('#srtOut');o.hidden=false;o.textContent=`${m[1]==='?'?'Not sure':CNAME[CI[m[1]]]} · ${m[2]} ${m[3]} ${m[4]} µs`;return;}
+  if((m=/^LEARNED (.)$/.exec(l)))toast(CNAME[CI[m[1]]]+' learned');
+  if((m=/^TRAVEL (\d+)$/.exec(l))&&link.kind!=='emu')$('#srtW').value=m[1];
+}
+async function startSorter(){
+  if(st.estop){toast('Release the stop first');return;}
+  if(!link.kind){openTab('build');openSub('build','conn');toast('Connect the arm first, or start the virtual Uno');return;}
+  if(link.kind==='emu'&&UNO.prog!=='sort'){UNO.prog='sort';syncLinkUI();await unoRestart();for(let i=0;i<40&&!SRT.has;i++)await new Promise(k=>setTimeout(k,50));}
+  if(!SRT.has){openTab('code');inoMode='sort';openSub('code','ino');toast('Upload the Sorter code to the Arduino first');return;}
+  if(!L.mirror){toast('Turn on Send moves to the arm first');return;}
+  stopProg();stopScript();if(A.on)stopAuto();
+  if(st.held)release();
+  if(link.kind==='emu'){const v=Math.max(st.beltSpeed,0.1)*0.9;ctl('W'+Math.max(0,Math.round(0.8/v*1000-190)));}   // the belt on screen: 80 mm from the sensor's edge to the pick point
+  Object.assign(SRT,{on:true,see:-1,txt:'Getting ready',pose:null,hT:0,wT:99,grabbed:false});
+  if(!A.startT)A.startT=st.time;
+  ctl('A1');syncUI();
+}
+function sorterEnded(msg){
+  SRT.on=false;SRT.see=-1;st.belt=false;SRT.belt=false;st.tgt=SRT.hold={...st.cur};SRT.sync=msg?0:1;for(const k in st.vel)st.vel[k]=0;UNO.plan=null;link.last='';
+  if(msg)toast(msg);syncUI();
+}
+function stopSorter(){if(!SRT.on)return;ctl('A0');sorterEnded();}
+function sorterGone(){if(SRT.on)sorterEnded('Sorting stopped: the link closed');SRT.has=SRT.belt=false;FB.t=-9;FB.job=null;ctlQ.length=0;$('#srtSec').hidden=true;}
+function sorterStep(dt){
+  if(link.kind==='emu'){st.belt=UNO.belt;SRT.wT+=dt;if(SRT.wT>=+$('#aSpawn').value&&spawnCube())SRT.wT=0;}
+  // the cube goes with the gripper: grabbed when it closes, dropped when it opens
+  if(st.cur.grip<0.45&&!SRT.grabbed){tryGrab();SRT.grabbed=true;}
+  if(st.cur.grip>0.55){if(st.held)release();SRT.grabbed=false;}
+}
+function sorterPose(dt){
+  const emu=link.kind==='emu',d=UNO.deg;
+  const p=emu?(UNO.seen&&d.B!=null&&d.S!=null&&d.E!=null&&d.G!=null?{yaw:jointOf('B',d.B),sh:jointOf('S',d.S),el:jointOf('E',d.E),grip:gripOf(d.G)}:null):SRT.pose;
+  if(!p)return;
+  const a=1-Math.exp(-dt*(emu?30:12));
+  for(const k in p){const v=lerp(st.cur[k],p[k],a);st.vel[k]=(v-st.cur[k])/Math.max(dt,1e-3);st.cur[k]=v;}
+  if(st.held)st.cur.grip=Math.max(st.cur.grip,(CUBE/2-0.035)/(0.33-0.035));
+  st.tgt={...st.cur};
+}
+let envT=0;
+function sorterLink(dt){
+  if(!link.kind||!SRT.has)return;
+  if(SRT.sync>0)SRT.sync-=dt;   // wait for the arm's last position before sending moves again
+  if(SRT.on){SRT.hT+=dt;if(SRT.hT>1){SRT.hT=0;ctl('H');}}
+  else if(L.mirror&&st.belt!==SRT.belt){SRT.belt=st.belt;ctl(st.belt?'M1':'M0');}
+  if(link.kind==='emu'){envT+=dt;if(envT>1/30){envT=0;   // what the virtual sensor and position wires pick up
+    const c=st.cubes.find(c=>c.state==='belt'&&Math.abs(c.m.position.z-BELT.sensorZ)<0.25),j=FD.phys,f=(k,v)=>clamp(L.cal[k].off+L.cal[k].dir*v,0,180);
+    UNO.w?.postMessage({t:'env',col:c?c.ci:3,pot:[f('B',j.yaw),f('S',j.sh),f('E',j.el)]});}}
+}
+$('#srtLearn').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(SRT.on){toast('Stop sorting first');return;}ctl('C'+b.dataset.c);};
+$('#srtRead').onclick=()=>{if(SRT.on){toast('Stop sorting first');return;}ctl('K');};
+$('#srtW').addEventListener('change',e=>{const v=clamp(Math.round(+e.target.value||0),0,20000);e.target.value=v;ctl('W'+v);});
+// the sorter sketch with your calibration written into its poses
+function sorterSketch(src){
+  const y=BELT.top+CUBE/2,f=(yaw,r,h)=>{const d=servoDeg({...ik(yaw,r,h),grip:1});return `{${d.B}, ${d.S}, ${d.E}}`;};
+  const t=`const int WAIT_POSE[3]   = ${f(0,BELT.x,BELT.top+0.95)};
+const int ABOVE_POSE[3]  = ${f(0,BELT.x,y+0.6)};
+const int PICK_POSE[3]   = ${f(0,BELT.x,y)};
+const int LIFT_POSE[3]   = ${f(0,BELT.x,y+0.75)};
+const int BIN_POSE[3][3] = {${BINS.map(b=>f(b.yaw,b.r,b.h+0.62)).join(', ')}};   // red, green, blue
+const int GRIP_OPEN = ${L.gOpen}, GRIP_CLOSED = ${L.gClosed};
+`;
+  return src.replace(/(\/\/ \[poses\]\r?\n)[\s\S]*?(\/\/ \[\/poses\])/,(_,a,b)=>a+t+b).replace(/(#define POSITION_WIRES )\d/,(_,a)=>a+(FB.wires?1:0));
+}
+
+/* ---------- position wires ---------- */
+const FBKEY='msarm.fb.v1';
+const FB={on:false,wires:false,cal:null,emuCal:null,raw:null,t:-9,fresh:false,deg:{yaw:0,sh:0,el:0},model:{yaw:0,sh:0,el:0},modelV:{yaw:0,sh:0,el:0},sm:{yaw:0,sh:0,el:0},past:[],job:null};
+try{const s=JSON.parse(localStorage.getItem(FBKEY)||'null');if(s){FB.on=!!s.on;FB.wires=!!s.wires;if(Array.isArray(s.cal)&&s.cal.length===3&&s.cal.every(c=>isFinite(c.a)&&isFinite(c.b)))FB.cal=s.cal;}}catch{}
+const saveFB=()=>{try{localStorage.setItem(FBKEY,JSON.stringify({on:FB.on,wires:FB.wires,cal:FB.cal}))}catch{}};
+const FBJ=[['yaw','B'],['sh','S'],['el','E']];
+// joint angle = a × reading + b. The virtual Uno's wires are known, a real arm needs calibrating once
+const EMU_CAL=FBJ.map(([,k])=>{const c=L.cal[k],a=5/1023/2.2*180,b=-0.4/2.2*180;return{a:a/(c.dir||1),b:(b-c.off)/(c.dir||1)};});
+const fbCal=()=>link.kind==='emu'?FB.emuCal||EMU_CAL:FB.cal;
+const fbHeard=()=>FB.on&&!!link.kind&&st.time-FB.t<1;
+const fbLive=()=>fbHeard()&&!!fbCal();
+function fbRaw(raw){
+  FB.raw=raw;FB.t=st.time;FB.got=true;
+  if(FB.job&&FB.job.sum){FB.job.n++;raw.forEach((v,i)=>FB.job.sum[i]+=v);}
+}
+// measured angles from the wires, and the model as it was when they were read (they arrive about 0.15 s late)
+function fbPlant(dt){
+  const c=st.cur;FB.past.push({t:st.time,yaw:c.yaw,sh:c.sh,el:c.el});while(FB.past.length>2&&FB.past[1].t<=st.time-0.15)FB.past.shift();
+  const old=FB.past[0],cal=fbCal();FB.fresh=!!FB.got;
+  FBJ.forEach(([k],i)=>{
+    if(FB.got){FD.meas[k]=cal[i].a*FB.raw[i]+cal[i].b;FB.model[k]=old[k];FB.modelV[k]=(c[k]-old[k])/Math.max(st.time-old.t,0.05);}
+    const r=FD.meas[k]-FB.model[k],off=Math.abs(r)>2.5+Math.abs(FB.modelV[k])*0.12?r:0;
+    FB.sm[k]=lerp(FB.sm[k],off,1-Math.exp(-dt*6));FD.vis[k]=c[k]+FB.sm[k];   // the arm on screen goes where the real one is
+  });
+  FD.meas.grip=FD.vis.grip=c.grip;FB.got=false;
+}
+const FB_POSES=[{yaw:-30,sh:95,el:-25},{yaw:30,sh:120,el:10}];
+function fbCalibrate(){
+  if(FB.job){FB.job=null;toast('Calibration cancelled');return;}
+  if(!fbHeard()){toast('No readings from the position wires yet');return;}
+  if(st.estop){toast('Release the stop first');return;}
+  if(!L.mirror){toast('Turn on Send moves to the arm first');return;}
+  if(FD.inj)setFault('');
+  stopAuto();stopProg();stopScript();
+  FB.job={i:0,t:0,avg:[],sum:null,n:0,speed:st.speed};st.speed=Math.min(st.speed,0.35);setTarget({...FB_POSES[0],grip:st.tgt.grip},true);
+}
+function fbJob(dt){
+  const j=FB.job;if(!j)return;
+  const end=msg=>{st.speed=CFG.speed/100;FB.job=null;for(const k of ARM3){FD.win[k]=[];FD.over[k]=0;}FD.found=null;toast(msg);};
+  if(st.estop||!link.kind||!L.mirror||!fbHeard()||ARMJ.some(k=>st.tgt[k]!==FB_POSES[j.i][k])){end('Calibration stopped');return;}
+  if(!j.sum){if(reached(0.3)){j.t+=dt;if(j.t>1.5){j.sum=[0,0,0];j.n=0;}}return;}   // wait for the real arm to settle
+  if(j.n<12)return;
+  j.avg.push(j.sum.map(v=>v/j.n));j.sum=null;j.t=0;
+  if(j.i===0){j.i=1;setTarget({...FB_POSES[1],grip:st.tgt.grip},true);return;}
+  const bad=FBJ.findIndex((_,i)=>Math.abs(j.avg[1][i]-j.avg[0][i])<15);
+  if(bad>=0){end(`The ${JN[FBJ[bad][0]].toLowerCase()} wire did not change. Check it and try again.`);}
+  else{const cal=FBJ.map(([k],i)=>{const a=(FB_POSES[1][k]-FB_POSES[0][k])/(j.avg[1][i]-j.avg[0][i]);return{a,b:FB_POSES[0][k]-a*j.avg[0][i]};});
+    if(link.kind==='emu')FB.emuCal=cal;else{FB.cal=cal;saveFB();}
+    end('Calibrated. The monitor now watches the real joints.');}
+  setTarget(HOME,true);
+}
+function fbUI(){
+  $('#fbOn').checked=FB.on;$('#fbRow').hidden=!FB.on;
+  $('#fdTestH').hidden=$('#fdSeg').hidden=fbLive()&&link.kind!=='emu';
+  $('#fbTxt').textContent=!link.kind?'Not connected':!SRT.has?'Needs the Sorter code':FB.job?`Pose ${FB.job.i+1} of 2`:!fbHeard()?'No readings yet':!fbCal()?'Not calibrated':link.kind==='emu'?'Reading the virtual servos':'Reading the real servos';
+  $('#fbCal').textContent=FB.job?'Cancel':'Calibrate';$('#fbCal').hidden=!link.kind||!SRT.has;
+}
+$('#fbOn').addEventListener('change',e=>{FB.on=e.target.checked;saveFB();
+  if(link.kind&&SRT.has)ctl(FB.on?'F1':'F0');
+  else if(FB.on)toast(link.kind?'Upload the Sorter code to the Arduino first':'Connect the arm first, or start the virtual Uno');fbUI();});
+$('#fbCal').onclick=fbCalibrate;
+
+/* =========================================================================
    Inputs
    ========================================================================= */
 function haptic(ms){if(!CFG.haptics)return;try{navigator.vibrate&&navigator.vibrate(ms)}catch{}}
 let toastT;
 function toast(msg){const t=$('#toast');t.textContent=msg;t.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('on'),2200);}
-function takeManual(){ if(A.on){stopAuto();toast('Auto paused for manual control');} if(P.playing)stopProg(); if(SC.on){stopScript('Stopped: you took manual control');} }
+function takeManual(){ if(SRT.on){stopSorter();toast('Sorting stopped for manual control');} if(A.on){stopAuto();toast('Auto paused for manual control');} if(P.playing)stopProg(); if(SC.on){stopScript('Stopped: you took manual control');} }
 
 // virtual sticks
 function makeStick(el,vertical){
@@ -2540,17 +2761,28 @@ $('#btnBelt').onclick=()=>{takeManual();st.belt=!st.belt;syncUI();};
 $('#btnSpawn').onclick=()=>{if(!spawnCube())toast('Wait for the belt to clear');};
 $('#btnClear').onclick=()=>{st.cubes.filter(c=>c.state!=='held').forEach(removeCube);BINS.forEach(b=>b.count=0);};
 $('#tilt').addEventListener('change',e=>setTilt(e.target.checked));
-$('#btnAuto').onclick=()=>A.on?stopAuto():startAuto();
+$('#btnAuto').onclick=()=>A.on||SRT.on?stopAuto():CFG.runOn==='ino'?startSorter():startAuto();
+$('#runSeg').onclick=e=>{const b=e.target.closest('button');if(!b)return;stopAuto();CFG.runOn=b.dataset.v;saveCfg();syncUI();};
 $('#btnAutoReset').onclick=()=>{A.sorted=[0,0,0];A.times=[];A.startT=A.on?st.time:0;syncUI();};
 $('#aBelt').addEventListener('input',e=>{st.beltSpeed=+e.target.value/100;$('#oBelt').textContent=e.target.value+'%';fillRange(e.target);});
 $('#aSpawn').addEventListener('input',e=>{$('#oSpawn').textContent=e.target.value+' s';fillRange(e.target);});
 $('#aBeam').addEventListener('change',e=>{sensorLight.visible=e.target.checked;});
 $('#btnAdd').onclick=addStep;$('#btnDemo').onclick=demoProg;
 $('#btnPlay').onclick=playProg;$('#btnStopP').onclick=stopProg;
-$('#btnLoop').onclick=()=>{P.loop=!P.loop;syncUI();};
+$('#btnLoop').onclick=()=>{P.loop=!P.loop;saveProg();syncUI();};
+$('#pgSel').addEventListener('change',e=>useProg(+e.target.value));
+$('#pgNew').onclick=async()=>{const n=await askName('New program',freeName('Program '+(PL.list.length+1)));if(n)addProg(n);};
+$('#pgName').onclick=async()=>{const c=PL.list[PL.cur],n=await askName('Rename program',c.name);if(n&&n!==c.name){c.name='';c.name=freeName(n);saveProg();renderPL();}};
+$('#pgCopy').onclick=()=>{const c=PL.list[PL.cur];addProg(c.name,P.steps.map(s=>({...s})),P.loop);toast('Program copied');};
+let pgDelT=0;$('#pgDel').onclick=e=>{const b=e.currentTarget;if(P.steps.length&&Date.now()-pgDelT>3000){pgDelT=Date.now();b.textContent='Press again to delete';setTimeout(()=>b.textContent='Delete',3000);return;}
+  pgDelT=0;b.textContent='Delete';stopProg();PL.list.splice(PL.cur,1);if(!PL.list.length)PL.list.push({name:'Program 1',loop:false,steps:[]});
+  PL.cur=Math.min(PL.cur,PL.list.length-1);P.steps=PL.list[PL.cur].steps;P.loop=PL.list[PL.cur].loop;useProg(PL.cur);};
+$('#nameNo').onclick=()=>$('#nameDlg').close('');
+$('#nameDlg').addEventListener('keydown',e=>e.stopPropagation());
+renderPL();
 let clearArm=0;$('#btnClearP').onclick=e=>{if(!P.steps.length)return;const b=e.currentTarget;if(Date.now()-clearArm>3000){clearArm=Date.now();b.textContent='Press again to delete';setTimeout(()=>b.textContent='Clear all',3000);return;}clearArm=0;b.textContent='Clear all';stopProg();P.steps=[];saveProg();renderSteps();};
-$('#btnExport').onclick=()=>{const txt=JSON.stringify({app:'MS ARM Studio',version:1,steps:P.steps},null,2);try{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([txt],{type:'application/json'}));a.download='ms-arm-program.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000);}catch{}navigator.clipboard?.writeText(txt).then(()=>toast('Program copied too, paste it anywhere to keep it'),()=>{});};
-$('#fileImp').addEventListener('change',e=>{const f=e.target.files[0];if(!f)return;f.text().then(t=>{const j=JSON.parse(t);const s=(j.steps||j).filter(x=>x&&isFinite(x.yaw)&&isFinite(x.sh)&&isFinite(x.el));if(!s.length)throw 0;P.steps=s.map(x=>({yaw:+x.yaw,sh:+x.sh,el:+x.el,grip:clamp(+x.grip||0,0,1),wait:clamp(+x.wait||0,0,20)}));saveProg();renderSteps();toast(P.steps.length+' steps opened');}).catch(()=>toast('That file is not an MS ARM program'));e.target.value='';});
+$('#btnExport').onclick=()=>{const txt=JSON.stringify({app:'MS ARM Studio',version:1,name:PL.list[PL.cur].name,loop:P.loop,steps:P.steps},null,2);try{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([txt],{type:'application/json'}));a.download=(PL.list[PL.cur].name.replace(/[^\p{L}\p{N}]+/gu,'-').replace(/^-|-$/g,'')||'program')+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000);}catch{}navigator.clipboard?.writeText(txt).then(()=>toast('Program copied too, paste it anywhere to keep it'),()=>{});};
+$('#fileImp').addEventListener('change',e=>{const f=e.target.files[0];if(!f)return;f.text().then(t=>{const j=JSON.parse(t);const n=okSteps(j.steps||j);if(!n.length)throw 0;const nm=String(j.name||f.name.replace(/\.json$/i,''));if(P.steps.length||PL.list.length>1)addProg(nm,n,!!j.loop);else{PL.list[PL.cur].name=nm.slice(0,40);P.steps=n;P.loop=!!j.loop;saveProg();renderPL();renderSteps();syncUI();}toast('Program opened');}).catch(()=>toast('That file is not an MS ARM program'));e.target.value='';});
 
 // tabs
 $$('#cams button[data-cam]').forEach(b=>b.onclick=()=>setCam(b.dataset.cam));
@@ -2561,6 +2793,7 @@ $('#baud').addEventListener('change',e=>{L.baud=+e.target.value;saveLink();});
 $('#btnConn').onclick=connect;
 $('#mirror').addEventListener('change',e=>{
   if(e.target.checked&&!link.kind){e.target.checked=false;toast(L.type==='emu'?'Start the Uno first':'Connect to the arm first');return;}
+  if(!e.target.checked){stopSorter();if(SRT.has&&SRT.belt)ctl('M0');}
   L.mirror=e.target.checked;link.last='';linkStatus();if(L.mirror)toast(link.kind==='emu'?'The Uno now drives the 3D arm':'The real arm now follows the screen');
 });
 $('#rate').addEventListener('input',e=>{L.rate=+e.target.value;$('#oRate').textContent=L.rate+'/s';fillRange(e.target);saveLink();});
@@ -2597,11 +2830,11 @@ $('#estop').onclick=toggleEstop;
 function syncUI(){
   const e=st.estop;
   $('#estop').classList.toggle('on',e);$('#estop').setAttribute('aria-pressed',e);$('#estopTxt').textContent=e?'Release':'Stop';
-  const mode=e?['err','Stopped']:A.on?['run','Auto']:P.playing?['run','Program']:SC.on?['run','Script']:['ok','Manual'];
+  const mode=e?['err','Stopped']:A.on||SRT.on?['run','Auto']:P.playing?['run','Program']:SC.on?['run','Script']:['ok','Manual'];
   $('#scRun').textContent=SC.on?'Running':'Run';$('#scRun').classList.toggle('on',SC.on);$('#scState').textContent=SC.on?'Running':'Ready';
   $('#modeDot').className='dot '+mode[0];$('#modeTxt').textContent=mode[1];
-  $('#btnAuto').textContent=A.on?'Pause':'Start';$('#btnAuto').classList.toggle('pri',!A.on);
-  $('#autoState').textContent=A.on?'Running':'Stopped';
+  const au=A.on||SRT.on;$('#btnAuto').textContent=au?'Pause':'Start';$('#btnAuto').classList.toggle('pri',!au);
+  $('#autoState').textContent=au?'Running':'Stopped';$$('#runSeg button').forEach(b=>b.classList.toggle('on',b.dataset.v===CFG.runOn));
   $('#btnPlay').classList.toggle('on',P.playing);$('#btnPlay').textContent=P.playing?'Playing':'Play';
   $('#btnLoop').textContent=P.loop?'Loop on':'Loop off';$('#btnLoop').classList.toggle('on',P.loop);
   $('#btnBelt').textContent=st.belt?'Stop belt':'Start belt';
@@ -2645,12 +2878,12 @@ function frame(now){
   const dt=clamp((now-last)/1000,0,0.05);last=now;st.time+=dt;fps=lerp(fps,1/Math.max(dt,1e-3),0.05);
   if(!st.estop){
     liveBefore();
-    if(A.on)updateAuto(dt); else if(P.playing)updateProg(dt); else if(SC.on)updateScript(dt); else {manualInput(dt);handApply(dt);}
+    if(SRT.on)sorterStep(dt); else if(A.on)updateAuto(dt); else if(P.playing)updateProg(dt); else if(SC.on)updateScript(dt); else {manualInput(dt);handApply(dt);}
     liveAfterInput();
   }
   handDetect();
   if(RM.role==='viewer'&&RM.last)viewerPose(dt); else stepArm(dt);
-  fdStep(dt);
+  fdStep(dt);fbJob(dt);
   updateBench(dt);
   const lv=LAB.live;if(lv&&!lv.done){lv.t+=dt;lv.pts.push([lv.t,(st.cur[lv.k]-lv.start)*lv.dir]);if(lv.t>=3){lv.done=true;}}
   applyPose(RP.on?RP.pose:RM.role==='viewer'?FD.vis:wiredPose(FD.vis));
@@ -2661,7 +2894,7 @@ function frame(now){
   // sensor colour
   const atPick=st.cubes.find(c=>c.state==='belt'&&Math.abs(c.m.position.z-BELT.sensorZ)<0.25);
   const sc=atPick?atPick.color:0xffffff;sensorLight.material.color.setHex(sc);sensorLed.material.color.setHex(sc);sensorLed.material.emissive.setHex(sc);sensorLight.material.opacity=atPick?0.16:0.06;
-  statusLed.material.emissive.setHex(st.estop?0xf43f5e:(A.on||P.playing)?0xff6a2b:0x34d399);statusLed.material.color.copy(statusLed.material.emissive);
+  statusLed.material.emissive.setHex(st.estop?0xf43f5e:(A.on||P.playing||SRT.on)?0xff6a2b:0x34d399);statusLed.material.color.copy(statusLed.material.emissive);
   // tool helpers
   const t=tcpWorld(),gy=surfaceAt(t.x,t.z)+0.006;
   tcpRing.position.set(t.x,gy,t.z);const pa=dropGeo.attributes.position.array;pa[0]=t.x;pa[1]=t.y-0.05;pa[2]=t.z;pa[3]=t.x;pa[4]=gy;pa[5]=t.z;dropGeo.attributes.position.needsUpdate=true;dropLine.computeLineDistances();
@@ -2695,11 +2928,12 @@ function updateReadouts(t){
   $('#oB').textContent=Math.round(j.yaw)+'°';$('#oS').textContent=Math.round(j.sh)+'°';$('#oE').textContent=Math.round(j.el)+'°';$('#oG').textContent=Math.round(j.grip*100)+'%';
   $('#dB').textContent=Math.round(j.yaw)+'°';$('#dS').textContent=Math.round(j.sh)+'°';$('#dE').textContent=Math.round(j.el)+'°';$('#dG').textContent=Math.round(j.grip*100)+'%';
   $('#dR').textContent=inUnit(fk(j).r*100);$('#dF').textContent=Math.round(fps);
-  const pill=$('#stagePill');pill.hidden=!(A.on||P.playing||SC.on);
+  const pill=$('#stagePill');pill.hidden=!(A.on||P.playing||SC.on||SRT.on);
+  if(SRT.on)$('#stageTxt').textContent=SRT.txt;
   if(SC.on)$('#stageTxt').textContent=`Script line ${SC.line}`;
   if(A.on)$('#stageTxt').textContent=STAGE_TXT[A.stage]||'';
   else if(P.playing)$('#stageTxt').textContent=`Step ${P.i+1} of ${P.steps.length}`;
-  if(A.on)syncUI();
+  if(A.on||SRT.on)syncUI();
 }
 
 /* =========================================================================
@@ -2936,8 +3170,9 @@ function updateScript(dt){
    Arduino code
    ========================================================================= */
 let inoMode='recv';
-const INO_SRC={recv:'/files/ms_arm_link.ino',mk2:'/files/arm_mk2_serial.ino'},INO_NAME={recv:'ms_arm_link.ino',mk2:'arm_mk2_serial.ino',steps:'ms_arm_steps.ino'};
+const INO_SRC={recv:'/files/ms_arm_link.ino',sort:'/files/ms_arm_sorter.ino',mk2:'/files/arm_mk2_serial.ino'},INO_NAME={recv:'ms_arm_link.ino',sort:'ms_arm_sorter.ino',mk2:'arm_mk2_serial.ino',steps:'ms_arm_steps.ino'};
 const INO_HINT={recv:'Upload this once. It reads the moves this page sends over USB or Bluetooth and drives the four servos.',
+  sort:'Does everything the receiver does, and also runs the belt, reads the color sensor and sorts by itself. The poses in it come from your servo calibration, so copy it again if you change that. Upload it instead of the receiver.',
   mk2:'Full control for the MK2 over USB: eased moves with a top speed (V) and acceleration (A), home (H), stop (X), release (R) and a position report (?). It takes the same B S E G lines as the receiver.'};
 const inoCache={},inoBusy={};
 function stepsSketch(){
@@ -2997,7 +3232,7 @@ void loop() {
 async function showIno(){
   $$('#inoSeg button').forEach(b=>b.classList.toggle('on',b.dataset.ino===inoMode));
   const pre=$('#inoCode'),hint=$('#inoHint'),m=inoMode;
-  $('#inoRun').hidden=m==='steps';
+  $('#inoRun').hidden=m==='steps';$('#inoWires').hidden=m!=='sort';$('#inoWiresIn').checked=FB.wires;
   if(m==='steps'){
     hint.textContent='A sketch that plays your Teach steps by itself, using your servo calibration. Add or change steps in Teach and it updates.';
     pre.textContent=stepsSketch()||'No steps yet. Add poses in Teach first.';
@@ -3007,10 +3242,11 @@ async function showIno(){
   if(inoCache[m]==null&&!inoBusy[m]){inoBusy[m]=true;pre.textContent='Loading…';
     try{const r=await fetch(INO_SRC[m],{cache:'no-cache'});if(!r.ok)throw 0;inoCache[m]=await r.text();}catch{inoCache[m]='';}
     inoBusy[m]=false;}
-  if(inoMode===m)pre.textContent=inoCache[m]||(inoBusy[m]?'Loading…':'The code could not load here. Open maded.studio/arm and try again, or press Download.');
+  if(inoMode===m)pre.textContent=(inoCache[m]&&inoText())||(inoBusy[m]?'Loading…':'The code could not load here. Open maded.studio/arm and try again, or press Download.');
 }
 $('#inoSeg').addEventListener('click',e=>{const b=e.target.closest('button[data-ino]');if(b){inoMode=b.dataset.ino;showIno();}});
-const inoText=()=>inoMode==='steps'?stepsSketch():inoCache[inoMode];
+const inoText=()=>inoMode==='steps'?stepsSketch():inoMode==='sort'&&inoCache.sort?sorterSketch(inoCache.sort):inoCache[inoMode];
+$('#inoWiresIn').addEventListener('change',e=>{FB.wires=e.target.checked;saveFB();showIno();});
 $('#inoCopy').onclick=()=>{const t=inoText();if(!t){toast('Nothing to copy yet');return;}navigator.clipboard?.writeText(t).then(()=>toast('Code copied'),()=>toast('Copy did not work here'));};
 $('#inoDl').onclick=()=>{
   const t=inoText(),name=INO_NAME[inoMode];
@@ -3020,7 +3256,7 @@ $('#inoDl').onclick=()=>{
 $('#inoRun').onclick=async()=>{
   if(inoMode==='steps')return;
   if(link.kind&&link.kind!=='emu')await disconnect();
-  UNO.prog=inoMode==='mk2'?'mk2':'link';L.type='emu';saveLink();
+  UNO.prog={mk2:'mk2',sort:'sort'}[inoMode]||'link';L.type='emu';saveLink();
   openTab('build');openSub('build','conn');syncLinkUI();
   if(link.kind==='emu'){await unoRestart();} else await connect();
 };
@@ -3253,7 +3489,7 @@ var GSTEPS=[
   {k:'hmRx',t:'Connect D11 to HM-10 RX through the divider',w:'1 kΩ from D11 to RX and 2 kΩ from RX to −. This brings the Uno\'s 5 V down to about 3.3 V for the module.'},
   {k:'drvPow',t:'Feed the L298N driver from the 12 V supply',w:'12 V + to the 12V terminal, − to GND. The 12 V supply is for the belt motor only, never the servos.'},
   {k:'drvGnd',t:'Join the L298N GND to the − rail',w:'The driver reads D7 and D8, so it needs the same ground as the Arduino.'},
-  {k:'drvIn',t:'Connect D7 to IN1 and D8 to IN2',w:'These two pins pick the belt direction. Leave the jumper on ENA so the motor runs at full speed. The belt needs its own code; the receiver code only moves the arm.'},
+  {k:'drvIn',t:'Connect D7 to IN1 and D8 to IN2',w:'These two pins pick the belt direction. Leave the jumper on ENA so the motor runs at full speed. The Sorter code in the Code tab runs the belt; the receiver code only moves the arm.'},
   {k:'motor',t:'Connect OUT1 and OUT2 to the belt motor',w:'If the belt runs the wrong way, swap these two wires.'},
   {k:'usb',t:'Plug the USB cable into the computer, last',w:'Check every wire first. USB powers the Arduino and carries the commands from this page.'}
 ];
@@ -3331,7 +3567,7 @@ function updateBench(dt){
   BS.V=W.power==='none'?0:W.power==='uno'?Math.max(3.2,5-0.9*BS.Itot):W.psu==='12v'?12:W.psu==='5v2a'?(BS.Itot>2?4.3-0.3*(BS.Itot-2):5.1-0.1*BS.Itot):5.1-0.04*BS.Itot;
   // Uno brownout: the emulated Uno restarts too
   if(W.power==='uno'&&BS.Itot>0.5&&link.kind==='emu'&&UNO.running&&!UNO.paused){
-    BS.brownT-=dt;if(BS.brownT<=0){BS.brownT=4;UNO.w.postMessage({t:'reset'});UNO.seen=false;UNO.plan=null;link.last='';
+    BS.brownT-=dt;if(BS.brownT<=0){BS.brownT=4;sorterGone();UNO.w.postMessage({t:'reset'});UNO.seen=false;UNO.plan=null;link.last='';
       if(st.time-BS.brownLog>12){BS.brownLog=st.time;log('Virtual Uno reset: the servos pulled its 5 V pin down (brownout). Wiring check: power them from the separate supply.','er');}}
   } else BS.brownT=0.5;
   // glow: a signal wire lights while something drives it, brighter while that joint moves
@@ -3912,14 +4148,15 @@ const gauss=()=>{let u=0,v=0;while(!u)u=Math.random();while(!v)v=Math.random();r
    st.cur is the servo model (what each joint should be doing). FD.meas is what the arm reports:
    in simulation it is st.cur plus sensor noise plus any injected fault; on a real arm it would be the
    potentiometer readings. Residual = measured − model. The noise level is learned while healthy. */
-const FD={meas:{...st.cur},vis:{...st.cur},wire:null,res:{yaw:0,sh:0,el:0},var:{yaw:0.03,sh:0.03,el:0.03},over:{yaw:0,sh:0,el:0},
+const FD={meas:{...st.cur},vis:{...st.cur},phys:{...st.cur},wire:null,res:{yaw:0,sh:0,el:0},var:{yaw:0.03,sh:0.03,el:0.03},over:{yaw:0,sh:0,el:0},
   inj:'',jam:null,sag:0,loose:0,found:null,okT:0,win:{yaw:[],sh:[],el:[]},hist:[],histT:0,log:[]};
 const FAULT_K={jam:'yaw',weak:'sh',loose:'el'};
-const thr=k=>Math.max(1.8,6*Math.sqrt(FD.var[k]));
+const thr=k=>Math.max(fbLive()?4:1.8,6*Math.sqrt(FD.var[k]));
 function fdLog(txt,cls){FD.log.unshift({t:nowTxt(),txt,cls});FD.log.length=Math.min(FD.log.length,30);renderFdLog();}
 function renderFdLog(){const el=$('#fdLog');if(!el)return;el.innerHTML=FD.log.map(e=>`<div class="${e.cls||''}"><time>${e.t}</time><span>${e.txt}</span></div>`).join('');}
 function setFault(f){
   if(RM.role==='viewer'){RM.send({t:'fault',f});return;}
+  if(f&&fbLive()&&link.kind!=='emu'){toast('Test faults are for the simulation');return;}
   FD.inj=f;FD.jam=f==='jam'?FD.meas.yaw:null;FD.sag=0;FD.loose=0;
   $$('#fdSeg button').forEach(b=>b.classList.toggle('on',b.dataset.f===f));
   fdLog(f?`Test fault switched on: ${({jam:'base servo blocked',weak:'shoulder servo weak',loose:'elbow wire loose'})[f]}`:'Test fault switched off');
@@ -3927,13 +4164,15 @@ function setFault(f){
 function plant(dt){
   // the simulated physical arm: follows the model, with sensor noise and the injected fault
   // FD.vis is the arm you see; FD.meas adds a little sensor noise to it, for the monitor only
-  const c=st.cur,v=FD.vis,m=FD.meas;
+  const c=st.cur,v=FD.phys,m=FD.meas;
   Object.assign(v,c);
   if(FD.inj==='jam'){if(FD.jam==null)FD.jam=c.yaw;v.yaw=FD.jam;}
   if(FD.inj==='weak'){const want=6+(st.held?4:0);FD.sag+=(want-FD.sag)*(1-Math.exp(-dt/1.2));v.sh=c.sh-FD.sag;}
   if(FD.inj==='loose'){FD.loose=Math.random()<0.2?(Math.random()<0.5?-1:1)*(3+Math.random()*6):FD.loose*0.97;v.el=c.el+FD.loose;}
+  if(fbLive()){fbPlant(dt);return;}
+  Object.assign(FD.vis,v);
   for(const k of ARM3)m[k]=v[k]+gauss()*0.15;
-  m.grip=v.grip=c.grip;
+  m.grip=c.grip;
 }
 function diagnose(k){
   const w=FD.win[k];if(w.length<10)return null;
@@ -3959,11 +4198,11 @@ function fdStep(dt){
   const ws=wiringShake();
   if(ws){if(!FD.found||FD.found.kind!=='wiring'){FD.found={k:'yaw',kind:'wiring',...ws};fdLog(ws.title,'e');}else Object.assign(FD.found,ws);return;}
   if(FD.found&&FD.found.kind==='wiring'){fdLog('Wiring fixed, the arm is steady','o');FD.found=null;}
-  let worst=null;
+  let worst=null;if(fbLive()&&FB.job)return;
   for(const k of ARM3){
-    const r=FD.meas[k]-st.cur[k];FD.res[k]=r;
-    const w=FD.win[k];w.push({r,m:FD.meas[k],c:st.cur[k]});if(w.length>90)w.shift();
-    const t=thr(k);
+    const real=fbLive(),model=real?FB.model[k]:st.cur[k],r=FD.meas[k]-model;FD.res[k]=r;
+    const w=FD.win[k];if(!real||FB.fresh)w.push({r,m:FD.meas[k],c:model});while(w.length>(real?25:90))w.shift();
+    const t=thr(k)+(real?Math.abs(FB.modelV[k])*0.12:0);   // a real servo trails the model while it moves
     if(Math.abs(r)>t){FD.over[k]=Math.min(0.8,FD.over[k]+dt);}else{FD.over[k]=Math.max(0,FD.over[k]-dt);if(!FD.found)FD.var[k]+=(r*r-FD.var[k])*0.002;}
     if(FD.over[k]>0.35&&(!worst||FD.over[k]>FD.over[worst]))worst=k;
   }
@@ -4614,7 +4853,7 @@ function liveUI(){
   d.classList.toggle('bad',!!f);
   const fh=f?`<b>${f.title}</b>${f.text}`:'All joints follow the model';if(d._h!==fh){d._h=fh;d.innerHTML=fh;}
   $('#fdNoise').textContent=`Learned noise level ±${Math.max(...ARM3.map(k=>Math.sqrt(FD.var[k]))).toFixed(2)}°. Alarm above ${Math.max(...ARM3.map(thr)).toFixed(1)}°.`;
-  drawFd();
+  fbUI();drawFd();
 }
 renderFdLog();
 {const q=new URLSearchParams(location.search).get('join');if(q){openTab('live');openSub('live','remote');$('#rmIn').value=q.toUpperCase().slice(0,4);setTimeout(()=>joinRemote(q),400);}}
@@ -4628,7 +4867,7 @@ setTimeout(()=>$('#loader').classList.add('off'),250);
 // the maths font and renderer are only needed for the Lab formulas, so they load after the 3D is up
 setTimeout(loadTex,900);
 try{if(!localStorage.getItem('msarm.guide.seen')){localStorage.setItem('msarm.guide.seen','1');setTimeout(()=>openGuide(true),1200);}}catch{}
-window.__msarm={get W(){return W},PLUGS,SOCK,PLAB,plugTo,unplug,plugWhy,BS,applyWiring,wiringCheck,wiredPose,benchCh,BENCH_TAGS,openGuide,focusTag,NO3D,UNO,unoDrives,link,L,st,fk,ik,command,CFG,LAB,SC,parseScript,startScript,labSim,labMetrics,labPoles,polyRoots,stepsSketch,openTab,openSub,setSpeed,setMotion,labTry,P,FD,HAND,VR,RM,setFault,enterVR,exitVR};
+window.__msarm={get W(){return W},PLUGS,SOCK,PLAB,plugTo,unplug,plugWhy,BS,applyWiring,wiringCheck,wiredPose,benchCh,BENCH_TAGS,openGuide,focusTag,NO3D,UNO,unoDrives,link,L,st,fk,ik,command,CFG,LAB,SC,parseScript,startScript,labSim,labMetrics,labPoles,polyRoots,stepsSketch,openTab,openSub,setSpeed,setMotion,labTry,P,PL,FD,SRT,FB,ctl,sorterSketch,A,tcpWorld,HAND,VR,RM,setFault,enterVR,exitVR};
 </script>
 <script>
 // if the module never ran (no network to the 3D library), say so instead of spinning forever

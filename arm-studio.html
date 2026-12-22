@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="en" class="at-hero" data-theme="light" data-no-sfx>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light">
+<meta name="theme-color" content="#000000">
+<title>MS ARM Studio – a robot arm you can drive from your browser | madedstudio</title>
+<meta name="description" content="Drive a 3D robot arm with your thumbs, your hand, a gamepad, VR or code. Then build the real one and plug it in. Free, in the browser.">
+<link rel="canonical" href="https://maded.studio/arm-studio">
+<meta property="og:type" content="website"><meta property="og:title" content="Pick it up. | MS ARM Studio by madedstudio">
+<meta property="og:description" content="Drive a 3D robot arm in your browser, then build the real one and plug it in.">
+<meta property="og:url" content="https://maded.studio/arm-studio">
+<meta property="og:image" content="https://maded.studio/images/arm/og.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="Pick it up. An orange robot arm reaching for a cube.">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='5' fill='%23000'/%3E%3Cpath d='M5 19h9M8 19v-3L6.5 9.500l8-3 3 2.300M14.500 6.500l3-1.500' fill='none' stroke='%23ff5a14' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<link rel="preload" href="fonts/inter-tight-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="site.css?v=2612210925">
+<link rel="stylesheet" href="arm-studio.css?v=1">
+<script type="importmap">{"imports":{"three":"/vendor/three/three.module.min.js","three/addons/":"/vendor/three/addons/"}}</script>
+<script type="module" src="arm-studio.js?v=1"></script>
+<script src="site.js?v=2612212030" defer></script>
+</head>
+<body>
+<a class="x-skip" href="#main">Skip to content</a>
+<canvas id="gl" aria-hidden="true"></canvas>
+
+<header class="x-top" id="top">
+  <a class="x-brand" href="/" aria-label="madedstudio, home"><span class="x-mk"></span><span class="x-wm"><span>maded</span><span>studio</span></span></a>
+  <div class="x-top-r">
+    <a class="x-btn" href="/arm">Open the studio</a>
+    <button class="x-burger" id="burger" type="button" aria-expanded="false" aria-controls="menu" aria-label="Menu"><i></i><i></i></button>
+  </div>
+</header>
+<nav class="x-menu" id="menu" aria-label="Main" inert>
+  <a href="#try">Try it</a><a href="#drive">Five ways</a><a href="#sort">Sorting</a><a href="#inside">Look inside</a><a href="#build">Build it</a><a href="#faq">Questions</a>
+</nav>
+
+<main id="main">
+<!-- 1. The arm picks the cube up as you scroll -->
+<section class="stage" id="stage">
+  <div class="pin back" aria-hidden="true">
+    <span class="w w1" data-w1>Pick</span><span class="w w2" data-w2>it up.</span>
+    <div class="mq" id="mq"><p data-dir="-1"><span>Your thumbs<b></b>Your hand<b></b>VR<b></b>Code<b></b></span><span>Your thumbs<b></b>Your hand<b></b>VR<b></b>Code<b></b></span><span>Your thumbs<b></b>Your hand<b></b>VR<b></b>Code<b></b></span></p><p data-dir="1"><span>It moves how you move<b></b></span><span>It moves how you move<b></b></span><span>It moves how you move<b></b></span></p></div>
+  </div>
+  <div class="pin front">
+    <h1 class="vh">Pick it up.</h1>
+    <img class="poster" id="poster" src="images/arm/hero.webp" width="1200" height="1000" alt="" fetchpriority="high">
+    <div class="hero-b" id="heroB">
+      <p>A robot arm you drive from your browser. Start with the 3D one. Build the real one when you're ready.</p>
+      <a class="x-btn x-btn-l" href="/arm">Open the studio</a>
+    </div>
+  </div>
+</section>
+<canvas class="flip" aria-hidden="true"></canvas>
+
+<!-- 2. A working arm -->
+<section class="lite try" id="try"><i class="bg"></i>
+  <div class="over">
+    <h2>Now you.</h2>
+    <p class="say" id="say" aria-live="polite">Tap a cube.</p>
+  </div>
+  <div class="play" id="play" role="application" aria-label="A 3D robot arm. Tap a cube to pick it up, then tap where it goes."></div>
+  <div class="over play-b"><button type="button" class="x-btn x-btn-ink" id="stack">Stack them for me</button></div>
+</section>
+
+<!-- 3. Five ways to drive it -->
+<section class="lite solid fan" id="drive"><div class="fpin">
+  <h2>One arm.<br><span>Five ways to drive it.</span></h2>
+  <div class="hand" id="hand">
+    <button type="button" class="card c-ink"><span class="ct">Thumbs</span><span class="cm"><b>Two sticks on your phone</b>One turns and reaches, the other goes up and down. The arm stops before it hits the table.</span></button>
+    <button type="button" class="card c-sand"><span class="ct">Hand</span><span class="cm"><b>Move your hand, it follows</b>The camera tracks your hand. Pinch to grip, make a fist to pause. The picture never leaves your device.</span></button>
+    <button type="button" class="card c-or"><span class="ct">VR</span><span class="cm"><b>Stand next to it</b>Put your phone in a VR box. Turn your head to look around the arm.</span></button>
+    <button type="button" class="card c-mist"><span class="ct">Pad</span><span class="cm"><b>Xbox or Bluetooth</b>Left stick to turn and reach, right stick for height. A grips. B goes home.</span></button>
+    <button type="button" class="card c-ink"><span class="ct">Code</span><span class="cm"><code>pick<br>drop green<br>repeat 3</code>One command per line. Or teach it by moving it, and play the steps back.</span></button>
+  </div>
+  <p class="note"><span id="handN" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span></p>
+</div></section>
+<canvas class="flip dark" aria-hidden="true"></canvas>
+
+<!-- 4. Sorting -->
+<section class="sort" id="sort"><div class="pin">
+  <div class="sl">
+    <h2>It sees red.<span>It drops red.</span></h2>
+    <ul id="sortL"><li><b>The belt brings a cube</b><span>And stops right under the arm.</span></li><li><b>The sensor reads its color</b><span>Red, green or blue.</span></li><li><b>The arm picks it up</b><span>Each joint speeds up and slows down like a real servo.</span></li><li><b>It lands in its bin</b><span>And the next one is already coming.</span></li></ul>
+  </div>
+  <div class="count" id="count"><p><b>0</b><span>Red</span></p><p><b>0</b><span>Blue</span></p><p><b>0</b><span>Green</span></p></div>
+</div></section>
+<canvas class="flip" aria-hidden="true"></canvas>
+
+<!-- 5. The real app -->
+<section class="lite solid inside" id="inside">
+  <h2>Look inside</h2>
+  <div class="ap">
+    <div class="ap-t" role="tablist" aria-label="Screens"><button type="button" role="tab" aria-selected="true" aria-controls="apV" data-s="control">Control</button><button type="button" role="tab" aria-selected="false" aria-controls="apV" data-s="wiring">Wiring</button><button type="button" role="tab" aria-selected="false" aria-controls="apV" data-s="health">Health</button><button type="button" role="tab" aria-selected="false" aria-controls="apV" data-s="lab">Lab</button></div>
+    <a class="ap-v" id="apV" role="tabpanel" href="/arm" aria-label="Open the studio"><picture><source media="(max-width:700px)" srcset="images/arm/control-p.webp" id="apSrc"><img id="apImg" src="images/arm/control-d.webp" width="1360" height="850" alt="The studio's Control tab: the arm in 3D with its sliders" loading="lazy"></picture></a>
+    <p id="apP">Every joint, live, next to the arm it moves.</p>
+  </div>
+</section>
+<canvas class="flip dark" aria-hidden="true"></canvas>
+
+<!-- 6. The real arm comes apart -->
+<section class="build" id="build"><div class="pin">
+  <h2>Four servos.<span>One Arduino.</span></h2>
+  <svg class="lead" id="lead" aria-hidden="true"><path/><path/><path/><path/><path/></svg>
+  <div class="tags" id="tags"><p><b>Links</b>Printed in PLA+</p><p><b>Gripper</b>MG90S servo</p><p><b>Elbow</b>MG996R servo</p><p><b>Shoulder</b>MG996R servo</p><p><b>Base</b>MG996R servo</p></div>
+  <div class="bfoot" id="bfoot"><p>Print it, wire it, upload the code. The studio shows where every wire goes and tells you when one is wrong.</p><a class="x-btn x-btn-l" href="/arm?open=build/parts">See the parts list</a></div>
+</div></section>
+<canvas class="flip" aria-hidden="true"></canvas>
+
+<!-- 7. Questions -->
+<section class="lite solid ask" id="faq">
+  <h2>Questions</h2>
+  <div class="qa-l">
+    <details><summary>Do I need the real arm?</summary><p>No. The 3D arm works on its own, with sorting, programs, VR and hand control. There is even a virtual Arduino that runs the real code.</p></details>
+    <details><summary>What does it cost?</summary><p>The studio is free and needs no account. If you build the real arm, you buy the parts yourself.</p></details>
+    <details><summary>Which arm is it?</summary><p>The EEZYbotARM MK2, an open design you print at home, with an Arduino Uno and four hobby servos.</p></details>
+    <details><summary>How does it connect to the real one?</summary><p>By USB from Chrome or Edge on a computer, or by Bluetooth from Chrome on Android with an HM-10 module. iPhone browsers don't allow Bluetooth from a web page.</p></details>
+    <details><summary>Can I show it to someone far away?</summary><p>Yes. Share a code and they see your arm live on their own screen. They can only drive it if you let them, and you can stop it at any time.</p></details>
+  </div>
+</section>
+</main>
+
+<footer class="foot" id="foot">
+  <div class="ft-frame" aria-hidden="true"><div class="ft-in"><i class="notch"></i></div></div>
+  <div class="ft-c">
+    <h2>What will you pick up?</h2>
+    <nav class="ft-l" aria-label="Arm"><a href="#try">Try it</a><a href="#drive">Five ways</a><a href="#sort">Sorting</a><a href="#inside">Look inside</a><a href="#build">Build it</a><a href="#faq">Questions</a></nav>
+    <div class="ft-m" id="ftA"></div>
+    <nav class="ft-r" aria-label="Studio"><a href="/">Studio</a><a href="/#work">Work</a><a href="/outreach">Outreach AI</a><a href="/#pricing">Pricing</a><a href="/quote">Instant estimate</a><a href="mailto:help@maded.studio">Email us</a></nav>
+    <a class="x-btn x-btn-l ft-cta" href="/arm">Open the studio</a>
+  </div>
+  <p class="legal"><span>&copy; 2026 madedstudio</span><span><a href="/privacy">Privacy</a><a href="/terms">Terms</a><button type="button" data-cookie-settings>Cookies</button></span></p>
+</footer>
+</body>
+</html>
