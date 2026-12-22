@@ -1597,5 +1597,15 @@
 "supply +": "alimentation +",
 "Show": "Afficher",
 "VR quality": "Qualité VR",
-"Connection": "Connexion"
+"Connection": "Connexion",
+"# parts, about # g of PLA: # g orange and # g white. One color works too. All are shown in the build guide.": "# pièces, environ # g de PLA : # g orange et # g blanc. Une seule couleur suffit aussi. Toutes sont montrées dans le guide de montage.",
+"# parts, about # g of PLA: # g orange and # g white. One color works too.": "# pièces, environ # g de PLA : # g orange et # g blanc. Une seule couleur suffit aussi.",
+"# parts, about # g of PLA: # g orange and # g white.": "# pièces, environ # g de PLA : # g orange et # g blanc.",
+"One color works too.": "Une seule couleur suffit aussi.",
+"Seven parts are orange and seven are white: about # g and # g. One color works too. The MS logo is cut # mm deep, so you can fill it with white paint.": "Sept pièces sont orange et sept sont blanches : environ # g et # g. Une seule couleur suffit aussi. Le logo MS est gravé sur # mm, vous pouvez donc le remplir de peinture blanche.",
+"Horn screw": "Vis de palonnier",
+"Small horn": "Petit palonnier",
+"Small screw": "Petite vis",
+"M# nut": "Écrou M#",
+"White": "Blanc"
 }

@@ -1,6 +1,6 @@
 /* The robot arm of MS ARM Studio (arm.html) as a module, for the landing page: same printed parts (arm-build.js), same kinematics. */
 import * as THREE from 'three';
-import { createArm } from './arm-build.js?v=3';
+import { createArm } from './arm-build.js?v=4';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 
 const H0 = 1.182;             // shoulder axis height above the table

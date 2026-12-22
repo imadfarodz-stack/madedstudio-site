@@ -1597,5 +1597,15 @@
 "supply +": "المزوّد +",
 "Show": "عرض",
 "VR quality": "جودة VR",
-"Connection": "الاتصال"
+"Connection": "الاتصال",
+"# parts, about # g of PLA: # g orange and # g white. One color works too. All are shown in the build guide.": "# قطعة، حوالي # غ من PLA: # غ برتقالي و# غ أبيض. يكفي لون واحد أيضا. كلها معروضة في دليل التركيب.",
+"# parts, about # g of PLA: # g orange and # g white. One color works too.": "# قطعة، حوالي # غ من PLA: # غ برتقالي و# غ أبيض. يكفي لون واحد أيضا.",
+"# parts, about # g of PLA: # g orange and # g white.": "# قطعة، حوالي # غ من PLA: # غ برتقالي و# غ أبيض.",
+"One color works too.": "يكفي لون واحد أيضا.",
+"Seven parts are orange and seven are white: about # g and # g. One color works too. The MS logo is cut # mm deep, so you can fill it with white paint.": "سبع قطع برتقالية وسبع بيضاء: حوالي # غ و# غ. يكفي لون واحد أيضا. شعار MS محفور بعمق # مم، لذلك يمكنك ملؤه بطلاء أبيض.",
+"Horn screw": "برغي ذراع المحرك",
+"Small horn": "ذراع محرك صغير",
+"Small screw": "برغي صغير",
+"M# nut": "صامولة M#",
+"White": "أبيض"
 }
