@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="color-scheme" content="light">
+<meta name="theme-color" content="#f3f4f7">
+<meta name="robots" content="noindex">
+<title>MS ARM</title>
+<meta name="description" content="Drive the MS robot arm from your phone.">
+<link rel="manifest" href="/ms-arm/app.webmanifest">
+<link rel="icon" href="/images/arm/icon-192.png">
+<link rel="apple-touch-icon" href="/images/arm/icon-192.png">
+<link rel="preload" href="/fonts/montserrat-latin-var.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/ms-arm/style.css?v=1">
+<script type="importmap">{"imports":{"three":"/vendor/three/three.module.min.js","three/addons/":"/vendor/three/addons/"}}</script>
+</head>
+<body class="wait">
+<!-- MS ARM phone app. app.js runs it, words.js holds French and Arabic, login.js asks for the studio's password. -->
+<form id="login" hidden>
+  <span class="logo"><svg width="50" height="17" viewBox="0 0 292 100" fill="currentColor" role="img" aria-label="MS" style="flex:none"><path d="M26.4 0L133.6 0L160 26.4L160 100L138 100L138 35.6L124.4 22L35.6 22L22 35.6L22 100L0 100L0 26.4ZM205.6 39L271.6 39L292 59.4L292 79.6L271.6 100L176 100L198 78L262.4 78L270 70.4L270 68.6L262.4 61L196.4 61L176 40.6L176 20.4L196.4 0L292 0L270 22L205.6 22L198 29.6L198 31.4Z"/><path d="M69 36L91 36L91 78L69 100Z" fill="#f0560c"/></svg></span>
+  <img src="/ms-arm/hero.webp" alt="" width="681" height="613">
+  <h1>MS ARM</h1>
+  <label for="pw" data-t="Password"></label>
+  <input id="pw" type="password" autocomplete="current-password" autocapitalize="none" autocorrect="off" spellcheck="false" enterkeyhint="go" aria-describedby="pwMsg">
+  <p id="pwMsg" role="alert"></p>
+  <button class="btn big" data-t="Enter"></button>
+</form>
+
+<div id="app" hidden>
+  <header>
+    <div class="who"><span class="logo"><svg width="50" height="17" viewBox="0 0 292 100" fill="currentColor" role="img" aria-label="MS" style="flex:none"><path d="M26.4 0L133.6 0L160 26.4L160 100L138 100L138 35.6L124.4 22L35.6 22L22 35.6L22 100L0 100L0 26.4ZM205.6 39L271.6 39L292 59.4L292 79.6L271.6 100L176 100L198 78L262.4 78L270 70.4L270 68.6L262.4 61L196.4 61L176 40.6L176 20.4L196.4 0L292 0L270 22L205.6 22L198 29.6L198 31.4Z"/><path d="M69 36L91 36L91 78L69 100Z" fill="#f0560c"/></svg></span><p><b>MS ARM</b><small><i id="dot"></i><span id="linkTxt"></span></small></p></div>
+    <button type="button" id="stop"><i></i><span data-t="Stop"></span></button>
+  </header>
+
+  <main id="home" class="pg">
+    <section class="card hero"><div class="face"><div class="mark" aria-hidden="true">MS ARM</div><div class="view" data-view="home"></div>
+      <div class="bar"><div><h1 id="hT"></h1><small id="hS"></small></div><a class="btn" href="#drive" data-t="Drive"></a></div></div>
+      <div class="stats"><div><svg class="ic" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19.500 12a7.500 7.500 0 1 1-2.500-5.600M17.500 3v4h-4"/></svg><p><small data-t="Turn"></small><b data-v="turn">–</b></p></div><div><svg class="ic" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v16M8.500 7.500L12 4l3.500 3.500M8.500 16.500L12 20l3.500-3.500"/></svg><p><small data-t="Height"></small><b data-v="height">–</b></p></div><div><svg class="ic" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21v-6M7 15h10M7 15V8l3-3M17 15V8l-3-3"/></svg><p><small data-t="Gripper"></small><b data-v="grip">–</b></p></div></div></section>
+    <h2 data-t="One tap"></h2>
+    <div class="tiles"><button type="button" class="tile dark" data-act="sort"><span class="tl"><i><svg class="ic" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.500" y="13" width="7" height="7" rx="1.500"/><rect x="13.500" y="13" width="7" height="7" rx="1.500"/><rect x="8.500" y="4" width="7" height="7" rx="1.500"/></svg></i><b data-t="Sort colors"></b></span><span class="tr"><small data-t="3 boxes"></small><u><svg class="ic" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17L17 7M8.500 7H17v8.500"/></svg></u></span></button><button type="button" class="tile " data-act="cube"><span class="tl"><i><svg class="ic" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.500l7.500 4.200v8.600L12 20.500l-7.500-4.200V7.700zM4.500 7.700L12 12l7.500-4.300M12 12v8.500"/></svg></i><b data-t="Pick up a cube"></b></span><span class="tr"><small data-t="From the belt"></small><u><svg class="ic" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17L17 7M8.500 7H17v8.500"/></svg></u></span></button><button type="button" class="tile " data-act="play"><span class="tl"><i><svg class="ic" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 5.500v13l10.500-6.500z"/></svg></i><b data-t="Play a move"></b></span><span class="tr"><small data-t="Wave"></small><u><svg class="ic" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17L17 7M8.500 7H17v8.500"/></svg></u></span></button><button type="button" class="tile " data-act="home"><span class="tl"><i><svg class="ic" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 20h14M12 4v11M8 11l4 4 4-4"/></svg></i><b data-t="Go home"></b></span><span class="tr"><small data-t="Resting pose"></small><u><svg class="ic" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17L17 7M8.500 7H17v8.500"/></svg></u></span></button></div>
+  </main>
+
+  <main id="drive" class="pg" hidden>
+    <section class="card hero grow"><div class="face grey"><div class="view" data-view="drive"></div>
+      <div id="cam" hidden><video id="vid" playsinline muted></video><canvas id="camCv"></canvas><small id="camTxt"></small></div>
+      <div class="ways"><button type="button" id="bVR"><svg class="ic" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16a1.5 1.5 0 0 1 1.500 1.500v7a1.500 1.500 0 0 1-1.500 1.500h-4l-2.500-3h-3L8 17H4a1.500 1.500 0 0 1-1.500-1.500v-7A1.500 1.500 0 0 1 4 7z"/></svg><span data-t="VR"></span></button><button type="button" id="bHand" aria-pressed="false"><svg class="ic" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 13V5.500a1.500 1.500 0 0 1 3 0V11M11 11V4.500a1.500 1.500 0 0 1 3 0V11M14 11V6a1.500 1.500 0 0 1 3 0v8a7 7 0 0 1-7 7c-3 0-4.500-1.500-6-4.500l-1.300-2.700a1.500 1.500 0 0 1 2.600-1.500L8 15"/></svg><span data-t="Hand"></span></button><button type="button" id="bPad"><svg class="ic" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7.500 7h9a5 5 0 0 1 4.900 5.900l-.6 3.200a2.300 2.300 0 0 1-4 1.100L15 15H9l-1.800 2.200a2.300 2.300 0 0 1-4-1.100l-.6-3.200A5 5 0 0 1 7.500 7zM8 9.800v3M6.500 11.300h3M15.500 10.200v.01M17.500 12.200v.01"/></svg><span data-t="Gamepad"></span></button></div></div>
+      <div class="stats"><div><svg class="ic" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19.500 12a7.500 7.500 0 1 1-2.500-5.600M17.500 3v4h-4"/></svg><p><small data-t="Turn"></small><b data-v="turn">–</b></p></div><div><svg class="ic" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h16M16.500 8.500L20 12l-3.500 3.500M4 7v10"/></svg><p><small data-t="Reach"></small><b data-v="reach">–</b></p></div><div><svg class="ic" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v16M8.500 7.500L12 4l3.500 3.500M8.500 16.500L12 20l3.500-3.500"/></svg><p><small data-t="Height"></small><b data-v="height">–</b></p></div></div></section>
+    <div id="rec" hidden><p id="recTxt"></p><button type="button" class="btn lite" id="recNo" data-t="Cancel"></button><button type="button" class="btn lite" id="recAdd"></button><button type="button" class="btn" id="recOk" data-t="Save"></button></div>
+    <div class="pads" dir="ltr">
+      <div><button type="button" id="stick"><i></i></button><small data-t="Turn and reach"></small></div>
+      <div><button type="button" id="lift"><i><svg class="ic" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v16M8.500 7.500L12 4l3.500 3.500M8.500 16.500L12 20l3.500-3.500"/></svg></i></button><small data-t="Height"></small></div>
+      <div><button type="button" id="grip"><svg class="ic" width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21v-6M7 15h10M7 15V8l3-3M17 15V8l-3-3"/></svg><span></span></button><small data-t="Gripper"></small></div>
+    </div>
+  </main>
+
+  <main id="sort" class="pg" hidden>
+    <section class="card hero"><div class="face grey tall"><div class="view" data-view="sort"></div></div>
+      <div class="bar"><div><h1 id="sT"></h1><small id="sS"></small></div><button type="button" class="btn" id="sGo"></button></div></section>
+    <div class="boxes"><div class="card box"><i style="background:#c8342b"></i><b data-n="r">0</b><small data-t="Red"></small></div><div class="card box"><i style="background:#2b8a4b"></i><b data-n="g">0</b><small data-t="Green"></small></div><div class="card box"><i style="background:#2a62b8"></i><b data-n="b">0</b><small data-t="Blue"></small></div></div>
+    <div class="card row"><b data-t="Belt"></b><span id="beltTxt"></span></div>
+  </main>
+
+  <main id="moves" class="pg" hidden>
+    <div class="h"><h2 data-t="My moves"></h2><small id="mN"></small></div>
+    <section class="dark now"><div class="view" data-view="moves"></div>
+      <div class="bar"><div><h1 id="mT"></h1><small id="mS"></small></div><button type="button" class="btn white" id="mGo"></button></div>
+      <div class="segs" id="segs" aria-hidden="true"></div>
+      <div class="opts"><button type="button" id="mRep" aria-pressed="false" data-t="Repeat"></button><button type="button" id="mRen" data-t="Rename"></button><button type="button" id="mDel" data-t="Delete"></button></div></section>
+    <div id="list"></div>
+    <button type="button" class="btn big" id="mNew"><svg class="ic" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span data-t="Record a new move"></span></button>
+  </main>
+
+  <main id="connect" class="pg" hidden>
+    <h1 data-t="How to reach the arm"></h1>
+    <button type="button" class="way" id="wSim"><i><svg class="ic" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6.500" y="3" width="11" height="18" rx="2.500"/><path d="M10.500 18h3"/></svg></i><p><b data-t="Simulation"></b><small data-t="Try everything without the arm"></small></p><u><svg class="ic" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.500l4.500 4.500L19 7.500"/></svg></u></button>
+    <div class="way" id="wBle"><i><svg class="ic" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 8l10 8-5 4V4l5 4-10 8"/></svg></i><p><b data-t="Bluetooth"></b><small data-t="Next to the arm, with the HM-10"></small></p><button type="button" class="btn sm" id="bBle"></button></div>
+    <div class="way" id="wStu"><i><svg class="ic" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.500 9.500a12 12 0 0 1 17 0M6.500 13a7.500 7.500 0 0 1 11 0M9.500 16.300a3.500 3.500 0 0 1 5 0"/></svg></i><p><b data-t="Through the studio"></b><small data-t="From anywhere. On the computer: Live, Remote, Share"></small></p>
+      <form id="join" dir="ltr"><input id="code" maxlength="4" autocapitalize="characters" autocomplete="off" autocorrect="off" spellcheck="false" placeholder="ABCD"><button class="btn" id="bJoin"></button></form></div>
+    <div class="card list">
+      <label for="spd"><span data-t="Speed"></span><input type="range" id="spd" min="20" max="100" step="5"><b id="spdO"></b></label>
+      <div><span data-t="Language"></span><p id="lang" dir="ltr"><button type="button" data-l="en" lang="en">EN</button><button type="button" data-l="fr" lang="fr">FR</button><button type="button" data-l="ar" lang="ar" aria-label="العربية">ع</button></p></div>
+      <div id="inst"><span data-t="Install on this phone"></span><button type="button" class="btn sm" id="bInst" data-t="Install" hidden></button><small id="instTxt" data-t="In the browser menu: Add to Home screen"></small></div>
+      <a href="/arm" target="_blank" rel="noopener"><p><span data-t="Full studio"></span><small data-t="Lab, build guide and code"></small></p><svg class="ic" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17L17 7M8.500 7H17v8.500"/></svg></a>
+    </div>
+  </main>
+
+  <nav aria-label="MS ARM"><svg viewBox="0 0 390 112" preserveAspectRatio="none" aria-hidden="true"><path d="M0 26Q195-24 390 26V112H0z" fill="#fff"/></svg><div><a href="#home" data-go="home"><svg class="ic" width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10.5L12 4l8 6.500V18a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2zM10 15.500h4"/></svg><span data-t="Home"></span></a><a href="#moves" data-go="moves"><svg class="ic" width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="6" cy="18" r="2.200"/><circle cx="18" cy="6" r="2.200"/><path d="M8.200 18H15a3 3 0 0 0 0-6H9a3 3 0 0 1 0-6h6.800"/></svg><span data-t="Moves"></span></a><a href="#drive" data-go="drive" class="mid"><span><svg class="ic" width="33" height="33" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 20h9M9.500 20v-4M9.500 16L7 8.500l9-3"/><circle cx="7" cy="8.500" r="1.600"/><path d="M16 5.500l3.500-1M16 5.500l3 2.500"/></svg></span></a><a href="#sort" data-go="sort"><svg class="ic" width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.500" y="13" width="7" height="7" rx="1.500"/><rect x="13.500" y="13" width="7" height="7" rx="1.500"/><rect x="8.500" y="4" width="7" height="7" rx="1.500"/></svg><span data-t="Sort"></span></a><a href="#connect" data-go="connect"><svg class="ic" width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 8l10 8-5 4V4l5 4-10 8"/></svg><span data-t="Connect"></span></a></div></nav>
+</div>
+
+<div id="vr" hidden><small id="vrTxt" data-t="Tap to center, double tap to leave"></small></div>
+<dialog id="dlg"><form method="dialog"><h2 id="dT"></h2><div id="dB"></div><div class="dr"><button class="btn lite" value="no" id="dNo"></button><button class="btn" value="ok" id="dOk"></button></div></form></dialog>
+<div id="toast" role="status"></div>
+<script type="module" src="/ms-arm/app.js?v=1"></script>
+</body>
+</html>

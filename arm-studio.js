@@ -3,7 +3,7 @@
 import * as THREE from 'three';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
-import { buildArm, buildCell, mesh, beltTex, BINS, BELT, CUBE, COLORS, DEG, ik, clamp, lerp } from './arm-studio-model.js?v=5';
+import { buildArm, buildCell, mesh, beltTex, BINS, BELT, CUBE, COLORS, DEG, ik, clamp, lerp } from './arm-studio-model.js?v=6';
 
 const D=document,R=D.documentElement,$=i=>D.getElementById(i),$$=s=>[...D.querySelectorAll(s)];
 const calm=matchMedia('(prefers-reduced-motion: reduce)').matches,touch=matchMedia('(hover: none)').matches;

@@ -85,8 +85,8 @@ export const M={
 const mesh=(g,m,cast=true,recv=true)=>{const o=new THREE.Mesh(g,m);o.castShadow=cast;o.receiveShadow=recv;return o;};
 
 export { mesh, beltTex };
-export function buildArm(color='#f05a12'){
-  const A=createArm({url:'files/ms-parts.bin?v=2',color,inside:true}),arm=new THREE.Group();arm.add(A.root);A.root.position.y=.0075;
+export function buildArm(color='#f05a12',url='files/ms-parts.bin?v=2'){
+  const A=createArm({url,color,inside:true}),arm=new THREE.Group();arm.add(A.root);A.root.position.y=.0075;
   const tcpObj=new THREE.Object3D();tcpObj.position.set(GX*100,0,GY*100);A.G.wrist.add(tcpObj);
   // half the opening between the fingertips goes from 0.035 (shut) to 0.33 (open); they stop on a held cube
   function applyPose(j,held){let h=.035+j.grip*.295;if(held)h=Math.max(h,CUBE/2+.005);A.pose(j.yaw,j.sh,j.el,(h*100-6.3)/.66);}

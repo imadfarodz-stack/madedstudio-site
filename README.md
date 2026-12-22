@@ -36,6 +36,14 @@ To update the site, change the files and push to `main`. GitHub publishes it wit
 - Languages: `files/i18n/fr.json` and `ar.json` map the English text to French and Arabic (`#` is a number, `{J}`/`{j}` a joint name, `{s}` any text). English text with no entry stays English, so add an entry when you change or add words in `arm.html`.
 - Installable app: `arm.webmanifest` and `arm-sw.js` (scope `/arm`). The network comes first and the saved copy is the fallback. List new files the page needs in `arm-sw.js` and raise its `CACHE` name.
 
+## Phone app (`ms-arm/`, served at /ms-arm/)
+
+- A separate installable web app for driving the arm: Home, Drive, Sort, Moves, Connect. It is not under /arm on purpose, because the studio's `arm-sw.js` covers every address that starts with /arm.
+- `app.js` runs it, `words.js` holds French and Arabic, `login.js` asks for the studio's password (same `arm-login.txt`). The files themselves are not locked. `sw.js` keeps it working offline: raise `CACHE` and the `?v=` numbers when files change.
+- The 3D arm, belt and kinematics come from `arm-studio-model.js`, shared with the landing page.
+- Real arm: Bluetooth (HM-10) with the lines of `files/ms_arm.ino`; it moves nothing until the arm has said where it is. Or through the studio's Remote, with the same messages (`t:'s'` also carries `a`, sorting on, and `n`, sorted counts).
+- Saved moves stay in the phone's browser under `msarm.phone.moves.v1`.
+
 ## Arm studio landing page (`arm-studio.html`, served at /arm-studio)
 
 - `arm-studio.js` runs the scroll scenes and `arm-studio-model.js` holds the 3D arm and belt, copied from `arm.html`. The screenshots in `images/arm/` come from the studio. Bump `?v=` when a css or js file changes.
