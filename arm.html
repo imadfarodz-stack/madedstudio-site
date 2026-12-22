@@ -47,7 +47,6 @@ label{display:block;margin:0 0 6px;font-weight:500}
 .pw{position:relative}.pw .inp{padding-inline-end:52px}
 .eye{position:absolute;inset-inline-end:2px;top:2px;width:44px;height:44px;border:0;border-radius:var(--r);background:none;color:var(--mute);display:grid;place-items:center;padding:0}
 .eye svg{width:20px;height:20px}.eye[aria-pressed=false] .sl{display:none}
-.nm{margin-bottom:18px}
 .msg{min-height:21px;margin:8px 0 12px;color:var(--err);font-size:14px}
 .go{width:100%;height:48px;border:0;border-radius:var(--r);background:var(--pri);color:var(--prit);font-weight:500}
 .go:hover{opacity:.9}.go[aria-disabled=true]{opacity:.6;cursor:default}
@@ -76,8 +75,6 @@ label{display:block;margin:0 0 6px;font-weight:500}
     </div>
     <form id="f" novalidate>
       <h1 data-k="title">Early access</h1>
-      <label for="n" data-k="name">Your name</label>
-      <input class="inp nm" id="n" name="username" autocomplete="username" autocapitalize="words" maxlength="40" enterkeyhint="next">
       <label for="p" data-k="pass">Password</label>
       <div class="pw"><input class="inp" id="p" name="password" type="password" autocomplete="current-password" autocapitalize="none" autocorrect="off" spellcheck="false" enterkeyhint="go" aria-describedby="m"><button type="button" class="eye" id="eye" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.500 12S6 5.500 12 5.500 21.500 12 21.500 12 18 18.500 12 18.500 2.500 12 2.500 12z"/><circle cx="12" cy="12" r="3"/><path class="sl" d="M4 4l16 16"/></svg></button></div>
       <p class="msg" id="m" role="alert"></p>
@@ -90,9 +87,9 @@ label{display:block;margin:0 0 6px;font-weight:500}
 (function(){
 'use strict';
 var T={
- en:{title:'Early access',name:'Your name',pass:'Password',open:'Open the studio',opening:'Opening…',show:'Show password',noName:'Type your name.',noPass:'Type the password.',wrong:'Wrong password.',net:'Could not load the studio. Check the connection and try again.',old:'This browser is too old for the studio. Update it or use another one.'},
- fr:{title:'Accès anticipé',name:'Votre nom',pass:'Mot de passe',open:'Ouvrir le studio',opening:'Ouverture…',show:'Afficher le mot de passe',noName:'Écrivez votre nom.',noPass:'Écrivez le mot de passe.',wrong:'Mot de passe incorrect.',net:'Le studio n\'a pas pu se charger. Vérifiez la connexion et réessayez.',old:'Ce navigateur est trop ancien pour le studio. Mettez-le à jour ou utilisez-en un autre.'},
- ar:{title:'وصول مبكر',name:'اسمك',pass:'كلمة المرور',open:'افتح الاستوديو',opening:'جارٍ الفتح…',show:'إظهار كلمة المرور',noName:'اكتب اسمك.',noPass:'اكتب كلمة المرور.',wrong:'كلمة المرور غير صحيحة.',net:'تعذّر تحميل الاستوديو. تحقق من الاتصال ثم أعد المحاولة.',old:'هذا المتصفح قديم ولا يشغّل الاستوديو. حدّثه أو استخدم متصفحًا آخر.'}};
+ en:{title:'Early access',pass:'Password',open:'Open the studio',opening:'Opening…',show:'Show password',noPass:'Type the password.',wrong:'Wrong password.',net:'Could not load the studio. Check the connection and try again.',old:'This browser is too old for the studio. Update it or use another one.'},
+ fr:{title:'Accès anticipé',pass:'Mot de passe',open:'Ouvrir le studio',opening:'Ouverture…',show:'Afficher le mot de passe',noPass:'Écrivez le mot de passe.',wrong:'Mot de passe incorrect.',net:'Le studio n\'a pas pu se charger. Vérifiez la connexion et réessayez.',old:'Ce navigateur est trop ancien pour le studio. Mettez-le à jour ou utilisez-en un autre.'},
+ ar:{title:'وصول مبكر',pass:'كلمة المرور',open:'افتح الاستوديو',opening:'جارٍ الفتح…',show:'إظهار كلمة المرور',noPass:'اكتب كلمة المرور.',wrong:'كلمة المرور غير صحيحة.',net:'تعذّر تحميل الاستوديو. تحقق من الاتصال ثم أعد المحاولة.',old:'هذا المتصفح قديم ولا يشغّل الاستوديو. حدّثه أو استخدم متصفحًا آخر.'}};
 var $=function(i){return document.getElementById(i)},root=document.documentElement,SK='msarm.settings.v1',UK='msarm.user',HEAD=84;
 var lang='en',err='',busy=false,boxes={},theKey=null;
 function get(k){try{return localStorage.getItem(k)}catch(e){return null}}
@@ -107,7 +104,7 @@ function paint(){
   $('go').textContent=busy?t.opening:t.open;$('go').setAttribute('aria-disabled',busy);$('m').textContent=err?t[err]:'';
 }
 function say(e,field){err=e;busy=false;root.classList.remove('known');paint();
-  $('n').setAttribute('aria-invalid',field==='n');$('p').setAttribute('aria-invalid',field==='p');if(field)$(field).focus();}
+  $('p').setAttribute('aria-invalid',field==='p');if(field)$(field).focus();}
 
 /* the key stays in this browser's database, in a form that scripts cannot read out */
 function db(mode,run){return new Promise(function(ok,no){var o=indexedDB.open('msarm-gate',1);
@@ -128,41 +125,40 @@ function fromPassword(pw,b){
 function unlock(key,url){return load(url).then(function(b){return dec(key,b,HEAD,b.byteLength)}).then(function(z){
   return new Response(new Blob([z]).stream().pipeThrough(new DecompressionStream('gzip')))})}
 
-function enter(key,name){
+function enter(key){
   return unlock(key,'/arm.enc').then(function(r){return r.text()}).then(function(html){
-    theKey=key;window.msGate.name=name;boxes={};
+    theKey=key;boxes={};
     document.open();document.write(html);document.close();
   });
 }
 /* what the studio can use once it is open */
-window.msGate={name:'',ask:null,
+window.msGate={ask:null,
   file:function(url){return unlock(theKey,url).then(function(r){return r.blob()})},
   signOut:function(){put(UK,null);db('readwrite',function(s){return s.delete('key')}).catch(function(){}).then(function(){location.reload()})}};
 addEventListener('beforeinstallprompt',function(e){e.preventDefault();window.msGate.ask=e});
 
 document.querySelectorAll('.lang button').forEach(function(b){b.onclick=function(){lang=b.dataset.l;var s=settings();s.lang=lang;put(SK,JSON.stringify(s));paint()}});
 $('eye').onclick=function(){var on=$('p').type==='password';$('p').type=on?'text':'password';this.setAttribute('aria-pressed',on);$('p').focus()};
-$('n').addEventListener('keydown',function(e){if(e.key==='Enter'&&!$('p').value){e.preventDefault();$('p').focus()}});
 $('f').addEventListener('submit',function(e){
   e.preventDefault();if(busy)return;
-  var name=$('n').value.trim(),pw=$('p').value.normalize('NFC').trim();
-  if(!name)return say('noName','n');if(!pw)return say('noPass','p');
+  var pw=$('p').value.normalize('NFC').trim().toLowerCase();
+  if(!pw)return say('noPass','p');
   if(!ok)return say('old');
-  err='';busy=true;$('n').removeAttribute('aria-invalid');$('p').removeAttribute('aria-invalid');paint();
+  err='';busy=true;$('p').removeAttribute('aria-invalid');paint();
   load('/arm.enc').then(function(b){return fromPassword(pw,b)}).then(function(key){
-    return db('readwrite',function(s){return s.put(key,'key')}).then(function(){put(UK,name)},function(){}).then(function(){
+    return db('readwrite',function(s){return s.put(key,'key')}).then(function(){put(UK,'1')},function(){}).then(function(){
       // the studio follows the language of this page
       var s=settings();if(s.lang!==lang){s.lang=lang;put(SK,JSON.stringify(s))}
-      return enter(key,name)});
+      return enter(key)});
   }).catch(function(x){var c=x&&x.gate||'net';say(c,c==='wrong'?'p':null)});
 });
 
 var ok=!!(window.crypto&&crypto.subtle&&window.DecompressionStream&&window.indexedDB);
 var want=settings().lang||(navigator.language||'en').slice(0,2);lang=T[want]?want:'en';paint();
-var user=get(UK);if(user)$('n').value=user;
+var user=get(UK);
 if(ok){
   load('/arm.enc').catch(function(){});
-  if(user)db('readonly',function(s){return s.get('key')}).then(function(k){if(!k)throw 0;return enter(k,user)}).catch(function(x){say(x&&x.gate==='net'?'net':'')});
+  if(user)db('readonly',function(s){return s.get('key')}).then(function(k){if(!k)throw 0;return enter(k)}).catch(function(x){say(x&&x.gate==='net'?'net':'')});
 }else if(user)say('old');
 if('serviceWorker'in navigator&&/^(maded\.studio|localhost)$/.test(location.hostname))addEventListener('load',function(){navigator.serviceWorker.register('/arm-sw.js',{scope:'/arm'}).catch(function(){})});
 })();

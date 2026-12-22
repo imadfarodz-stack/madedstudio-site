@@ -29,7 +29,7 @@ const at = args.indexOf('--key');
 const KEYFILE = at > 0 ? args[at + 1] : process.env.MSARM_KEY || '/mnt/project-files/arm-access/studio.key';
 const die = m => { console.error(m); process.exit(1); };
 const abs = p => join(ROOT, p);
-const clean = s => s.normalize('NFC').trim();
+const clean = s => s.normalize('NFC').trim().toLowerCase();   // capitals don't matter; arm.html does the same
 
 const seal = (key, data) => {
   const iv = randomBytes(12), c = createCipheriv('aes-256-gcm', key, iv);
@@ -84,7 +84,8 @@ if (cmd === 'open') {
 } else if (cmd === 'password') {
   for (const [src] of FILES) if (!existsSync(abs(src))) die(src + ' is missing. Run "open" first.');
   const pw = clean(await ask('New password: '));
-  if (pw.length < 10) die('Use at least 10 characters: anyone can download the locked file and try passwords on it.');
+  if (!pw) die('No password given');
+  if (pw.length < 10) console.warn('Short password: anyone can download the locked files and guess it.');
   const key = randomBytes(32), salt = randomBytes(16), rounds = Buffer.alloc(4);
   rounds.writeUInt32BE(ROUNDS);
   lockAll(Buffer.concat([Buffer.from('MSL1'), rounds, salt, seal(derive(pw, salt, ROUNDS), key)]), key);
