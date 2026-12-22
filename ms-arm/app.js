@@ -482,6 +482,12 @@ async function join(code) {
     c.on('data', fromStudio); c.on('close', () => fail('The link closed'));
   });
 }
+// where this phone looks from, so the computer can show the same view: only these numbers are sent, the computer draws the picture
+const SEEN = {n: 0};
+function sayView(send) {
+  if (CTL.on || !gl || (!VR.on && (++SEEN.n % 3 || !view))) return; const c = VR.on ? VR.cam : camera, r = (a, d) => a.toArray().map(x => +x.toFixed(d));
+  send({t: 'view', p: r(c.position, 3), q: r(c.quaternion, 4), f: c.fov, vr: VR.on ? 1 : 0});
+}
 function leaveStudio() {
   const p = RM.peer; RM.busy = false; if (!p) return;
   try { RM.conn?.close(); } catch {} try { p.destroy(); } catch {}
@@ -511,6 +517,7 @@ function stepStudio(dt) {
   if (performance.now() - RM.rx > (CTL.on ? 4000 : 8000)) { leaveStudio(); toast('The link closed'); again(); return; }
   RM.ask += dt; if (RM.ask > 1) { RM.ask = 0; RM.send({t: 'ping', ts: performance.now()}); }
   RM.t += dt; if (RM.t < 1 / 30) return; RM.t = 0; RM.send({t: 'hb'});      // the studio holds the arm when these stop
+  sayView(m => RM.send(m));
   const s = JSON.stringify(pack(st.tgt));
   if (RM.drive && !st.stop && st.time - ctlT < .6 && s !== RM.sent) { RM.sent = s; RM.send({t: 'tgt', j: pack(st.tgt)}); }
 }
@@ -567,7 +574,7 @@ function stepRoom(dt) {
   if (b && !ROOM.held && now - b.rx > 600 && st.time - ROOM.byT < 3 && !st.mode) { hold(); ROOM.held = true; toast('Their link went quiet, the arm holds'); }   // the driver's phone stopped answering
   ROOM.who.filter(w => now - w.rx > 8000).forEach(part);
   ROOM.ping += dt; if (ROOM.ping > 1) { ROOM.ping = 0; roomSay({t: 'ping', ts: now}); }
-  ROOM.t += dt; if (ROOM.t < 1 / 25) return; ROOM.t = 0; const cur = pack(st.cur);
+  ROOM.t += dt; if (ROOM.t < 1 / 25) return; ROOM.t = 0; sayView(roomSay); const cur = pack(st.cur);
   roomSay({t: 's', dr: ROOM.allow ? 1 : 0, dp: [0, 0, 0, 0, 0, 0], cur, meas: cur, tgt: pack(st.tgt), r: [0, 0, 0], e: st.stop ? 1 : 0, b: st.belt ? 1 : 0, a: st.mode === 'sort' ? 1 : 0, n: st.sorted, inj: '', f: null,
     c: st.cubes.slice(-24).map(({m}) => [+m.position.x.toFixed(3), +m.position.y.toFixed(3), +m.position.z.toFixed(3), +m.rotation.y.toFixed(2), m.material.color.getHex()])});
 }
@@ -823,7 +830,7 @@ function paint() {
   on ? scene.add(PAINT.sky) : scene.remove(PAINT.sky);
 }
 function leaveVR() {
-  if (!VR.on) return; VR.on = false; VR.now = null; paint(); $('#app').style.visibility = ''; $('#vr').hidden = true; scene.background = null; floor.visible = false; if (HAND.on || HAND.busy) stopHand();
+  if (!VR.on) return; VR.on = false; SEEN.n = 2; VR.now = null; paint(); $('#app').style.visibility = ''; $('#vr').hidden = true; scene.background = null; floor.visible = false; if (HAND.on || HAND.busy) stopHand();
   if (document.fullscreenElement) document.exitFullscreen?.().catch(() => {}); try { screen.orientation?.unlock?.(); } catch {} try { VR.lock?.release(); } catch {} show(page, 0);
 }
 document.addEventListener('fullscreenchange', () => { if (!document.fullscreenElement) leaveVR(); });
@@ -990,7 +997,7 @@ function shadows() {                                          // the shadow is d
   return k;
 }
 function render() {
-  if (VR.on) { fit(); cell.cell.visible = true; cell.cell.scale.y = G.cell = 1; st.cubes.forEach(c => c.m.visible = true); if (SOFT3) SOFT3.back.visible = false; drawVR(); return; }
+  if (VR.on) { fit(); cell.cell.visible = true; cell.cell.scale.y = G.cell = 1; st.cubes.forEach(c => c.m.visible = true); RM.cubes.forEach(m => m.visible = true); if (SOFT3) SOFT3.back.visible = false; drawVR(); return; }
   if (!view) return; fit(); cell.cell.visible = G.cell > .01; cell.cell.scale.y = Math.max(G.cell, .001); const all = G.cell > .96 && usesCell(); st.cubes.forEach(c => c.m.visible = all || c === st.held); RM.cubes.forEach(m => m.visible = all); G.table.opacity = view === 'home' ? 0 : .16; shadows(); if (view === 'home') soften(); else if (SOFT3) SOFT3.back.visible = false; gl.render(scene, camera);
 }
 function frame(now) {
