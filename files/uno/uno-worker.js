@@ -4,11 +4,12 @@ importScripts('avr8js.js');
 // In:  {t:'load',hex} {t:'bytes',data:[..]} {t:'pause',v} {t:'reset'}
 //      {t:'env',col,pot:[B,S,E]}: what the color sensor sees (0 red, 1 green, 2 blue, 3 empty belt)
 //      and where the arm's base, shoulder and elbow really are, in servo degrees
-//      {t:'servo',on}: for the validation tests, the position wires follow servos that take time to move
+//      {t:'servo',on}: for the validation tests and the PID, the position wires follow servos that take time to move
+//      {t:'fault',f}: what is wrong with those servos: 'jam' base, 'weak' shoulder, 'loose' elbow, 'wire' shoulder wire off
 // Out: {t:'line',s} {t:'state',us:{B,S,E,G},belt,speed,simMs,run} {t:'err',s}
 (function(){
 const F=16e6, PINS=[['D',3,'B'],['D',5,'S'],['D',6,'E'],['B',1,'G']];
-let cpu=null,ports=null,env={col:3,pot:[90,100,80]},sim=null,ee=new Uint8Array(1024).fill(255),usart=null,hex=null,paused=false,q=[],line='',rise={},width={},lastEdge={},simMs=0,speed=0,runT=null;
+let cpu=null,ports=null,env={col:3,pot:[90,100,80]},sim=null,fault='',ee=new Uint8Array(1024).fill(255),usart=null,hex=null,paused=false,q=[],line='',rise={},width={},lastEdge={},simMs=0,speed=0,runT=null;
 const post=m=>self.postMessage(m);
 function parseHex(src){
   const mem=new Uint8Array(0x8000);let base=0,any=false;
@@ -57,7 +58,7 @@ function adc(){
   const me=cpu;
   cpu.writeHooks[ADCSRA]=v=>{
     if((v&0x40)&&!(cpu.data[ADCSRA]&0x40)){const ch=cpu.data[ADMUX]&7;   // a conversion takes 13 ADC clocks, and interrupts still run meanwhile
-      cpu.addClockEvent(()=>{if(cpu!==me)return;const i=POT_CH[ch],volt=i==null?0:0.4+(sim?simPot(i):env.pot[i])/180*2.2;
+      cpu.addClockEvent(()=>{if(cpu!==me)return;const i=POT_CH[ch],volt=i==null||(fault==='wire'&&i===1)?0:0.4+(sim?simPot(i):env.pot[i])/180*2.2;
         const r=Math.max(0,Math.min(1023,Math.round(volt/5*1023+(Math.random()-.5)*2)));
         cpu.data[ADCL]=r&255;cpu.data[ADCL+1]=r>>8;cpu.data[ADCSRA]&=~0x40;},1664);}
     cpu.data[ADCSRA]=v;return true;};
@@ -70,9 +71,9 @@ function simPot(i){
   if(Math.abs(goal-s.goal)>.3){s.q.push([t+SERVO.wait,goal]);s.goal=goal;}
   for(let n=Math.min(2000,Math.round((t-s.t)*1000));n-->0;){
     s.t+=.001;while(s.q.length&&s.q[0][0]<=s.t){s.now=s.q.shift()[1];s.dead=Math.random()*SERVO.dead;}
-    const e=s.now+s.load-s.y;if(Math.abs(e)>s.dead)s.y+=Math.max(-SERVO.top[i],Math.min(SERVO.top[i],e/SERVO.lag[i]))*.001;}
+    const e=s.now+s.load-(fault==='weak'&&i===1?6:0)-s.y;if(Math.abs(e)>s.dead&&!(fault==='jam'&&i===0))s.y+=Math.max(-SERVO.top[i],Math.min(SERVO.top[i],e/SERVO.lag[i]))*.001;}
   if(t-s.t>.002)s.t=t;
-  return s.y;
+  return s.y+(fault==='loose'&&i===2?(Math.random()-.5)*8:0);
 }
 // half periods in µs through the red, green and blue filter
 const TCS=[[50,150,120],[130,80,110],[150,110,60],[220,240,200]];
@@ -120,6 +121,7 @@ self.onmessage=e=>{
     else if(m.t==='bytes'){for(const b of m.data)q.push(b&255);if(q.length>4096)q.splice(0,q.length-4096);pump();}
     else if(m.t==='env')env={col:m.col,pot:m.pot};
     else if(m.t==='servo')sim=m.on?env.pot.map((y,i)=>({y,now:y,goal:y,load:m.load?LOAD[i]:0,t:cpu.cycles/F,q:[],dead:0})):null;
+    else if(m.t==='fault')fault=m.f||'';
     else if(m.t==='pause'){paused=!!m.v;if(!paused)start();else post({t:'state',us:{},speed:0,simMs:Math.round(simMs),run:false});}
   }catch(err){post({t:'err',s:err.message||String(err)});}
 };
