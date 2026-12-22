@@ -63,13 +63,14 @@ function adc(){
     cpu.data[ADCSRA]=v;return true;};
 }
 // a pretend servo: waits, closes the gap with a lag, has a top speed, and stops a little short like a real one
+const LOAD=[1.4,-2.6,2.1];   // degrees each servo gives way in the accuracy test, like a real one under load
 const SERVO={wait:.012,lag:[.07,.095,.085],top:[290,210,240],dead:.5};
 function simPot(i){
   const s=sim[i],t=cpu.cycles/F,w=width['BSE'[i]],goal=w?(w-544)/1856*180:s.goal;
   if(Math.abs(goal-s.goal)>.3){s.q.push([t+SERVO.wait,goal]);s.goal=goal;}
   for(let n=Math.min(2000,Math.round((t-s.t)*1000));n-->0;){
     s.t+=.001;while(s.q.length&&s.q[0][0]<=s.t){s.now=s.q.shift()[1];s.dead=Math.random()*SERVO.dead;}
-    const e=s.now-s.y;if(Math.abs(e)>s.dead)s.y+=Math.max(-SERVO.top[i],Math.min(SERVO.top[i],e/SERVO.lag[i]))*.001;}
+    const e=s.now+s.load-s.y;if(Math.abs(e)>s.dead)s.y+=Math.max(-SERVO.top[i],Math.min(SERVO.top[i],e/SERVO.lag[i]))*.001;}
   if(t-s.t>.002)s.t=t;
   return s.y;
 }
@@ -118,7 +119,7 @@ self.onmessage=e=>{
     else if(m.t==='reset'){if(hex){boot();start();}}
     else if(m.t==='bytes'){for(const b of m.data)q.push(b&255);if(q.length>4096)q.splice(0,q.length-4096);pump();}
     else if(m.t==='env')env={col:m.col,pot:m.pot};
-    else if(m.t==='servo')sim=m.on?env.pot.map(y=>({y,now:y,goal:y,t:cpu.cycles/F,q:[],dead:0})):null;
+    else if(m.t==='servo')sim=m.on?env.pot.map((y,i)=>({y,now:y,goal:y,load:m.load?LOAD[i]:0,t:cpu.cycles/F,q:[],dead:0})):null;
     else if(m.t==='pause'){paused=!!m.v;if(!paused)start();else post({t:'state',us:{},speed:0,simMs:Math.round(simMs),run:false});}
   }catch(err){post({t:'err',s:err.message||String(err)});}
 };

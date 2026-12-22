@@ -1,8 +1,8 @@
 /*
   MS ARM Studio · sorter for the real arm (MS arm, Arduino Uno)
 
-  Everything the receiver does, plus the belt, the color sensor and the
-  servo position wires. Upload this one instead of the receiver.
+  Everything the receiver does, plus the belt, the color sensor, the servo
+  position wires and the error correction that uses them. Upload this one instead of the receiver.
 
   Wiring (same pins as the studio's Build > Wiring picture)
     Base, shoulder, elbow, gripper servos -> D3, D5, D6, D9
@@ -25,6 +25,9 @@
     CR CG CB CE        learn red, green, blue or the empty belt (saved)
     K                  read the color once
     F1 / F0            send the servo positions / stop sending them
+    Z1 / Z0            correct each joint from its position wire / stop correcting
+    QS4003 -3270       what the shoulder wire means: degrees = 0.4003 x reading - 32.70
+                       (B, S or E; the studio sends it after you calibrate; saved)
     TS130 0            test: move the shoulder to 130 at once and record it
     TS130 1500         the same, eased over 1500 ms (B, S or E)
     H                  still here: a page that started a sort sends this
@@ -252,6 +255,62 @@ void sortStep() {
   }
 }
 
+/* ---------- error correction ----------
+   An outer integral loop around each servo. While a joint is told to stand
+   still, the Arduino compares where it was sent with where its position wire
+   says it is, and adds the difference to the servo's angle bit by bit:
+       trim += KI x error x time,   never more than MOST_TRIM degrees
+   While the joint moves it waits, because every servo trails a moving target. */
+float trim[3] = {0, 0, 0};                     // degrees added to what the servo is told
+int sentUs[4] = {0, 0, 0, 0};
+#if POSITION_WIRES
+const float KI = 2.0, DEAD = 0.3, MOST_TRIM = 12, TOO_FAR = 20;
+const unsigned long REST_MS = 250;             // still for this long before correcting
+struct Fix { unsigned int magic; byte on; float a[3], b[3]; } fix;
+const unsigned int FIX_MAGIC = 0x4651;
+const int FIX_AT = 100;                        // its place in the EEPROM, after cfg
+unsigned long movedT[3] = {0, 0, 0}, lastFix = 0, lastTrim = 0;
+bool wireBad[3] = {false, false, false};
+
+void fixStep(unsigned long now) {
+  if (now - lastFix < 50) return;
+  float dt = min(now - lastFix, 200UL) / 1000.0;
+  lastFix = now;
+  for (byte i = 0; i < 3; i++) {
+    if (!fix.on || fix.a[i] == 0) { trim[i] = 0; continue; }
+    unsigned int s = 0;
+    for (byte n = 0; n < 16; n++) s += analogRead(POT[i]);
+    bool bad = s < 25 * 16 || s > 1000U * 16;  // a loose wire must never move the arm
+    if (bad != wireBad[i]) { wireBad[i] = bad; if (bad) { out.print(F("WIRE ")); out.println("BSE"[i]); } }
+    if (bad) { trim[i] *= 0.9; continue; }
+    if (now - movedT[i] < REST_MS) continue;
+    float e = current[i] - (fix.a[i] * s / 16 + fix.b[i]);
+    if (fabs(e) < DEAD || fabs(e) > TOO_FAR) continue;   // close enough, or blocked: don't push harder
+    trim[i] = constrain(trim[i] + KI * e * dt, -MOST_TRIM, MOST_TRIM);
+  }
+}
+void fixLine(const char *l) {                  // "QS4003 -3270"
+  const char *n = "BSE", *c = l[1] ? strchr(n, toupper(l[1])) : 0;
+  if (!c) return;
+  char *end;
+  float a = strtol(l + 2, &end, 10) / 10000.0, b = atol(end) / 100.0;
+  if (fabs(a) < 0.05 || fabs(a) > 2) return;
+  fix.a[c - n] = a; fix.b[c - n] = b;
+  EEPROM.put(FIX_AT, fix);
+}
+void fixOn(bool on) {
+  fix.on = on;
+  EEPROM.put(FIX_AT, fix);
+  out.println(on ? F("FIX 1") : F("FIX 0"));
+}
+#endif
+// tells one servo its angle, trim included, in steps finer than a degree
+void drive(byte i) {
+  float d = current[i] + (i < 3 ? trim[i] : 0);
+  int us = 544 + (int)(constrain(d, MIN_DEG[i], MAX_DEG[i]) * 1856 / 180);
+  if (us != sentUs[i]) { sentUs[i] = us; servo[i].writeMicroseconds(us); }
+}
+
 /* ---------- test recorder ----------
    Moves one joint and reads its position wire 150 times on the Arduino's own
    clock, so the link can't blur the timing. Sends the readings afterwards. */
@@ -343,8 +402,11 @@ void handle(char *l) {
               break;
 #if POSITION_WIRES
     case 'T': recStart(l); break;
+    case 'Q': fixLine(l); break;
+    case 'Z': fixOn(l[1] == '1'); break;
 #else
-    case 'T': out.println(F("NOWIRES")); break;
+    case 'T': case 'Z': out.println(F("NOWIRES")); break;
+    case 'Q': break;
 #endif
     case 'H': break;
     case '?': out.println(F("MS ARM sorter")); sayPose(); break;
@@ -373,8 +435,12 @@ void setup() {
   for (byte i = 0; i < 4; i++) {
     target[i] = current[i] = START_DEG[i];
     servo[i].attach(PINS[i]);
-    servo[i].write(current[i]);
+    drive(i);
   }
+#if POSITION_WIRES
+  EEPROM.get(FIX_AT, fix);
+  if (fix.magic != FIX_MAGIC) { memset(&fix, 0, sizeof fix); fix.magic = FIX_MAGIC; }
+#endif
   out.println(F("MS ARM sorter ready"));
 #if AUTO_START
   delay(1500);
@@ -389,6 +455,7 @@ void loop() {
   sortStep();
 #if POSITION_WIRES
   recStep();
+  if (!recStage) fixStep(millis());            // a test records the servo as it is
 #endif
 
   unsigned long now = millis();
@@ -398,7 +465,11 @@ void loop() {
     for (byte i = 0; i < 4; i++) {
       int v = easing ? from[i] + (int)lround((target[i] - from[i]) * t * t * (3 - 2 * t))
                      : current[i] + constrain(target[i] - current[i], -STEP_DEG, STEP_DEG);
-      if (v != current[i]) { current[i] = v; servo[i].write(v); }
+#if POSITION_WIRES
+      if (v != current[i] && i < 3) movedT[i] = now;
+#endif
+      current[i] = v;
+      drive(i);
     }
     if (easing && t >= 1) easing = false;
   }
@@ -412,6 +483,12 @@ void loop() {
       for (byte n = 0; n < 8; n++) s += analogRead(POT[i]);
       out.print(' '); out.print(s / 8);
     }
+    out.println();
+  }
+  if (fix.on && !recStage && now - lastTrim >= 200) {   // what it adds right now, in tenths of a degree
+    lastTrim = now;
+    out.print('Z');
+    for (byte i = 0; i < 3; i++) { out.print(' '); out.print((int)lround(trim[i] * 10)); }
     out.println();
   }
 #endif
