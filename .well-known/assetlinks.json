@@ -1,0 +1,1 @@
+[{"relation": ["delegate_permission/common.handle_all_urls"], "target": {"namespace": "android_app", "package_name": "studio.maded.msarm", "sha256_cert_fingerprints": ["EB:3C:F8:D5:FE:B0:7D:8D:8A:FB:1D:2C:AD:17:1D:2A:1E:03:8F:ED:6E:29:CE:25:9E:39:C9:9C:22:D2:78:B5"]}}]

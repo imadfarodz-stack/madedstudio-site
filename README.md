@@ -48,6 +48,7 @@ To update the site, change the files and push to `main`. GitHub publishes it wit
 - `anim.js` holds the motion (springs, melting words, the message drop, dialogs that open from their button). `open()` in `app.js` moves between pages with the one 3D canvas. Stop never waits for an animation, and all motion is off when the phone asks for reduced motion.
 - Speed: `light.js` draws the arm with a third of its triangles from `arm-light.bin` (made by `tools/arm-light.js`, make it again when `arm-build.js` or `files/ms-parts.bin` change; an old one is ignored). Shadows are redrawn only when something moved, and the picture gets less sharp by itself on a phone that can't keep 60 pictures a second.
 - Updates: raise `CACHE` in `sw.js`. The app opens from its saved copy and offers the new version when it is loaded.
+- Android app: an APK (`studio.maded.msarm`) opens /ms-arm/ full screen in Chrome, so changing the site updates it. `.well-known/assetlinks.json` must keep its fingerprint, or the app shows an address bar. Its source and signing key are in the private backup, not here.
 - Saved moves stay in the phone's browser under `msarm.phone.moves.v1`.
 
 ## Arm studio landing page (`arm-studio.html`, served at /arm-studio)
