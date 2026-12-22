@@ -42,4 +42,3 @@ To update the site, change the files and push to `main`. GitHub publishes it wit
 - Mostly 2D: canvas drawings and moving type in `home-v2.js`, layout in `home-v2.css`; the only 3D is CSS perspective on the film screens. Prices, booking, brief, questions and dialogs use `home-3d-base.css` and `home-3d-base.js`. Bump `?v=` in the page when a css or js file changes.
 - `videos/loops/`: short silent versions of the films for the screens. The full films in `videos/` play in the video window.
 - The older pages (home-classic, home-3d, outreach-classic, outreach-v2, outreach-v3) were removed on 2026-12-22; they are in the git history at 0c6eefd.
-- `/home-v2` forwards to the homepage.
