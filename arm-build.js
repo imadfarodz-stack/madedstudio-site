@@ -1,34 +1,39 @@
-// The MS arm: the real printed parts, their screws and servos. createArm gives the finished arm (studio and landing page),
+// The MS arm: our own design, 4 joints and a gripper, 14 printed parts. createArm gives the finished arm (studio and landing page),
 // createBuild the workbench of the build guide, where it comes together step by step.
 // Everything inside `root` is in millimetres with z up: x forward, y to the arm's left.
-// Part shapes: EEZYbotARM MK2 by daGHIZmo, CC BY-NC (files/ms-parts.bin, simplified from the original files; the lettering on 006 and 019 is ours).
+// files/ms-arm-parts.bin holds every part where it sits in the finished arm, with the upper arm up, the forearm level and the hand straight.
 import * as THREE from 'three';
 import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js';
 
-export const SOURCE='https://www.thingiverse.com/thing:1454048';
-const D=Math.PI/180, HO=94.25;
+const D=Math.PI/180;
+// sizes in mm: shoulder axis above the table, upper arm, forearm, wrist to the middle of the finger pads
+export const SIZE={H:118.2,L1:100,L2:95,HAND:85};
+const O=[0,SIZE.H],E=[0,SIZE.H+SIZE.L1],W=[SIZE.L2,E[1]],PIN=[0,-34],FA=[135,-12],FB=[135,12];
 
-// joints at rest: upper arm straight up, forearm level
-const J={O:[0,HO],E:[0,HO+135],W:[147,HO+135],T:[-57,HO+135],V:[-57,HO],F:[-37.97,114.44],A:[-37.97,249.44],C:[32.59,257.28],Q:[179.59,257.28]};
-const CLAW=[180.2,-12.08,219.49], PIVR=[CLAW[0]+20.56,CLAW[1]+3.58], PIVL=[CLAW[0]+20.56,CLAW[1]+21.68], SHAFT=[CLAW[0]+37.9,CLAW[1]+12.63], FZ=CLAW[2]-3.4;
-
-// the 19 files, in the designer's own numbering
+// the 14 printed parts: file number, id, name, file, share of infill
 export const PARTS=[
-  ['001','Turntable','001_base'],['002','Upper arm','002_mainarm'],['003','Drive lever','003_varm'],['004','Straight link, 135 mm','004_link135'],
-  ['005','Angled link, 135 mm','005_link135angled'],['006','Forearm','006_horarm'],['007','Elbow triangle','007_trialink'],['008','Top link, 147 mm','008_link147_new'],
-  ['009','Front bracket','009_trialinkfront'],['010','Small gear, 25 teeth','010_gearservo_25DENTI'],['011','Big gear','011_gearmast'],['012','Main base','012_mainbase'],
-  ['013','Ball track plate','013_lower_base'],['014','Claw plate','014_claw_base'],['015','Right finger','015_claw_finger_dx'],['016','Claw drive gear','016_claw_gear_drive'],
-  ['017','Left finger','017_claw_finger_sx'],['018','Claw driven gear','018_claw_gear_driven'],['019','Base cover','019_drive_cover'],
+  ['01','drum','Base drum','01_base_drum'],['02','deck','Base deck','02_base_deck'],['03','pinion','Base sensor gear','03_base_sensor_gear'],['04','turntable','Turntable','04_turntable'],
+  ['05','shoulder','Shoulder block','05_shoulder_block'],['06','drive_plate','Upper arm, motor side','06_upper_arm_motor_side'],['07','sensor_plate','Upper arm, sensor side','07_upper_arm_sensor_side'],['08','spacer','Upper arm spacer','08_upper_arm_spacer'],
+  ['09','forearm','Forearm','09_forearm'],['10','cover','MS cover','10_MS_cover'],['11','hand','Hand','11_hand'],['12','wrist_plate','Wrist, sensor side','12_wrist_sensor_side'],['13','finger_a','Driven finger','13_finger_driven'],['14','finger_b','Free finger','14_finger_free'],
 ];
+const NUM=Object.fromEntries(PARTS.map(p=>[p[1],p[0]]));
 
-// which moving group each part belongs to
-const GROUP={'001':'turret','011':'turret','002':'upper','003':'lever','004':'link4','005':'link5','006':'fore','007':'tri','008':'link8','009':'wrist','014':'claw','015':'fingR','016':'gearD','017':'fingL','018':'fingL','012':'base','013':'track','010':'gear1','019':'base'};
+// which moving group each part belongs to, and what it is made of
+const GROUP={drum:'base',uno:'base',deck:'deck',base_servo:'deck',base_pot:'deck',base_nut:'deck',pinion:'pin',
+  turntable:'turret',base_horn:'turret',shoulder:'turret',shoulder_servo:'turret',shoulder_pot:'turret',shoulder_nut:'turret',
+  drive_plate:'upper',sensor_plate:'upper',spacer:'upper',shoulder_horn:'upper',elbow_horn:'upper',
+  forearm:'fore',elbow_servo:'fore',elbow_pot:'fore',elbow_nut:'fore',wrist_servo:'fore',wrist_pot:'fore',wrist_nut:'fore',cover:'fore',
+  hand:'hand',wrist_plate:'hand',grip_servo:'hand',wrist_horn:'hand',finger_a:'fingA',grip_horn:'fingA',finger_b:'fingB'};
+const STUFF={pinion:'accent',cover:'accent',finger_a:'accent',finger_b:'accent',turntable:'grey',spacer:'grey',hand:'grey',wrist_plate:'grey',uno:'pcb',
+  base_servo:'servo',shoulder_servo:'servo',elbow_servo:'servo',wrist_servo:'blue',grip_servo:'blue',base_horn:'steel',shoulder_horn:'steel',elbow_horn:'steel',wrist_horn:'white',grip_horn:'white',
+  base_pot:'pot',shoulder_pot:'pot',elbow_pot:'pot',wrist_pot:'pot',base_nut:'steel',shoulder_nut:'steel',elbow_nut:'steel',wrist_nut:'steel'};
+const BUY={uno:'Arduino Uno',base_servo:'MG996R',shoulder_servo:'MG996R',elbow_servo:'MG996R',wrist_servo:'MG90S',grip_servo:'MG90S',base_pot:'10k sensor',shoulder_pot:'10k sensor',elbow_pot:'10k sensor',wrist_pot:'10k sensor'};
 
 // the shapes are read once and shared by the studio arm and the guide
 const FILES={};
 function load(url){return FILES[url]||(FILES[url]=fetch(url).then(r=>{if(!r.ok)throw Error(r.status);return r.arrayBuffer();}).then(buf=>({buf,geos:{}})).catch(e=>{delete FILES[url];throw e;}));}
 
-export function createBuild({url,env,armColor,bare=false,inside=true}){
+export function createBuild({url,env,armColor,bare=false}){
   const scene=new THREE.Scene();scene.environment=env;scene.environmentIntensity=.9;
   const key=new THREE.DirectionalLight(0xfffaf2,2);
   if(!bare){
@@ -38,7 +43,7 @@ export function createBuild({url,env,armColor,bare=false,inside=true}){
 
   /* ---------- materials ---------- */
   const std=(color,roughness,metalness=0)=>new THREE.MeshStandardMaterial({color,roughness,metalness});
-  const M={done:std(0xd4d2cc,.62),now:std(armColor,.55),steel:std(0xc9ced6,.3,1),dark:std(0x6b7077,.4,1),servo:std(0x1c1e21,.45),blue:std(0x1f4fb8,.35),white:std(0xeeeeea,.5),brass:std(0xb99a4e,.35,1),rub:std(0x101113,.9),wire:std(0x8a4a22,.6)};
+  const M={body:std(0xdcddd9,.6),grey:std(0x565b63,.6),accent:std(armColor,.55),now:std(armColor,.55),steel:std(0xc9ced6,.3,1),dark:std(0x6b7077,.4,1),servo:std(0x24262a,.45),blue:std(0x2c5f9e,.35),white:std(0xeeeeea,.5),pot:std(0xa08a55,.45,.5),pcb:std(0x147078,.5),rub:std(0x101113,.9)};
 
   /* ---------- cutting mat ---------- */
   if(!bare){
@@ -53,30 +58,25 @@ export function createBuild({url,env,armColor,bare=false,inside=true}){
   const table=new THREE.Mesh(new THREE.PlaneGeometry(30,30),new THREE.ShadowMaterial({opacity:.18}));table.rotation.x=-Math.PI/2;table.position.y=-.042;table.receiveShadow=true;scene.add(table);}
 
   const root=new THREE.Group();root.scale.setScalar(.01);root.rotation.x=-Math.PI/2;scene.add(root);
-  const flip=new THREE.Group();root.add(flip);                       // turns the whole build over
+  const flip=new THREE.Group();root.add(flip);                       // lays a part of the build down on the mat
   const lay=new THREE.Group();root.add(lay);                         // things that lie on the mat
 
   /* ---------- moving groups ---------- */
-  const at=(x,y,z)=>new THREE.Vector3(x,y,z), jp=k=>at(J[k][0],0,J[k][1]);
-  const G={};
-  for(const [k,p] of Object.entries({base:at(0,0,0),gear1:at(-56.25,0,0),turret:at(0,0,0),upper:jp('O'),lever:jp('O'),link4:jp('V'),link5:jp('F'),fore:jp('E'),tri:jp('E'),link8:jp('C'),wrist:jp('W'),claw:jp('W'),track:at(0,0,0),fingR:at(PIVR[0],PIVR[1],0),fingL:at(PIVL[0],PIVL[1],0),gearD:at(SHAFT[0],SHAFT[1],0)})){
+  const at=(x,y,z)=>new THREE.Vector3(x,y,z),G={};
+  for(const [k,p] of Object.entries({base:at(0,0,0),deck:at(0,0,0),pin:at(PIN[0],PIN[1],0),turret:at(0,0,0),upper:at(O[0],0,O[1]),fore:at(E[0],0,E[1]),hand:at(W[0],0,W[1]),fingA:at(FA[0],FA[1],W[1]),fingB:at(FB[0],FB[1],W[1])})){
     const g=new THREE.Group();g.position.copy(p);g.userData.p0=p.clone();G[k]=g;}
-  flip.add(G.base,G.gear1,G.turret);
-  G.turret.add(G.upper,G.lever,G.link4,G.link5,G.fore,G.tri,G.link8,G.wrist);
-  G.base.add(G.track);G.wrist.add(G.claw);G.claw.position.set(0,0,0);
-  for(const k of ['fingR','fingL','gearD']){G.claw.add(G[k]);G[k].position.sub(G.claw.userData.p0);}
+  flip.add(G.base,G.deck,G.turret);G.deck.add(G.pin);G.turret.add(G.upper,G.fore,G.hand);
+  for(const k of ['fingA','fingB']){G.hand.add(G[k]);G[k].position.sub(G.hand.userData.p0);}
   const restOf=k=>G[k].userData.p0;
 
-  // sh, el: degrees from the table, as in the studio. yaw: base. claw: extra opening of the fingers
-  function pose(yaw,sh,el,claw=0){
-    const a=(sh-90)*D,b=el*D,R=(p,o,t)=>{const x=p[0]-o[0],z=p[1]-o[1],c=Math.cos(t),s=Math.sin(t);return [x*c-z*s,x*s+z*c];};
-    const e=R(J.E,J.O,a),E=[J.O[0]+e[0],J.O[1]+e[1]],v=R(J.V,J.O,b),w=R(J.W,J.E,b);
-    const set=(k,x,z,t)=>{G[k].position.set(x,0,z);G[k].rotation.y=-t;};
-    G.turret.rotation.z=yaw*D;G.gear1.rotation.z=-2*yaw*D;
-    G.upper.rotation.y=-a;G.lever.rotation.y=-b;G.link5.rotation.y=-a;
-    set('link4',J.O[0]+v[0],J.O[1]+v[1],a);set('fore',E[0],E[1],b);set('tri',E[0],E[1],0);
-    set('link8',E[0]+J.C[0]-J.E[0],E[1]+J.C[1]-J.E[1],b);set('wrist',E[0]+w[0],E[1]+w[1],0);
-    G.fingL.rotation.z=claw*D;G.fingR.rotation.z=-claw*D;G.gearD.rotation.z=-claw*1.6*D;
+  // all in degrees. yaw: base; a, b, c: upper arm, forearm and hand, measured from level (hand down = -90); g: how far each finger turns in from straight ahead
+  function pose(yaw,a,b,c=-90,g=0){
+    const s=a*D,t=b*D,ex=SIZE.L1*Math.cos(s),ez=O[1]+SIZE.L1*Math.sin(s);
+    G.turret.rotation.z=yaw*D;G.pin.rotation.z=-yaw*40/28*D;
+    G.upper.rotation.y=-(a-90)*D;
+    G.fore.position.set(ex,0,ez);G.fore.rotation.y=-t;
+    G.hand.position.set(ex+SIZE.L2*Math.cos(t),0,ez+SIZE.L2*Math.sin(t));G.hand.rotation.y=-c*D;
+    G.fingA.rotation.z=g*D;G.fingB.rotation.z=-g*D;
   }
 
   /* ---------- hardware ---------- */
@@ -91,27 +91,9 @@ export function createBuild({url,env,armColor,bare=false,inside=true}){
     const p=new THREE.Path();p.absarc(0,0,d/2,0,Math.PI*2,true);s.holes.push(p);const o=new THREE.Group();const n=mesh(new THREE.ExtrudeGeometry(s,{depth:h*.72,bevelEnabled:true,bevelSize:.25,bevelThickness:.25,bevelSegments:1}),M.steel);n.position.z=.2;o.add(n);
     const rg=new THREE.TorusGeometry(d*.62,d*.14,8,24);const r=mesh(rg,M.blue);r.position.z=h*.86;o.add(r);return o;}
   function tap(len=10){const o=new THREE.Group();o.add(cyl(2.6,1.4,.7,M.dark,20));const c=new THREE.CylinderGeometry(1.1,.4,len,10);c.rotateX(Math.PI/2);c.translate(0,0,-len/2);o.add(mesh(c,M.dark));return o;}
-  function rod(len){const o=new THREE.Group();o.add(cyl(1.95,len,0,M.steel,16));if(bare)return o;const g=new THREE.TorusGeometry(1.9,.2,5,16);for(let z=-len/2+1;z<len/2;z+=1.8){const t=new THREE.Mesh(g,M.dark);t.position.z=z;o.add(t);}return o;}
-  const label=(t,s,w,h)=>{const c=document.createElement('canvas');c.width=256;c.height=128;const g=c.getContext('2d');g.fillStyle='#d9dbde';g.fillRect(0,0,256,128);g.fillStyle='#17191c';g.textAlign='center';g.font='700 46px Arial';g.fillText(t,128,62);g.font='600 22px Arial';g.fillText(s,128,96);
-    const x=new THREE.CanvasTexture(c);x.colorSpace=THREE.SRGBColorSpace;return new THREE.Mesh(new THREE.PlaneGeometry(w,h),new THREE.MeshStandardMaterial({map:x,roughness:.6}));};
-  // shaft at the origin along +z, case top at z = 0, long side toward -x
-  function servo(micro){
-    const o=new THREE.Group(),[L,B,H,ear,eh,off]=micro?[22.8,12.2,22.5,32.2,4.8,5.6]:[40.7,19.7,36.5,54,8.2,9.9],m=micro?M.blue:M.servo,cx=-(L/2-off);
-    const b=mesh(new RoundedBoxGeometry(L,B,H,2,micro?.8:1.2),m);b.position.set(cx,0,-H/2);o.add(b);
-    const s=new THREE.Shape();const w=ear/2,q=B/2-.3;s.moveTo(-w,-q);s.lineTo(w,-q);s.lineTo(w,q);s.lineTo(-w,q);for(const sx of [-1,1])for(const sy of micro?[0]:[-1,1]){const p=new THREE.Path();p.absarc(sx*(L/2+(ear-L)/4),sy*4.9,micro?1:2.2,0,Math.PI*2,true);s.holes.push(p);}
-    const e=mesh(new THREE.ExtrudeGeometry(s,{depth:2.4,bevelEnabled:false}),m);e.position.set(cx,0,-eh-2.4);o.add(e);
-    o.add(cyl(micro?5.7:9.4,micro?3:1.6,micro?1.5:.8,m,28),cyl(micro?2.3:2.9,micro?6:6,micro?3:3,M.brass,18));
-    for(const f of [1,-1]){const l=label(micro?'MG90S':'MG996R',micro?'gripper':'servo',L*.72,H*.36);l.rotation.x=Math.PI/2;if(f>0)l.rotation.y=Math.PI;l.position.set(cx,f*(B/2+.06),-H*.55);o.add(l);}
-    const cv=new THREE.CatmullRomCurve3([at(cx-L/2,0,-H+3),at(cx-L/2-9,0,-H+3),at(cx-L/2-16,3,-H+8)]);const w3=mesh(new THREE.TubeGeometry(cv,12,micro?1.1:1.7,6),M.wire);o.add(w3);
-    return o;}
-  function horn(len,r=4){const s=new THREE.Shape();s.absarc(0,0,r,Math.PI/2,Math.PI*1.5,false);s.lineTo(len,-2.2);s.absarc(len,0,2.2,-Math.PI/2,Math.PI/2,false);s.lineTo(0,r);const h=new THREE.Path();h.absarc(0,0,1.4,0,Math.PI*2,true);s.holes.push(h);
-    for(let i=1;i<5;i++){const p=new THREE.Path();p.absarc(r+(len-r)*i/4.4,0,.7,0,Math.PI*2,true);s.holes.push(p);}const o=new THREE.Group();o.add(mesh(new THREE.ExtrudeGeometry(s,{depth:2.2,bevelEnabled:false}),M.white));return o;}
-  function bearing(){const o=new THREE.Group(),s=new THREE.Shape();s.absarc(0,0,8.5,0,Math.PI*2);const p=new THREE.Path();p.absarc(0,0,3,0,Math.PI*2,true);s.holes.push(p);o.add(mesh(new THREE.ExtrudeGeometry(s,{depth:6,bevelEnabled:false,curveSegments:32}),M.steel));
-    for(const z of [-.05,6.05]){const r=new THREE.Mesh(new THREE.RingGeometry(4.6,7,32),M.dark);r.position.z=z;if(z<0)r.rotation.x=Math.PI;o.add(r);}return o;}
-  const ball=()=>mesh(new THREE.SphereGeometry(3,18,14),M.steel);
 
-  /* ---------- printed parts ---------- */
-  const P={};        // id → {geo, mesh, R, p, s}
+  /* ---------- parts ---------- */
+  const P={};        // id → {geo, mesh, R, s}
   // smooth where faces meet gently, sharp at real edges
   function creased(pos,idx){
     const n=idx.length/3,fn=new Float32Array(n*3),inc=Array.from({length:pos.length/3},()=>[]),a=at(0,0,0),b=at(0,0,0),c=at(0,0,0);
@@ -125,89 +107,89 @@ export function createBuild({url,env,armColor,bare=false,inside=true}){
     const n=new DataView(buf).getUint32(0,true),head=JSON.parse(new TextDecoder().decode(new Uint8Array(buf,4,n))),o=4+n;
     for(const h of head){
       let geo=geos[h.id];if(!geo){const v=new Int16Array(buf,o+h.o,h.v*3),i=new Uint16Array(buf,o+h.o+Math.ceil(h.v*6/4)*4,h.i);geo=geos[h.id]=creased(Float32Array.from(v,x=>x/100),i);}
-      const m=mesh(geo,M.done),R=h.R,q=new THREE.Matrix4().set(R[0],R[1],R[2],0,R[3],R[4],R[5],0,R[6],R[7],R[8],0,0,0,0,1);
-      m.quaternion.setFromRotationMatrix(q);m.position.fromArray(h.p).sub(restOf(GROUP[h.id]));m.name=h.id;m.visible=false;G[GROUP[h.id]].add(m);
-      P[h.id]={geo,mesh:m,s:h.s};}
+      const m=mesh(geo,M[STUFF[h.id]||'body']);m.position.copy(restOf(GROUP[h.id])).multiplyScalar(-1);m.name=h.id;m.visible=false;m.userData.mat=m.material;G[GROUP[h.id]].add(m);
+      P[h.id]={geo,mesh:m,R:h.R,s:h.s};}
     make();
   });
 
   /* ---------- the items of every step ---------- */
   // each: object in place, where it comes from (mm), the step that brings it, start and length in seconds
   const items=[];
-  const add=(step,o,from,t,opt={})=>{const it={step,o,p1:o.position.clone(),from:at(...from),t,len:opt.len||.9,line:opt.line!==false&&!opt.ball,tag:opt.tag,spin:opt.spin||0,q1:o.quaternion.clone()};o.visible=false;items.push(it);return it;};
-  const put=(g,o,x,y,z,rx=0,ry=0,rz=0)=>{o.position.set(x,y,z).sub(restOf(g));o.rotation.set(rx,ry,rz);G[g].add(o);return o;};
-  const side=(g,o,x,y,z,dir)=>put(g,o,x,y,z,dir>0?-Math.PI/2:Math.PI/2);   // local +z toward +y (dir 1) or -y
-  const Px=(step,id,from,t,opt={})=>add(step,P[id].mesh,from,t,{tag:id,...opt});
-  // a screw through a joint: head outside, locknut on the other side
-  const joint=(step,g,k,head,nutY,d,len,t,tag)=>{const s=Math.sign(head-nutY);add(step,side(g,screw(d,len),J[k][0],head,J[k][1],s),[0,s*45,0],t,{tag,spin:3});
-    add(step,side(g,nut(d),J[k][0],nutY,J[k][1],-s),[0,-s*38,0],t+.5,{spin:-3});};
+  const add=(step,o,from,t,opt={})=>{const it={step,o,p1:o.position.clone(),from:at(...from),t,len:opt.len||.9,line:opt.line!==false,tag:opt.tag,spin:opt.spin||0,q1:o.quaternion.clone()};o.visible=false;items.push(it);return it;};
+  // an object at a place in the finished arm, its +z pointing along `dir`: the head side of a screw
+  const put=(g,o,p,dir=[0,0,1])=>{o.position.set(...p).sub(restOf(g));o.quaternion.setFromUnitVectors(AZ,at(...dir));G[g].add(o);return o;};
+  const part=(step,id,from,t,opt={})=>add(step,P[id].mesh,from,t,{tag:NUM[id]||BUY[id],...opt});
+  // several screws, each coming from where its head points
+  function screws(step,g,d,len,dir,pts,t,tag=`M${d} × ${len}`,gap=.18){pts.forEach((p,i)=>add(step,put(g,screw(d,len),p,dir),dir.map(v=>v*55),t+i*gap,{tag:i?0:tag,spin:4,line:!i}));return t+pts.length*gap+.7;}
+  const taps=(step,g,dir,pts,t)=>pts.forEach((p,i)=>add(step,put(g,tap(7),p,dir),dir.map(v=>v*42),t+i*.2,{spin:4}));
+  const ring=(r,z,n=4)=>Array.from({length:n},(_,i)=>{const a=(45+i*90)*D;return [r*Math.cos(a),r*Math.sin(a),z];});
+  const UP=[0,0,1],DOWN=[0,0,-1],LEFT=[0,1,0],RIGHT=[0,-1,0],BACK=[-1,0,0];
 
   function make(){
-    let S;
+    let S;const grid=(x,dx,z,dz,y)=>[[x-dx,y,z-dz],[x+dx,y,z-dz],[x-dx,y,z+dz],[x+dx,y,z+dz]];
     // base
-    S='servoB';Px(S,'012',[0,0,90],0,{line:false});const sb=put('base',servo(),-56.25,0,40);add(S,sb,[0,0,110],.9,{tag:'MG996R'});
-    for(const [x,y] of [[-41.2,-4.9],[-41.2,4.9],[-91.5,-4.9],[-91.5,4.9]])add(S,put('base',tap(),x,y,32),[0,0,60],1.8+(x<-60?.3:0)+(y>0?.15:0),{spin:4});
-    [[-40.5,24],[-40.5,-24],[37.5,0]].forEach(([x,y],i)=>add(S,put('base',nut(3),x,y,30.6),[0,0,55],3+i*.25,{tag:i?0:'M3'}));
-    S='bearing';Px(S,'013',[0,0,60],0,{line:false});add(S,put('track',bearing(),0,0,34),[0,0,-55],.9,{tag:'606ZZ'});
-    S='plate';[[-40.5,24],[-40.5,-24],[37.5,0]].forEach(([x,y],i)=>add(S,put('base',screw(3,12),x,y,38.4),[0,0,55],.9+i*.35,{tag:i?0:'M3 × 12',spin:4}));
-    S='gear';const hb=put('gear1',horn(14,8),-56.25,0,43.2);add(S,hb,[0,0,60],0,{});Px(S,'010',[0,0,75],.7);add(S,put('gear1',screw(3,8),-56.25,0,48.6),[0,0,70],1.5,{spin:4});
-    S='balls';if(inside)for(let i=0;i<25;i++){const a=i/25*Math.PI*2;add(S,put('base',ball(),31*Math.cos(a),31*Math.sin(a),40.4),[0,0,70],i*.09,{len:.55,ball:1,tag:i===4?'6 mm':0});}
-    S='turn';Px(S,'001',[0,0,0],0,{line:false});add(S,put('turret',nut(6),0,0,53),[0,0,-60],.7,{tag:'M6'});Px(S,'011',[0,0,-60],1.4);
-    for(const [i,y] of [[0,24],[1,-24]]){add(S,put('turret',screw(3,20),0,y,64),[0,0,75],2.2+i*.3,{tag:i?0:'M3 × 20',spin:4});add(S,put('turret',nut(3),0,y,44.4,Math.PI),[0,0,-45],2.5+i*.3,{spin:0});}
-    S='m6';add(S,put('base',screw(6,25),0,0,34,Math.PI),[0,0,-80],1.1,{tag:'M6 × 25',spin:5});
-    // arm
-    S='upper';Px(S,'002',[0,0,110],0);Px(S,'003',[0,45,60],.8);const ro=side('turret',rod(32),J.O[0],1.5,HO,1);add(S,ro,[0,80,0],1.7,{tag:'4 × 32 mm'});
-    S='servoA';const se=side('turret',servo(),0,25,HO,-1);se.rotation.set(Math.PI/2,0,-Math.PI/2,'YXZ');orient(se,[0,-1,0],[0,0,1]);add(S,se,[0,90,0],.6,{tag:'MG996R'});
-    const ss=servo();put('turret',ss,0,-25,HO);orient(ss,[0,1,0],[0,0,1]);add(S,ss,[0,-90,0],1.5,{tag:'MG996R'});
-    const he=horn(24,6);put('lever',he,0,16.6,HO);orient(he,[0,1,0],[-1,0,0]);add(S,he,[0,60,0],0);const hs=horn(24,6);put('upper',hs,0,-16.6,HO);orient(hs,[0,-1,0],[0,0,1]);add(S,hs,[0,-60,0],.2);
-    for(const s of [1,-1])for(const [i,x,z] of [[0,4.9,15],[1,-4.9,15],[2,4.9,-35],[3,-4.9,-35]]){const o=tap();put('turret',o,x,s*35.8,HO+z);orient(o,[0,s,0],[1,0,0]);add(S,o,[0,s*50,0],(s>0?1.5:2.4)+i*.12,{spin:4});}
-    S='link4';Px(S,'004',[-70,0,20],0);joint(S,'lever','V',27.7,11.3,4,20,.9,'M4 × 20');
-    S='link5';Px(S,'005',[-70,0,20],0);joint(S,'turret','F',-28.2,-12.9,4,20,.9,'M4 × 20');
-    S='fore';Px(S,'006',[0,0,80],0);Px(S,'007',[0,-70,0],.8);add(S,side('tri',rod(60),J.E[0],-4,J.E[1],1),[0,95,0],1.7,{tag:'4 × 60 mm'});
-    add(S,side('tri',nut(4),0,20.5,J.E[1],1),[0,40,0],2.6,{tag:'M4',spin:4});add(S,side('tri',nut(4),0,-28.6,J.E[1],-1),[0,-40,0],2.8,{spin:-4});
-    S='close';joint(S,'fore','T',27.7,9,4,20,0,'M4 × 20');joint(S,'tri','A',-28.6,-12.9,4,20,1,'M4 × 20');
-    S='front';Px(S,'009',[80,0,0],0);joint(S,'wrist','W',-8,16.5,4,30,.8,'M4 × 30');Px(S,'008',[0,-60,20],1.7);joint(S,'tri','C',-28.6,-12.9,4,20,2.5,'M4 × 20');joint(S,'wrist','Q',-23.6,9.4,4,40,3.2,'M4 × 40');
-    // gripper
-    S='clawS';Px(S,'014',[70,0,0],0,{line:false});const sg=put('claw',servo(true),SHAFT[0],SHAFT[1],CLAW[2]+.7);sg.rotation.set(Math.PI,0,0);add(S,sg,[0,0,60],.8,{tag:'MG90S'});
-    for(const [i,x] of [[0,47.16],[1,18.96]])add(S,put('claw',tap(7),CLAW[0]+x,CLAW[1]+12.63,CLAW[2]+8),[0,0,45],1.7+i*.25,{spin:4});
-    S='claw';Px(S,'016',[0,0,-45],0);Px(S,'018',[0,0,-60],.8);Px(S,'017',[0,0,-40],1.1);Px(S,'015',[0,0,-40],1.7);
-    for(const [i,p,z] of [[0,PIVL,FZ-5],[1,PIVR,FZ]]){const b=put('claw',screw(3,i?12:16),p[0],p[1],z,Math.PI);add(S,b,[0,0,-50],2.5+i*.3,{tag:i?'M3 × 12':'M3 × 16',spin:4});add(S,put('claw',nut(3),p[0],p[1],CLAW[2]+5.4),[0,0,35],2.9+i*.3,{spin:-4});}
-    S='clip';const bolt=put('claw',screw(3,10),CLAW[0]+.5,CLAW[1]+14.33,CLAW[2]+20.6);orient(bolt,[-1,0,0],[0,1,0]);add(S,bolt,[-40,0,0],1.5,{tag:'M3 × 10',spin:4});
-    const bn=put('claw',nut(3),CLAW[0]+8.6,CLAW[1]+14.33,CLAW[2]+20.6);orient(bn,[1,0,0],[0,1,0]);add(S,bn,[40,0,0],1,{});
-    // finish
-    S='cables';const mk=(pts,r)=>{const o=mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts),60,r,7),M.wire);o.position.copy(restOf('turret')).multiplyScalar(-1);G.turret.add(o);return o;};
-    if(!bare)cable=mk(cablePts(),1.3);if(cable)add(S,cable,[0,0,0],0,{line:false});Px(S,'019',[0,0,90],.9);
+    S='uno';part(S,'drum',[0,0,80],0,{line:false});part(S,'uno',[0,0,110],.8);screws(S,'base',3,6,UP,[[-24.3,-24.2,10.7],[27.8,-19.1,10.7],[27.8,8.8,10.7]],1.8);
+    S='bservo';part(S,'deck',[0,0,60],0,{line:false});part(S,'base_servo',[0,0,90],.8);
+    const ears=[[-14.5,-5],[35,-5],[-14.5,5],[35,5]];screws(S,'deck',3,12,UP,ears.map(([x,y])=>[x,y,58.5]),1.8);
+    ears.forEach(([x,y],i)=>add(S,put('deck',nut(3),[x,y,51.8],DOWN),[0,0,-45],2.3+i*.18,{spin:-3,line:false}));
+    S='bpot';part(S,'base_pot',[0,0,-60],0);part(S,'base_nut',[0,0,60],.9,{spin:4});
+    S='pinion';part(S,'pinion',[0,0,60],0);
+    S='drum';screws(S,'deck',3,12,UP,ring(49,56.1),1.1);
+    // turntable
+    S='horn';part(S,'turntable',[0,0,0],0,{line:false});part(S,'base_horn',[0,0,-55],.5,{tag:'Disc horn'});screws(S,'turret',3,8,UP,ring(7,77.5),1.4);
+    S='block';part(S,'shoulder',[0,0,75],0);screws(S,'turret',3,12,DOWN,[[25,-4,76.7],[-25,-4,76.7],[25,22,76.7],[-25,22,76.7]],.9);
+    S='turn';add(S,put('turret',screw(3,8),[0,0,75.5]),[0,0,120],1.2,{tag:'Horn screw',spin:5});
+    S='spot';part(S,'shoulder_pot',[0,-85,0],0);part(S,'shoulder_nut',[0,45,0],.9,{spin:4});
+    S='sservo';part(S,'shoulder_servo',[0,-80,0],0);screws(S,'turret',3,10,RIGHT,grid(0,5,O[1]-10.25,24.75,-13.4),.9);
+    // forearm
+    S='fpots';part(S,'forearm',[0,0,0],0,{line:false});part(S,'elbow_pot',[0,-80,0],.5);part(S,'wrist_pot',[0,-80,0],.9);part(S,'elbow_nut',[0,45,0],1.6,{spin:4});part(S,'wrist_nut',[0,45,0],1.8,{spin:4});
+    S='eservo';part(S,'elbow_servo',[0,-80,0],0);screws(S,'fore',3,10,RIGHT,grid(10.25,24.75,E[1],5,-13.4),.9);
+    S='wservo';part(S,'wrist_servo',[0,-70,0],0);taps(S,'fore',RIGHT,[[75.6,-5.1,E[1]],[103.4,-5.1,E[1]]],.9);
+    S='cover';part(S,'cover',[0,-55,0],0);screws(S,'fore',3,8,RIGHT,[[43.3,-4,E[1]],[69.6,-4,E[1]]],.8);
+    // upper arm
+    const r7=(z)=>ring(7,0).map(([x,q])=>[x,-32.4,z+q]);
+    S='horns';part(S,'drive_plate',[0,0,0],0,{line:false});part(S,'shoulder_horn',[0,45,0],.4,{tag:'Disc horn'});part(S,'elbow_horn',[0,45,0],.6);screws(S,'upper',3,6,RIGHT,[...r7(O[1]),...r7(E[1])],1.3,undefined,.12);
+    S='spacer';part(S,'spacer',[0,70,0],0);screws(S,'upper',3,12,RIGHT,[[0,-32.4,O[1]+30],[0,-32.4,O[1]+42]],.9);
+    S='upper';add(S,put('upper',screw(3,8),[0,-30.5,O[1]],RIGHT),[0,-60,0],1.2,{tag:'Horn screw',spin:5});
+    S='fore';add(S,put('upper',screw(3,8),[0,-30.5,E[1]],RIGHT),[0,-60,0],1.2,{tag:'Horn screw',spin:5});
+    S='close';part(S,'sensor_plate',[0,75,0],0);screws(S,'upper',3,16,LEFT,[[0,35.6,O[1]+30],[0,35.6,O[1]+42]],.9);screws(S,'upper',3,10,BACK,[[-11.5,38.4,O[1]],[-11.5,38.4,E[1]]],1.8);
+    // hand
+    S='whorn';part(S,'hand',[0,0,0],0,{line:false});part(S,'wrist_horn',[0,45,0],.4,{tag:'Small horn'});taps(S,'hand',RIGHT,[[W[0]+9,-15.6,W[1]],[W[0]+13,-15.6,W[1]]],1.2);
+    S='gservo';add(S,put('hand',nut(3),[FB[0],FB[1],W[1]+10.4]),[0,0,55],0,{tag:'M3'});part(S,'grip_servo',[0,0,70],.9);taps(S,'hand',UP,[[FA[0],-20.4,W[1]+18.2],[FA[0],7.4,W[1]+18.2]],1.8);
+    S='fingA';part(S,'finger_a',[0,0,-60],.3);part(S,'grip_horn',[0,0,-30],0,{tag:'Small horn'});add(S,put('fingA',screw(3,6),[FA[0],FA[1],W[1]-.2],DOWN),[0,0,-50],1.4,{spin:4,tag:'Horn screw'});
+    S='fingB';part(S,'finger_b',[0,0,-55],0);screws(S,'hand',3,16,DOWN,[[FB[0],FB[1],W[1]-5.2]],.9);
+    S='hand';add(S,put('hand',screw(3,6),[W[0],-14,W[1]],RIGHT),[0,-55,0],1.2,{tag:'Horn screw',spin:5});
+    S='wplate';part(S,'wrist_plate',[0,60,0],0);screws(S,'hand',3,16,LEFT,[[W[0]+22,35.6,W[1]-6],[W[0]+22,35.6,W[1]+5]],.9);screws(S,'hand',3,8,BACK,[[W[0]-9,38.4,W[1]]],1.7);
+    if(!bare){S='board';screws(S,'base',4,16,UP,ring(61.5,5.1),.2,'4 × 16');}
     for(const it of items)it.o.traverse(o=>{if(o.isMesh)o.frustumCulled=false;});
     if(!bare){layout();buildDur();}
   }
-  // turn an object so its +z points along a, and its -x along b's opposite (b = where its +x goes)
-  function orient(o,z,x){const Z=at(...z),X=at(...x),Y=Z.clone().cross(X);o.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(X,Y,Z));}
-  let cable;
-  const HOME={yaw:0,sh:100,el:-10};
-  function cablePts(){                                  // gripper wire, at the home pose: through the forearm, down the back
-    const a=(HOME.sh-90)*D,b=HOME.el*D,ex=-135*Math.sin(a),ez=HO+135*Math.cos(a),f=(x,z,y)=>at(ex+x*Math.cos(b)-z*Math.sin(b),y,ez+x*Math.sin(b)+z*Math.cos(b)),w=f(147,0,4);
-    const c=at(CLAW[0]-147,0,CLAW[2]-229.25).add(at(w.x,0,w.z));
-    return [at(c.x+16,2,c.z+26),at(c.x+4,3,c.z+31),at(c.x-10,4,c.z+22),f(140,14,4),f(90,14,4),f(30,16,4),f(-20,14,3),at(-62,-4,190),at(-60,-6,130),at(-52,-4,80),at(-70,0,62),at(-105,0,40),at(-150,-10,3)];}
 
   /* ---------- things that lie on the mat ---------- */
   const sheets={};
+  // one part on its own, turned by the 3 × 3 matrix R, standing on the mat with its middle at x, y
+  function lone(id,x,y,R=[1,0,0,0,1,0,0,0,1],turn=0,m=null){
+    const o=new THREE.Group(),q=mesh(P[id].geo,m||P[id].mesh.userData.mat),mt=new THREE.Matrix4().set(R[0],R[1],R[2],0,R[3],R[4],R[5],0,R[6],R[7],R[8],0,0,0,0,1);
+    q.quaternion.setFromRotationMatrix(mt);const b=new THREE.Box3().setFromBufferAttribute(P[id].geo.attributes.position).applyMatrix4(mt);
+    q.position.set(-(b.min.x+b.max.x)/2,-(b.min.y+b.max.y)/2,-b.min.z);o.add(q);o.position.set(x,y,0);o.rotation.z=turn;o.userData.h=b.max.z-b.min.z;return o;}
+  const OVER=[1,0,0,0,-1,0,0,0,-1];
   function layout(){
-    // all printed parts, as they lie on the print bed
-    const pr=new THREE.Group();let x=-218,y=205,row=0;
-    const order=['012','001','013','011','006','002','007','019','004','005','008','003','010','009','014','015','017','018','016'].map(id=>({id,s:P[id].s}));
-    for(const q of order){let [w,d]=q.s,r=0;if(d>w&&d>95){r=1;[w,d]=[d,w];}if(x+w>186){x=-218;y-=row+12;row=0;}
-      const m=mesh(P[q.id].geo,M.now);m.position.set(x+w/2,y-d/2,q.s[2]/2);m.rotation.z=r*Math.PI/2;m.userData.tag=q.id;pr.add(m);x+=w+12;row=Math.max(row,d);}
-    sheets.print=pr;
+    // the printed parts, as they lie on the print bed
+    const pr=new THREE.Group();
+    for(const [id,x,y,r] of [['drum',-215,75],['deck',-90,75],['turntable',35,75],['shoulder',140,95],['spacer',197,95],['pinion',197,45],['hand',140,35],['drive_plate',-200,-32,0],['sensor_plate',-200,-86,0],['forearm',-45,-32],['wrist_plate',-90,-76],['cover',-40,-76],['finger_a',55,-32],['finger_b',55,-76]]){
+      const o=lone(id,x,y,P[id].R,r===undefined?0:r);o.userData.tag=NUM[id];pr.add(o);}
+    pr.position.set(5,0,0);sheets.print=pr;
     // bought parts
-    const bu=new THREE.Group(),pl=(o,x,y,z,tag,rx=0,ry=0,rz=0)=>{o.position.set(x,y,z);o.rotation.set(rx,ry,rz);o.userData.tag=tag;bu.add(o);return o;};
-    for(let i=0;i<3;i++)pl(servo(),-128+i*62,62,37,i===1?'MG996R':0);pl(servo(true),54,62,23,'MG90S');
-    pl(bearing(),88,62,.1,'606ZZ');for(let i=0;i<25;i++)pl(ball(),116+(i%5)*7,48+Math.floor(i/5)*7,3,i===12?'6 mm':0);
-    const bolts=[[6,25,1],[4,40,1],[4,30,1],[4,20,5],[3,20,2],[3,16,1],[3,12,4],[3,10,1]];let bx=-150;for(const [d,l,n] of bolts){for(let i=0;i<n;i++)pl(screw(d,l),bx+i*(d*2.4),18,d*.85,i===(n>>1)?`M${d} × ${l}`:0,Math.PI/2);bx+=n*d*2.4+25;}
-    pl(rod(60),-122,-52,2,'4 × 60 mm',0,Math.PI/2);pl(rod(32),-58,-52,2,'4 × 32 mm',0,Math.PI/2);
-    [[6,1],[4,9],[3,8]].forEach(([d,n],k)=>{for(let i=0;i<n;i++)pl(nut(d),-10+k*52+(i%3)*(d*2.5),-44-Math.floor(i/3)*(d*2.5),0,i===Math.min(n-1,7)?`M${d}`:0);});
+    const bu=new THREE.Group(),pl=(o,tag)=>{o.userData.tag=tag;bu.add(o);return o;};
+    pl(lone('uno',-150,55),'Arduino Uno');for(let i=0;i<3;i++)pl(lone('base_servo',-75+i*32,55,undefined,Math.PI/2),i===1?'MG996R':0);for(let i=0;i<2;i++)pl(lone('grip_servo',32+i*22,55,OVER),i?0:'MG90S');
+    for(let i=0;i<4;i++)pl(lone('base_pot',92+i*28,55),i===1?'10k sensor':0);for(let i=0;i<3;i++)pl(lone('base_horn',-160+i*26,-62),i===1?'Disc horn':0);
+    const bolts=[[3,16,5],[3,12,14],[3,10,10],[3,8,7],[3,6,11],[4,16,4]];let bx=-175;for(const [d,l,n] of bolts){for(let i=0;i<n;i++){const o=screw(d,l);o.position.set(bx+i*(d*2),-5,d*.85);o.rotation.x=Math.PI/2;pl(o,i===(n>>1)?`${d===3?'M3':'4'} × ${l}`:0);}bx+=n*d*2+14;}
+    for(let i=0;i<5;i++){const o=nut(3);o.position.set(-60+i*9,-62,0);pl(o,i===2?'M3':0);}
     sheets.buy=bu;
-    // loose servos with their horns
-    const sv=new THREE.Group();sheets.horns=[];[['Base',0],['Shoulder',0],['Elbow',0],['Gripper',1]].forEach(([n,mi],i)=>{const s=servo(!!mi),h=horn(mi?15:24,mi?3.4:6);s.position.set(-93+i*62,0,mi?23:37);h.position.set(-93+i*62,0,s.position.z+(mi?5:4.6));h.userData.tag=n;sv.add(s,h);sheets.horns.push(h);});
+    // loose servos with their horns, all at the middle of their range
+    const sv=new THREE.Group();sheets.horns=[];['Base','Shoulder','Elbow','Wrist','Gripper'].forEach((n,i)=>{const mi=i>2,s=lone(mi?'grip_servo':'base_servo',0,0,mi?OVER:undefined,mi?0:Math.PI/2),x=[-130,-68,-6,50,100][i];s.position.x=x;
+      const h=new THREE.Group(),g=mesh(new RoundedBoxGeometry(mi?20:26,mi?4:6,2,2,.8),M.white);g.position.x=mi?7:9;h.add(g);h.position.set(x,0,s.userData.h+1);h.userData.tag=n;
+      const q=s.children[0],p=mi?at(FA[0],FA[1],0):at(0,0,0);p.applyQuaternion(q.quaternion).add(q.position).applyAxisAngle(AZ,s.rotation.z);h.position.x+=p.x;h.position.y+=p.y;sv.add(s,h);sheets.horns.push(h);});
     sheets.center=sv;
     for(const k of ['print','buy','center']){sheets[k].visible=false;lay.add(sheets[k]);}
   }
@@ -215,45 +197,47 @@ export function createBuild({url,env,armColor,bare=false,inside=true}){
   /* ---------- playing ---------- */
   const S={i:0,t:0,dur:1,defs:[],cur:null,extra:0};
   const lines=new THREE.LineSegments(new THREE.BufferGeometry(),new THREE.LineDashedMaterial({color:armColor,dashSize:.05,gapSize:.035,transparent:true,opacity:.9}));lines.frustumCulled=false;scene.add(lines);
-  function buildDur(){for(const d of S.defs){const its=items.filter(i=>i.step===d.k);d.items=its;d.dur=d.len||(its.length?Math.max(...its.map(i=>i.t+i.len))+(d.flip?1.6:.7):2.4);}}
-  const ez=x=>x<0?0:x>1?1:x*x*(3-2*x),v1=at(0,0,0),v2=at(0,0,0);
+  // the group each step is about: `solo` lies on the mat on its own, `bring` is carried to the arm
+  const top=o=>{for(let g=o.parent;g;g=g.parent)for(const k of ['base','deck','turret','upper','fore','hand'])if(g===G[k])return k;};
+  function buildDur(){S.mount={base:0};S.defs.forEach((d,i)=>{if(d.bring)S.mount[d.bring[0]]=i;d.at=null;});
+    for(const it of items){it.at=S.defs.findIndex(q=>q.k===it.step);it.top=top(it.o);it.mat=it.o.isMesh?it.o.userData.mat:null;}
+    for(const d of S.defs){const its=items.filter(i=>i.step===d.k);d.items=its;d.dur=d.len||(its.length?Math.max(...its.map(i=>i.t+i.len))+.7:2.4);}}
+  const ez=x=>x<0?0:x>1?1:x*x*(3-2*x),v1=at(0,0,0),v2=at(0,0,0),box=new THREE.Box3();
   function draw(i,t){
     const d=S.defs[i];if(!d||!Object.keys(P).length)return;
-    S.i=i;S.t=t;S.cur=d;const free=d.free,all=!!free;
+    S.i=i;S.t=t;S.cur=d;const free=d.free;
     for(const k of ['print','buy','center'])sheets[k].visible=d.sheet===k;
     flip.visible=!d.sheet;
-    M.done.color.set(all?armColor:0xd4d2cc);
     for(const it of items){
-      const at_=S.defs.findIndex(q=>q.k===it.step),past=at_<i,now=at_===i;
-      const u=now?ez((t-it.t)/it.len):1,seen=past||(now&&t>=it.t-.001);it.o.visible=seen&&!(it.o===cable&&free);
+      const past=it.at<i,now=it.at===i,here=d.solo?it.top===d.solo:i>=(S.mount[it.top]??0);
+      const u=now?ez((t-it.t)/it.len):1,seen=past||(now&&t>=it.t-.001);it.o.visible=seen&&here;
       it.o.position.copy(it.p1).addScaledVector(it.from,1-u);
-      if(it.spin){it.o.quaternion.copy(it.q1).multiply(Q.setFromAxisAngle(AZ,(1-u)*it.spin*Math.PI));}
-      const s=now?Math.min(1,.4+.6*(t-it.t)/.18):1;it.o.scale.setScalar(s);
-      if(it.o.isMesh&&P[it.o.name])it.o.material=now?M.now:M.done;
+      if(it.spin)it.o.quaternion.copy(it.q1).multiply(Q.setFromAxisAngle(it.mat?v1.copy(AY):AZ,(1-u)*it.spin*Math.PI));
+      it.o.scale.setScalar(now?Math.min(1,.4+.6*(t-it.t)/.18):1);
+      if(it.mat)it.o.material=now&&NUM[it.o.name]?M.now:it.mat;
       it.u=u;
     }
-    // the turntable is put together above the base, then lowered onto the balls
-    G.turret.position.z=d.k==='m6'?95*(1-ez(t/.9)):0;G.track.position.z=d.k==='plate'?80*(1-ez(t/.8)):0;G.claw.position.z=d.k==='clip'?-75*(1-ez((t-.2)/1)):0;
-    // a part that is put together on its own, away from the rest
-    if(d.solo)for(const it of items){let g=it.o.parent;while(g&&g!==G[d.solo])g=g.parent;if(!g)it.o.visible=false;}
-    // turning the build over
-    const f=d.flip?ez((t-(d.k==='m6'?.0:0))/.8)*(1-ez((t-(d.dur-1))/.8)):0;flip.rotation.x=0;flip.position.set(0,0,0);
-    if(d.flip){flip.rotation.y=-f*Math.PI*.62;flip.position.z=f*95;flip.position.x=f*20;}
-    if(d.solo){flip.rotation.x=d.over?Math.PI:0;flip.position.set(...d.pos);}
     // motion
-    if(free==='cal'){const w=Math.sin(Math.min(t,d.dur)/d.dur*Math.PI*2);pose(0,100+w*4,-10-w*3,10);}
-    else if(free==='move'){const q=t/d.dur*Math.PI*2;pose(32*Math.sin(q),100-22*(1-Math.cos(q))/2,-10-18*Math.sin(q*2)*.6,10+12*Math.sin(q*3));}
-    else if(d.solo)pose(0,90,0,10);
-    else pose(HOME.yaw,HOME.sh,HOME.el,10);
-    if(d.sheet==='center'){const e=ez(t/1.6),A=S.homeDeg||[90,100,80,30];sheets.horns.forEach((h,k)=>h.rotation.z=((1-e)*(k%2?-70:60)+(A[k]-90))*D+Math.PI/2);}
+    if(free==='cal'){const w=Math.sin(Math.min(t,d.dur)/d.dur*Math.PI*2);pose(0,100+w*4,-10-w*3,-90,-18);}
+    else if(free==='move'){const q=t/d.dur*Math.PI*2,s=1-Math.cos(q);pose(36*Math.sin(q),100-18*s,-10-9*s,-90,-14+13*Math.sin(q*3));}
+    else pose(0,90,0,0,0);
+    // a group that is put together on its own lies on the mat; later it is carried to the arm
+    flip.rotation.set(0,0,0);flip.position.set(0,0,0);
+    if(d.solo){flip.rotation.set(...(d.rot||[0,0,0]).map(x=>x*D));
+      if(!d.at){const was=items.map(it=>it.o.visible);for(const it of items){it.o.visible=it.at<=i&&it.top===d.solo;if(it.at===i)it.o.position.copy(it.p1);}
+        root.updateMatrixWorld(true);box.makeEmpty();for(const it of items)if(it.o.visible)box.expandByObject(it.o);d.at=[-(box.min.x+box.max.x)*50,(box.min.z+box.max.z)*50,-box.min.y*100+.3];
+        items.forEach((it,k)=>{it.o.visible=was[k];if(it.at===i)it.o.position.copy(it.p1).addScaledVector(it.from,1-it.u);});}
+      flip.position.set(...d.at);}
+    for(const g of ['deck'])G[g].position.set(0,0,0);G.turret.position.set(0,0,0);
+    if(d.bring){const [g,f]=d.bring,k=1-ez(t/1);G[g].position.add(v1.set(...f).multiplyScalar(k));}
+    if(d.sheet==='center'){const e=ez(t/1.6);sheets.horns.forEach((h,k)=>h.rotation.z=(1-e)*(k%2?-70:60)*D+Math.PI/2);}
     // guide lines from where a part comes to where it goes
-    const pts=[];if(!d.sheet){scene.updateMatrixWorld();for(const it of d.items||[])if(it.line&&it.o.visible&&it.u<.999&&it.from.lengthSq()>1){v1.copy(it.o.position);it.o.parent.localToWorld(v1);v2.copy(it.p1);it.o.parent.localToWorld(v2);pts.push(v1.clone(),v2.clone());}}
+    const pts=[];if(!d.sheet){scene.updateMatrixWorld();for(const it of d.items||[])if(it.line&&it.o.visible&&it.u<.999&&it.from.lengthSq()>1){v1.copy(it.o.position);if(it.mat){it.o.geometry.boundingBox||it.o.geometry.computeBoundingBox();it.o.geometry.boundingBox.getCenter(v2);v1.add(v2);}else v2.set(0,0,0);it.o.parent.localToWorld(v1);v2.add(it.p1);it.o.parent.localToWorld(v2);pts.push(v1.clone(),v2.clone());}}
     lines.geometry.dispose();lines.geometry=new THREE.BufferGeometry().setFromPoints(pts);if(pts.length)lines.computeLineDistances();lines.visible=!!pts.length;
   }
-  const Q=new THREE.Quaternion(),AZ=at(0,0,1);
+  const Q=new THREE.Quaternion(),AY=at(0,1,0);
 
   // where the camera should stand for a step: centre of what is new, seen from (az, el)
-  const box=new THREE.Box3();
   function view(i,aspect,fov,h0=600){const bar=52/h0;
     const d=S.defs[i],t0=S.t,i0=S.i;let c=at(0,0,0),r=1;
     if(d.sheet){scene.updateMatrixWorld(true);box.setFromObject(sheets[d.sheet]);box.getCenter(c);r=box.getSize(v1).length()/2*.86;}
@@ -272,27 +256,29 @@ export function createBuild({url,env,armColor,bare=false,inside=true}){
     else for(const it of d.items||[])if(it.tag&&it.o.visible)put(it.o,it.tag);
     return out;
   }
-  function setLook({armColor:c,shadows}){M.now.color.set(c);armColor=c;lines.material.color.set(c);key.castShadow=shadows;}
-  return {scene,root,flip,pose,M,J,ready,draw,view,tags,setLook,S,P,G,items,setDefs:d=>{S.defs=d;if(Object.keys(P).length)buildDur();},poly:()=>Object.values(P).reduce((a,p)=>a+p.geo.attributes.position.count/3,0)};
+  function setLook({armColor:c,shadows}){M.now.color.set(c);M.accent.color.set(c);armColor=c;lines.material.color.set(c);key.castShadow=shadows;}
+  return {scene,root,flip,pose,M,ready,draw,view,tags,setLook,S,P,G,items,setDefs:d=>{S.defs=d;if(Object.keys(P).length)buildDur();},poly:()=>Object.values(P).reduce((a,p)=>a+p.geo.attributes.position.count/3,0)};
 }
+const AZ=new THREE.Vector3(0,0,1);
 
 /* ---------- the finished arm ----------
-   root goes into any scene (1 unit = 100 mm, y up). Every printed part and servo is one object in `bits`
-   ('001'…'019', 'servoB', 'servoS', 'servoE', 'servoG'); the screws of a moving group are together in 'hw-<group>'. */
-export function createArm({url,color,inside=false}){
-  const B=createBuild({url,env:null,armColor:color,bare:true,inside}),{G,M,items,root}=B,bits={};
-  M.done.color.set(color);root.removeFromParent();
-  const groupOf=o=>{while(o&&!GN.has(o))o=o.parent;return o;},GN=new Map(Object.entries(G).map(([k,g])=>[g,k]));
+   root goes into any scene (1 unit = 100 mm, y up). Every part is one object in `bits`, by its id
+   ('drum', 'forearm', 'elbow_servo'…); the screws of a moving group are together in 'hw-<group>'. */
+export function createArm({url,color}){
+  const B=createBuild({url,env:null,armColor:color,bare:true}),{G,M,items,root}=B,bits={};
+  root.removeFromParent();
+  const GN=new Map(Object.entries(G).map(([k,g])=>[g,k])),groupOf=o=>{while(o&&!GN.has(o))o=o.parent;return o;};
   const ready=B.ready.then(()=>{
-    root.updateMatrixWorld(true);let n=0;const sv=['servoB','servoE','servoS','servoG'],sets=new Map(),inv=new THREE.Matrix4();
-    for(const it of items){const o=it.o,g=groupOf(o.parent),mg=it.tag==='MG996R'||it.tag==='MG90S',k=B.P[o.name]?o.name:mg?sv[n++]:'hw-'+GN.get(g);
+    B.pose(0,90,0,0,0);root.updateMatrixWorld(true);const sets=new Map(),inv=new THREE.Matrix4();
+    for(const it of items){const o=it.o,g=groupOf(o.parent),k=B.P[o.name]?o.name:'hw-'+GN.get(g);
       if(!sets.has(k))sets.set(k,{g,m:new Map()});inv.copy(g.matrixWorld).invert();
       o.traverse(q=>{if(!q.isMesh)return;const l=sets.get(k).m;if(!l.has(q.material))l.set(q.material,[]);l.get(q.material).push([q.geometry,new THREE.Matrix4().multiplyMatrices(inv,q.matrixWorld)]);});}
     for(const it of items)it.o.removeFromParent();
     for(const [k,{g,m}] of sets){const b=bits[k]=new THREE.Group();b.name=k;for(const [mat,list] of m){const q=new THREE.Mesh(join(list,!!mat.map),mat);q.castShadow=q.receiveShadow=true;b.add(q);}g.add(b);}
     for(const b of Object.values(bits)){const c=b.userData.c=new THREE.Vector3();for(const q of b.children)q.geometry.computeBoundingBox();b.children[0].geometry.boundingBox.getCenter(c);}
+    B.pose(0,100,-10);
   });
-  return {root,ready,bits,G,pose:B.pose,print:M.done,mats:M,setColor:c=>M.done.color.set(c)};
+  return {root,ready,bits,G,pose:B.pose,print:M.accent,mats:M,setColor:c=>M.accent.color.set(c)};
 }
 function join(list,uv){
   const parts=list.map(([g,m])=>{const q=g.index?g.toNonIndexed():g.clone();q.applyMatrix4(m);return q;}),n=parts.reduce((a,p)=>a+p.attributes.position.count,0),out=new THREE.BufferGeometry();
