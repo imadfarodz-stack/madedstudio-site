@@ -1,5 +1,11 @@
 // English text: [French, Arabic]. English with no entry stays English.
 export const WORDS = {
+  'Controller': ['Manette', 'وحدة تحكم'],
+  'This phone drives the arm on the computer': ['Ce téléphone pilote le bras affiché sur l\'ordinateur', 'هذا الهاتف يتحكم بالذراع على الحاسوب'],
+  'Type the code from the computer': ['Tapez le code affiché sur l\'ordinateur', 'اكتب الرمز الظاهر على الحاسوب'],
+  'On the computer: Drive, Room, Use a phone as controller': ['Sur l\'ordinateur : Piloter, Salon, Utiliser un téléphone comme manette', 'على الحاسوب: القيادة، الغرفة، استخدم الهاتف للتحكم'],
+  'Allow this phone on the computer': ['Autorisez ce téléphone sur l\'ordinateur', 'اسمح لهذا الهاتف من الحاسوب'],
+  'Room {c}': ['Salon {c}', 'غرفة {c}'], 'Close the gripper': ['Fermer la pince', 'أغلق القابض'], 'Open the gripper': ['Ouvrir la pince', 'افتح القابض'],
   'Room': ['Salon', 'غرفة'],
   'In a room': ['Dans un salon', 'في غرفة'],
   'Create a room': ['Créer un salon', 'أنشئ غرفة'],

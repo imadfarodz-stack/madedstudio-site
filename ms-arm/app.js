@@ -5,7 +5,7 @@ import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 import { buildArm, buildCell, beltTex, mesh, BINS, BELT, CUBE, COLORS, DEG, fk, ik, jointsOk, surfaceAt, clamp, lerp } from '/arm-studio-model.js?v=6';
-import { WORDS } from './words.js?v=6';
+import { WORDS } from './words.js?v=7';
 import { lighten } from './light.js?v=1';
 import { bake } from './bake.js?v=1';
 import { HandState } from '/arm-hand.js?v=1';
@@ -466,18 +466,18 @@ function stepBle(dt) {
 }
 
 /* ---------- the studio's arm over the internet (PeerJS, same messages as the studio's own remote) ---------- */
-const RM = {peer: null, conn: null, drive: false, last: null, rx: 0, auto: false, t: 0, cubes: [], sent: '', send(m) { try { if (this.conn?.open) this.conn.send(m); } catch {} }};
+const RM = {peer: null, conn: null, drive: false, last: null, rx: 0, auto: false, t: 0, ask: 0, ms: null, cubes: [], sent: '', send(m) { try { if (this.conn?.open) this.conn.send(m); } catch {} }};
 const pack = j => [+j.yaw.toFixed(2), +j.sh.toFixed(2), +j.el.toFixed(2), +j.grip.toFixed(3)], unpack = a => ({yaw: +a[0], sh: +a[1], el: +a[2], grip: +a[3]});
 const loadPeer = () => window.Peer ? Promise.resolve() : new Promise((ok, no) => { const s = el('script', {src: 'https://cdn.jsdelivr.net/npm/peerjs@1.5.5/dist/peerjs.min.js', onload: ok, onerror: no}); document.head.append(s); });
 async function join(code) {
-  code = code.trim().toUpperCase(); if (!/^[A-Z0-9]{4}$/.test(code)) { toast('Type the 4 letters of the room'); return; }
+  code = code.trim().toUpperCase(); if (!/^[A-Z0-9]{4}$/.test(code)) { toast('Type the 4 letters of the room'); return; } CTL.code = code;
   closeRoom(); leaveStudio(); await unlink(); endMode(); RM.busy = true; draw();
   try { await loadPeer(); } catch { RM.busy = false; draw(); toast('Check the connection and try again'); return; }
-  const p = RM.peer = new window.Peer(), fail = m => { if (RM.peer !== p) return; leaveStudio(); toast(m); };
+  const p = RM.peer = new window.Peer(), fail = m => { if (RM.peer !== p) return; leaveStudio(); toast(m); if (m === 'No room is open with this code') { CTL.tries = 0; draw(); } else again(); };
   const late = setTimeout(() => { if (!RM.conn?.open) fail('Check the connection and try again'); }, 15000);
   p.on('error', e => { clearTimeout(late); fail(e.type === 'peer-unavailable' ? 'No room is open with this code' : 'Check the connection and try again'); });
   p.on('open', () => {
-    const c = RM.conn = p.connect('madedstudio-arm-' + code, {serialization: 'json'});
+    const c = RM.conn = p.connect('madedstudio-arm-' + code, {serialization: 'json', metadata: {phone: ME}});
     c.on('open', () => { clearTimeout(late); RM.busy = false; RM.rx = performance.now(); LINK.kind = 'studio'; st.stop = false; clearCubes(); toast('Connected'); buzz(20); draw(); });
     c.on('data', fromStudio); c.on('close', () => fail('The link closed'));
   });
@@ -486,13 +486,14 @@ function leaveStudio() {
   const p = RM.peer; RM.busy = false; if (!p) return;
   try { RM.conn?.close(); } catch {} try { p.destroy(); } catch {}
   RM.cubes.forEach(m => { scene.remove(m); m.material.dispose(); });
-  Object.assign(RM, {peer: null, conn: null, drive: false, last: null, auto: false, cubes: [], sent: ''});
+  Object.assign(RM, {peer: null, conn: null, drive: false, last: null, auto: false, cubes: [], sent: '', ms: null});
   if (LINK.kind === 'studio') { LINK.kind = 'sim'; st.mode = ''; st.belt = false; st.stop = false; hold(); } draw();
 }
 function fromStudio(m) {
   if (!m || typeof m !== 'object') return; RM.rx = performance.now();
   if (m.t === 'ping') RM.send({t: 'pong', ts: m.ts});
-  else if (m.t === 'perm') { RM.drive = !!m.drive; toast(RM.drive ? 'You can drive the arm now' : 'You can only watch for now'); draw(); }
+  else if (m.t === 'pong') RM.ms = performance.now() - m.ts;
+  else if (m.t === 'perm') { RM.drive = !!m.drive; CTL.tries = 0; if (m.pad && m.drive) openCtl(); toast(RM.drive ? 'You can drive the arm now' : 'You can only watch for now'); draw(); }
   else if (m.t === 's' && Array.isArray(m.cur) && Array.isArray(m.tgt) && m.cur.every(isFinite) && m.tgt.every(isFinite)) {
     RM.last = m; RM.drive = !!m.dr; st.belt = !!m.b; if (!!m.e !== st.stop && st.time - (RM.stopT || -9) > .8) { st.stop = !!m.e; if (st.stop) st.mode = ''; draw(); }
     if (st.time - ctlT > .6) st.tgt = unpack(m.tgt);
@@ -507,8 +508,9 @@ function stepStudio(dt) {
   if (LINK.kind !== 'studio') return;
   const m = RM.last, a = 1 - Math.exp(-dt * 24);
   if (m) { const c = unpack(m.meas && m.meas.every(isFinite) ? m.meas : m.cur); for (const k in c) st.cur[k] = lerp(st.cur[k], c[k], a); }
-  if (performance.now() - RM.rx > 8000) { leaveStudio(); toast('The link closed'); return; }
-  RM.t += dt; if (RM.t < 1 / 20) return; RM.t = 0; RM.send({t: 'hb'});      // the studio holds the arm when these stop
+  if (performance.now() - RM.rx > (CTL.on ? 4000 : 8000)) { leaveStudio(); toast('The link closed'); again(); return; }
+  RM.ask += dt; if (RM.ask > 1) { RM.ask = 0; RM.send({t: 'ping', ts: performance.now()}); }
+  RM.t += dt; if (RM.t < 1 / 30) return; RM.t = 0; RM.send({t: 'hb'});      // the studio holds the arm when these stop
   const s = JSON.stringify(pack(st.tgt));
   if (RM.drive && !st.stop && st.time - ctlT < .6 && s !== RM.sent) { RM.sent = s; RM.send({t: 'tgt', j: pack(st.tgt)}); }
 }
@@ -576,6 +578,39 @@ $('#rShare').onclick = async () => {
 };
 addEventListener('pagehide', closeRoom);
 
+/* ---------- the phone as a controller: only sticks and buttons, the arm is on the computer (or in front of you) ---------- */
+const ME = read('msarm.phone.id') || (() => { const n = [...crypto.getRandomValues(new Uint32Array(2))].map(x => x.toString(36)).join(''); save('msarm.phone.id', n); return n; })();       // so the computer knows this phone when the link comes back
+const CTL = {on: false, code: '', tries: 0, wait: false, lock: null, end: -9, full: false};
+const reach = () => LINK.kind !== 'sim' || !!ROOM.code;      // is there an arm to drive somewhere else than on this screen?
+function again() { if (!CTL.on || !CTL.code || CTL.tries >= 2) return; CTL.tries++; CTL.wait = true; setTimeout(() => { CTL.wait = false; if (CTL.on && !reach() && !RM.peer) join(CTL.code); }, 900); }
+async function wide() {                                       // a browser allows this only after a tap
+  try { await document.documentElement.requestFullscreen?.({navigationUI: 'hide'}); CTL.full = !!document.fullscreenElement; } catch {}
+  try { await screen.orientation?.lock?.('landscape'); } catch {}
+}
+async function openCtl() {
+  if (CTL.on) return; if (VR.on) leaveVR(); if (HAND.on) stopHand(); if ($('#dlg').open) $('#dlg').close(); sticks.forEach(s => s.off());
+  CTL.on = true; CTL.tries = 0; document.body.classList.add('ctl'); $('#ctl').hidden = false; $('#app').style.visibility = 'hidden'; $('#cCode').value = CTL.code; draw(); if (!calm) run($('#ctl'), [{opacity: 0}, {opacity: 1}], 180, 'ease-out');
+  wide(); try { const l = await navigator.wakeLock?.request('screen'); if (CTL.on) CTL.lock = l; else l?.release(); } catch {}
+}
+function leaveCtl() {
+  if (!CTL.on) return; CTL.on = CTL.full = false; sticks.forEach(s => s.off()); if (LINK.kind === 'studio') RM.sent = ''; document.body.classList.remove('ctl'); $('#ctl').hidden = true; $('#app').style.visibility = '';
+  if (document.fullscreenElement) document.exitFullscreen?.().catch(() => {}); try { screen.orientation?.unlock?.(); } catch {} try { CTL.lock?.release(); } catch {} CTL.lock = null; sized = true; wake = 1; draw();
+}
+function drawCtl() {
+  const k = LINK.kind, busy = RM.busy || (!!RM.peer && k !== 'studio') || (CTL.tries > 0 && CTL.tries < 3 && CTL.wait && !!CTL.code && !reach()), watch = k === 'studio' && !RM.drive, s = $('#cState');
+  $('#cJoin').hidden = reach(); $('.cb').hidden = !reach(); $('.cb').classList.toggle('off', watch || st.stop); $('#cStop').style.visibility = reach() ? '' : 'hidden';
+  put(s.lastElementChild, t(st.stop ? 'Stopped' : busy ? 'Looking…' : !reach() ? 'Controller' : watch ? 'Allow this phone on the computer' : k === 'ble' ? 'Bluetooth' : 'Room {c}', {c: ROOM.code || CTL.code}) + (k === 'studio' && !watch && !st.stop && RM.ms != null ? ' · ' + Math.round(RM.ms) + ' ms' : ''));
+  s.className = st.stop ? 'bad' : reach() && !watch ? 'on' : ''; s.firstElementChild.hidden = !reach() && !busy;
+  const b = $('#cStop'); b.classList.toggle('on', st.stop); b.setAttribute('aria-pressed', st.stop); put(b.lastElementChild, t(st.stop ? 'Release' : 'Stop'));
+  put($('#cGrip span'), t(st.tgt.grip > .5 ? 'Close the gripper' : 'Open the gripper')); put($('#cSort'), t(sorting() ? 'Finish' : 'Sort')); $('#cOut').setAttribute('aria-label', t('Leave'));
+  put($('#cJoin label'), t('Type the code from the computer')); put($('#cJoin small'), t('On the computer: Drive, Room, Use a phone as controller')); put($('#cGo'), t(busy ? 'Looking…' : 'Join'));
+}
+$('#wCtl').onclick = openCtl; $('#cOut').onclick = leaveCtl; $('#cStop').onclick = () => stop(); $('#cHome').onclick = () => { buzz(8); goHome(); }; $('#cSort').onclick = () => { buzz(8); sorting() ? endSort() : startSort(); };
+$('#cGrip').addEventListener('pointerdown', e => { if (!e.button) toggleGrip(); }); $('#cGrip').onclick = e => { if (!e.detail) toggleGrip(); };      // at once under the thumb; a keyboard still works
+$('#cJoin').onsubmit = e => { e.preventDefault(); CTL.tries = 0; $('#cCode').blur(); join($('#cCode').value); };
+$('#ctl').addEventListener('click', () => { if (!native && !document.fullscreenElement && !CTL.full) wide(); });
+document.addEventListener('fullscreenchange', () => { if (!document.fullscreenElement && CTL.on && CTL.full) leaveCtl(); });
+
 /* ---------- Stop ---------- */
 function stop(on = !st.stop, guest = null) {
   if (on && !(st.stop && !ROOM.stopBy)) ROOM.stopBy = guest;
@@ -585,10 +620,10 @@ function stop(on = !st.stop, guest = null) {
   if (on) toast('Stopped. Press Release to go on.'); wake = 1; draw();
 }
 $('#stop').onclick = () => stop();
-document.addEventListener('visibilitychange', () => { if (document.hidden) { sticks.forEach(s => s.off()); if (st.mode) endMode(); hold(); if (HAND.on) stopHand(); } else awake(); wake = 1; });
+document.addEventListener('visibilitychange', () => { if (document.hidden) { sticks.forEach(s => s.off()); if (st.mode) endMode(); hold(); if (HAND.on) stopHand(); } else { awake(); if (CTL.on) navigator.wakeLock?.request('screen').then(l => CTL.lock = l, () => {}); } wake = 1; });
 
 /* ---------- touch controls ---------- */
-const sticks = [stick($('#stick'), 1), stick($('#lift'), 0)];
+const sticks = [stick($('#stick'), 1), stick($('#lift'), 0), stick($('#cStick'), 1), stick($('#cLift'), 0)];
 function stick(b, both) {
   const k = b.firstElementChild, s = {x: 0, y: 0, on: false, off() { s.x = s.y = 0; s.on = false; b.classList.remove('on'); k.style.setProperty('--x', '0px'); k.style.setProperty('--y', '0px'); }};
   const move = e => {
@@ -597,7 +632,7 @@ function stick(b, both) {
     k.style.setProperty('--x', x + 'px'); k.style.setProperty('--y', y + 'px');
     const n = v => Math.abs(v) < .1 ? 0 : Math.sign(v) * ((Math.abs(v) - .1) / .9) ** 1.5; s.x = n(x / R); s.y = n(y / R);
   };
-  b.addEventListener('pointerdown', e => { if (!may()) return; byHand(); b.setPointerCapture(e.pointerId); s.on = true; b.classList.add('on'); move(e); });
+  b.addEventListener('pointerdown', e => { if (!may()) return; byHand(); b.setPointerCapture(e.pointerId); s.on = true; b.classList.add('on'); buzz(8); move(e); });
   b.addEventListener('pointermove', e => { if (s.on) move(e); });
   for (const n of ['pointerup', 'pointercancel', 'lostpointercapture']) b.addEventListener(n, s.off);
   b.addEventListener('contextmenu', e => e.preventDefault());
@@ -892,6 +927,7 @@ function drawList() {
   }).filter(Boolean));
 }
 function draw() {
+  if (CTL.on) drawCtl();
   const k = LINK.kind, watch = k === 'studio' && !RM.drive, move = !there(1.5) || !!st.mode;
   put($('#linkTxt'), t(st.stop ? 'Stopped' : k === 'ble' ? 'Bluetooth' : watch ? 'Watching' : k === 'studio' ? 'In a room' : 'Simulation') + (ROOM.code ? ' · ' + ROOM.code : '')); $('#dot').className = st.stop ? 'bad' : k === 'sim' || watch ? '' : 'on';
   const s = $('#stop'); s.classList.toggle('on', st.stop); $('#app').classList.toggle('halt', st.stop); s.setAttribute('aria-pressed', st.stop); put(s.lastElementChild, t(st.stop ? 'Release' : 'Stop'));
@@ -920,9 +956,9 @@ function draw() {
 /* ---------- the loop ---------- */
 let last = 0, uiT = 0, drew = false;
 function step(dt) {
-  st.time += dt; const pad = gamepad(); let x = sticks[0].x, y = sticks[0].y, h = sticks[1].y;
+  st.time += dt; const pad = gamepad(); const s = sticks; let x = s[0].x || s[2].x, y = s[0].y || s[2].y, h = s[1].y || s[3].y;
   if (pad && (pad[0] || pad[1] || pad[2]) && !st.stop && !(LINK.kind === 'studio' && !RM.drive) && !(LINK.kind === 'ble' && !BLE.ready)) { byHand(); x += pad[0]; y += pad[1]; h += pad[2]; }
-  if ((x || y || h) && !st.stop) jog(-x * 70 * speed() * dt, -y * 1.6 * speed() * dt, -h * 1.6 * speed() * dt);
+  if ((x || y || h) && !st.stop) { const went = jog(-x * 70 * speed() * dt, -y * 1.6 * speed() * dt, -h * 1.6 * speed() * dt); if (CTL.on && !went && st.time - CTL.end > .5) { CTL.end = st.time; buzz(25); } }      // a short knock at the end of the way
   stepHand(dt);
   if (!st.stop) { if (st.mode === 'sort' && sim()) stepSort(dt); else if (st.mode === 'play') stepPlay(dt); else if (st.mode === 'pick') stepPick(dt); }
   if (LINK.kind === 'studio') stepStudio(dt); else if (!(LINK.kind === 'ble' && (st.mode === 'sort' || BLE.sync > 0))) servo(dt);
@@ -960,6 +996,7 @@ function render() {
 function frame(now) {
   requestAnimationFrame(frame); const gap = now - last, dt = Math.min(.05, gap / 1000 || 0); last = now; countFps(gap); step(dt); glideCam(dt); if (G.off) flyParts(dt);
   if (st.mode || st.belt || sticks.some(s => s.on) || !there(.02) || st.cubes.some(c => c.state === 'fall')) wake = Math.max(wake, .4);
+  if (CTL.on) { uiT += dt; if (uiT > .12) { uiT = 0; draw(); } return; }                 // the controller needs no picture of the arm
   if (VR.on || wake > 0) { wake -= dt; render(); if (drew) pace(gap); drew = true; } else if (view) { drew = false; fit(); if (wake > 0) render(); }    // nothing moves: save the battery
   uiT += dt; if (uiT > .12 && !VR.on) { uiT = 0; draw(); }
 }
@@ -985,7 +1022,7 @@ function opening(to, was) {
 words();
 if (native) {                                                 // the Android app fetches a new version itself and waits for a tap
   hear('update', what => what === 'app' ? toast('A new Android app is ready', 'Get it', () => native.web(APK)) : toast('A new version is ready', 'Open it', () => native.update()));
-  window.__back = () => { if (VR.on) { leaveVR(); return true; } const d = $('#dlg'); if (d.open) { closeTo(d); d.close(); return true; } if (!$('#app').hidden && page !== 'home') { go('home'); return true; } return false; };
+  window.__back = () => { if (VR.on) { leaveVR(); return true; } if (CTL.on) { leaveCtl(); return true; } const d = $('#dlg'); if (d.open) { closeTo(d); d.close(); return true; } if (!$('#app').hidden && page !== 'home') { go('home'); return true; } return false; };
 } else if ('serviceWorker' in navigator) {                           // a new version loads by itself and waits for a tap
   const had = navigator.serviceWorker.controller; navigator.serviceWorker.register('/ms-arm/sw.js').catch(() => {});
   if (had) navigator.serviceWorker.addEventListener('controllerchange', () => toast('A new version is ready', 'Open it', () => location.reload()), {once: true});
@@ -1000,4 +1037,4 @@ login.known().catch(() => false).then(ok => {
     b.disabled = false;
   };
 });
-if (location.hostname === 'localhost') window.__ms = {ROOM, openRoom, closeRoom, allow, st, S, P, REC, BLE, RM, LINK, HAND, VR, VQ, MV, step, render, draw, heard, stop, play, startSort, endSort, pickOne, goHome, go, start, jog, fk, G, gl: () => gl, glideCam, flyParts, camera, Q, scene, join3D, drawVR, startPace, get WARP() { return WARP; }};
+if (location.hostname === 'localhost') window.__ms = {ROOM, CTL, openCtl, leaveCtl, join, openRoom, closeRoom, allow, st, S, P, REC, BLE, RM, LINK, HAND, VR, VQ, MV, step, render, draw, heard, stop, play, startSort, endSort, pickOne, goHome, go, start, jog, fk, G, gl: () => gl, glideCam, flyParts, camera, Q, scene, join3D, drawVR, startPace, get WARP() { return WARP; }};
