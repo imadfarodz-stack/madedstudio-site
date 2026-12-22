@@ -55,7 +55,7 @@ To update the site, change the files and push to `main`. GitHub publishes it wit
 
 ## Arm studio landing page (`arm-studio.html`, served at /arm-studio)
 
-- `arm-studio.js` runs the scroll scenes and `arm-studio-model.js` holds the 3D arm and belt, copied from `arm.html`. The screenshots in `images/arm/` come from the studio. Bump `?v=` when a css or js file changes.
+- `arm-studio.js` runs the scroll scenes and `arm-studio-model.js` holds the 3D arm and belt, copied from `arm.html`. The Rooms scene draws one arm into two frames (`rooms()`), and the tuning chart is a small model of its own (`tuneSim()`). The screenshots `images/arm/in-*.webp` come from the studio and `app-*.webp` from the phone app; take new ones when those change. Bump `?v=` when a css or js file changes.
 
 ## Homepage (`index.html`)
 

@@ -123,6 +123,18 @@ function footer(p,box,clip){
   draw(box,clip,{fov:24,p:V(3,3,small?10.5:9.4),t:V(1.05,1.3,0)},'none');
 }
 
+/* one arm on two screens: the second one follows a moment later, like over the internet */
+const duo=$('duo'),dvL=$('dvL'),dvP=$('dvP'),DU={x:0,y:.5,on:false,cur:at(-14,2.3,1.5,.9),far:at(-14,2.3,1.5,.9)};
+$('duoSay').textContent=touch?'Slide your finger across the screens.':'Move across the screens.';
+duo.addEventListener('pointermove',e=>{const b=duo.getBoundingClientRect();DU.x=clamp((e.clientX-b.left)/b.width*2-1,-1,1);DU.y=clamp((e.clientY-b.top)/b.height,0,1);DU.on=true;kick();});
+for(const n of ['pointerleave','pointercancel'])duo.addEventListener(n,()=>{DU.on=false;kick();});
+function rooms(dt){
+  const auto=!DU.on&&!calm,x=auto?Math.sin(now*.7):DU.x,y=auto?.5+.4*Math.sin(now*.47+1):DU.y,g=at(clamp(-x*42,-44,44),2.25+.25*Math.cos(x*1.4),lerp(2.2,.55,y),auto?(Math.sin(now*.9)>0?1:.1):.9);
+  const a=1-Math.exp(-dt*6),b=1-Math.exp(-dt*4);let m=auto?1:0;for(const k in DU.cur){if(!isFinite(g[k]))continue;DU.cur[k]+=(g[k]-DU.cur[k])*a;DU.far[k]+=(DU.cur[k]-DU.far[k])*b;m+=Math.abs(g[k]-DU.far[k])>.05?1:0;}
+  if(m)busy=true;G.cubes.forEach(c=>c.visible=false);G.ring.visible=false;
+  for(const [el,j,v] of [[dvL,DU.cur,{fov:24,p:V(5.4,3.1,small?8.6:7.1),t:V(small?.8:.75,1.2,0),dy:.05}],[dvP,DU.far,{fov:31,p:V(8.6,4.6,13),t:V(.92,1.3,0),dy:.02}]]){pose(j,false);const r=el.getBoundingClientRect();draw(r,r,v,'light');}
+}
+
 /* ---------- the arm you can use ---------- */
 const T={cur:{...at(-20,2.34,1.4,1)},vel:{},q:[],held:-1,cubes:[],say:$('say')};
 T.cubes=[[2.08,1.16],[2.69,.14],[2.14,-1.1]].map(([x,z])=>({x,y:CUBE/2,z,vy:0}));for(const k in T.cur)T.vel[k]=0;
@@ -199,14 +211,32 @@ function drawFlip(f,p){const x=f.x;p=Math.round(p*200)/200;if(p===f.last)return;
     x.fillStyle=close<.3&&rnd(k+77)>.93?OR:f.k;x.beginPath();x.roundRect(i*c+(c-s)/2,r*c+(c-h)/2,s,h,[0,R,R,0]);x.fill();}}
 
 /* ---------- look inside ---------- */
-const TXT={control:['Every joint, live, next to the arm it moves.',"The studio's Control tab: the arm in 3D with its sliders"],wiring:['Every wire, where it really goes. Get one wrong and it tells you.','The Build tab: the Arduino, breadboard and wires in 3D'],health:['It notices a tired servo and names it.','The Health tab with a weak shoulder servo found'],lab:['Tune how each joint moves, and see why.','The Lab tab with a step response chart']};
-const tabs=$$('.ap-t button');
-function showTab(b,focus){tabs.forEach(x=>{x.setAttribute('aria-selected',x===b);x.tabIndex=x===b?0:-1;});if(focus)b.focus();const s=b.dataset.s;$('apSrc').srcset=`images/arm/${s}-p.webp`;$('apImg').src=`images/arm/${s}-d.webp`;$('apImg').alt=TXT[s][1];$('apP').textContent=TXT[s][0];}
-tabs.forEach((b,i)=>{b.tabIndex=i?-1:0;b.onclick=()=>showTab(b);b.onkeydown=e=>{const d={ArrowRight:1,ArrowLeft:-1}[e.key];if(d)showTab(tabs[(i+d+4)%4],true);};});
+const TXT={home:['The arm in front, five sections beside it.',"The studio's first screen: the arm in 3D and five sections"],drive:['Every joint, live. Drag the arm itself or use the sliders.','The Drive section: the arm with its joint angles and sliders'],sort:['One black button starts it. The counts follow every cube.','The Sort section: the arm sorting colored cubes from the belt'],lab:['Tune how each joint moves, and see why.','The Lab section with a step response chart'],build:['Every wire, where it really goes. Get one wrong and it tells you.','The Build section: the Arduino, breadboard and wires in 3D']};
+const tabs=$$('.ap-t button'),apM=$('apM'),apV=$('apV');let tabI=0;
+function mark(){const b=tabs[tabI];apM.style.width=b.offsetWidth+'px';apM.style.transform=`translateX(${b.offsetLeft}px)`;}
+async function showTab(n,focus){
+  const b=tabs[n],s=b.dataset.s,dir=Math.sign(n-tabI);if(!dir)return;tabI=n;tabs.forEach(x=>{x.setAttribute('aria-selected',x===b);x.tabIndex=x===b?0:-1;});if(focus)b.focus();mark();$('apP').textContent=TXT[s][0];
+  const pic=apV.lastElementChild.cloneNode(true),img=pic.querySelector('img');img.loading='eager';pic.querySelector('source').srcset=`images/arm/in-${s}-p.webp`;img.src=`images/arm/in-${s}-d.webp`;img.alt=TXT[s][1];
+  try{await img.decode();}catch{}if(tabI!==n)return;
+  const old=[...apV.children];pic.style.setProperty('--from',(calm?0:dir*36)+'px');pic.className='in';apV.append(pic);pic.getBoundingClientRect();pic.className='';setTimeout(()=>old.forEach(o=>o.remove()),450);
+}
+tabs.forEach((b,i)=>{b.tabIndex=i?-1:0;b.onclick=()=>showTab(i);b.onkeydown=e=>{const d={ArrowRight:1,ArrowLeft:-1}[e.key];if(d)showTab((i+d+tabs.length)%tabs.length,true);};});
+
+/* ---------- tuning: P and D on a motor 1/(s(0.08s+1)), the kind of model the Lab uses ---------- */
+const tnP=$('tnP'),tnK=$('tnK'),TN={y:[],p:0};
+function tuneSim(){
+  const P=+tnP.value,K=+tnK.value/100,t=.08,h=.002,N=750;let y=0,v=0,max=0,last=0;TN.y=[];
+  for(let i=0;i<=N;i++){if(i%5===0)TN.y.push(y);if(y>max)max=y;if(Math.abs(y-1)>.05)last=i*h;v+=(P*(1-y)-(1+K)*v)/t*h;y+=v*h;}
+  $('tnO').textContent=Math.round(Math.max(0,max-1)*100)+'%';$('tnT').textContent=last>=1.49?'too long':last.toFixed(2)+' s';
+  for(const r of [tnP,tnK])r.style.setProperty('--f',(r.value-r.min)/(r.max-r.min)*100+'%');tuneDraw();
+}
+function tuneDraw(){const n=Math.max(1,Math.round(TN.p*(TN.y.length-1))),X=i=>8+i/(TN.y.length-1)*624,Y=v=>320-v*210;let d='';for(let i=0;i<=n;i++)d+=(i?'L':'M')+X(i).toFixed(1)+' '+Y(TN.y[i]).toFixed(1);$('tnC').setAttribute('d',d);$('tnD').setAttribute('cx',X(n));$('tnD').setAttribute('cy',Y(TN.y[n]));}
+for(const r of [tnP,tnK])r.addEventListener('input',()=>{TN.p=1;TN.used=true;tuneSim();});
+tuneSim();
 
 /* ---------- one loop for everything that follows the scroll ---------- */
-const S={stage:$('stage'),try:$('try'),sort:$('sort'),build:$('build'),foot:$('foot'),ft:$('ftA')},w1=D.querySelector('[data-w1]'),w2=D.querySelector('[data-w2]'),mq=$('mq'),mqP=[...mq.children],heroB=$('heroB'),bfoot=$('bfoot');
-let mqW=[1,1],lastY=0,raf=0,lastT=performance.now();const sm={};
+const S={stage:$('stage'),try:$('try'),sort:$('sort'),build:$('build'),foot:$('foot'),ft:$('ftA'),duo,phone:$('phS'),tune:$('tune')},w1=D.querySelector('[data-w1]'),w2=D.querySelector('[data-w2]'),mq=$('mq'),mqP=[...mq.children],heroB=$('heroB'),bfoot=$('bfoot');
+const phones=[...$('phS').children];let mqW=[1,1],lastY=0,raf=0,lastT=performance.now();const sm={};
 const soft=(k,v)=>{if(sm[k]==null||calm||Math.abs(v-sm[k])>.5)sm[k]=v;else sm[k]+=(v-sm[k])*.16;if(Math.abs(v-sm[k])<.0004)sm[k]=v;else busy=true;return sm[k];};
 let busy=false;
 const seen=r=>r.top<H+2&&r.bottom>-2,prog=r=>clamp(-r.top/Math.max(1,r.height-H),0,1);
@@ -222,6 +252,9 @@ function frame(){
   if(seen(r.try)){let m=false;for(let k=dt;k>0;k-=.02)m=stepTry(Math.min(k,.02))||m;if(m)busy=true;if(G){const b=playBox();jobs.push(()=>tryScene(b,b));}}
   if(seen(r.sort)){const p=soft('s',prog(r.sort));if(G)jobs.push(()=>sorting(p,pinBox(r.sort),r.sort));}
   if(seen(r.build)){const p=soft('b',prog(r.build));bfoot.style.opacity=small?1:seg(p,.45,.58);if(G)jobs.push(()=>explode(p,pinBox(r.build),r.build));}
+  if(seen(r.duo)&&G)jobs.push(()=>rooms(dt));
+  if(seen(r.phone)&&!calm){const p=soft('p',clamp((H-r.phone.top)/(H+r.phone.height),0,1));phones.forEach((m,i)=>{m.style.transform=`translate3d(0,${((i===1?-1:1)*(p-.5)*-70+(i===1?-14:14)).toFixed(1)}px,0)`;});}
+  if(seen(r.tune)&&!TN.used){const p=calm?1:soft('t',ease(seg((H-$('tnS').getBoundingClientRect().top)/H,.25,.95)));if(p!==TN.p){TN.p=p;tuneDraw();}}
   if(seen(r.foot)&&G){if(!calm)busy=true;const p=clamp((H-r.foot.top)/r.foot.height,0,1);jobs.push(()=>footer(p,{left:r.ft.left,top:r.ft.top-r.ft.height*.12,width:r.ft.width,height:r.ft.height*1.2},r.foot));}
   if(seen(fanS.getBoundingClientRect())){const f=fanS.getBoundingClientRect();fan(fanAt(soft('f',prog(f))),calm?1:ease(clamp((H-f.top-H*.12)/(H*.5),0,1)));}
   for(const f of flips){const b=f.c.getBoundingClientRect();if(seen(b))drawFlip(f,clamp((H-b.top)/(H*.5+b.height*.5),0,1));}
@@ -234,7 +267,7 @@ function frame(){
   if(busy&&!D.hidden)kick();
 }
 function kick(){if(!raf)raf=requestAnimationFrame(frame);}
-function size(){W=R.clientWidth;H=S.stage.querySelector('.pin').offsetHeight;small=W<=900;sizeFlip();sizeGL();mqW=mqP.map(p=>p.firstElementChild.offsetWidth);kick();}
+function size(){W=R.clientWidth;H=S.stage.querySelector('.pin').offsetHeight;small=W<=900;sizeFlip();sizeGL();mqW=mqP.map(p=>p.firstElementChild.offsetWidth);mark();kick();}
 let lw=innerWidth;addEventListener('resize',()=>{if(touch&&innerWidth===lw)return;lw=innerWidth;size();});
 addEventListener('scroll',kick,{passive:true});D.addEventListener('visibilitychange',()=>{lastT=performance.now();kick();});
 size();D.fonts?.ready.then(size);
