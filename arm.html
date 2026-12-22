@@ -626,7 +626,7 @@ body.vr .vrui{display:block;position:absolute;inset:0;pointer-events:none;z-inde
           <button type="button" class="btn pri" id="btnGrip">Close gripper</button>
           <button type="button" class="btn" id="btnHome">Home</button>
         </div>
-        <label class="sw touch-only mt"><span>Tilt to steer <button type="button" class="i" data-t="Tilt to steer" aria-label="About: Tilt to steer"></button><span class="info" hidden>Tilt the phone to move the base and reach. Hold it the way you like, then turn this on.</span></span><input type="checkbox" id="tilt"><i></i></label>
+        <label for="tilt" class="sw touch-only mt"><span>Tilt to steer <button type="button" class="i" data-t="Tilt to steer" aria-label="About: Tilt to steer"></button><span class="info" hidden>Tilt the phone to move the base and reach. Hold it the way you like, then turn this on.</span></span><input type="checkbox" id="tilt"><i></i></label>
       </div></div>
 
       <div class="sub" data-group="jog" data-sub="joints"><div class="sec">
@@ -682,8 +682,8 @@ body.vr .vrui{display:block;position:absolute;inset:0;pointer-events:none;z-inde
         <h3>Settings</h3>
         <div class="jr"><label for="aBelt">Belt speed</label><input type="range" id="aBelt" min="10" max="100" step="5" value="55"><output id="oBelt">55%</output></div>
         <div class="jr"><label for="aSpawn">Cube every</label><input type="range" id="aSpawn" min="2" max="12" step="1" value="5"><output id="oSpawn">5 s</output></div>
-        <label class="sw"><span>Sort by color <button type="button" class="i" data-t="Sort by color" aria-label="About: Sort by color"></button><span class="info" hidden>Off: every cube goes in the red bin</span></span><input type="checkbox" id="aSort" checked><i></i></label>
-        <label class="sw"><span>Color sensor beam <button type="button" class="i" data-t="Color sensor beam" aria-label="About: Color sensor beam"></button><span class="info" hidden>Show the sensor reading at the pick point</span></span><input type="checkbox" id="aBeam" checked><i></i></label>
+        <label for="aSort" class="sw"><span>Sort by color <button type="button" class="i" data-t="Sort by color" aria-label="About: Sort by color"></button><span class="info" hidden>Off: every cube goes in the red bin</span></span><input type="checkbox" id="aSort" checked><i></i></label>
+        <label for="aBeam" class="sw"><span>Color sensor beam <button type="button" class="i" data-t="Color sensor beam" aria-label="About: Color sensor beam"></button><span class="info" hidden>Show the sensor reading at the pick point</span></span><input type="checkbox" id="aBeam" checked><i></i></label>
       </div>
     </div>
 
@@ -771,7 +771,7 @@ body.vr .vrui{display:block;position:absolute;inset:0;pointer-events:none;z-inde
             <button type="button" data-ino="mk2">MK2</button>
             <button type="button" data-ino="steps">My steps</button>
           </div>
-          <label class="sw" id="inoWires" hidden><span>Position wires soldered <button type="button" class="i" data-t="Position wires" aria-label="About: Position wires"></button><span class="info" hidden><span class="p">Turn this on only after you solder one thin wire to the middle leg of the potentiometer inside the base, shoulder and elbow servos. The Health tab can then see where the real joints are.</span><span class="p">Base wire to A4, shoulder to A5, elbow to A0. Move the color sensor's S0 wire from A0 to D12 to make room.</span><span class="p">Opening a servo is easy to get wrong. Try it on a spare one first.</span></span></span><input type="checkbox" id="inoWiresIn"><i></i></label>
+          <label for="inoWiresIn" class="sw" id="inoWires" hidden><span>Position wires soldered <button type="button" class="i" data-t="Position wires" aria-label="About: Position wires"></button><span class="info" hidden><span class="p">Turn this on only after you solder one thin wire to the middle leg of the potentiometer inside the base, shoulder and elbow servos. The Health tab can then see where the real joints are.</span><span class="p">Base wire to A4, shoulder to A5, elbow to A0. Move the color sensor's S0 wire from A0 to D12 to make room.</span><span class="p">Opening a servo is easy to get wrong. Try it on a spare one first.</span></span></span><input type="checkbox" id="inoWiresIn"><i></i></label>
           <pre class="code" id="inoCode">Loading…</pre>
           <div class="grid2">
             <button type="button" class="btn" id="inoCopy">Copy</button>
@@ -837,10 +837,10 @@ body.vr .vrui{display:block;position:absolute;inset:0;pointer-events:none;z-inde
         <h3>Motor and load</h3>
         <div class="jr"><label for="lStep">Step size</label><input type="range" id="lStep" min="5" max="60" step="1"><output id="oStep"></output></div>
         <div class="jr"><label for="lTau">Motor lag</label><input type="range" id="lTau" min="20" max="300" step="5"><output id="oTau"></output></div>
-        <label class="sw"><span>Speed limit <button type="button" class="i" data-t="Speed limit" aria-label="About: Speed limit"></button><span class="info" hidden id="satTxt">The motor can't turn faster than its top speed</span></span><input type="checkbox" id="lSat"><i></i></label>
+        <label for="lSat" class="sw"><span>Speed limit <button type="button" class="i" data-t="Speed limit" aria-label="About: Speed limit"></button><span class="info" hidden id="satTxt">The motor can't turn faster than its top speed</span></span><input type="checkbox" id="lSat"><i></i></label>
         <div class="jr"><label for="lDelay">Delay <button type="button" class="i" data-t="Delay" aria-label="About: Delay"></button><span class="info" hidden><span class="p">The time between a command and the servo acting on it. The Uno sends one pulse every 20 ms, and Bluetooth adds more.</span><span class="p">Delay eats the phase margin, so a fast controller can start to swing.</span></span></label><input type="range" id="lDelay" min="0" max="150" step="5"><output id="oDelay"></output></div>
         <div class="jr"><label for="lNoise">Noise <button type="button" class="i" data-t="Noise" aria-label="About: Noise"></button><span class="info" hidden><span class="p">A shaky angle reading, like the position wires give. The controller reacts to it, most of all the brake (Kd).</span></span></label><input type="range" id="lNoise" min="0" max="2" step="0.1"><output id="oNoise"></output></div>
-        <label class="sw"><span>Disturbance at 1.5 s <button type="button" class="i" data-t="Disturbance at 1.5 s" aria-label="About: Disturbance at 1.5 s"></button><span class="info" hidden><span class="p">Push is steady, like the weight of a cube. Knock is a short hit. Shake swings back and forth twice a second.</span></span></span><input type="checkbox" id="lDist"><i></i></label>
+        <label for="lDist" class="sw"><span>Disturbance at 1.5 s <button type="button" class="i" data-t="Disturbance at 1.5 s" aria-label="About: Disturbance at 1.5 s"></button><span class="info" hidden><span class="p">Push is steady, like the weight of a cube. Knock is a short hit. Shake swings back and forth twice a second.</span></span></span><input type="checkbox" id="lDist"><i></i></label>
         <div id="dszRow"><div class="seg" id="lDkind" role="group" aria-label="Disturbance"><button type="button" data-v="push" class="on">Push</button><button type="button" data-v="knock">Knock</button><button type="button" data-v="shake">Shake</button></div>
         <div class="jr" style="margin-bottom:0"><label for="lDsz">Size</label><input type="range" id="lDsz" min="5" max="60" step="1"><output id="oDsz"></output></div></div>
       </div>
@@ -1001,9 +1001,9 @@ body.vr .vrui{display:block;position:absolute;inset:0;pointer-events:none;z-inde
             <select class="inp" id="wPow"><option value="ext">Separate supply</option><option value="uno">Arduino 5 V pin</option><option value="none">Unplugged</option></select></div>
           <div class="field"><label for="wPsu">Servo supply</label>
             <select class="inp" id="wPsu"><option value="5v5a">5 V 5 A</option><option value="5v2a">5 V 2 A</option><option value="12v">12 V (belt supply)</option></select></div>
-          <label class="sw"><span>Shared ground <button type="button" class="i" data-t="Shared ground" aria-label="About: Shared ground"></button><span class="info" hidden>The Arduino GND pin is joined to the − of the servo supply.</span></span><input type="checkbox" id="wGnd"><i></i></label>
+          <label for="wGnd" class="sw"><span>Shared ground <button type="button" class="i" data-t="Shared ground" aria-label="About: Shared ground"></button><span class="info" hidden>The Arduino GND pin is joined to the − of the servo supply.</span></span><input type="checkbox" id="wGnd"><i></i></label>
           <label class="sw" style="margin-top:8px"><span>1000 µF capacitor</span><input type="checkbox" id="wCap"><i></i></label>
-          <label class="sw" style="margin-top:8px"><span>HM-10 RX divider <button type="button" class="i" data-t="HM-10 RX divider" aria-label="About: HM-10 RX divider"></button><span class="info" hidden>A 1 kΩ and a 2 kΩ resistor bring the 5 V signal from the Arduino down to 3.3 V for the module.</span></span><input type="checkbox" id="wDiv"><i></i></label>
+          <label for="wDiv" class="sw" style="margin-top:8px"><span>HM-10 RX divider <button type="button" class="i" data-t="HM-10 RX divider" aria-label="About: HM-10 RX divider"></button><span class="info" hidden>A 1 kΩ and a 2 kΩ resistor bring the 5 V signal from the Arduino down to 3.3 V for the module.</span></span><input type="checkbox" id="wDiv"><i></i></label>
           <div id="wList" style="margin-top:10px"></div>
           <div class="grid2" style="margin-top:6px">
             <button type="button" class="btn" id="wShow">Show on the bench</button>
@@ -1104,7 +1104,7 @@ body.vr .vrui{display:block;position:absolute;inset:0;pointer-events:none;z-inde
           <div class="field" id="baudF"><label for="baud">Baud rate</label>
             <select class="inp" id="baud"><option>9600</option><option>57600</option><option selected>115200</option></select></div>
           <button type="button" class="btn pri wide mt" id="btnConn">Connect</button>
-          <label class="sw" style="margin-top:8px"><span>Send moves to the arm <button type="button" class="i" data-t="Send moves to the arm" aria-label="About: Send moves to the arm"></button><span class="info" hidden id="mirrorSub">The real arm copies the one on screen</span></span><input type="checkbox" id="mirror"><i></i></label>
+          <label for="mirror" class="sw" style="margin-top:8px"><span>Send moves to the arm <button type="button" class="i" data-t="Send moves to the arm" aria-label="About: Send moves to the arm"></button><span class="info" hidden id="mirrorSub">The real arm copies the one on screen</span></span><input type="checkbox" id="mirror"><i></i></label>
           <div class="jr" style="margin:6px 0 0"><label for="rate">Send rate</label><input type="range" id="rate" min="5" max="40" step="5" value="20"><output id="oRate">20/s</output></div>
         </div>
         <div class="sec" id="unoSec" hidden>
@@ -1176,11 +1176,11 @@ body.vr .vrui{display:block;position:absolute;inset:0;pointer-events:none;z-inde
       <div class="sec">
         <h3>VR headset <button type="button" class="i" data-t="VR headset" aria-label="About: VR headset"></button><span class="info" hidden><span class="p">Shows the arm in stereo 3D for a phone in a VR box. Turn your head to look around. Tap the screen to re-center, double-tap to leave.</span><span class="p">Drive it with a gamepad: a Bluetooth one on the phone, or an Xbox controller plugged into the station PC when you use Remote. Left stick turns the base and reaches, right stick sets the height, A works the gripper, B goes home.</span><span class="p">The D-pad arrows walk you around, LB and RB move you down and up, and Back returns you to the start. Press L3 (click the left stick) to replay the latest fault.</span><span class="p">When the controller is on the station PC, it moves your view on the phone too.</span></span></h3>
         <button type="button" class="btn pri wide" id="btnVR">Enter VR</button>
-        <div class="jr mt"><label>Lens gap <button type="button" class="i" data-t="Lens gap" aria-label="About: Lens gap"></button><span class="info" hidden>The screen shows two pictures, one per eye, and inside the box they merge into one 3D arm. If you still see two arms, change this a little at a time.</span></label><input type="range" id="vrLens" min="50" max="80" step="1"><output id="oLens" class="mono">62 mm</output></div>
+        <div class="jr mt"><label for="vrLens">Lens gap <button type="button" class="i" data-t="Lens gap" aria-label="About: Lens gap"></button><span class="info" hidden>The screen shows two pictures, one per eye, and inside the box they merge into one 3D arm. If you still see two arms, change this a little at a time.</span></label><input type="range" id="vrLens" min="50" max="80" step="1"><output id="oLens" class="mono">62 mm</output></div>
         <div class="jr mt"><label>Quality <button type="button" class="i" data-t="VR quality" aria-label="About: VR quality"></button><span class="info" hidden>The picture sharpens or softens by itself to stay near 60 frames a second. Balanced is the best mix on most phones.</span></label><div class="seg" id="vrQ"><button type="button" data-q="faster">Faster</button><button type="button" data-q="balanced">Balanced</button><button type="button" data-q="sharp">Sharp</button></div></div>
         <div class="jr mt"><label>Stand at</label><div class="seg" id="vrV"><button type="button" data-v="overview">Overview</button><button type="button" data-v="pov">First person</button></div></div>
-        <label class="sw"><span>Show frame rate <button type="button" class="i" data-t="Show frame rate" aria-label="About: Show frame rate"></button><span class="info" hidden>The small fps number in the top-right corner of VR</span></span><input type="checkbox" id="vrFpsSw"><i></i></label>
-        <label class="sw"><span>Hands in VR <button type="button" class="i" data-t="Hands in VR" aria-label="About: Hands in VR"></button><span class="info" hidden>Uses the back camera, so the box needs a camera hole</span></span><input type="checkbox" id="vrHands"><i></i></label>
+        <label for="vrFpsSw" class="sw"><span>Show frame rate <button type="button" class="i" data-t="Show frame rate" aria-label="About: Show frame rate"></button><span class="info" hidden>The small fps number in the top-right corner of VR</span></span><input type="checkbox" id="vrFpsSw"><i></i></label>
+        <label for="vrHands" class="sw"><span>Hands in VR <button type="button" class="i" data-t="Hands in VR" aria-label="About: Hands in VR"></button><span class="info" hidden>Uses the back camera, so the box needs a camera hole</span></span><input type="checkbox" id="vrHands"><i></i></label>
       </div>
       </div>
 
@@ -1192,7 +1192,7 @@ body.vr .vrui{display:block;position:absolute;inset:0;pointer-events:none;z-inde
           <button type="button" class="btn" id="btnHandsRe" disabled>Re-center</button>
         </div>
         <div class="jr mt"><label>Sensitivity</label><div class="seg" id="hSens"><button type="button" data-s="gentle">Gentle</button><button type="button" data-s="normal">Normal</button><button type="button" data-s="fast">Fast</button></div></div>
-        <label class="sw"><span>Reach with depth <button type="button" class="i" data-t="Reach with depth" aria-label="About: Reach with depth"></button><span class="info" hidden>Off: reach by moving your right hand sideways (steadier on weak cameras)</span></span><input type="checkbox" id="hDepth"><i></i></label>
+        <label for="hDepth" class="sw"><span>Reach with depth <button type="button" class="i" data-t="Reach with depth" aria-label="About: Reach with depth"></button><span class="info" hidden>Off: reach by moving your right hand sideways (steadier on weak cameras)</span></span><input type="checkbox" id="hDepth"><i></i></label>
         <p class="lnote" id="handMsg"></p>
       </div>
       </div>
@@ -1201,7 +1201,7 @@ body.vr .vrui{display:block;position:absolute;inset:0;pointer-events:none;z-inde
       <div class="sec">
         <h3>Gamepad <button type="button" class="i" data-t="Gamepad" aria-label="About: Gamepad"></button><span class="info" hidden><span class="p">Plug a controller in or pair it, then press any button. Its buttons light up here when pressed.</span><span class="p">Sticks: left turns the base and reaches, right sets the height. With Remote access, the controller works on either device; the station does the action.</span></span></h3>
         <p class="lnote" id="padName" style="margin:-8px 0 4px">No controller found</p>
-        <label class="sw" style="margin-bottom:8px"><span>Right stick moves the camera <button type="button" class="i" data-t="Right stick moves the camera" aria-label="About: Right stick moves the camera"></button><span class="info" hidden>First-person look: the right stick turns your view, RT and LT move the arm up and down. The Xbox button switches this on and off.</span></span><input type="checkbox" id="padLook"><i></i></label>
+        <label for="padLook" class="sw" style="margin-bottom:8px"><span>Right stick moves the camera <button type="button" class="i" data-t="Right stick moves the camera" aria-label="About: Right stick moves the camera"></button><span class="info" hidden>First-person look: the right stick turns your view, RT and LT move the arm up and down. The Xbox button switches this on and off.</span></span><input type="checkbox" id="padLook"><i></i></label>
         <div class="padmap" id="padMap"></div>
       </div>
       </div>
@@ -1209,7 +1209,7 @@ body.vr .vrui{display:block;position:absolute;inset:0;pointer-events:none;z-inde
       <div class="sub" data-group="live" data-sub="health">
       <div class="sec">
         <h3>Health monitor <button type="button" class="i" data-t="Health monitor" aria-label="About: Health monitor"></button><span class="info" hidden><span class="p">A model of each servo runs beside the arm. The monitor compares what each joint should be doing with what it reports. When the gap (the residual) stays above the learned noise level, it names the joint and the likely fault.</span><span class="p"><span id="fdNoise"></span></span></span><span class="badge" id="fdBadge">Healthy</span></h3>
-        <label class="sw"><span>Read the real joints <button type="button" class="i" data-t="Read the real joints" aria-label="About: Read the real joints"></button><span class="info" hidden><span class="p">Uses the position wires inside the servos, through the Sorter code on the Arduino. The monitor then compares the real arm with the model, so the faults it names are real ones.</span><span class="p">Calibrate once: the arm moves slowly to two poses and learns what each wire reads there. Clear the space around it first.</span><span class="p">The virtual Uno has position wires too, so you can try this without any hardware.</span></span></span><input type="checkbox" id="fbOn"><i></i></label>
+        <label for="fbOn" class="sw"><span>Read the real joints <button type="button" class="i" data-t="Read the real joints" aria-label="About: Read the real joints"></button><span class="info" hidden><span class="p">Uses the position wires inside the servos, through the Sorter code on the Arduino. The monitor then compares the real arm with the model, so the faults it names are real ones.</span><span class="p">Calibrate once: the arm moves slowly to two poses and learns what each wire reads there. Clear the space around it first.</span><span class="p">The virtual Uno has position wires too, so you can try this without any hardware.</span></span></span><input type="checkbox" id="fbOn"><i></i></label>
         <div class="row fbrow" id="fbRow" hidden><span id="fbTxt"></span><button type="button" class="btn sm" id="fbCal">Calibrate</button></div>
         <div class="fdrows" id="fdRows"></div>
         <canvas id="fdChart" class="fdchart" aria-label="Residual of each joint over time"></canvas>
@@ -1240,7 +1240,7 @@ body.vr .vrui{display:block;position:absolute;inset:0;pointer-events:none;z-inde
           <button type="button" class="btn sm" id="rmCopy">Copy link</button>
         </div>
         <button type="button" class="btn wide mt" id="rmPrev" hidden>Preview their view</button>
-        <label class="sw" id="rmDriveRow" hidden><span>Remote can drive the arm <button type="button" class="i" data-t="Remote can drive the arm" aria-label="About: Remote can drive the arm"></button><span class="info" hidden>Off: the remote device can only watch</span></span><input type="checkbox" id="rmDrive"><i></i></label>
+        <label for="rmDrive" class="sw" id="rmDriveRow" hidden><span>Remote can drive the arm <button type="button" class="i" data-t="Remote can drive the arm" aria-label="About: Remote can drive the arm"></button><span class="info" hidden>Off: the remote device can only watch</span></span><input type="checkbox" id="rmDrive"><i></i></label>
         <div class="rmjoin">
           <input type="text" id="rmIn" maxlength="4" placeholder="Code" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="Station code">
           <button type="button" class="btn" id="rmJoin">Join a station</button>
@@ -1304,7 +1304,7 @@ body.vr .vrui{display:block;position:absolute;inset:0;pointer-events:none;z-inde
       <div class="jr"><label>3D quality</label><div class="seg" id="qualSeg" role="group" aria-label="3D quality"><button type="button" data-g="battery">Battery</button><button type="button" data-g="balanced">Balanced</button><button type="button" data-g="sharp">Sharp</button></div></div>
       <label class="sw"><span>Shadows</span><input type="checkbox" id="setShadow"><i></i></label>
       <label class="sw"><span>Tool trail</span><input type="checkbox" id="setTrail"><i></i></label>
-      <label class="sw"><span>Reach rings <button type="button" class="i" data-t="Reach rings" aria-label="About: Reach rings"></button><span class="info" hidden>The two half circles on the table show how close and how far the tool can reach.</span></span><input type="checkbox" id="setRings"><i></i></label>
+      <label for="setRings" class="sw"><span>Reach rings <button type="button" class="i" data-t="Reach rings" aria-label="About: Reach rings"></button><span class="info" hidden>The two half circles on the table show how close and how far the tool can reach.</span></span><input type="checkbox" id="setRings"><i></i></label>
     </div>
     <div class="sec">
       <h3>Speed <button type="button" class="i" data-t="Speed" aria-label="About: Speed"></button><span class="info" hidden>The real arm copies the arm on screen, so these speeds also set how fast the real servos move.</span></h3>
@@ -1348,7 +1348,7 @@ body.vr .vrui{display:block;position:absolute;inset:0;pointer-events:none;z-inde
       <div class="jr"><label>Angles</label><div class="seg" id="angSeg" role="group" aria-label="Angles"><button type="button" data-v="deg">Degrees</button><button type="button" data-v="rad">Radians</button></div></div>
       <div class="jr"><label>Torque</label><div class="seg" id="tqSeg" role="group" aria-label="Torque"><button type="button" data-v="kgcm">kg·cm</button><button type="button" data-v="nm">N·m</button></div></div>
       <div class="jr"><label>Decimals</label><div class="seg" id="decSeg" role="group" aria-label="Decimals"><button type="button" data-v="1">1</button><button type="button" data-v="2">2</button><button type="button" data-v="3">3</button></div></div>
-      <label class="sw"><span>Singular pose warning <button type="button" class="i" data-t="Singular pose warning" aria-label="About: Singular pose warning"></button><span class="info" hidden><span class="p">Shows Near singular over the 3D view when the two arms almost line up, or the tool is above the base.</span></span></span><input type="checkbox" id="setSing"><i></i></label>
+      <label for="setSing" class="sw"><span>Singular pose warning <button type="button" class="i" data-t="Singular pose warning" aria-label="About: Singular pose warning"></button><span class="info" hidden><span class="p">Shows Near singular over the 3D view when the two arms almost line up, or the tool is above the base.</span></span></span><input type="checkbox" id="setSing"><i></i></label>
       <label class="sw"><span>Frames on the arm</span><input type="checkbox" id="setAxes"><i></i></label>
     </div>
     <div class="sec" id="appSec">
