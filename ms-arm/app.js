@@ -7,6 +7,7 @@ import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.j
 import { buildArm, buildCell, beltTex, mesh, BINS, BELT, CUBE, COLORS, DEG, fk, ik, jointsOk, surfaceAt, clamp, lerp } from '/arm-studio-model.js?v=6';
 import { WORDS } from './words.js?v=3';
 import { lighten } from './light.js?v=1';
+import { HandState } from '/arm-hand.js?v=1';
 import * as login from './login.js?v=1';
 import { calm, SOFT, POP, run, done, rect, clip, enter, swap, digits, resize, glide, island, openFrom, closeTo } from './anim.js?v=1';
 
@@ -597,6 +598,7 @@ const HAND = {on: false, busy: false, lm: null, stream: null, face: 'user', vt: 
 const BONES = [[0, 1], [1, 2], [2, 3], [3, 4], [0, 5], [5, 6], [6, 7], [7, 8], [5, 9], [9, 10], [10, 11], [11, 12], [9, 13], [13, 14], [14, 15], [15, 16], [13, 17], [17, 18], [18, 19], [19, 20], [0, 17]];
 // One Euro filter: smooths hard when the hand is still, follows quickly when it moves
 const euro = (cut, beta) => { let x = null, dx = 0, t0 = 0; return {reset() { x = null; dx = 0; }, f(v, t) { if (x == null) { x = v; t0 = t; return v; } const dt = Math.max(.001, t - t0), al = c => 1 / (1 + 1 / (2 * Math.PI * c * dt)); t0 = t; dx += al(1) * ((v - x) / dt - dx); x += al(cut + beta * Math.abs(dx)) * (v - x); return x; }}; };
+const HS = new HandState();                                   // pinch and fist, the same rule as in the studio
 const HF = {x: euro(.8, 5), y: euro(.8, 5), s: euro(.4, 2)};
 async function startHand(face) {
   if (HAND.busy) return; HAND.busy = true; const want = HAND.ask = {}; $('#cam').hidden = false; put($('#camTxt'), t('Loading, about 10 MB the first time')); $('#bHand').setAttribute('aria-pressed', true);
@@ -609,7 +611,7 @@ async function startHand(face) {
       try { HAND.lm = await V.HandLandmarker.createFromOptions(fs, o('GPU')); } catch { HAND.lm = await V.HandLandmarker.createFromOptions(fs, o('CPU')); }
     }
     if (HAND.ask !== want) { HAND.busy = false; stopHand(); return; }
-    Object.assign(HAND, {on: true, face, ref: null, p: null, vt: -1, fist: false, pinch: false}); for (const k in HF) HF[k].reset();
+    Object.assign(HAND, {on: true, face, ref: null, p: null, vt: -1, fist: false, pinch: false}); HS.reset(); for (const k in HF) HF[k].reset();
     $('#cam').classList.toggle('mirror', face === 'user'); byHand(); toast('Pinch closes, a fist pauses');
   } catch (e) { stopHand(); toast(e?.name === 'NotAllowedError' ? 'Allow the camera for this site and try again' : 'Hand tracking could not start'); }
   HAND.busy = false;
@@ -625,10 +627,10 @@ function stepHand(dt) {
     if (!L) { HAND.lost ||= now; if (now - HAND.lost > .4) { HAND.p = HAND.ref = null; for (const k in HF) HF[k].reset(); } put($('#camTxt'), t(HAND.p ? 'Moving' : 'No hand, the arm holds')); }
     else {
       HAND.lost = 0; const c = [0, 5, 9, 13, 17].reduce((a, i) => [a[0] + L[i].x / 5, a[1] + L[i].y / 5], [0, 0]), size = Math.max(.001, Math.hypot((L[0].x - L[9].x) * ar, L[0].y - L[9].y));
-      const far = i => Math.hypot((L[i].x - c[0]) * ar, L[i].y - c[1]) / size, curl = (far(8) + far(12) + far(16) + far(20)) / 4, pin = Math.hypot((L[4].x - L[8].x) * ar, L[4].y - L[8].y, L[4].z - L[8].z) / size;
-      if (!HAND.fist && curl < .95) HAND.fist = true; else if (HAND.fist && curl > 1.25) { HAND.fist = false; HAND.ref = null; }   // a fist lets you move your hand back
-      const raw = !HAND.fist && (HAND.pinch ? pin < .5 : pin < .3 && far(12) > 1.15);
-      if (raw !== HAND.pinch) { if (++HAND.n >= 3) { HAND.pinch = raw; HAND.n = 0; HAND.freeze = now + .18; } } else HAND.n = 0;
+      if (HS.update(L, r.worldLandmarks?.[0], ar, now)) {
+        if (HAND.fist && !HS.fist) HAND.ref = null;            // a fist lets you move your hand back
+        if (HS.pinch !== HAND.pinch) HAND.freeze = now + .18; HAND.fist = HS.fist; HAND.pinch = HS.pinch;
+      }
       g.strokeStyle = HAND.fist ? '#9a9da3' : '#ff6a2b'; g.lineWidth = 5; g.beginPath(); for (const [a, b] of BONES) { g.moveTo(L[a].x * W, L[a].y * H); g.lineTo(L[b].x * W, L[b].y * H); } g.stroke();
       HAND.p = {x: HF.x.f(c[0], now), y: HF.y.f(c[1], now), s: HF.s.f(size, now)}; put($('#camTxt'), t(HAND.fist ? 'Fist, paused' : HAND.pinch ? 'Gripper closed' : 'Moving'));
     }
