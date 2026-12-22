@@ -15,6 +15,7 @@ To update the site, change the files and push to `main`. GitHub publishes it wit
 - `arm.html` is only the login page (name and one shared password, no database). The studio is `arm.enc`, encrypted with the password, and the page opens it in the visitor's browser. Never commit the readable studio, the password or the key.
 - To edit the studio: `node tools/lock.mjs open` writes `private/arm.html` (ignored by git), edit that, then `node tools/lock.mjs close` and commit `arm.enc`. Run `open --force` after pulling, or you will overwrite newer work with an old copy.
 - To change the password: `open`, then `node tools/lock.mjs password`. Everyone has to type the new one.
+- `files/ms-arm-files.enc` is the locked ZIP behind the "Download build files" button (Build tab). To replace it, copy the new ZIP to `private/MS_arm_files.zip` and run `close`.
 - To lock another file, such as a download: add it to `FILES` in `tools/lock.mjs`. The studio reads it with `msGate.file('/path.enc')`, which gives a Blob.
 - The older, unlocked studio is still in the git history. The scripts, sketches and print files next to it are not locked.
 
