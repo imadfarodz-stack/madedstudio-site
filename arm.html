@@ -9,6 +9,9 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <title>MS ARM Studio · Digital twin</title>
 <meta name="claude:search" content="A 3D digital twin of a desktop robot arm that you can also steer with your hand through the camera, view in stereo through a phone VR box with an Xbox controller, check with a live servo health monitor that names faults, and open from another device over the internet. The arm sits with a conveyor belt and three color bins. You drive the arm with joysticks, sliders, keys, a gamepad or phone tilt, run an automatic pick and sort, teach moves or write a short arm script, get the Arduino code, study a joint step response with a PID control lab, follow a parts and wiring guide, set speeds, and send live servo commands to a real Arduino arm over USB or Bluetooth. Clean neutral look in light and dark, like CAD or robot pendant software, with details behind info buttons.">
+<link rel="manifest" href="/arm.webmanifest">
+<link rel="icon" href="/images/arm/icon-192.png">
+<link rel="apple-touch-icon" href="/images/arm/icon-192.png">
 <link rel="stylesheet" href="/vendor/fonts/plex.css">
 <script>try{var t=JSON.parse(localStorage.getItem("msarm.settings.v1")||"{}").theme;if(t==="light"||t==="dark")document.documentElement.dataset.theme=t}catch(e){}</script>
 <style>
@@ -69,7 +72,7 @@ aside{display:flex;flex-direction:column;min-height:0;border-left:1px solid var(
 .sec{padding:16px 0;border-bottom:1px solid var(--line)}
 .sec:last-child{border-bottom:0}
 .sec h3{display:flex;align-items:center;gap:8px;margin:0 0 12px;font-size:15px;font-weight:600;line-height:24px}
-.sec h3 small,.sec h3 .badge{margin-left:auto}
+.sec h3 small,.sec h3 .badge{margin-inline-start:auto}
 .sec h3 small{font-size:14px;font-weight:400;color:var(--mute)}
 .sec h3+.hint{margin-top:-4px}
 .hint,.lnote{margin:10px 0 0;color:var(--mute);font-size:14px}
@@ -138,7 +141,7 @@ aside{display:flex;flex-direction:column;min-height:0;border-left:1px solid var(
 /* rows */
 .jr{display:grid;grid-template-columns:112px minmax(0,1fr) 58px;align-items:center;column-gap:8px;min-height:44px}
 .jr>label{display:flex;align-items:center;gap:6px}
-.jr output{text-align:right;font-weight:500;font-family:var(--sans)}
+.jr output{text-align:end;font-weight:500;font-family:var(--sans)}
 .jr.off{opacity:.4;pointer-events:none}
 .jr.n{grid-template-columns:76px 36px minmax(0,1fr) 36px 48px;column-gap:6px}
 .jr.n>button{width:36px;height:36px;padding:0;border:0;border-radius:var(--r);background:var(--panel2);font-size:19px;line-height:1}
@@ -177,7 +180,7 @@ input[type=range]::-moz-range-thumb{width:16px;height:16px;border-radius:50%;bac
 .grid2,.grid3,.poses{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
 .grid3,.poses{grid-template-columns:repeat(3,minmax(0,1fr))}
 .poses .btn{height:44px}
-.sec h3 .btn.sm{margin-left:auto;margin-right:-12px}
+.sec h3 .btn.sm{margin-inline-start:auto;margin-inline-end:-12px}
 .wide{width:100%}
 .mt{margin-top:8px}.mt2{margin-top:16px}.sec h3.mt2{margin-top:24px}.btn+.cal{margin-top:16px}
 .ib{width:36px;height:36px;border-radius:var(--r);border:0;background:none;color:var(--mute);display:grid;place-items:center;padding:0;flex:none}
@@ -197,7 +200,7 @@ input[type=range]::-moz-range-thumb{width:16px;height:16px;border-radius:50%;bac
 .stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px 8px}
 .stat{color:var(--mute);font-size:14px}
 .stat b{display:block;color:var(--text);font-size:22px;font-weight:500;line-height:1.25}
-.sw4{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:6px}
+.sw4{display:inline-block;width:10px;height:10px;border-radius:2px;margin-inline-end:6px}
 .legend{display:flex;gap:6px 14px;flex-wrap:wrap;margin-top:8px;font-size:14px;color:var(--mute)}
 .bar{height:4px;border-radius:2px;background:var(--panel3);overflow:hidden;margin-bottom:8px}
 .bar i{display:block;height:100%;width:0;background:var(--ok)}
@@ -230,10 +233,10 @@ input::-webkit-inner-spin-button{display:none}
 #tpl,#raw{font-family:var(--mono)}
 .cal,.pins{width:100%;border-collapse:collapse}
 .cal{table-layout:fixed}
-.cal th,.pins th{font-size:13px;font-weight:400;color:var(--mute);text-align:left;padding:0 6px 4px 0}
+.cal th,.pins th{font-size:13px;font-weight:400;color:var(--mute);text-align:start;padding-block:0 4px;padding-inline:0 6px}
 .cal td{padding:3px 4px 3px 0}
 .cal td:last-child{padding-right:0}
-.cal .k{color:var(--mute);font-size:14px;margin-left:2px}
+.cal .k{color:var(--mute);font-size:14px;margin-inline-start:2px}
 .cal input,.cal select{width:100%;height:40px;border:1px solid var(--line2);border-radius:4px;background:var(--panel);font-size:15px;padding:0 4px}
 .cal input{text-align:center;appearance:textfield;-moz-appearance:textfield}
 #wPins td:first-child,.wcal th:first-child{width:84px}
@@ -322,7 +325,7 @@ svg.wire{width:100%;height:auto;display:block}
 .btag,.plug,.pinlab{position:absolute;left:0;top:0;white-space:nowrap;will-change:transform;background:var(--panel);color:var(--text)}
 .btag{margin-top:-8px;padding:4px 8px;border-radius:4px;font-size:13px;font-weight:500;line-height:1.3}
 .btag small{display:block;font-size:12px;font-weight:400;color:var(--mute)}
-.btag i{display:inline-grid;place-items:center;width:15px;height:15px;border-radius:50%;margin-right:5px;font-size:11px;font-weight:600;font-style:normal;background:var(--stop);color:#fff}
+.btag i{display:inline-grid;place-items:center;width:15px;height:15px;border-radius:50%;margin-inline-end:5px;font-size:11px;font-weight:600;font-style:normal;background:var(--stop);color:#fff}
 .btag.err{box-shadow:0 0 0 1.5px var(--stop)}
 .btag.warn{box-shadow:0 0 0 1.5px var(--warn)}.btag.warn i{background:var(--warn);color:var(--panel)}
 .btag.hl{box-shadow:0 0 0 2px var(--text)}
@@ -332,12 +335,12 @@ svg.wire{width:100%;height:auto;display:block}
 .pinlab.near{background:var(--pri);color:var(--prit);font-size:13px;padding:2px 6px;z-index:2}
 .pinlab.bad{background:var(--stop);color:#fff;font-size:13px;padding:2px 6px;z-index:2}
 .plug{margin-top:-6px;padding:3px 8px;border-radius:4px;font-size:12px;line-height:1.3}
-.plug b{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:6px}
+.plug b{display:inline-block;width:8px;height:8px;border-radius:50%;margin-inline-end:6px}
 .plug.off{box-shadow:0 0 0 1.5px var(--stop)}
 .plug.act{box-shadow:0 0 0 2px var(--text)}
 .rcard{position:absolute;right:12px;top:12px;width:min(320px,calc(100% - 24px));padding:12px 14px;z-index:3;font-size:14px}
 .rcard h6{display:flex;align-items:center;gap:8px;margin:0 0 8px;font-size:14px;font-weight:600}
-.rcard h6 .badge{margin-left:auto}
+.rcard h6 .badge{margin-inline-start:auto}
 .rcard table{width:100%;border-collapse:collapse}
 .rcard td{padding:4px 6px 4px 0;white-space:nowrap;font-size:13px}
 .rcard td.mono{font-family:var(--sans)}
@@ -407,7 +410,7 @@ body.vr .vrui{display:block;position:absolute;inset:0;pointer-events:none;z-inde
 .w2-curc b{font-weight:600}.w2-curc small{display:block;font-size:14px;color:var(--mute);margin-top:4px}
 .w2n{display:none}
 .w2-ol{list-style:none;margin:6px 0 0;padding:0}
-.w2-ol button{width:100%;display:flex;align-items:center;gap:10px;min-height:40px;padding:4px 8px;margin:0 -8px;width:calc(100% + 16px);border:0;border-radius:var(--r);background:none;color:var(--mute);text-align:left;line-height:1.3;font-size:14px}
+.w2-ol button{width:100%;display:flex;align-items:center;gap:10px;min-height:40px;padding:4px 8px;margin:0 -8px;width:calc(100% + 16px);border:0;border-radius:var(--r);background:none;color:var(--mute);text-align:start;line-height:1.3;font-size:14px}
 .w2-ol button:hover{background:var(--panel2)}
 .w2-ol button span{flex:none;width:22px;text-align:center}
 .w2-ol button.done{color:var(--text)}.w2-ol button.done span{color:var(--ok)}
@@ -416,7 +419,7 @@ body.vr .vrui{display:block;position:absolute;inset:0;pointer-events:none;z-inde
 .w2-st b{color:var(--text);font-weight:500}
 .w2-st .btn{flex:none}
 .w2-chips{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 0}
-.w2chip{display:flex;flex-direction:column;align-items:flex-start;position:relative;min-height:50px;padding:6px 8px 6px 28px;border-radius:var(--r);border:0;background:var(--panel2);text-align:left;font-size:14px}
+.w2chip{display:flex;flex-direction:column;align-items:flex-start;position:relative;min-height:50px;padding:6px 8px 6px 28px;border-radius:var(--r);border:0;background:var(--panel2);text-align:start;font-size:14px}
 .w2chip i{position:absolute;left:10px;top:12px;width:10px;height:10px;border-radius:50%}
 .w2chip b{font-size:13px;font-weight:400;color:var(--mute)}
 .w2chip.err b{color:var(--err)}
@@ -486,6 +489,12 @@ body.vr .vrui{display:block;position:absolute;inset:0;pointer-events:none;z-inde
 @media (max-width:400px){.logo b{display:none}.w2-h .btn{padding:0 9px}}
 @media (min-width:561px) and (max-width:860px){.pane{padding-inline:max(16px,calc(50% - 260px))}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}.w2new,.w2pop,.w2pulse{animation:none;stroke-dasharray:none;stroke-dashoffset:0}.w2pulse{opacity:.8}}
+/* Arabic */
+.rtl body{--sans:"IBM Plex Sans","IBM Plex Sans Arabic",system-ui,sans-serif}
+.rtl :is(aside,.sheet,.tabs,#info,#nameDlg,.toast,.rmask,.rpbar,.rcard,.w2-side,.w2-h,.wbanner,.handcard span,.chip,.vtop button,.vbot button){direction:rtl}
+.rtl :is(.sticks,.stick,.mono,pre,code,textarea,.katex,input[type=range],#log,canvas){direction:ltr}
+.rtl :is(output,.fdr b,.jr b,.sld b){direction:ltr;unicode-bidi:isolate;text-align:start}
+.rtl :is(h1,h2,h3,h4,.btn,.badge){letter-spacing:0}
 </style>
 <script type="importmap">
 {"imports":{
@@ -1294,7 +1303,7 @@ const st = {
 
 /* ---------- settings (saved on this device) ---------- */
 const SKEY='msarm.settings.v1';
-const CFG_DEF={theme:'auto',runOn:'page',arm:'#e8590c',units:'mm',step:'5',range:90,floor:0,invX:false,invH:false,speed:60,v:{yaw:95,sh:80,el:80,grip:160},acc:4,motion:'smooth',jog:100,stick:'fine',haptics:true,quality:'balanced',shadows:true,trail:true,rings:true};
+const CFG_DEF={theme:'auto',lang:'en',runOn:'page',arm:'#e8590c',units:'mm',step:'5',range:90,floor:0,invX:false,invH:false,speed:60,v:{yaw:95,sh:80,el:80,grip:160},acc:4,motion:'smooth',jog:100,stick:'fine',haptics:true,quality:'balanced',shadows:true,trail:true,rings:true};
 const CFG=JSON.parse(JSON.stringify(CFG_DEF));
 try{const s=JSON.parse(localStorage.getItem(SKEY)||'null');if(s&&typeof s==='object')for(const k in CFG_DEF){if(k==='v'){if(s.v&&typeof s.v==='object')for(const j in CFG.v)if(isFinite(s.v[j]))CFG.v[j]=+s.v[j];}else if(k in s&&typeof s[k]===typeof CFG_DEF[k])CFG[k]=s[k];}}catch{}
 const saveCfg=()=>{try{localStorage.setItem(SKEY,JSON.stringify(CFG))}catch{}};
@@ -2382,6 +2391,13 @@ function updateLink(dt){
    D3, D5, D6 and D9 move the 3D arm (through the servo calibration).
    ========================================================================= */
 const UNO={w:null,prog:'link',fileHex:null,fileName:'',us:{},deg:{},speed:0,simMs:0,running:false,paused:false,plan:null,seen:false};
+// the worker is built from its two files here, so the saved copy also works offline
+let unoUrl='';
+async function unoWorkerUrl(){
+  if(unoUrl)return unoUrl;
+  const [a,b]=await Promise.all(['/files/uno/avr8js.js','/files/uno/uno-worker.js?v=3'].map(async u=>{const r=await fetch(u);if(!r.ok)throw new Error('The Uno program could not load. Check the connection and try again.');return r.text();}));
+  return unoUrl=URL.createObjectURL(new Blob([a,'\n',b.replace(/^importScripts\(.*$/m,'')],{type:'text/javascript'}));
+}
 const UNO_PROGS={link:{hex:'/files/uno/ms_arm_link.hex',name:'the MS ARM receiver'},mk2:{hex:'/files/uno/arm_mk2_serial.hex',name:'the MK2 full control sketch'},sort:{hex:'/files/uno/ms_arm_sorter.hex',name:'the MS ARM sorter'}};
 try{const p=localStorage.getItem('msarm.uno.prog');if(UNO_PROGS[p])UNO.prog=p;}catch{}
 const UNO_PINS=[['B','D3','Base'],['S','D5','Shoulder'],['E','D6','Elbow'],['G','D9','Gripper']];
@@ -2395,9 +2411,9 @@ async function unoHex(){
   return r.text();
 }
 async function unoStart(){
-  const hex=await unoHex();
+  const hex=await unoHex(),src=UNO.w?'':await unoWorkerUrl();
   if(!UNO.w){
-    UNO.w=new Worker('/files/uno/uno-worker.js?v=3');
+    UNO.w=new Worker(src);
     UNO.w.onmessage=unoMsg;
     UNO.w.onerror=e=>{e.preventDefault?.();log('The virtual Uno stopped: '+(e.message||'its files did not load'),'er');unoStop();if(link.kind==='emu'){link.kind=null;L.mirror=false;$('#mirror').checked=false;linkStatus();}};
   }
@@ -3007,7 +3023,7 @@ $('#setAcc').addEventListener('input',e=>{CFG.acc=+e.target.value;applyMotionCfg
 for(const [id,k,u] of [['vYaw','yaw','°/s'],['vSh','sh','°/s'],['vEl','el','°/s'],['vGrip','grip','%/s']]){
   $('#'+id).addEventListener('input',e=>{CFG.v[k]=+e.target.value;applyMotionCfg();saveCfg();$('#o'+id[0].toUpperCase()+id.slice(1)).textContent=e.target.value+u;fillRange(e.target);labUpdate();});
 }
-$('#motSeg').addEventListener('click',e=>{const b=e.target.closest('button[data-m]');if(b){setMotion(b.dataset.m);toast(b.textContent+' motion');}});
+$('#motSeg').addEventListener('click',e=>{const b=e.target.closest('button[data-m]');if(b){setMotion(b.dataset.m);toast('Motion style changed');}});
 $('#setJog').addEventListener('input',e=>{CFG.jog=+e.target.value;saveCfg();$('#oSetJog').textContent=CFG.jog+'%';fillRange(e.target);});
 $('#stickSeg').addEventListener('click',e=>{const b=e.target.closest('button[data-s]');if(!b)return;CFG.stick=b.dataset.s;saveCfg();syncSettingsUI();});
 $('#qualSeg').addEventListener('click',e=>{const b=e.target.closest('button[data-g]');if(!b)return;CFG.quality=b.dataset.g;saveCfg();applyGraphics();syncSettingsUI();});
@@ -4230,7 +4246,7 @@ function fdVisual(){
   if(fdTagTxt!==f.title){fdTagTxt=f.title;const g=fdTagCv.getContext('2d');g.clearRect(0,0,512,128);
     g.fillStyle='rgba(30,10,14,0.88)';g.beginPath();g.roundRect(4,14,504,100,26);g.fill();g.strokeStyle='#f43f5e';g.lineWidth=4;g.stroke();
     g.fillStyle='#ffd2da';g.font='700 34px Arial';g.textAlign='center';g.textBaseline='middle';
-    let t=f.title;while(g.measureText(t).width>470&&t.length>4)t=t.slice(0,-2);g.fillText(t===f.title?t:t+'…',256,64);fdTagTex.needsUpdate=true;}
+    let t=tr(f.title);const t0=t;while(g.measureText(t).width>470&&t.length>4)t=t.slice(0,-2);g.fillText(t===t0?t:t+'…',256,64);fdTagTex.needsUpdate=true;}
 }
 const fdC=$('#fdChart'),fdG=fdC.getContext('2d');
 function drawFd(){
@@ -4856,6 +4872,7 @@ function liveUI(){
   fbUI();drawFd();
 }
 renderFdLog();
+{const o=(new URLSearchParams(location.search).get('open')||'').split('/');if(document.querySelector(`.tabs [data-tab="${CSS.escape(o[0]||'-')}"]`)){openTab(o[0]);if(o[1]&&document.querySelector(`.subseg[data-group="${CSS.escape(o[0])}"] [data-sub="${CSS.escape(o[1])}"]`))openSub(o[0],o[1]);}}
 {const q=new URLSearchParams(location.search).get('join');if(q){openTab('live');openSub('live','remote');$('#rmIn').value=q.toUpperCase().slice(0,4);setTimeout(()=>joinRemote(q),400);}}
 
 camera.position.copy(new THREE.Vector3(...CAMS.iso.p).sub(new THREE.Vector3(...CAMS.iso.t)).multiplyScalar(isPhone()?1.06:1).add(new THREE.Vector3(...CAMS.iso.t)));
@@ -4865,6 +4882,86 @@ requestAnimationFrame(frame);
 clearTimeout(window.__armBoot);
 setTimeout(()=>$('#loader').classList.add('off'),250);
 // the maths font and renderer are only needed for the Lab formulas, so they load after the 3D is up
+/* =========================================================================
+   Languages. The page is written in English; French and Arabic come from
+   /files/i18n/*.json, where # stands for a number, {J}/{j} for a joint name
+   and {s} for any text. Text is swapped as it appears on the page, so the
+   rest of the code never has to think about it.
+   ========================================================================= */
+const TR={lang:'en',map:null,pats:[],memo:new Map(),orig:new WeakMap(),attrs:new WeakMap(),obs:null};
+const TR_NUM=/\d+(?:[.,]\d+)*/g,TR_SKIP='script,style,pre,textarea,svg,code,[data-raw],.mono,.katex,#log',TR_ATTR=['aria-label','title','placeholder'];
+const TR_J=['Base','Shoulder','Elbow','Gripper'];
+function trCompile(map){
+  TR.map=map;TR.memo.clear();
+  TR.pats=Object.keys(map).filter(k=>k.includes('{')).sort((a,b)=>b.replace(/\{.\}/g,'').length-a.replace(/\{.\}/g,'').length).map(k=>{
+    const kinds=[];
+    const src=k.replace(/[.*+?^$()|[\]\\]/g,'\\$&').replace(/\{([Jjs])\}|#/g,(m,c)=>{kinds.push(c||'#');return c==='J'?`(${TR_J.join('|')})`:c==='j'?`(${TR_J.join('|').toLowerCase()})`:c==='s'?'(.+?)':'(\\d+(?:[.,]\\d+)*)';});
+    return{re:new RegExp('^'+src+'$'),kinds,to:map[k]};});
+}
+const trCap=(s,like)=>/^[A-Z]/.test(like)?s:s.charAt(0).toLowerCase()+s.slice(1);
+function trOne(v){
+  const n=v.match(TR_NUM)||[],hit=TR.map[v.replace(TR_NUM,'#')];
+  if(hit!=null&&!hit.includes('{')){let i=0;return hit.replace(/#/g,()=>n[i++]??'');}
+  for(const p of TR.pats){const m=p.re.exec(v);if(!m)continue;
+    const q={J:[],j:[],s:[],'#':[]};p.kinds.forEach((k,i)=>q[k].push(m[i+1]));
+    return p.to.replace(/\{([Jjs])\}|#/g,(x,c)=>{const a=q[c||'#'].shift()??'';if(!c)return a;if(c==='s')return tr(a);const w=TR.map[a.charAt(0).toUpperCase()+a.slice(1)]||a;return c==='j'?trCap(w,'a'):w;});}
+  return null;
+}
+function tr(v){
+  if(!TR.map||!/[A-Za-z]{2}/.test(v))return v;
+  const t=v.replace(/\s+/g,' ').trim();let r=TR.memo.get(t);
+  if(r===undefined){
+    r=trOne(t);
+    for(const sep of [/(?<=[.?!])\s+/,/ · /]){if(r!=null)break;const parts=t.split(sep);if(parts.length>1){const o=parts.map(x=>tr(x));if(o.some((x,i)=>x!==parts[i]))r=o.join(sep.source===' · '?' · ':' ');}}
+    if(TR.memo.size>4000)TR.memo.clear();
+    TR.memo.set(t,r);
+  }
+  return r==null?v:v.match(/^\s*/)[0]+r+v.match(/\s*$/)[0];
+}
+function trText(n){
+  const o=TR.orig.get(n),src=o&&o.out===n.data?o.src:n.data;
+  if(!/[A-Za-z]{2}/.test(src)||n.parentElement?.closest(TR_SKIP))return;
+  const out=tr(src);if(out!==src)TR.orig.set(n,{src,out});else TR.orig.delete(n);
+  if(n.data!==out)n.data=out;
+}
+function trAttr(e){
+  for(const a of TR_ATTR){const v=e.getAttribute(a);if(!v)continue;const rec=TR.attrs.get(e)||{},o=rec[a],src=o&&o.out===v?o.src:v,out=tr(src);
+    if(out!==src){rec[a]={src,out};TR.attrs.set(e,rec);}else if(o)delete rec[a];if(out!==v)e.setAttribute(a,out);}
+}
+function trTree(root){
+  if(root.nodeType===3)return trText(root);if(root.nodeType!==1)return;
+  trAttr(root);root.querySelectorAll('[aria-label],[title],[placeholder]').forEach(trAttr);
+  const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);while(w.nextNode())trText(w.currentNode);
+}
+async function setLang(l){
+  if(l!=='en'){try{const r=await fetch(`/files/i18n/${l}.json`,{cache:'no-cache'});if(!r.ok)throw 0;trCompile(await r.json());}
+    catch{toast('That language could not load. Check the connection.');$('#langSel').value=TR.lang;return;}}
+  else{TR.map=null;TR.memo.clear();}
+  TR.lang=CFG.lang=l;saveCfg();$('#langSel').value=l;
+  const h=document.documentElement;h.lang=l;h.classList.toggle('rtl',l==='ar');
+  TR.obs?.disconnect();trTree(document.body);
+  if(l==='en'){TR.obs=null;return;}
+  TR.obs=TR.obs||new MutationObserver(ms=>{for(const m of ms){if(m.type==='characterData')trText(m.target);else if(m.type==='attributes')trAttr(m.target);else for(const n of m.addedNodes)trTree(n);}});
+  TR.obs.observe(document.body,{subtree:true,childList:true,characterData:true,attributes:true,attributeFilter:TR_ATTR});
+}
+$('#langSel').addEventListener('change',e=>setLang(e.target.value));
+if(CFG.lang!=='en')setLang(CFG.lang);
+
+/* ---------- install and offline ---------- */
+const APP={ask:null,ready:false,in:matchMedia('(display-mode: standalone)').matches||navigator.standalone===true};
+function appUI(){$('#appState').textContent=APP.ready?'Ready without internet':'';$('#appGet').textContent=APP.in?'Installed':'Install the app';$('#appGet').disabled=APP.in;}
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();APP.ask=e;appUI();});
+addEventListener('appinstalled',()=>{APP.in=true;APP.ask=null;appUI();});
+$('#appGet').addEventListener('click',async()=>{
+  if(APP.ask){const a=APP.ask;APP.ask=null;a.prompt();return;}
+  toast(/iPhone|iPad/.test(navigator.userAgent)?'Tap Share, then Add to Home Screen.':'Use your browser menu, then Add to Home screen or Install.');});
+if('serviceWorker'in navigator&&/^(maded\.studio|localhost)$/.test(location.hostname)){
+  navigator.serviceWorker.addEventListener('message',e=>{if(e.data==='arm-ready'){APP.ready=true;appUI();}});
+  addEventListener('load',()=>setTimeout(()=>navigator.serviceWorker.register('/arm-sw.js',{scope:'/arm'}).then(r=>{const w=r.active||r.waiting||r.installing;if(!w)return;
+    const ask=()=>w.state==='activated'&&w.postMessage('arm-ready?');ask();w.addEventListener('statechange',ask);}).catch(()=>{}),1500));
+}
+appUI();
+
 setTimeout(loadTex,900);
 try{if(!localStorage.getItem('msarm.guide.seen')){localStorage.setItem('msarm.guide.seen','1');setTimeout(()=>openGuide(true),1200);}}catch{}
 window.__msarm={get W(){return W},PLUGS,SOCK,PLAB,plugTo,unplug,plugWhy,BS,applyWiring,wiringCheck,wiredPose,benchCh,BENCH_TAGS,openGuide,focusTag,NO3D,UNO,unoDrives,link,L,st,fk,ik,command,CFG,LAB,SC,parseScript,startScript,labSim,labMetrics,labPoles,polyRoots,stepsSketch,openTab,openSub,setSpeed,setMotion,labTry,P,PL,FD,SRT,FB,ctl,sorterSketch,A,tcpWorld,HAND,VR,RM,setFault,enterVR,exitVR};
