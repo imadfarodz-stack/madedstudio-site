@@ -12,7 +12,7 @@
 <link rel="icon" href="/images/arm/icon-192.png">
 <link rel="apple-touch-icon" href="/images/arm/icon-192.png">
 <link rel="preload" href="/fonts/montserrat-latin-var.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/ms-arm/style.css?v=6">
+<link rel="stylesheet" href="/ms-arm/style.css?v=7">
 <script type="importmap">{"imports":{"three":"/vendor/three/three.module.min.js","three/addons/":"/vendor/three/addons/"}}</script>
 </head>
 <body class="wait">
@@ -31,6 +31,7 @@
 <div id="app" hidden>
   <header>
     <div class="who"><span class="logo"><svg width="50" height="17" viewBox="0 0 292 100" fill="currentColor" role="img" aria-label="MS" style="flex:none"><path d="M26.4 0L133.6 0L160 26.4L160 100L138 100L138 35.6L124.4 22L35.6 22L22 35.6L22 100L0 100L0 26.4ZM205.6 39L271.6 39L292 59.4L292 79.6L271.6 100L176 100L198 78L262.4 78L270 70.4L270 68.6L262.4 61L196.4 61L176 40.6L176 20.4L196.4 0L292 0L270 22L205.6 22L198 29.6L198 31.4Z"/><path d="M69 36L91 36L91 78L69 100Z" fill="#f0560c"/></svg></span><p><b>MS ARM</b><small><i id="dot"></i><span id="linkTxt"></span></small></p></div>
+    <button type="button" id="gear"><svg class="ic" width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="2.6"/><circle cx="8" cy="17" r="2.6"/></svg></button>
     <button type="button" id="stop"><i></i><span data-t="Stop"></span></button>
   </header>
 
@@ -82,11 +83,15 @@
         <label><span data-t="Others can drive"></span><input type="checkbox" role="switch" class="tog" id="rAll"></label>
         <button type="button" class="btn lite wide" id="rEnd" data-t="Close the room"></button></div>
       <form id="join" dir="ltr"><input id="code" maxlength="4" autocapitalize="characters" autocomplete="off" autocorrect="off" spellcheck="false" placeholder="ABCD"><button class="btn" id="bJoin"></button></form></div>
+  </main>
+
+  <main id="settings" class="pg" hidden>
+    <h1 data-t="Settings"></h1>
     <div class="card list">
-      <label for="spd"><span data-t="Speed"></span><input type="range" id="spd" min="20" max="100" step="5"><b id="spdO"></b></label>
-      <div><span data-t="Language"></span><p id="lang" dir="ltr"><button type="button" data-l="en" lang="en">EN</button><button type="button" data-l="fr" lang="fr">FR</button><button type="button" data-l="ar" lang="ar" aria-label="العربية">ع</button></p></div>
       <div id="gfx"></div>
       <label for="fpsOn"><span data-t="Show FPS"></span><input type="checkbox" role="switch" class="tog" id="fpsOn"></label>
+      <label for="spd"><span data-t="Speed"></span><input type="range" id="spd" min="20" max="100" step="5"><b id="spdO"></b></label>
+      <div><span data-t="Language"></span><p id="lang" dir="ltr"><button type="button" data-l="en" lang="en">EN</button><button type="button" data-l="fr" lang="fr">FR</button><button type="button" data-l="ar" lang="ar" aria-label="العربية">ع</button></p></div>
       <div id="inst"><span data-t="Install on this phone"></span><button type="button" class="btn sm" id="bInst" data-t="Install" hidden></button><small id="instTxt" data-t="In the browser menu: Add to Home screen"></small></div>
       <a href="https://maded.studio/files/MS_ARM.apk" id="apk" hidden><span data-t="Android app"></span><b class="btn sm" data-t="Get it"></b></a>
       <div id="ver" hidden><span data-t="Version"></span><b></b></div>
@@ -101,6 +106,6 @@
 <div id="vr" hidden><small id="vrTxt" data-t="Tap to center, double tap to leave"></small></div>
 <dialog id="dlg"><form method="dialog"><h2 id="dT"></h2><div id="dB"></div><div class="dr"><button class="btn lite" value="no" id="dNo"></button><button class="btn" value="ok" id="dOk"></button></div></form></dialog>
 <div id="toast" role="status"></div>
-<script type="module" src="/ms-arm/app.js?v=7"></script>
+<script type="module" src="/ms-arm/app.js?v=8"></script>
 </body>
 </html>
