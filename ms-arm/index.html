@@ -12,7 +12,7 @@
 <link rel="icon" href="/images/arm/icon-192.png">
 <link rel="apple-touch-icon" href="/images/arm/icon-192.png">
 <link rel="preload" href="/fonts/montserrat-latin-var.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/ms-arm/style.css?v=4">
+<link rel="stylesheet" href="/ms-arm/style.css?v=5">
 <script type="importmap">{"imports":{"three":"/vendor/three/three.module.min.js","three/addons/":"/vendor/three/addons/"}}</script>
 </head>
 <body class="wait">
@@ -86,6 +86,8 @@
       <label for="spd"><span data-t="Speed"></span><input type="range" id="spd" min="20" max="100" step="5"><b id="spdO"></b></label>
       <div><span data-t="Language"></span><p id="lang" dir="ltr"><button type="button" data-l="en" lang="en">EN</button><button type="button" data-l="fr" lang="fr">FR</button><button type="button" data-l="ar" lang="ar" aria-label="العربية">ع</button></p></div>
       <div id="inst"><span data-t="Install on this phone"></span><button type="button" class="btn sm" id="bInst" data-t="Install" hidden></button><small id="instTxt" data-t="In the browser menu: Add to Home screen"></small></div>
+      <a href="https://maded.studio/files/MS_ARM.apk" id="apk" hidden><span data-t="Android app"></span><b class="btn sm" data-t="Get it"></b></a>
+      <div id="ver" hidden><span data-t="Version"></span><b></b></div>
       <a href="/arm" target="_blank" rel="noopener"><p><span data-t="Full studio"></span><small data-t="Lab, build guide and code"></small></p><svg class="ic" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17L17 7M8.500 7H17v8.500"/></svg></a>
     </div>
   </main>
@@ -96,6 +98,6 @@
 <div id="vr" hidden><small id="vrTxt" data-t="Tap to center, double tap to leave"></small></div>
 <dialog id="dlg"><form method="dialog"><h2 id="dT"></h2><div id="dB"></div><div class="dr"><button class="btn lite" value="no" id="dNo"></button><button class="btn" value="ok" id="dOk"></button></div></form></dialog>
 <div id="toast" role="status"></div>
-<script type="module" src="/ms-arm/app.js?v=5"></script>
+<script type="module" src="/ms-arm/app.js?v=6"></script>
 </body>
 </html>

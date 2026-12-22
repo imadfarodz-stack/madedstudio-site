@@ -5,10 +5,11 @@ import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 import { buildArm, buildCell, beltTex, mesh, BINS, BELT, CUBE, COLORS, DEG, fk, ik, jointsOk, surfaceAt, clamp, lerp } from '/arm-studio-model.js?v=6';
-import { WORDS } from './words.js?v=3';
+import { WORDS } from './words.js?v=4';
 import { lighten } from './light.js?v=1';
 import { HandState } from '/arm-hand.js?v=1';
 import * as login from './login.js?v=1';
+import { native, hear } from './native.js?v=1';
 import { calm, SOFT, POP, run, done, rect, clip, enter, swap, digits, resize, glide, island, openFrom, closeTo } from './anim.js?v=1';
 
 const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
@@ -88,7 +89,7 @@ function make3D() {
   const pm = new THREE.PMREMGenerator(gl); scene.environment = pm.fromScene(new RoomEnvironment(), .04).texture; scene.environmentIntensity = .7;
   const key = new THREE.DirectionalLight(0xffffff, 2.4); key.position.set(3, 7, 4); key.castShadow = true; key.shadow.mapSize.set(1024, 1024);
   Object.assign(key.shadow.camera, {left: -4.5, right: 4.5, top: 4.5, bottom: -4.5, near: 1, far: 18}); key.shadow.normalBias = .02; key.shadow.radius = 5; scene.add(key);
-  const g = new THREE.Mesh(new THREE.PlaneGeometry(40, 40), new THREE.ShadowMaterial({opacity: .16})); g.rotation.x = -Math.PI / 2; g.receiveShadow = true; scene.add(g, floor);
+  const g = new THREE.Mesh(new THREE.PlaneGeometry(40, 40), G.table = new THREE.ShadowMaterial({opacity: .16})); g.rotation.x = -Math.PI / 2; g.receiveShadow = true; scene.add(g, floor);
   A = buildArm('#f0560c', '/files/ms-parts.bin?v=2'); scene.add(A.arm); A.ready.then(warm).then(assemble, () => toast('Could not load the arm. Check the connection.'));
   cell = buildCell(); scene.add(cell.cell);
   controls = new OrbitControls(camera, gl.domElement);
@@ -108,6 +109,7 @@ function show(name, ms = 640) {
   gl.domElement.style.touchAction = controls.enabled ? 'none' : 'auto';
   fit(true);
   if (was && !calm && ms) { const b = eye(slot.getBoundingClientRect()), a = was.r, r = b.r; Object.assign(G, {on: true, t: 0, ms, a: was, b, x: a.left + a.width / 2 - r.left - r.width / 2, y: a.top + a.height / 2 - r.top - r.height / 2}); }
+  if (name === 'home' && !G.soft) { G.soft = el('canvas', {className: 'soft', width: 96, height: 100}); slot.prepend(G.soft); }
   render();                                                   // at once, so the picture is never empty
 }
 // a still of the arm for the page that is left, while the live picture is already on the next one
@@ -399,12 +401,18 @@ function heard(l) {
   else if ((m = /^BELT ([01])$/.exec(l))) st.belt = m[1] === '1';
   else if ((l === 'SORT 0' || l === 'LOST' || l === 'READY') && st.mode === 'sort') { st.mode = ''; st.belt = false; BLE.sync = 1.2; }
 }
+// in the Android app: what is near, the likely arms first. In Chrome the browser shows its own list.
+if (native) navigator.bluetooth.pick = start => new Promise(ok => {
+  const list = el('div', {className: 'near'}), note = el('p', {textContent: t('Looking for the arm')}); let got = null;
+  start(d => { const b = el('button', {type: 'button', className: 'btn ' + (d.arm ? '' : 'lite'), textContent: d.name, onclick: () => { got = d; closeTo($('#dlg')); $('#dlg').close(); } }), was = [...list.children].find(x => x.dataset.id === d.id); b.dataset.id = d.id; was?.remove(); d.arm ? list.prepend(b) : list.append(b); put(note, t('Tap your arm')); });
+  dialog(t('Bluetooth'), [note, list], t('Close')).then(() => ok(got));
+});
 async function findBle() {
   if (BLE.dev) { unlink(); return; }
   if (!navigator.bluetooth) { toast('No Bluetooth here. Use Chrome on Android.'); return; }
   let dev;
   try { dev = await navigator.bluetooth.requestDevice({filters: [{services: [HM10]}, {services: [NUS]}, {namePrefix: 'HM'}, {namePrefix: 'BT'}, {namePrefix: 'MLT'}, {namePrefix: 'MS'}], optionalServices: [HM10, NUS]}); }
-  catch (e) { if (e.name !== 'NotFoundError') toast('Could not connect. Try again next to the arm.'); return; }
+  catch (e) { if (e.name !== 'NotFoundError') toast(native ? 'Allow Bluetooth for MS ARM and try again' : 'Could not connect. Try again next to the arm.'); return; }
   leaveStudio(); endMode(); Object.assign(BLE, {dev, ready: false, told: false, q: [], next: '', last: '', sync: 0, fail: 0}); draw();
   try {
     const g = await dev.gatt.connect(); let tx, rx;
@@ -601,7 +609,7 @@ const euro = (cut, beta) => { let x = null, dx = 0, t0 = 0; return {reset() { x 
 const HS = new HandState();                                   // pinch and fist, the same rule as in the studio
 const HF = {x: euro(.8, 5), y: euro(.8, 5), s: euro(.4, 2)};
 async function startHand(face) {
-  if (HAND.busy) return; HAND.busy = true; const want = HAND.ask = {}; $('#cam').hidden = false; put($('#camTxt'), t('Loading, about 10 MB the first time')); $('#bHand').setAttribute('aria-pressed', true);
+  if (HAND.busy) return; HAND.busy = true; const want = HAND.ask = {}; $('#cam').hidden = false; put($('#camTxt'), t(native ? 'Loading' : 'Loading, about 10 MB the first time')); $('#bHand').setAttribute('aria-pressed', true);
   try {
     const stream = await navigator.mediaDevices.getUserMedia({video: {facingMode: {ideal: face}, width: {ideal: 640}, height: {ideal: 480}}, audio: false});
     HAND.stream = stream; const v = $('#vid'); v.srcObject = stream; await v.play();
@@ -613,7 +621,7 @@ async function startHand(face) {
     if (HAND.ask !== want) { HAND.busy = false; stopHand(); return; }
     Object.assign(HAND, {on: true, face, ref: null, p: null, vt: -1, fist: false, pinch: false}); HS.reset(); for (const k in HF) HF[k].reset();
     $('#cam').classList.toggle('mirror', face === 'user'); byHand(); toast('Pinch closes, a fist pauses');
-  } catch (e) { stopHand(); toast(e?.name === 'NotAllowedError' ? 'Allow the camera for this site and try again' : 'Hand tracking could not start'); }
+  } catch (e) { stopHand(); toast(e?.name === 'NotAllowedError' ? 'Allow the camera and try again' : 'Hand tracking could not start'); }
   HAND.busy = false;
 }
 function stopHand() { HAND.on = false; HAND.ask = null; HAND.p = null; HAND.stream?.getTracks().forEach(x => x.stop()); HAND.stream = null; $('#cam').hidden = true; $('#bHand').setAttribute('aria-pressed', false); }
@@ -741,7 +749,10 @@ $('#bBle').onclick = findBle;
 $('#join').onsubmit = e => { e.preventDefault(); $('#code').blur(); RM.peer || RM.busy ? leaveStudio() : join($('#code').value); };
 $('#spd').value = CFG.speed; $('#spd').oninput = e => { CFG.speed = +e.target.value; keep(); draw(); };
 $$('#lang button').forEach(b => b.onclick = () => { CFG.lang = b.dataset.l; keep(); words(); drawList(); draw(); });
-let ask = null; const installed = matchMedia('(display-mode:standalone)').matches || navigator.standalone; if (installed) $('#inst').hidden = true;
+let ask = null; const installed = matchMedia('(display-mode:standalone)').matches || navigator.standalone; if (native || (installed && !/Android/.test(navigator.userAgent))) $('#inst').hidden = true;
+const APK = 'https://maded.studio/files/MS_ARM.apk';           // the full Android app, offered to Android phones that are still in a browser
+if (!native && /Android/.test(navigator.userAgent)) { $('#inst').hidden = true; $('#apk').hidden = false; }
+if (native) { $('#ver').hidden = false; put($('#ver b'), native.version + ' · ' + native.site); }
 addEventListener('beforeinstallprompt', e => { e.preventDefault(); ask = e; $('#bInst').hidden = false; $('#instTxt').hidden = true; });
 $('#bInst').onclick = async () => { if (!ask) return; ask.prompt(); const r = await ask.userChoice; ask = null; $('#bInst').hidden = true; if (r.outcome === 'accepted') $('#inst').hidden = true; else $('#instTxt').hidden = false; };
 
@@ -802,13 +813,19 @@ function step(dt) {
   if (sim()) moveCubes(dt); stepBle(dt); stepRoom(dt);
 }
 let shade = '';
+// the wide soft shadow behind the arm on the first page: its own outline, tiny and blurred, so it costs almost nothing
+function soften() {
+  const c = G.soft, g = c.getContext('2d'), w = c.width, h = c.height, k = w / fitW, a = h * fitH / c.offsetHeight; g.clearRect(0, 0, w, h);
+  g.filter = 'blur(5px)'; g.globalAlpha = .42; g.drawImage(gl.domElement, 2 * k, 28 * k, w, a); g.filter = 'blur(2px)'; g.globalAlpha = .2; g.drawImage(gl.domElement, 0, 11 * k, w, a); g.filter = 'none'; g.globalAlpha = 1;
+  g.globalCompositeOperation = 'source-in'; g.fillStyle = '#23262e'; g.fillRect(0, 0, w, h); g.globalCompositeOperation = 'source-over';
+}
 function shadows() {                                          // the shadow is drawn again only when the arm or a cube moved
   const c = st.cur, k = [c.yaw.toFixed(2), c.sh.toFixed(2), c.el.toFixed(2), c.grip.toFixed(2), G.cell.toFixed(2), G.off ? G.fly : '', st.cubes.length, ...st.cubes.concat(RM.cubes.map(m => ({m}))).map(({m}) => (m.position.x + m.position.y * 7 + m.position.z * 49).toFixed(2)), VR.on || view === 'drive' || view === 'sort'].join();
   if (k !== shade) { shade = k; gl.shadowMap.needsUpdate = true; }
 }
 function render() {
   if (VR.on) { fit(); cell.cell.visible = true; cell.cell.scale.y = G.cell = 1; st.cubes.forEach(c => c.m.visible = true); shadows(); drawVR(); return; }
-  if (!view) return; fit(); cell.cell.visible = G.cell > .01; cell.cell.scale.y = Math.max(G.cell, .001); const all = G.cell > .96 && usesCell(); st.cubes.forEach(c => c.m.visible = all || c === st.held); RM.cubes.forEach(m => m.visible = all); shadows(); gl.render(scene, camera);
+  if (!view) return; fit(); cell.cell.visible = G.cell > .01; cell.cell.scale.y = Math.max(G.cell, .001); const all = G.cell > .96 && usesCell(); st.cubes.forEach(c => c.m.visible = all || c === st.held); RM.cubes.forEach(m => m.visible = all); G.table.opacity = view === 'home' ? 0 : .16; shadows(); gl.render(scene, camera); if (view === 'home') soften();
 }
 function frame(now) {
   requestAnimationFrame(frame); const gap = now - last, dt = Math.min(.05, gap / 1000 || 0); last = now; step(dt); glideCam(dt); if (G.off) flyParts(dt);
@@ -836,11 +853,15 @@ function opening(to, was) {
   run(o.firstElementChild, [{opacity: 1}, {opacity: 0}], 420, 'ease-out', {fill: 'both', delay: 100});
 }
 words();
-if ('serviceWorker' in navigator) {                           // a new version loads by itself and waits for a tap
+if (native) {                                                 // the Android app fetches a new version itself and waits for a tap
+  hear('update', what => what === 'app' ? toast('A new Android app is ready', 'Get it', () => native.web(APK)) : toast('A new version is ready', 'Open it', () => native.update()));
+  window.__back = () => { if (VR.on) { leaveVR(); return true; } const d = $('#dlg'); if (d.open) { closeTo(d); d.close(); return true; } if (!$('#app').hidden && page !== 'home') { go('home'); return true; } return false; };
+} else if ('serviceWorker' in navigator) {                           // a new version loads by itself and waits for a tap
   const had = navigator.serviceWorker.controller; navigator.serviceWorker.register('/ms-arm/sw.js').catch(() => {});
   if (had) navigator.serviceWorker.addEventListener('controllerchange', () => toast('A new version is ready', 'Open it', () => location.reload()), {once: true});
 }
 login.known().catch(() => false).then(ok => {
+  native?.ready();
   if (ok) return start();
   document.body.classList.remove('wait'); const f = $('#login'), b = f.querySelector('.btn'); f.hidden = false; opening(f.querySelector('.logo svg')); [...f.children].slice(1).forEach((e, i) => enter(e, i, 180, 40));
   f.onsubmit = async e => {
