@@ -2,7 +2,7 @@
 // full screen for VR, a screen that stays on, and updates. The other half is Java, see the app's source (MainActivity.java).
 // In a normal browser it does nothing and `native` is null.
 const N = window.MSNative;
-export const native = N ? {version: N.version(), site: N.site(), ready: () => N.ready(), update: () => N.openUpdate(), web: u => N.web(u)} : null;
+export const native = N ? {version: N.version(), site: N.site(), ready: () => N.ready(), update: () => N.openUpdate(), web: u => N.web(u), hz: 0, head: null} : null;
 const on = {};                                                // what Java tells the page
 export const hear = (what, f) => { on[what] = f; };
 if (N) {
@@ -16,8 +16,13 @@ if (N) {
   if (screen.orientation) { set(screen.orientation, 'lock', async () => N.vr(true)); set(screen.orientation, 'unlock', () => N.vr(false)); }
   set(navigator, 'share', async d => N.share(d.title || '', [d.text, d.url].filter(Boolean).join('\n')));
 
-  /* gamepad */
-  set(navigator, 'getGamepads', () => { const s = N.pad(); if (!s) return []; const p = JSON.parse(s); return [{id: p.id, axes: p.a, buttons: Array.from({length: 16}, (_, i) => ({pressed: !!(p.b >> i & 1), value: p.b >> i & 1}))}]; });
+  // app 2.1: the head's turn straight from the sensors, and how fast the screen is
+  if (N.head) native.head = () => { const s = N.head(); return s ? s.split(',').map(Number) : null; };
+  if (N.hz) { const ask = () => { native.hz = Math.round(N.hz()); }; ask(); setInterval(ask, 2000); }
+
+  /* gamepad: asking Java takes time, so without one it is asked only twice a second */
+  let none = -1e4;
+  set(navigator, 'getGamepads', () => { const now = performance.now(); if (now - none < 500) return []; const s = N.pad(); if (!s) { none = now; return []; } const p = JSON.parse(s); return [{id: p.id, axes: p.a, buttons: Array.from({length: 16}, (_, i) => ({pressed: !!(p.b >> i & 1), value: p.b >> i & 1}))}]; });
 
   /* Bluetooth, in the shape of the browser's own: app.js uses the same lines for both */
   const wait = (what, ms) => new Promise((ok, no) => { const end = f => v => { clearTimeout(t); on[what] = null; f(v); }, t = setTimeout(end(no), ms, new Error('slow')); on[what] = v => v?.error ? end(no)(new Error(v.error)) : end(ok)(v); });

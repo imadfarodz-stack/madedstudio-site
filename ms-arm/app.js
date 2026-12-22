@@ -10,7 +10,7 @@ import { lighten } from './light.js?v=1';
 import { bake } from './bake.js?v=1';
 import { HandState } from '/arm-hand.js?v=1';
 import * as login from './login.js?v=1';
-import { native, hear } from './native.js?v=1';
+import { native, hear } from './native.js?v=2';
 import { calm, SOFT, POP, run, done, rect, clip, enter, swap, digits, resize, glide, island, openFrom, closeTo } from './anim.js?v=2';
 
 const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
@@ -157,16 +157,22 @@ const AUTO = [[2, 0, 1], [1.6, 0, 1], [1.6, 1, 1], [1.25, 1, 1], [1, 1, 1], [.85
 if (!(Q.day > Date.now() - 7 * 864e5)) Q.i = 1;               // try the better picture again after a week
 // What the person picks under Graphics: how sharp (on a page, in VR). Smooth also uses the simpler paint and no shadows; Best keeps the full paint in VR.
 const GFX = {smooth: [1, .8], medium: [1.5, 1.05], best: [2.5, 1.6]};
-// In VR the picture is drawn twice, so it has its own, lower steps, and goes down (or up again) faster.
-const VSHARP = [1.35, 1.1, .9, .75], VQ = {i: 1, n: 0, sum: 0, good: 0};
+// In VR: how sharp, and how many screen pictures share one new look at the arm (the turn of the head is new in every one, see drawVR).
+// It aims at 90 pictures a second, or what the screen can show, and goes down or up again by itself. A picked setting keeps its sharpness.
+const VSTEP = [[1.35, 1], [1.1, 1], [.9, 1], [.9, 2], [.75, 2]], VQ = {i: 1, n: 0, sum: 0, good: 0};
+const vsteps = () => { const g = GFX[CFG.gfx]; return g ? [[g[1], 1], [g[1], 2]] : VSTEP; }, vstep = () => vsteps()[Math.min(VQ.i, vsteps().length - 1)];
+function startPace() { Object.assign(VQ, {i: GFX[CFG.gfx] ? 0 : 1, n: 0, sum: 0, good: 0, top: false, was: -1, from: null, stuck: false, best: 1000 / 60}); Q.skip = 30; }
 function paceVR(ms) {
-  if (Q.skip > 0) { Q.skip--; return; } VQ.sum += Math.min(ms, 80); if (++VQ.n < 24) return; const mean = VQ.sum / VQ.n, i = VQ.i; VQ.n = VQ.sum = 0;
-  if (mean > 19.5) { VQ.good = 0; if (i < VSHARP.length - 1) VQ.i++; } else if (++VQ.good > 12 && i > 0 && !VQ.top) { VQ.i--; VQ.good = 0; } if (i < VQ.i && VQ.was === VQ.i) VQ.top = true;
-  if (i !== VQ.i) { VQ.was = i; Q.skip = 6; fit(true); }
+  if (Q.skip > 0) { Q.skip--; return; } VQ.sum += Math.min(ms, 80); if (++VQ.n < 36) return; const mean = VQ.sum / VQ.n, i = VQ.i, end = vsteps().length - 1; VQ.n = VQ.sum = 0; VQ.best = Math.min(VQ.best, mean);
+  if (mean > 1.15 * Math.max(native?.hz ? 1000 / native.hz : VQ.best, 1000 / 90)) {
+    VQ.good = 0; VQ.from ||= {i, mean}; if (i < end && !VQ.stuck) VQ.i++;
+    else if (!VQ.stuck && mean > VQ.from.mean * .92) { VQ.i = VQ.from.i; VQ.stuck = true; }                 // it doesn't help, so something else sets the pace (a 60 Hz mode, for example): keep the better picture
+  } else if (++VQ.good > 12 && i > 0 && !VQ.top) { VQ.i--; VQ.good = 0; }
+  if (i < VQ.i && VQ.was === VQ.i) VQ.top = true; if (i !== VQ.i) { VQ.was = i; Q.skip = 8; fit(true); }
 }
 function pace(ms) {                                           // time between two drawn pictures
-  if (GFX[CFG.gfx]) return;
   if (VR.on) { paceVR(ms); return; }
+  if (GFX[CFG.gfx]) return;
   if (Q.skip > 0) { Q.skip--; return; }
   if (G.on || G.off) { Q.n = Q.sum = 0; return; } Q.sum += Math.min(ms, 60); if (++Q.n < 24) return; const mean = Q.sum / Q.n; Q.n = Q.sum = 0;
   if (mean > 19 && Q.i < AUTO.length - 1) { Q.i++; Q.skip = 14; save('msarm.phone.auto', {i: Q.i, day: Date.now()}); paint(); fit(true); }
@@ -176,7 +182,7 @@ let sized = true; const watchSize = new ResizeObserver(() => sized = true); $$('
 function fit(force) {
   const box = VR.on ? $('#vr') : gl.domElement.parentElement; if (!box) return;
   if (!force && !sized) return; sized = false; const w = box.clientWidth, h = box.clientHeight; if (!w || !h || (!force && w === fitW && h === fitH)) return;
-  if (!force) land(); const ratio = Math.min(devicePixelRatio, GFX[CFG.gfx]?.[VR.on ? 1 : 0] ?? (VR.on ? VSHARP[VQ.i] : AUTO[Q.i][0])); if (w !== fitW || h !== fitH || ratio !== fitR) { fitW = w; fitH = h; fitR = ratio; gl.setPixelRatio(ratio); gl.setSize(w, h); } wake = 1;
+  if (!force) land(); const ratio = Math.min(devicePixelRatio, VR.on ? vstep()[0] : GFX[CFG.gfx]?.[0] ?? AUTO[Q.i][0]); if (w !== fitW || h !== fitH || ratio !== fitR) { fitW = w; fitH = h; fitR = ratio; gl.setPixelRatio(ratio); gl.setSize(w, h); } wake = 1;
   if (VR.on || !CAMS[view]) return;
   camera.aspect = w / h; camera.updateProjectionMatrix();
   const c = CAMS[view], tan = Math.tan(camera.fov * DEG / 2), dist = Math.max(c.h / tan, c.w / (tan * camera.aspect));
@@ -657,9 +663,9 @@ function stopHand() { HAND.on = false; HAND.ask = null; HAND.p = null; HAND.stre
 $('#bHand').onclick = () => HAND.on || HAND.busy ? stopHand() : may() && startHand('user');
 function stepHand(dt) {
   if (!HAND.on) return; const v = $('#vid'), now = performance.now() / 1000, eye = HAND.lm;
-  if (v.readyState >= 2 && v.currentTime !== HAND.vt && !eye.busy) {
-    HAND.vt = v.currentTime;
-    if (eye.worker) { eye.busy = true; createImageBitmap(v).then(frame => eye.worker.postMessage({frame, t: performance.now()}, [frame])).catch(() => eye.busy = false); }
+  if (v.readyState >= 2 && v.currentTime !== HAND.vt && !eye.busy && !(VR.on && now - HAND.at < .06)) {
+    HAND.vt = v.currentTime; HAND.at = now;                   // in VR about 15 small pictures a second are searched, the rest of the phone is for the view
+    if (eye.worker) { eye.busy = true; (VR.on ? createImageBitmap(v, {resizeWidth: 320, resizeHeight: Math.round(320 * v.videoHeight / v.videoWidth), resizeQuality: 'low'}) : createImageBitmap(v)).then(frame => eye.worker.postMessage({frame, t: performance.now()}, [frame])).catch(() => eye.busy = false); }
     else { let r; try { r = eye.detectForVideo(v, performance.now()); } catch { return; } sawHand(r.landmarks?.[0], r.worldLandmarks?.[0]); }
   }
   if (!HAND.p || HAND.fist || st.stop || (LINK.kind === 'studio' && !RM.drive)) { HAND.ref = null; return; }
@@ -696,7 +702,15 @@ addEventListener('deviceorientation', e => {
   if (VR.now && dt > 4 && dt < 120) { const d = VR.now.clone().invert().multiply(q); if (d.w < 0) d.set(-d.x, -d.y, -d.z, -d.w); VR.turn.lerp(new THREE.Vector3(d.x, d.y, d.z).multiplyScalar(2 / dt), .5); } else VR.turn.set(0, 0, 0);
   VR.now = q; VR.at = n;
 });
-function head(q) {
+const TURN = new THREE.Vector3(), AHEAD = new THREE.Quaternion(), UP = new THREE.Quaternion(-Math.SQRT1_2, 0, 0, Math.SQRT1_2), ASIDE = new THREE.Quaternion(), ZED = new THREE.Vector3(0, 0, 1);
+function head(q) {                                             // null on a device without these sensors
+  const h = native?.head?.();                                 // the Android app: the phone's own sensors, 200 times a second, not rounded
+  if (h) {
+    q.set(h[0], h[1], h[2], h[3]); const v = TURN.set(h[4], h[5], h[6]).length(), a = v * clamp((v - .03) / .1, 0, 1) * Math.min(h[7] + 18, 45) / 1000;
+    if (a > 1e-5) q.multiply(AHEAD.setFromAxisAngle(TURN.divideScalar(v), a));
+    return q.premultiply(UP).multiply(ASIDE.setFromAxisAngle(ZED, -((screen.orientation?.angle ?? window.orientation) || 0) * DEG));
+  }
+  if (!VR.ori) return null;
   if (!VR.on || !VR.now) return read3(q); const v = VR.turn.length(), go = clamp((v - .00012) / .0004, 0, 1) * Math.min(performance.now() - VR.at + 18, 45), a = v * go;   // radians a millisecond; nothing is added while the head is still
   q.copy(VR.now); return a > 1e-5 ? q.multiply(new THREE.Quaternion().setFromAxisAngle(VR.turn.clone().divideScalar(v), a)) : q;
 }
@@ -706,34 +720,65 @@ function read3(q) {
 }
 function center() {
   const d = VLOOK.clone().sub(VPOS), yaw = Math.atan2(-d.x, -d.z), pitch = Math.atan2(d.y, Math.hypot(d.x, d.z)); HAND.ref = null;
-  if (!VR.ori) { VR.look = [pitch, yaw]; return; }
-  const f = new THREE.Vector3(0, 0, -1).applyQuaternion(head(new THREE.Quaternion())), turn = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), yaw - Math.atan2(-f.x, -f.z));
+  const h = head(new THREE.Quaternion()); if (!h) { VR.look = [pitch, yaw]; return; }
+  const f = new THREE.Vector3(0, 0, -1).applyQuaternion(h), turn = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), yaw - Math.atan2(-f.x, -f.z));
   VR.q = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(Math.cos(yaw), 0, -Math.sin(yaw)), pitch - Math.asin(clamp(f.y, -1, 1))).multiply(turn);
 }
+// Every picture on the screen follows the head, but the arm itself is drawn anew for one eye at a time, a little wider than what is seen.
+// A look at it is then turned to where the head is now, which is exact for a turning head and costs almost nothing.
+let WARP = null;
+function warp() {
+  if (WARP) return WARP;
+  const eye = () => {
+    const t = new THREE.WebGLRenderTarget(4, 4, {samples: 4, colorSpace: THREE.SRGBColorSpace}); t.texture.internalFormat = 'RGBA8'; t.isXRRenderTarget = true;      // finished colors, as on the screen
+    return {t, q: new THREE.Quaternion(), p: new THREE.Matrix4(), cam: new THREE.PerspectiveCamera(), seen: '', at: 0};
+  };
+  const tri = new THREE.BufferGeometry(); tri.setAttribute('position', new THREE.Float32BufferAttribute([-1, -1, 0, 3, -1, 0, -1, 3, 0], 3));
+  const m = new THREE.ShaderMaterial({uniforms: {t: {value: null}, to: {value: new THREE.Matrix3()}}, depthTest: false, depthWrite: false, blending: THREE.NoBlending,
+    vertexShader: 'uniform mat3 to; varying vec3 u; void main() { u = to * vec3(position.xy, 1.); gl_Position = vec4(position.xy, 0., 1.); }', fragmentShader: 'uniform sampler2D t; varying vec3 u; void main() { gl_FragColor = vec4(texture2D(t, u.xy / u.z).rgb, 1.); }'});
+  const mesh = new THREE.Mesh(tri, m), one = new THREE.Scene(); mesh.frustumCulled = false; one.add(mesh); return WARP = {L: eye(), R: eye(), m, one, cam: new THREE.Camera(), q: new THREE.Quaternion(), n: 0, turn: 0, size: ''};
+}
+const WIDE = 1.16, NEAR = {q: new THREE.Quaternion(), a: new THREE.Matrix4(), b: new THREE.Matrix3(), c: new THREE.Matrix3()};
+const lens = (e, k) => { const p = e.elements; return [p[0] / k, p[5] / k, p[8] / k, p[9] / k]; };
+function look(E, eye, now) {                                   // draws the arm for one eye
+  const c = E.cam; E.q.copy(now); c.matrixAutoUpdate = c.matrixWorldAutoUpdate = false; c.matrixWorld.copy(eye.matrixWorld); c.matrixWorldInverse.copy(c.matrixWorld).invert();
+  E.p.copy(eye.projectionMatrix); const p = E.p.elements; for (const i of [0, 5, 8, 9]) p[i] /= WIDE; c.projectionMatrix.copy(E.p); c.projectionMatrixInverse.copy(E.p).invert();
+  gl.setRenderTarget(E.t); gl.render(scene, c); gl.setRenderTarget(null);
+}
 function drawVR() {
-  const c = VR.cam, w = fitW, h = fitH; c.position.copy(VPOS);
-  if (VR.ori) { if (!VR.q) center(); head(c.quaternion).premultiply(VR.q); } else { if (!VR.look) center(); c.rotation.set(VR.look[0], VR.look[1], 0, 'YXZ'); }
+  const c = VR.cam, w = fitW, h = fitH, W = warp(); c.position.copy(VPOS);
+  if (head(c.quaternion)) { if (!VR.q) center(); c.quaternion.premultiply(VR.q); } else { if (!VR.look) center(); c.rotation.set(VR.look[0], VR.look[1], 0, 'YXZ'); }
   const off = Math.min(w / 4, 31 / (25.4 / 160)), vw = Math.min(w / 2, 2 * off);   // lenses 62 mm apart, about 160 CSS pixels an inch
   c.aspect = vw / Math.max(1, h); c.updateProjectionMatrix(); c.updateMatrixWorld(); VR.eyes.update(c);
+  const tw = Math.round(vw * fitR * WIDE), th = Math.round(h * fitR * WIDE), soft = vstep()[0] < 1 ? 2 : 4, size = [tw, th, soft].join(); if (size !== W.size) { W.size = size; W.L.t.dispose(); W.R.t.dispose(); W.L.t.samples = W.R.t.samples = soft; W.L.t.setSize(tw, th); W.R.t.setSize(tw, th); W.L.seen = W.R.seen = ''; }
+  // one eye in this picture, the other in the next. While the arm is still, a turning head needs a new look only every 3 degrees, and a sharp one when it stops
+  const seen = shadows() + CFG.gfx + PAINT.on, apart = q => 2 * Math.acos(Math.min(1, Math.abs(q.dot(c.quaternion)))) / DEG, slow = apart(W.q) < .08, stale = E => E.seen !== seen || apart(E.q) > (slow ? .12 : 3), far = E => !E.seen || apart(E.q) > 4.3;                                  // too far for the old look: draw it anyway
+  for (const k of far(W.L) && far(W.R) ? ['L', 'R'] : far(W.L) ? ['L'] : far(W.R) ? ['R'] : ++W.n >= vstep()[1] ? [W.turn ? 'R' : 'L'] : []) { W.n = 0; W.turn = k === 'L' ? 1 : 0; const E = W[k]; if (!stale(E)) continue; look(E, k === 'L' ? VR.eyes.cameraL : VR.eyes.cameraR, c.quaternion); E.seen = seen; } W.q.copy(c.quaternion);
   gl.setScissorTest(true);
-  for (const [e, x] of [[VR.eyes.cameraL, w / 2 - off - vw / 2], [VR.eyes.cameraR, w / 2 + off - vw / 2]]) { gl.setScissor(x, 0, vw, h); gl.setViewport(x, 0, vw, h); gl.render(scene, e); }
+  for (const [E, e, x] of [[W.L, VR.eyes.cameraL, w / 2 - off - vw / 2], [W.R, VR.eyes.cameraR, w / 2 + off - vw / 2]]) {
+    const [ax, ay, bx, by] = lens(e.projectionMatrix, 1), [cx, cy, dx, dy] = lens(E.p, 1);
+    // a point on the screen, to its direction now, to its direction in the look, to its place in that picture
+    NEAR.b.setFromMatrix4(NEAR.a.makeRotationFromQuaternion(NEAR.q.copy(E.q).invert().multiply(c.quaternion)));
+    W.m.uniforms.to.value.set(.5 * cx, 0, .5 * dx - .5, 0, .5 * cy, .5 * dy - .5, 0, 0, -1).multiply(NEAR.b).multiply(NEAR.c.set(1 / ax, 0, bx / ax, 0, 1 / ay, by / ay, 0, 0, -1)); W.m.uniforms.t.value = E.t.texture;
+    gl.setScissor(x, 0, vw, h); gl.setViewport(x, 0, vw, h); gl.render(W.one, W.cam);
+  }
   gl.setScissorTest(false); gl.setViewport(0, 0, w, h);
 }
 $('#bVR').onclick = async () => {
-  const c = el('input', {type: 'checkbox', checked: CFG.hand}), ok = dialog(t('VR'), [el('p', {textContent: t('Put the phone in a VR box. The gamepad drives, or your hand.')}), el('label', {className: 'ck'}, c, t('Use my hand in VR')), gfxPick()], t('Start VR'), t('Cancel'));
-  if (!await ok) return; CFG.hand = c.checked; keep();
+  const c = el('input', {type: 'checkbox', checked: CFG.hand}), f = el('input', {type: 'checkbox', checked: CFG.fps}), ok = dialog(t('VR'), [el('p', {textContent: t('Put the phone in a VR box. The gamepad drives, or your hand.')}), el('label', {className: 'ck'}, c, t('Use my hand in VR')), el('label', {className: 'ck'}, f, t('Show FPS')), gfxPick()], t('Start VR'), t('Cancel'));
+  if (!await ok) return; CFG.hand = c.checked; CFG.fps = f.checked; keep(); showFps();
   try { await DeviceOrientationEvent?.requestPermission?.(); } catch {}
   try { await document.documentElement.requestFullscreen?.({navigationUI: 'hide'}); } catch {}
   try { await screen.orientation?.lock?.('landscape'); } catch {}
   try { VR.lock = await navigator.wakeLock?.request('screen'); } catch {}
-  land(); VR.on = true; VR.q = VR.look = VR.now = null; VR.turn.set(0, 0, 0); Q.skip = 30; paint(); $('#app').style.visibility = 'hidden'; $('#vr').hidden = false; $('#vr').append(gl.domElement); controls.enabled = false; scene.background = new THREE.Color(0xe9ebef); floor.visible = true; fit(true);
+  land(); VR.on = true; VR.q = VR.look = VR.now = null; VR.turn.set(0, 0, 0); startPace(); paint(); $('#app').style.visibility = 'hidden'; $('#vr').hidden = false; $('#vr').append(gl.domElement); controls.enabled = false; scene.background = new THREE.Color(0xe9ebef); floor.visible = true; fit(true);
   $('#vrTxt').classList.remove('off'); setTimeout(() => $('#vrTxt').classList.add('off'), 5000); if (HAND.on) stopHand(); if (CFG.hand) startHand('environment');
 };
 // simpler paint: nearly the same look for about half the work of the graphics chip
 const PAINT = {on: false, list: null, sky: null};
 function paint() {
   if (!A || !gl || !PAINT.ready) return; const auto = !GFX[CFG.gfx], on = CFG.gfx === 'smooth' || (VR.on && CFG.gfx !== 'best') || !!(auto && AUTO[Q.i][1]), dark = CFG.gfx === 'smooth' || (auto && !VR.on && !AUTO[Q.i][2]);
-  G.key.castShadow = !dark; G.sheet.visible = !VR.on && !dark; shade = ''; if (on === PAINT.on) return; PAINT.on = on;
+  if (WARP) WARP.dark = ''; G.key.castShadow = !dark; G.sheet.visible = !VR.on && !dark; shade = ''; if (on === PAINT.on) return; PAINT.on = on;
   if (!PAINT.list) {
     PAINT.list = []; const made = new Map(), plain = m => { if (!made.has(m)) made.set(m, new THREE.MeshLambertMaterial({map: m.map, vertexColors: m.vertexColors, side: m.side, transparent: m.transparent, opacity: m.opacity})); return made.get(m); };
     for (const root of [A.arm, cell.cell, floor]) root.traverse(o => { const m = o.material; if (o.isMesh && m.isMeshStandardMaterial && !m.emissive.getHex() && m !== cell.led?.material) PAINT.list.push([o, m, plain(m), o.receiveShadow, root !== A.arm && o.receiveShadow]); });
@@ -815,11 +860,11 @@ function gfxPick() {
   LOOKS.forEach(k => { const b = el('button', {type: 'button', textContent: t(k[0].toUpperCase() + k.slice(1)), onclick: () => { CFG.gfx = k; keep(); show(); Q.i = 1; Object.assign(VQ, {i: 1, n: 0, sum: 0, good: 0, top: false}); paint(); if (gl) fit(true); } }); b.dataset.g = k; seg.append(b); }); show(); return box;
 }
 const gfxRow = () => $('#gfx').replaceChildren(gfxPick());
-$('#fpsOn').checked = CFG.fps; $('#fpsOn').onchange = e => { CFG.fps = e.target.checked; keep(); $('#fps').hidden = !CFG.fps; }; $('#fps').hidden = !CFG.fps;
+function showFps() { $('#fpsOn').checked = CFG.fps; $('#fps').hidden = !CFG.fps; } $('#fpsOn').onchange = e => { CFG.fps = e.target.checked; keep(); showFps(); }; showFps();
 const FPS = {n: 0, t: 0};
 function countFps(gap) {
   if (!CFG.fps) return; FPS.n++; FPS.t += gap; if (FPS.t < 1000) return;
-  $('#fps').textContent = Math.round(FPS.n * 1000 / FPS.t) + ' FPS'; FPS.n = FPS.t = 0;
+  $('#fps').textContent = Math.round(FPS.n * 1000 / FPS.t) + ' FPS' + (native?.hz ? ' · ' + native.hz + ' Hz' : ''); FPS.n = FPS.t = 0;
 }
 let ask = null; const installed = matchMedia('(display-mode:standalone)').matches || navigator.standalone; if (native || (installed && !/Android/.test(navigator.userAgent))) $('#inst').hidden = true;
 const APK = 'https://maded.studio/files/MS_ARM.apk';           // the full Android app, offered to Android phones that are still in a browser
@@ -905,10 +950,11 @@ function soften() {
 }
 function shadows() {                                          // the shadow is drawn again only when the arm or a cube moved
   const c = st.cur, k = [c.yaw.toFixed(2), c.sh.toFixed(2), c.el.toFixed(2), c.grip.toFixed(2), G.cell.toFixed(2), G.off ? G.fly : '', st.cubes.length, ...st.cubes.concat(RM.cubes.map(m => ({m}))).map(({m}) => (m.position.x + m.position.y * 7 + m.position.z * 49).toFixed(2)), VR.on || view === 'drive' || view === 'sort'].join();
-  if (k !== shade && !(VR.on && (VR.odd = !VR.odd))) { shade = k; gl.shadowMap.needsUpdate = true; }   // in VR every second picture is enough
+  if (k !== shade) { shade = k; if (!VR.on) gl.shadowMap.needsUpdate = true; } if (VR.on && WARP && !WARP.turn && WARP.dark !== k) { WARP.dark = k; gl.shadowMap.needsUpdate = true; }   // in VR only with the left eye
+  return k;
 }
 function render() {
-  if (VR.on) { fit(); cell.cell.visible = true; cell.cell.scale.y = G.cell = 1; st.cubes.forEach(c => c.m.visible = true); shadows(); if (SOFT3) SOFT3.back.visible = false; drawVR(); return; }
+  if (VR.on) { fit(); cell.cell.visible = true; cell.cell.scale.y = G.cell = 1; st.cubes.forEach(c => c.m.visible = true); if (SOFT3) SOFT3.back.visible = false; drawVR(); return; }
   if (!view) return; fit(); cell.cell.visible = G.cell > .01; cell.cell.scale.y = Math.max(G.cell, .001); const all = G.cell > .96 && usesCell(); st.cubes.forEach(c => c.m.visible = all || c === st.held); RM.cubes.forEach(m => m.visible = all); G.table.opacity = view === 'home' ? 0 : .16; shadows(); if (view === 'home') soften(); else if (SOFT3) SOFT3.back.visible = false; gl.render(scene, camera);
 }
 function frame(now) {
@@ -954,4 +1000,4 @@ login.known().catch(() => false).then(ok => {
     b.disabled = false;
   };
 });
-if (location.hostname === 'localhost') window.__ms = {ROOM, openRoom, closeRoom, allow, st, S, P, REC, BLE, RM, LINK, HAND, VR, VQ, MV, step, render, draw, heard, stop, play, startSort, endSort, pickOne, goHome, go, start, jog, fk, G, gl: () => gl, glideCam, flyParts, camera, Q, scene, join3D};
+if (location.hostname === 'localhost') window.__ms = {ROOM, openRoom, closeRoom, allow, st, S, P, REC, BLE, RM, LINK, HAND, VR, VQ, MV, step, render, draw, heard, stop, play, startSort, endSort, pickOne, goHome, go, start, jog, fk, G, gl: () => gl, glideCam, flyParts, camera, Q, scene, join3D, drawVR, startPace, get WARP() { return WARP; }};
