@@ -1876,5 +1876,12 @@
 "Others can only watch": "الآخرون يشاهدون فقط",
 "Others can only watch.": "الآخرون يشاهدون فقط.",
 "Others can drive the arm. Turn the switch off to take control back.": "يمكن للآخرين التحكم بالذراع. أطفئ المفتاح لاستعادة التحكم.",
-"Let them drive the arm? They can always press Stop.": "هل تسمح لهم بالتحكم بالذراع؟ يمكنهم دائمًا الضغط على إيقاف."
+"Let them drive the arm? They can always press Stop.": "هل تسمح لهم بالتحكم بالذراع؟ يمكنهم دائمًا الضغط على إيقاف.",
+"Printed cubes, # mm": "مكعبات مطبوعة، # مم",
+"One red, one green and one blue. File # in the build files.": "واحد أحمر وواحد أخضر وواحد أزرق. الملف # ضمن ملفات البناء.",
+"The bed must be about # × # mm. PLA works well. Only the forearm, #, needs supports. For sorting, also print cube # three times: red, green and blue.": "يجب أن يكون سطح الطباعة حوالي # × # mm. مادة PLA مناسبة. الساعد # وحده يحتاج إلى دعامات. للفرز، اطبع أيضًا المكعب # ثلاث مرات: أحمر وأخضر وأزرق.",
+"The cubes are # mm, which fits the gripper and the belt. Without colored filament, print them white and paint every side.": "حجم المكعبات # مم، وهو يناسب الماسك والسير. إن لم يتوفر خيط ملوّن، اطبعها بالأبيض وادهن كل الأوجه.",
+"Cube to sort": "مكعب للفرز",
+"Red, green, blue": "أحمر، أخضر، أزرق",
+"Put one of your printed cubes on the belt to try it.": "ضع أحد مكعباتك المطبوعة على السير للتجربة."
 }

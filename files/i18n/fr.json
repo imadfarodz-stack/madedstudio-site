@@ -1876,5 +1876,12 @@
 "Others can only watch": "Les autres regardent seulement",
 "Others can only watch.": "Les autres regardent seulement.",
 "Others can drive the arm. Turn the switch off to take control back.": "Les autres peuvent piloter. Désactivez l'interrupteur pour reprendre la main.",
-"Let them drive the arm? They can always press Stop.": "Les laisser piloter le bras ? Ils peuvent toujours appuyer sur Arrêt."
+"Let them drive the arm? They can always press Stop.": "Les laisser piloter le bras ? Ils peuvent toujours appuyer sur Arrêt.",
+"Printed cubes, # mm": "Cubes imprimés, # mm",
+"One red, one green and one blue. File # in the build files.": "Un rouge, un vert et un bleu. Fichier # dans les fichiers de montage.",
+"The bed must be about # × # mm. PLA works well. Only the forearm, #, needs supports. For sorting, also print cube # three times: red, green and blue.": "Le plateau doit faire environ # × # mm. Le PLA convient bien. Seul l'avant-bras, #, a besoin de supports. Pour le tri, imprimez aussi trois fois le cube # : rouge, vert et bleu.",
+"The cubes are # mm, which fits the gripper and the belt. Without colored filament, print them white and paint every side.": "Les cubes font # mm, ce qui convient à la pince et au tapis. Sans filament de couleur, imprimez-les en blanc et peignez toutes les faces.",
+"Cube to sort": "Cube à trier",
+"Red, green, blue": "Rouge, vert, bleu",
+"Put one of your printed cubes on the belt to try it.": "Posez un de vos cubes imprimés sur le tapis pour essayer."
 }
