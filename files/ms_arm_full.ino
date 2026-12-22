@@ -1,6 +1,6 @@
 /*
-  ARM MK2 serial controller
-  EEZYbotARM MK2 + Arduino Uno R3, driven by the "Arm MK2 control" web page.
+  MS ARM Studio · full control for the real arm (MS arm, Arduino Uno)
+  Driven over USB by maded.studio/arm.
 
   Wiring (servo signal wires)
     Base      MG996R  -> D3
@@ -125,7 +125,7 @@ void setup() {
     servo[i].attach(PIN[i], US_MIN, US_MAX);
   }
   lastStep = millis();
-  Serial.println(F("READY ARM-MK2"));
+  Serial.println(F("READY MS-ARM"));
   report();
 }
 

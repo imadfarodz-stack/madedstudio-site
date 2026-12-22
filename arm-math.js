@@ -10,7 +10,7 @@
    servos set yaw (base), a (upper arm from the table) and b (forearm from
    the table). DH uses the angle between the two arms instead: q3 = b - a.
    ========================================================================= */
-export const GEO = {H: 0.095, L1: 0.135, L2: 0.147, GX: 0.06, GY: -0.012};
+export const GEO = {H: 0.095, L1: 0.135, L2: 0.147, GX: 0.104, GY: -0.012};
 export const G0 = 9.81, KGCM = 0.0980665;   // 1 kg·cm in N·m
 const {sin, cos, abs, sqrt, PI, hypot, atan2, min, max} = Math;
 const clamp = (v, a, b) => max(a, min(b, v));

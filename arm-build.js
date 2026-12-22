@@ -1,6 +1,7 @@
-// The build guide: a workbench where the real MK2 parts come together step by step.
+// The MS arm: the real printed parts, their screws and servos. createArm gives the finished arm (studio and landing page),
+// createBuild the workbench of the build guide, where it comes together step by step.
 // Everything inside `root` is in millimetres with z up: x forward, y to the arm's left.
-// Part shapes: EEZYbotARM MK2 by daGHIZmo, CC BY-NC (files/mk2-parts.bin, simplified from the original files).
+// Part shapes: EEZYbotARM MK2 by daGHIZmo, CC BY-NC (files/ms-parts.bin, simplified from the original files; the lettering on 006 and 019 is ours).
 import * as THREE from 'three';
 import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js';
 
@@ -23,17 +24,24 @@ export const PARTS=[
 // which moving group each part belongs to
 const GROUP={'001':'turret','011':'turret','002':'upper','003':'lever','004':'link4','005':'link5','006':'fore','007':'tri','008':'link8','009':'wrist','014':'claw','015':'fingR','016':'gearD','017':'fingL','018':'fingL','012':'base','013':'track','010':'gear1','019':'base'};
 
-export function createBuild({url,env,armColor}){
+// the shapes are read once and shared by the studio arm and the guide
+const FILES={};
+function load(url){return FILES[url]||(FILES[url]=fetch(url).then(r=>{if(!r.ok)throw Error(r.status);return r.arrayBuffer();}).then(buf=>({buf,geos:{}})).catch(e=>{delete FILES[url];throw e;}));}
+
+export function createBuild({url,env,armColor,bare=false,inside=true}){
   const scene=new THREE.Scene();scene.environment=env;scene.environmentIntensity=.9;
-  const key=new THREE.DirectionalLight(0xfffaf2,2);key.position.set(2.2,6,3.2);key.castShadow=true;key.shadow.mapSize.set(1024,1024);
+  const key=new THREE.DirectionalLight(0xfffaf2,2);
+  if(!bare){
+  key.position.set(2.2,6,3.2);key.castShadow=true;key.shadow.mapSize.set(1024,1024);
   Object.assign(key.shadow.camera,{left:-3.4,right:3.4,top:3.4,bottom:-3.4,near:1,far:14});key.shadow.bias=-.0005;key.shadow.normalBias=.015;key.shadow.radius=4;scene.add(key);
-  const fill=new THREE.DirectionalLight(0xdfe8ff,.5);fill.position.set(-4,3,-3);scene.add(fill);
+  const fill=new THREE.DirectionalLight(0xdfe8ff,.5);fill.position.set(-4,3,-3);scene.add(fill);}
 
   /* ---------- materials ---------- */
   const std=(color,roughness,metalness=0)=>new THREE.MeshStandardMaterial({color,roughness,metalness});
   const M={done:std(0xd4d2cc,.62),now:std(armColor,.55),steel:std(0xc9ced6,.3,1),dark:std(0x6b7077,.4,1),servo:std(0x1c1e21,.45),blue:std(0x1f4fb8,.35),white:std(0xeeeeea,.5),brass:std(0xb99a4e,.35,1),rub:std(0x101113,.9),wire:std(0x8a4a22,.6)};
 
   /* ---------- cutting mat ---------- */
+  if(!bare){
   const MAT={w:620,d:450};
   const matTex=(()=>{const c=document.createElement('canvas');c.width=1240;c.height=860;const g=c.getContext('2d');g.fillStyle='#4a6461';g.fillRect(0,0,1240,860);
     for(let i=0;i<9000;i++){g.fillStyle=`rgba(${Math.random()>.5?'255,255,255':'0,0,0'},.03)`;g.fillRect(Math.random()*1240,Math.random()*860,2,2);}
@@ -42,7 +50,7 @@ export function createBuild({url,env,armColor}){
     const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=8;return t;})();
   const mat=new THREE.Mesh(new RoundedBoxGeometry(MAT.w/100,.04,MAT.d/100,2,.015),std(0x3e5653,.9));mat.position.y=-.021;mat.receiveShadow=true;scene.add(mat);
   const matTop=new THREE.Mesh(new THREE.PlaneGeometry(MAT.w/100-.04,MAT.d/100-.04),new THREE.MeshStandardMaterial({map:matTex,roughness:.92}));matTop.rotation.x=-Math.PI/2;matTop.position.y=.0005;matTop.receiveShadow=true;scene.add(matTop);
-  const table=new THREE.Mesh(new THREE.PlaneGeometry(30,30),new THREE.ShadowMaterial({opacity:.18}));table.rotation.x=-Math.PI/2;table.position.y=-.042;table.receiveShadow=true;scene.add(table);
+  const table=new THREE.Mesh(new THREE.PlaneGeometry(30,30),new THREE.ShadowMaterial({opacity:.18}));table.rotation.x=-Math.PI/2;table.position.y=-.042;table.receiveShadow=true;scene.add(table);}
 
   const root=new THREE.Group();root.scale.setScalar(.01);root.rotation.x=-Math.PI/2;scene.add(root);
   const flip=new THREE.Group();root.add(flip);                       // turns the whole build over
@@ -77,13 +85,13 @@ export function createBuild({url,env,armColor}){
   // a screw along -z: the head sits on z = 0..head, the thread hangs below
   function screw(d,len){
     const o=new THREE.Group(),hd=d*.85,hh=d;o.add(cyl(hd,hh,hh/2,M.steel,28),cyl(hd*.52,.4,hh+.05,M.rub,6),cyl(d/2*.97,len,-len/2,M.steel,16));
-    const g=new THREE.TorusGeometry(d/2*.95,d*.05,5,16);for(let z=-len*.35;z>-len;z-=d*.42){const t=new THREE.Mesh(g,M.dark);t.position.z=z;o.add(t);}
+    if(bare)return o;const g=new THREE.TorusGeometry(d/2*.95,d*.05,5,16);for(let z=-len*.35;z>-len;z-=d*.42){const t=new THREE.Mesh(g,M.dark);t.position.z=z;o.add(t);}
     return o;}
   function nut(d){const af=({3:5.5,4:7,6:10})[d]/2/Math.cos(Math.PI/6),h=d*1.1,s=new THREE.Shape();for(let i=0;i<6;i++){const a=i*Math.PI/3;s[i?'lineTo':'moveTo'](Math.cos(a)*af,Math.sin(a)*af);}
     const p=new THREE.Path();p.absarc(0,0,d/2,0,Math.PI*2,true);s.holes.push(p);const o=new THREE.Group();const n=mesh(new THREE.ExtrudeGeometry(s,{depth:h*.72,bevelEnabled:true,bevelSize:.25,bevelThickness:.25,bevelSegments:1}),M.steel);n.position.z=.2;o.add(n);
     const rg=new THREE.TorusGeometry(d*.62,d*.14,8,24);const r=mesh(rg,M.blue);r.position.z=h*.86;o.add(r);return o;}
   function tap(len=10){const o=new THREE.Group();o.add(cyl(2.6,1.4,.7,M.dark,20));const c=new THREE.CylinderGeometry(1.1,.4,len,10);c.rotateX(Math.PI/2);c.translate(0,0,-len/2);o.add(mesh(c,M.dark));return o;}
-  function rod(len){const o=new THREE.Group();o.add(cyl(1.95,len,0,M.steel,16));const g=new THREE.TorusGeometry(1.9,.2,5,16);for(let z=-len/2+1;z<len/2;z+=1.8){const t=new THREE.Mesh(g,M.dark);t.position.z=z;o.add(t);}return o;}
+  function rod(len){const o=new THREE.Group();o.add(cyl(1.95,len,0,M.steel,16));if(bare)return o;const g=new THREE.TorusGeometry(1.9,.2,5,16);for(let z=-len/2+1;z<len/2;z+=1.8){const t=new THREE.Mesh(g,M.dark);t.position.z=z;o.add(t);}return o;}
   const label=(t,s,w,h)=>{const c=document.createElement('canvas');c.width=256;c.height=128;const g=c.getContext('2d');g.fillStyle='#d9dbde';g.fillRect(0,0,256,128);g.fillStyle='#17191c';g.textAlign='center';g.font='700 46px Arial';g.fillText(t,128,62);g.font='600 22px Arial';g.fillText(s,128,96);
     const x=new THREE.CanvasTexture(c);x.colorSpace=THREE.SRGBColorSpace;return new THREE.Mesh(new THREE.PlaneGeometry(w,h),new THREE.MeshStandardMaterial({map:x,roughness:.6}));};
   // shaft at the origin along +z, case top at z = 0, long side toward -x
@@ -113,11 +121,11 @@ export function createBuild({url,env,armColor}){
       for(let k=0;k<3;k++){const v=idx[i*3+k];let nx=0,ny=0,nz=0;for(const f of inc[v]){const X=fn[f*3],Y=fn[f*3+1],Z=fn[f*3+2],q=Math.hypot(X,Y,Z)||1;if((X*x+Y*y+Z*z)/(q*l)>.82){nx+=X;ny+=Y;nz+=Z;}}
         const q=Math.hypot(nx,ny,nz)||1,o=(i*3+k)*3;N3[o]=nx/q;N3[o+1]=ny/q;N3[o+2]=nz/q;P3[o]=pos[v*3];P3[o+1]=pos[v*3+1];P3[o+2]=pos[v*3+2];}}
     const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(P3,3));g.setAttribute('normal',new THREE.BufferAttribute(N3,3));return g;}
-  const ready=fetch(url).then(r=>{if(!r.ok)throw Error(r.status);return r.arrayBuffer();}).then(buf=>{
+  const ready=load(url).then(({buf,geos})=>{
     const n=new DataView(buf).getUint32(0,true),head=JSON.parse(new TextDecoder().decode(new Uint8Array(buf,4,n))),o=4+n;
     for(const h of head){
-      const v=new Int16Array(buf,o+h.o,h.v*3),i=new Uint16Array(buf,o+h.o+Math.ceil(h.v*6/4)*4,h.i),pos=Float32Array.from(v,x=>x/100);
-      const geo=creased(pos,i),m=mesh(geo,M.done),R=h.R,q=new THREE.Matrix4().set(R[0],R[1],R[2],0,R[3],R[4],R[5],0,R[6],R[7],R[8],0,0,0,0,1);
+      let geo=geos[h.id];if(!geo){const v=new Int16Array(buf,o+h.o,h.v*3),i=new Uint16Array(buf,o+h.o+Math.ceil(h.v*6/4)*4,h.i);geo=geos[h.id]=creased(Float32Array.from(v,x=>x/100),i);}
+      const m=mesh(geo,M.done),R=h.R,q=new THREE.Matrix4().set(R[0],R[1],R[2],0,R[3],R[4],R[5],0,R[6],R[7],R[8],0,0,0,0,1);
       m.quaternion.setFromRotationMatrix(q);m.position.fromArray(h.p).sub(restOf(GROUP[h.id]));m.name=h.id;m.visible=false;G[GROUP[h.id]].add(m);
       P[h.id]={geo,mesh:m,s:h.s};}
     make();
@@ -143,7 +151,7 @@ export function createBuild({url,env,armColor}){
     S='bearing';Px(S,'013',[0,0,60],0,{line:false});add(S,put('track',bearing(),0,0,34),[0,0,-55],.9,{tag:'606ZZ'});
     S='plate';[[-40.5,24],[-40.5,-24],[37.5,0]].forEach(([x,y],i)=>add(S,put('base',screw(3,12),x,y,38.4),[0,0,55],.9+i*.35,{tag:i?0:'M3 × 12',spin:4}));
     S='gear';const hb=put('gear1',horn(14,8),-56.25,0,43.2);add(S,hb,[0,0,60],0,{});Px(S,'010',[0,0,75],.7);add(S,put('gear1',screw(3,8),-56.25,0,48.6),[0,0,70],1.5,{spin:4});
-    S='balls';for(let i=0;i<25;i++){const a=i/25*Math.PI*2;add(S,put('base',ball(),31*Math.cos(a),31*Math.sin(a),40.4),[0,0,70],i*.09,{len:.55,ball:1,tag:i===4?'6 mm':0});}
+    S='balls';if(inside)for(let i=0;i<25;i++){const a=i/25*Math.PI*2;add(S,put('base',ball(),31*Math.cos(a),31*Math.sin(a),40.4),[0,0,70],i*.09,{len:.55,ball:1,tag:i===4?'6 mm':0});}
     S='turn';Px(S,'001',[0,0,0],0,{line:false});add(S,put('turret',nut(6),0,0,53),[0,0,-60],.7,{tag:'M6'});Px(S,'011',[0,0,-60],1.4);
     for(const [i,y] of [[0,24],[1,-24]]){add(S,put('turret',screw(3,20),0,y,64),[0,0,75],2.2+i*.3,{tag:i?0:'M3 × 20',spin:4});add(S,put('turret',nut(3),0,y,44.4,Math.PI),[0,0,-45],2.5+i*.3,{spin:0});}
     S='m6';add(S,put('base',screw(6,25),0,0,34,Math.PI),[0,0,-80],1.1,{tag:'M6 × 25',spin:5});
@@ -168,9 +176,9 @@ export function createBuild({url,env,armColor}){
     const bn=put('claw',nut(3),CLAW[0]+8.6,CLAW[1]+14.33,CLAW[2]+20.6);orient(bn,[1,0,0],[0,1,0]);add(S,bn,[40,0,0],1,{});
     // finish
     S='cables';const mk=(pts,r)=>{const o=mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts),60,r,7),M.wire);o.position.copy(restOf('turret')).multiplyScalar(-1);G.turret.add(o);return o;};
-    cable=mk(cablePts(),1.3);add(S,cable,[0,0,0],0,{line:false});Px(S,'019',[0,0,90],.9);
+    if(!bare)cable=mk(cablePts(),1.3);if(cable)add(S,cable,[0,0,0],0,{line:false});Px(S,'019',[0,0,90],.9);
     for(const it of items)it.o.traverse(o=>{if(o.isMesh)o.frustumCulled=false;});
-    layout();buildDur();
+    if(!bare){layout();buildDur();}
   }
   // turn an object so its +z points along a, and its -x along b's opposite (b = where its +x goes)
   function orient(o,z,x){const Z=at(...z),X=at(...x),Y=Z.clone().cross(X);o.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(X,Y,Z));}
@@ -265,5 +273,29 @@ export function createBuild({url,env,armColor}){
     return out;
   }
   function setLook({armColor:c,shadows}){M.now.color.set(c);armColor=c;lines.material.color.set(c);key.castShadow=shadows;}
-  return {scene,ready,draw,view,tags,setLook,S,P,G,items,setDefs:d=>{S.defs=d;if(Object.keys(P).length)buildDur();},poly:()=>Object.values(P).reduce((a,p)=>a+p.geo.attributes.position.count/3,0)};
+  return {scene,root,flip,pose,M,J,ready,draw,view,tags,setLook,S,P,G,items,setDefs:d=>{S.defs=d;if(Object.keys(P).length)buildDur();},poly:()=>Object.values(P).reduce((a,p)=>a+p.geo.attributes.position.count/3,0)};
+}
+
+/* ---------- the finished arm ----------
+   root goes into any scene (1 unit = 100 mm, y up). Every printed part and servo is one object in `bits`
+   ('001'…'019', 'servoB', 'servoS', 'servoE', 'servoG'); the screws of a moving group are together in 'hw-<group>'. */
+export function createArm({url,color,inside=false}){
+  const B=createBuild({url,env:null,armColor:color,bare:true,inside}),{G,M,items,root}=B,bits={};
+  M.done.color.set(color);root.removeFromParent();
+  const groupOf=o=>{while(o&&!GN.has(o))o=o.parent;return o;},GN=new Map(Object.entries(G).map(([k,g])=>[g,k]));
+  const ready=B.ready.then(()=>{
+    root.updateMatrixWorld(true);let n=0;const sv=['servoB','servoE','servoS','servoG'],sets=new Map(),inv=new THREE.Matrix4();
+    for(const it of items){const o=it.o,g=groupOf(o.parent),mg=it.tag==='MG996R'||it.tag==='MG90S',k=B.P[o.name]?o.name:mg?sv[n++]:'hw-'+GN.get(g);
+      if(!sets.has(k))sets.set(k,{g,m:new Map()});inv.copy(g.matrixWorld).invert();
+      o.traverse(q=>{if(!q.isMesh)return;const l=sets.get(k).m;if(!l.has(q.material))l.set(q.material,[]);l.get(q.material).push([q.geometry,new THREE.Matrix4().multiplyMatrices(inv,q.matrixWorld)]);});}
+    for(const it of items)it.o.removeFromParent();
+    for(const [k,{g,m}] of sets){const b=bits[k]=new THREE.Group();b.name=k;for(const [mat,list] of m){const q=new THREE.Mesh(join(list,!!mat.map),mat);q.castShadow=q.receiveShadow=true;b.add(q);}g.add(b);}
+    for(const b of Object.values(bits)){const c=b.userData.c=new THREE.Vector3();for(const q of b.children)q.geometry.computeBoundingBox();b.children[0].geometry.boundingBox.getCenter(c);}
+  });
+  return {root,ready,bits,G,pose:B.pose,print:M.done,mats:M,setColor:c=>M.done.color.set(c)};
+}
+function join(list,uv){
+  const parts=list.map(([g,m])=>{const q=g.index?g.toNonIndexed():g.clone();q.applyMatrix4(m);return q;}),n=parts.reduce((a,p)=>a+p.attributes.position.count,0),out=new THREE.BufferGeometry();
+  for(const [k,z] of uv?[['position',3],['normal',3],['uv',2]]:[['position',3],['normal',3]]){const a=new Float32Array(n*z);let o=0;for(const p of parts){a.set(p.attributes[k].array,o);o+=p.attributes[k].array.length;}out.setAttribute(k,new THREE.BufferAttribute(a,z));}
+  parts.forEach(p=>p.dispose());return out;
 }

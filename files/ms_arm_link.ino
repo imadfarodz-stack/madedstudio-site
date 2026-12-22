@@ -1,5 +1,5 @@
 /*
-  MS ARM Studio · receiver for the real arm (EEZYbotARM MK2, Arduino Uno)
+  MS ARM Studio · receiver for the real arm (MS arm, Arduino Uno)
 
   Reads one line per move, from USB or from an HM-10 Bluetooth module:
       B90 S100 E80 G30

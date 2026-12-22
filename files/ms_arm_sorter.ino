@@ -1,5 +1,5 @@
 /*
-  MS ARM Studio · sorter for the real arm (EEZYbotARM MK2, Arduino Uno)
+  MS ARM Studio · sorter for the real arm (MS arm, Arduino Uno)
 
   Everything the receiver does, plus the belt, the color sensor and the
   servo position wires. Upload this one instead of the receiver.

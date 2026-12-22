@@ -1,8 +1,8 @@
 // Keeps MS ARM Studio working without internet. The network always comes first,
 // so a new release shows up on the next load; the saved copy is the fallback.
-const CACHE = 'arm-4';
+const CACHE = 'arm-5';
 const FILES = [
-  '/arm', '/arm-math.js', '/arm-valid.js', '/arm-build.js', '/files/mk2-parts.bin', '/arm.webmanifest', '/images/arm/icon-192.png',
+  '/arm', '/arm-math.js', '/arm-valid.js', '/arm-build.js', '/files/ms-parts.bin', '/arm.webmanifest', '/images/arm/icon-192.png',
   '/vendor/three/three.module.min.js',
   '/vendor/three/addons/controls/OrbitControls.js',
   '/vendor/three/addons/environments/RoomEnvironment.js',
@@ -28,9 +28,9 @@ const FILES = [
   '/vendor/katex/fonts/KaTeX_Size2-Regular.woff2',
   '/vendor/katex/fonts/KaTeX_Size3-Regular.woff2',
   '/vendor/katex/fonts/KaTeX_Size4-Regular.woff2',
-  '/files/ms_arm_link.ino', '/files/ms_arm_sorter.ino', '/files/arm_mk2_serial.ino',
+  '/files/ms_arm_link.ino', '/files/ms_arm_sorter.ino', '/files/ms_arm_full.ino',
   '/files/uno/avr8js.js', '/files/uno/uno-worker.js',
-  '/files/uno/ms_arm_link.hex', '/files/uno/ms_arm_sorter.hex', '/files/uno/arm_mk2_serial.hex',
+  '/files/uno/ms_arm_link.hex', '/files/uno/ms_arm_sorter.hex', '/files/uno/ms_arm_full.hex',
   '/files/i18n/fr.json', '/files/i18n/ar.json'
 ];
 

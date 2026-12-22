@@ -1,21 +1,22 @@
-/* The robot arm of MS ARM Studio (arm.html) as a module, for the landing page: same geometry, same materials, same kinematics. */
+/* The robot arm of MS ARM Studio (arm.html) as a module, for the landing page: same printed parts (arm-build.js), same kinematics. */
 import * as THREE from 'three';
+import { createArm } from './arm-build.js?v=2';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 
 const H0 = 0.95;              // shoulder axis height above the table
 const L1 = 1.35;              // upper arm (shoulder → elbow)
 const L2 = 1.47;              // forearm (elbow → wrist)
-const GX = 0.60, GY = -0.12;  // wrist → tool point (gripper stays level)
+const GX = 1.04, GY = -0.12;  // wrist → middle of a held cube (gripper stays level)
 const CUBE = 0.32;
 const LIM = { yaw:[-90,90], sh:[30,150], el:[-80,40], rel:[22,165] };
 const DEG = Math.PI/180;
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 const lerp=(a,b,t)=>a+(b-a)*t;
-const BELT = { x:2.3, w:0.8, top:0.55, z0:-3.6, z1:3.4, pickZ:0.0, sensorZ:-0.55 };
+const BELT = { x:2.74, w:0.8, top:0.55, z0:-3.6, z1:3.4, pickZ:0.0, sensorZ:-0.55 };
 const BINS = [
-  { name:'Red',   color:0xc8342b, yaw:90,  r:2.05 },
-  { name:'Green', color:0x2b8a4b, yaw:58,  r:2.15 },
-  { name:'Blue',  color:0x2a62b8, yaw:-90, r:2.05 },
+  { name:'Red',   color:0xc8342b, yaw:90,  r:2.49 },
+  { name:'Green', color:0x2b8a4b, yaw:58,  r:2.59 },
+  { name:'Blue',  color:0x2a62b8, yaw:-90, r:2.49 },
 ].map(b=>({ ...b, x:Math.cos(b.yaw*DEG)*b.r, z:-Math.sin(b.yaw*DEG)*b.r, size:0.92, h:0.46, count:0 }));
 const COLORS = [0xc8342b,0x2b8a4b,0x2a62b8];
 
@@ -70,20 +71,12 @@ const beltTex=canvasTex(128,256,(g,w,h)=>{
   g.fillStyle='#1d1f21';for(let y=0;y<h;y+=32)g.fillRect(0,y,w,3);
 },true);
 beltTex.repeat.set(1,9);
-function labelTex(text,sub,bg,fg){
-  return canvasTex(512,256,(g,w,h)=>{g.fillStyle=bg;g.fillRect(0,0,w,h);g.fillStyle=fg;g.font='700 82px Arial';g.textAlign='center';g.fillText(text,w/2,h/2+18);if(sub){g.globalAlpha=.6;g.font='600 34px Arial';g.fillText(sub,w/2,h/2+72);}});
-}
-
 /* ---------- materials ---------- */
 
 export const M={
-  pla:new THREE.MeshStandardMaterial({color:0xe9e8e4,roughness:0.55,bumpMap:printBump,bumpScale:0.5}),
-  plaDark:new THREE.MeshStandardMaterial({color:0x2c2f33,roughness:0.55,bumpMap:printBump,bumpScale:0.5}),
-  orange:new THREE.MeshStandardMaterial({color:'#f05a12',roughness:0.55,bumpMap:printBump,bumpScale:0.5}),
   steel:new THREE.MeshStandardMaterial({color:0xc9ced6,roughness:0.28,metalness:1}),
   darkSteel:new THREE.MeshStandardMaterial({color:0x6f757e,roughness:0.35,metalness:1}),
   servo:new THREE.MeshStandardMaterial({color:0x17181a,roughness:0.42,metalness:0.05}),
-  servoBlue:new THREE.MeshPhysicalMaterial({color:0x2563eb,roughness:0.25,metalness:0,transmission:0.15,transparent:true,opacity:0.92}),
   rubber:new THREE.MeshStandardMaterial({color:0x101113,roughness:0.95}),
   frame:new THREE.MeshStandardMaterial({color:0xb4b9be,roughness:0.38,metalness:0.85}),
   belt:new THREE.MeshStandardMaterial({map:beltTex,roughness:0.92}),
@@ -92,146 +85,17 @@ export const M={
 const mesh=(g,m,cast=true,recv=true)=>{const o=new THREE.Mesh(g,m);o.castShadow=cast;o.receiveShadow=recv;return o;};
 
 export { mesh, beltTex };
-export function buildArm(){
-// flat printed link with round ends and holes, from (0,0) to (len,0), thickness t (centered on z)
-function plateGeo(len,w,t,{holes=true,slots=0,hole=0.055}={}){
-  const r=w/2, s=new THREE.Shape();
-  s.absarc(0,0,r,Math.PI/2,Math.PI*1.5,false);
-  s.lineTo(len,-r);
-  s.absarc(len,0,r,-Math.PI/2,Math.PI/2,false);
-  s.lineTo(0,r);
-  if(holes){
-    for(const x of [0,len]){const p=new THREE.Path();p.absarc(x,0,hole,0,Math.PI*2,true);s.holes.push(p);}
-  }
-  for(let i=0;i<slots;i++){
-    const cx=len*(i+1)/(slots+1), sl=len/(slots+1)*0.55, sr=w*0.2;
-    const p=new THREE.Path();
-    p.moveTo(cx-sl/2,-sr);p.lineTo(cx+sl/2,-sr);p.absarc(cx+sl/2,0,sr,-Math.PI/2,Math.PI/2,false);p.lineTo(cx-sl/2,sr);p.absarc(cx-sl/2,0,sr,Math.PI/2,Math.PI*1.5,false);
-    s.holes.push(p);
-  }
-  const g=new THREE.ExtrudeGeometry(s,{depth:t,bevelEnabled:true,bevelThickness:0.008,bevelSize:0.008,bevelSegments:2,curveSegments:20});
-  g.translate(0,0,-t/2);
-  return g;
-}
-function pin(len,r=0.035,mat=M.steel){const g=new THREE.CylinderGeometry(r,r,len,16);g.rotateX(Math.PI/2);return mesh(g,mat,true,false);}
-function servoBody(label,w=0.4,h=0.2,d=0.2,blue=false){
-  const grp=new THREE.Group();
-  const body=mesh(new RoundedBoxGeometry(w,h,d,3,0.018),blue?M.servoBlue:M.servo);grp.add(body);
-  const ears=mesh(new RoundedBoxGeometry(w*1.36,0.03,d,2,0.01),blue?M.servoBlue:M.servo);ears.position.y=h*0.22;grp.add(ears);
-  if(label){const lab=mesh(new THREE.PlaneGeometry(w*0.8,h*0.42),new THREE.MeshStandardMaterial({map:labelTex(label,'SERVO','#111214','#e7e9ec'),roughness:0.5}),false,false);lab.position.set(0,-h*0.05,d/2+0.002);grp.add(lab);}
-  return grp;
-}
-
-const arm=new THREE.Group();
-
-// base housing (lathe profile)
-const baseProfile=[[0,0],[0.82,0],[0.84,0.02],[0.84,0.08],[0.78,0.14],[0.74,0.36],[0.70,0.40],[0,0.40]].map(p=>new THREE.Vector2(p[0],p[1]));
-const base=mesh(new THREE.LatheGeometry(baseProfile,64),M.pla);arm.add(base);
-const baseRing=mesh(new THREE.TorusGeometry(0.72,0.018,10,64),M.plaDark);baseRing.rotation.x=Math.PI/2;baseRing.position.y=0.36;arm.add(baseRing);
-const statusLed=mesh(new THREE.BoxGeometry(0.16,0.035,0.02),new THREE.MeshStandardMaterial({color:0x34d399,emissive:0x34d399,emissiveIntensity:2}),false,false);
-statusLed.position.set(0.76,0.24,0);statusLed.rotation.y=Math.PI/2;statusLed.rotation.z=-0.08;arm.add(statusLed);
-// bearing balls under the turntable
-for(let i=0;i<18;i++){const b=mesh(new THREE.SphereGeometry(0.028,10,8),M.steel,false,false);const a=i/18*Math.PI*2;b.position.set(Math.cos(a)*0.55,0.43,Math.sin(a)*0.55);arm.add(b);}
-
-const yawG=new THREE.Group();yawG.position.y=0.42;arm.add(yawG);   // everything below turns with the base
-const H=H0-0.42;                                                    // shoulder height inside yawG
-const turnt=mesh(new THREE.CylinderGeometry(0.64,0.66,0.1,64),M.pla);turnt.position.y=0.05;yawG.add(turnt);
-const turnRim=mesh(new THREE.CylinderGeometry(0.645,0.645,0.025,64),M.plaDark);turnRim.position.y=0.1;yawG.add(turnRim);
-// shoulder towers
-for(const z of [-0.29,0.29]){
-  const tw=new THREE.Shape();tw.moveTo(-0.34,0);tw.lineTo(0.3,0);tw.lineTo(0.16,H-0.02);tw.absarc(0,H,0.17,0,Math.PI,false);tw.lineTo(-0.34,0);
-  const hp=new THREE.Path();hp.absarc(0,H,0.06,0,Math.PI*2,true);tw.holes.push(hp);
-  const g=new THREE.ExtrudeGeometry(tw,{depth:0.07,bevelEnabled:true,bevelThickness:0.01,bevelSize:0.01,bevelSegments:2,curveSegments:24});g.translate(0,0.1,-0.035);
-  const m=mesh(g,M.pla);m.position.z=z;yawG.add(m);
-}
-// shoulder and elbow-drive servos on the sides
-const servoS=servoBody('MG996R');servoS.rotation.y=Math.PI/2;servoS.rotation.x=Math.PI/2;servoS.position.set(-0.02,H,0.46);yawG.add(servoS);
-const servoE=servoBody('MG996R');servoE.rotation.y=-Math.PI/2;servoE.rotation.x=Math.PI/2;servoE.position.set(-0.02,H,-0.46);yawG.add(servoE);
-const shAxle=pin(1.02,0.045);shAxle.position.set(0,H,0);yawG.add(shAxle);
-// rear point of the levelling link, fixed to the turret
-const D1={x:-0.26,y:-0.1};
-const rearPost=mesh(plateGeo(0.24,0.12,0.06,{holes:false}),M.pla);rearPost.position.set(D1.x,H+D1.y,-0.4);rearPost.rotation.z=-Math.PI/2;yawG.add(rearPost);
-
-// moving links (positions updated every frame)
-const upperA=mesh(plateGeo(L1,0.2,0.06,{slots:2}),M.orange);upperA.position.z=0.17;yawG.add(upperA);
-const upperB=mesh(plateGeo(L1,0.2,0.06,{slots:2}),M.orange);upperB.position.z=-0.17;yawG.add(upperB);
-const upperRib=mesh(new RoundedBoxGeometry(L1*0.7,0.06,0.3,2,0.02),M.plaDark);yawG.add(upperRib);
-const TAIL=0.36;  // forearm extends behind the elbow; the drive rod pushes on this tail
-const fore=mesh(plateGeo(L2+TAIL,0.18,0.07,{slots:3}),M.orange);fore.position.z=0;yawG.add(fore);
-const foreAccent=mesh(plateGeo(L2*0.6,0.07,0.075,{holes:false}),M.orange);yawG.add(foreAccent);foreAccent.visible=false;
-const elbowPin=pin(0.46,0.04);yawG.add(elbowPin);
-const horn=mesh(plateGeo(TAIL,0.13,0.05),M.plaDark);horn.position.z=-0.35;yawG.add(horn);
-const driveRod=mesh(plateGeo(L1,0.08,0.04),M.plaDark);driveRod.position.z=-0.35;yawG.add(driveRod);
-const tailPin=pin(0.42,0.03);yawG.add(tailPin);
-const hornPin=pin(0.1,0.03);yawG.add(hornPin);
-// levelling parallelogram: rear post → triangle at the elbow → gripper bracket
-const D2={x:0.02,y:0.26};
-const levRod1=mesh(plateGeo(L1,0.07,0.04),M.plaDark);levRod1.position.z=-0.3;yawG.add(levRod1);
-const triShape=new THREE.Shape();triShape.moveTo(0,0);triShape.lineTo(D1.x,D1.y);triShape.lineTo(D2.x,D2.y);triShape.lineTo(0,0);
-const tri=mesh(new THREE.ExtrudeGeometry(triShape,{depth:0.05,bevelEnabled:true,bevelThickness:0.02,bevelSize:0.045,bevelSegments:3}),M.plaDark);tri.position.z=-0.27;yawG.add(tri);
-const levRod2=mesh(plateGeo(L2,0.07,0.04),M.plaDark);levRod2.position.z=-0.24;yawG.add(levRod2);
-const levPins=[0,1,2,3].map(()=>{const p=pin(0.16,0.026);yawG.add(p);return p;});
-
-// gripper (stays level)
-const grip=new THREE.Group();yawG.add(grip);
-const bracket=mesh(new RoundedBoxGeometry(0.18,0.34,0.26,3,0.03),M.pla);bracket.position.set(0.02,0.08,0);grip.add(bracket);
-const palm=mesh(new RoundedBoxGeometry(0.34,0.08,0.42,3,0.025),M.pla);palm.position.set(0.22,GY+0.06,0);grip.add(palm);
-const gServo=servoBody('MG90S',0.24,0.13,0.12,true);gServo.position.set(0.2,GY+0.17,0);grip.add(gServo);
-const gHorn=mesh(new THREE.CylinderGeometry(0.03,0.03,0.04,12),M.steel);gHorn.position.set(0.28,GY+0.255,0);grip.add(gHorn);
-// two meshing gears drive the claws
-function gearGeo(r,teeth,t){
-  const s=new THREE.Shape(),n=teeth*2;
-  for(let i=0;i<=n;i++){const a=i/n*Math.PI*2,rr=i%2?r:r*0.82;const p=[Math.cos(a)*rr,Math.sin(a)*rr];i?s.lineTo(...p):s.moveTo(...p);}
-  const h=new THREE.Path();h.absarc(0,0,r*0.3,0,Math.PI*2,true);s.holes.push(h);
-  const g=new THREE.ExtrudeGeometry(s,{depth:t,bevelEnabled:false});g.rotateX(-Math.PI/2);return g;
-}
-const PIVX=0.36, PIVZ=0.085, FL=0.32;      // claw pivots and claw length
-const gearL=mesh(gearGeo(0.088,10,0.04),M.plaDark);gearL.position.set(PIVX,GY+0.01,-PIVZ);grip.add(gearL);
-const gearR=mesh(gearGeo(0.088,10,0.04),M.plaDark);gearR.position.set(PIVX,GY+0.01,PIVZ);grip.add(gearR);
-function clawGeo(side){
-  // curved claw drawn flat, then laid down; inner edge faces the other claw
-  const s=new THREE.Shape(),k=side;
-  s.moveTo(0,-0.045*k);s.quadraticCurveTo(FL*0.55,-0.10*k,FL,-0.035*k);s.lineTo(FL+0.02,0.01*k);s.quadraticCurveTo(FL*0.6,-0.02*k,0,0.045*k);s.lineTo(0,-0.045*k);
-  const g=new THREE.ExtrudeGeometry(s,{depth:0.07,bevelEnabled:true,bevelThickness:0.01,bevelSize:0.01,bevelSegments:2,curveSegments:16});
-  g.translate(0,0,-0.035);g.rotateX(Math.PI/2);return g;
-}
-const clawL=new THREE.Group();clawL.position.set(PIVX,GY,-PIVZ);grip.add(clawL);
-const clawR=new THREE.Group();clawR.position.set(PIVX,GY,PIVZ);grip.add(clawR);
-clawL.add(mesh(clawGeo(1),M.pla));clawR.add(mesh(clawGeo(-1),M.pla));
-const padL=mesh(new RoundedBoxGeometry(0.1,0.06,0.02,2,0.008),M.rubber);padL.position.set(FL-0.06,0,0.03);clawL.add(padL);
-const padR=mesh(new RoundedBoxGeometry(0.1,0.06,0.02,2,0.008),M.rubber);padR.position.set(FL-0.06,0,-0.03);clawR.add(padR);
-const tcpObj=new THREE.Object3D();tcpObj.position.set(GX,GY,0);grip.add(tcpObj);
-// claw angle from opening: tip distance from centre goes from 0.035 (shut) to 0.33 (open)
-const halfGap=g=>0.035+g*(0.33-0.035);
-const clawAng=h=>Math.asin(clamp((h-PIVZ+0.03)/FL,-0.9,0.9));
-
-
-function place(m,p,ang,z){m.position.set(p.x,p.y,z??m.position.z);m.rotation.z=ang;}
-function applyPose(j,held){
-  yawG.rotation.y=j.yaw*DEG;
-  const a=j.sh*DEG,b=j.el*DEG, ca=Math.cos(a),sa=Math.sin(a),cb=Math.cos(b),sb=Math.sin(b);
-  const S={x:0,y:H}, E={x:L1*ca,y:H+L1*sa}, W={x:E.x+L2*cb,y:E.y+L2*sb};
-  const T={x:E.x-TAIL*cb,y:E.y-TAIL*sb}, Hn={x:-TAIL*cb,y:H-TAIL*sb};
-  place(upperA,S,a);place(upperB,S,a);
-  upperRib.position.set(E.x*0.5,(S.y+E.y)/2,0);upperRib.rotation.z=a;
-  place(fore,T,b);
-  foreAccent.position.set(E.x+cb*L2*0.18,E.y+sb*L2*0.18,0);foreAccent.rotation.z=b;
-  elbowPin.position.set(E.x,E.y,0);
-  place(horn,Hn,b);place(driveRod,Hn,a);
-  hornPin.position.set(Hn.x,Hn.y,-0.35);tailPin.position.set(T.x,T.y,-0.17);
-  const P1={x:D1.x,y:H+D1.y}, P2={x:E.x+D1.x,y:E.y+D1.y}, P3={x:E.x+D2.x,y:E.y+D2.y}, P4={x:W.x+D2.x,y:W.y+D2.y};
-  place(levRod1,P1,a);tri.position.set(E.x,E.y,-0.27);place(levRod2,P3,b);
-  levPins[0].position.set(P1.x,P1.y,-0.3);levPins[1].position.set(P2.x,P2.y,-0.28);levPins[2].position.set(P3.x,P3.y,-0.24);levPins[3].position.set(P4.x,P4.y,-0.2);
-  grip.position.set(W.x,W.y,0);
-  // claws: stop on a held cube
-  let h=halfGap(j.grip); if(held) h=Math.max(h,CUBE/2+0.005);
-  const ang=clawAng(h);
-  clawL.rotation.y=ang;clawR.rotation.y=-ang;
-  gearL.rotation.y=ang*1.0;gearR.rotation.y=-ang*1.0;
-}
-
-
-return {arm,yawG,applyPose,tcpObj,parts:{base,baseRing,turnt,turnRim,servoS,servoE,shAxle,rearPost,upperA,upperB,upperRib,fore,elbowPin,horn,driveRod,tailPin,hornPin,levRod1,tri,levRod2,levPins,grip,palm,gServo,gHorn,gearL,gearR,clawL,clawR}};
+export function buildArm(color='#f05a12'){
+  const A=createArm({url:'files/ms-parts.bin',color,inside:true}),arm=new THREE.Group();arm.add(A.root);A.root.position.y=.0075;
+  const tcpObj=new THREE.Object3D();tcpObj.position.set(GX*100,0,GY*100);A.G.wrist.add(tcpObj);
+  // half the opening between the fingertips goes from 0.035 (shut) to 0.33 (open); they stop on a held cube
+  function applyPose(j,held){let h=.035+j.grip*.295;if(held)h=Math.max(h,CUBE/2+.005);A.pose(j.yaw,j.sh,j.el,(h*100-6.3)/.66);}
+  // move one part away from its place: x forward, y up, z to the right of the arm, in scene units, whatever its own angle is
+  const q=new THREE.Quaternion(),v=new THREE.Vector3();
+  function shift(k,x,y,z){const b=A.bits[k];if(!b)return;q.identity();for(let o=b.parent;o&&o!==A.G.turret&&o!==A.G.base&&o!==A.root;o=o.parent)if(o!==A.G.gear1)q.premultiply(o.quaternion);b.position.copy(v.set(x*100,-z*100,y*100).applyQuaternion(q.invert()));}
+  const reset=()=>{for(const b of Object.values(A.bits))b.position.set(0,0,0);};
+  const spot=(k,out)=>{const b=A.bits[k];return b?b.localToWorld(out.copy(b.userData.c)):out;};
+  return {arm,applyPose,tcpObj,shift,reset,spot,ready:A.ready,mats:A.mats};
 }
 
 // the belt, the color sensor and the three bins

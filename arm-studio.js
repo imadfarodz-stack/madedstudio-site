@@ -3,7 +3,7 @@
 import * as THREE from 'three';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
-import { buildArm, buildCell, mesh, beltTex, M, BINS, BELT, CUBE, COLORS, DEG, H0, ik, fk, clamp, lerp } from './arm-studio-model.js?v=1';
+import { buildArm, buildCell, mesh, beltTex, BINS, BELT, CUBE, COLORS, DEG, ik, clamp, lerp } from './arm-studio-model.js?v=2';
 
 const D=document,R=D.documentElement,$=i=>D.getElementById(i),$$=s=>[...D.querySelectorAll(s)];
 const calm=matchMedia('(prefers-reduced-motion: reduce)').matches,touch=matchMedia('(hover: none)').matches;
@@ -37,11 +37,8 @@ function init(){
   const cg=new RoundedBoxGeometry(CUBE,CUBE,CUBE,3,0.03),cube=c=>{const m=mesh(cg,new THREE.MeshStandardMaterial({color:c,roughness:0.42}));scene.add(m);return m;};
   const cubes=[cube(COLORS[0]),cube(COLORS[2]),cube(COLORS[1])];
   const ring=new THREE.Mesh(new THREE.RingGeometry(0.24,0.27,48),new THREE.MeshBasicMaterial({color:0xff5a14,transparent:true,depthWrite:false}));ring.rotation.x=-Math.PI/2;scene.add(ring);
-  const P=A.parts,home=new Map();for(const m of [P.base,P.baseRing,P.turnt,P.turnRim,P.servoS,P.servoE,P.shAxle])home.set(m,m.position.clone());
-  const loose=A.arm.children.filter(m=>m!==A.yawG&&!home.has(m));for(const m of loose)home.set(m,m.position.clone());
-  const towers=A.yawG.children.filter(m=>m.geometry?.type==='ExtrudeGeometry'&&Math.abs(Math.abs(m.position.z)-0.29)<1e-6);for(const m of towers)home.set(m,m.position.clone());
-  home.set(P.rearPost,P.rearPost.position.clone());
-  G={r,scene,key,rim,A,C,ground,slab,cubes,ring,P,home,loose,towers,cam:new THREE.PerspectiveCamera(26,1,0.1,80),ray:new THREE.Raycaster()};
+  A.ready.then(()=>{G.dirty=true;kick();},()=>{});
+  G={r,scene,key,rim,A,C,ground,slab,cubes,ring,cam:new THREE.PerspectiveCamera(26,1,0.1,80),ray:new THREE.Raycaster()};
   size();
 }
 function sizeGL(){if(!G)return;const c=$('gl');G.cw=c.clientWidth;G.ch=c.clientHeight;G.r.setPixelRatio(Math.min(devicePixelRatio||1,small?2:1.75));G.r.setSize(G.cw,G.ch,false);G.dirty=true;}
@@ -50,7 +47,7 @@ const V=(x,y,z)=>new THREE.Vector3(x,y,z),tmp=V(0,0,0);
 function draw(box,clip,view,show){
   const y1=Math.max(0,clip.top),y2=Math.min(G.ch,clip.bottom);if(y2<=y1)return;
   G.ground.visible=show==='light';G.C.cell.visible=G.slab.visible=show==='cell';
-  G.rim.intensity=show==='light'?0:1.5;M.servo.color.setHex(show==='none'?0x2b2d31:0x17181a);G.key.intensity=show==='light'?2.1:2.4;
+  G.rim.intensity=show==='light'?0:1.5;G.A.mats.servo.color.setHex(show==='none'?0x2b2d31:0x1c1e21);G.key.intensity=show==='light'?2.1:2.4;
   const c=G.cam;c.fov=view.fov||26;c.aspect=box.width/box.height;c.clearViewOffset();
   if(view.dx||view.dy)c.setViewOffset(box.width,box.height,-(view.dx||0)*box.width,-(view.dy||0)*box.height,box.width,box.height);
   c.position.copy(view.p);c.lookAt(view.t);c.updateProjectionMatrix();c.updateMatrixWorld();
@@ -59,14 +56,13 @@ function draw(box,clip,view,show){
 }
 const heldPos=()=>G.A.tcpObj.getWorldPosition(tmp);
 function pose(j,held){G.A.applyPose(j,held);G.scene.updateMatrixWorld(true);}
-function resetParts(){for(const [m,p] of G.home)m.position.copy(p);}
 /* a list of [time, joints] → joints at time p; every joint eases like a servo */
 function along(keys,p){let i=0;while(i<keys.length-2&&p>=keys[i+1][0])i++;const [a,A]=keys[i],[b,B]=keys[i+1],k=ease(seg(p,a,b)),o={};for(const n in A)o[n]=lerp(A[n],B[n],k);return o;}
 const at=(yaw,r,y,grip)=>({...ik(yaw,r,y),grip});
 
 /* ---------- scenes ---------- */
 const REST={yaw:-18,sh:128,el:-58,grip:0.3};
-const heroK=[[0,at(0,2.05,1.05,1)],[.06,at(0,2.05,1.05,1)],[.26,at(0,2.05,.17,1)],[.33,at(0,2.05,.17,0)],[.36,at(0,2.05,.17,0)],[.6,at(-14,1.95,2.2,0)],[1,at(-66,2.15,1.75,0)]];
+const heroK=[[0,at(0,2.49,1.05,1)],[.06,at(0,2.49,1.05,1)],[.26,at(0,2.49,.17,1)],[.33,at(0,2.49,.17,0)],[.36,at(0,2.49,.17,0)],[.6,at(-14,2.39,2.2,0)],[1,at(-66,2.59,1.75,0)]];
 function hero(p,box,clip){
   const intro=calm?1:ease(seg(now,.15,1.5));
   let j=along(heroK,p);
@@ -74,10 +70,10 @@ function hero(p,box,clip){
   if(!calm&&p<.1){const w=1-seg(p,.04,.1);j.yaw+=Math.sin(now*.9)*3*w*intro;j.el+=Math.sin(now*1.3)*1.4*w*intro;j.grip=clamp(j.grip-(.5+.5*Math.sin(now*1.7))*.25*w,0,1);}
   const held=p>=.33;pose(j,held);
   G.cubes.forEach((c,i)=>c.visible=i===0);const c=G.cubes[0];c.material.color.set(0xf04800);
-  if(held){c.position.copy(heldPos());c.rotation.y=j.yaw*DEG;}else{c.position.set(2.05,CUBE/2,0);c.rotation.y=0;}
+  if(held){c.position.copy(heldPos());c.rotation.y=j.yaw*DEG;}else{c.position.set(2.49,CUBE/2,0);c.rotation.y=0;}
   G.ring.visible=false;
-  const z=ease(seg(p,.5,1)),d=small?18.6:13.2;
-  draw(box,clip,{fov:small?22:24,p:V(lerp(1.2,2.6,z),lerp(2.5,3.0,z),lerp(d,d*.74,z)),t:V(lerp(.75,.7,z),lerp(1.12,1.35,z),0),dx:small?0:-.02,dy:small?-.1:-.03},'none');
+  const z=ease(seg(p,.5,1)),d=small?21:13.2;
+  draw(box,clip,{fov:small?22:24,p:V(lerp(1.2,2.6,z),lerp(2.5,3.0,z),lerp(d,d*.74,z)),t:V(small?.82:lerp(.95,.85,z),lerp(1.12,1.35,z),0),dx:small?0:-.02,dy:small?-.1:-.03},'none');
 }
 // three cubes, one after the other
 const ABOVE=at(0,BELT.x,BELT.top+.95,1),PICK=at(0,BELT.x,BELT.top+.17,1),ORDER=[0,2,1];
@@ -92,59 +88,52 @@ function sorting(p,box,clip){
     if(k<i||(k===i&&q>=.77)){const f=k<i?1:seg(q,.77,.82);c.position.set(B.x,lerp(B.h+.62,.05+CUBE/2,f*f),B.z);c.rotation.y=B.yaw*DEG;}
     else if(k===i&&held){c.position.copy(heldPos());c.rotation.y=j.yaw*DEG;}
     else{c.position.set(BELT.x,BELT.top+CUBE/2,Math.min(0,-gap*(k-i)-gap*(1-ride)));c.rotation.y=0;}});
-  const c=G.cubes[i],see=Math.abs(c.position.z-BELT.sensorZ)<.3&&c.position.x>2.2&&q<.3||(q>=.13&&q<.26),col=see?COLORS[ORDER[i]]:0xffffff;
+  const c=G.cubes[i],see=Math.abs(c.position.z-BELT.sensorZ)<.3&&c.position.x>2.6&&q<.3||(q>=.13&&q<.26),col=see?COLORS[ORDER[i]]:0xffffff;
   G.C.sensorLight.material.color.setHex(col);G.C.sensorLight.material.opacity=see?.4:.08;G.C.sensorLed.material.color.setHex(col);G.C.sensorLed.material.emissive.setHex(col);
   const a=(38+p*22)*DEG,d=small?23:14.8;
   draw(box,clip,{fov:small?26:27,p:V(.7+Math.cos(a)*d*.86,small?8.6:6.4,Math.sin(a)*d*.86),t:V(.7,small?.5:.6,-.1),dx:small?0:.17,dy:small?.11:.03},'cell');
   const s=q<.13?0:q<.26?1:q<.53?2:3,done=i+(q>=.8?1:0),k=s+'|'+done;
   if(k!==sortNow){sortNow=k;sortL.forEach((l,n)=>l.classList.toggle('on',n===s));countP.forEach((c,n)=>{const v=n<done;c.classList.toggle('on',v);c.firstElementChild.textContent=v?1:0;});}
 }
-// the arm comes apart
+// the arm comes apart: which parts move, and how far (forward, up, right)
+const APART=[['012 019 hw-base',0,-.95,0],['servoB 010 hw-gear1',-.75,-.5,0],['013 hw-track',0,-.5,0],['011',0,-.2,0],['001 hw-turret',0,.05,0],
+  ['servoS',-.1,.05,1.0],['servoE',.8,.05,-.6],['002 hw-upper',-.05,.55,.1],['003 hw-lever',-.5,.3,-.6],['004 hw-link4',-.95,.35,-.5],['005 hw-link5',-.9,.45,.5],
+  ['007 hw-tri',-.3,1.1,.45],['006 hw-fore',.12,1.0,0],['008 hw-link8',.2,1.4,.4],['009 hw-wrist',.5,.75,0],['014 hw-claw',.85,.55,0],['servoG',.85,1.0,0],['016 018 hw-gearD hw-fingL',.85,.2,0],['015 hw-fingR',1.15,.3,.12],['017',1.15,.3,-.12]];
 const tags=[...$('tags').children],lines=[...$('lead').children];
 function explode(p,box,clip){
   const e=ease(seg(p,.06,.42))*(1-ease(seg(p,.93,1))*.0),j={yaw:lerp(-30,-8,ease(p)),sh:104,el:-12,grip:lerp(.2,.9,e)};
-  pose(j,false);const P=G.P,mv=(m,x,y,z)=>{m.position.x+=x*e;m.position.y+=y*e;m.position.z+=z*e;};
-  for(const m of [P.base,P.baseRing,...G.loose])mv(m,0,-.62,0);
-  mv(P.turnt,0,-.2,0);mv(P.turnRim,0,-.2,0);
-  G.towers.forEach(m=>mv(m,0,0,Math.sign(m.position.z)*.28));
-  mv(P.servoS,-.1,0,1.0);mv(P.servoE,-.55,.25,-.95);mv(P.rearPost,-.3,0,-.4);
-  mv(P.upperA,-.05,.5,.5);mv(P.upperB,-.05,.5,-.3);mv(P.upperRib,-.05,.5,.1);
-  for(const m of [P.horn,P.hornPin])mv(m,-.6,.1,-.35);mv(P.driveRod,-.6,.3,-.5);mv(P.levRod1,-.85,.4,-.5);
-  mv(P.tri,-.2,1.05,-.4);mv(P.levRod2,.1,1.35,-.35);P.levPins.forEach((m,i)=>i<2?mv(m,-.6,.6,-.5):mv(m,.1,1.3,-.35));
-  for(const m of [P.fore,P.elbowPin,P.tailPin])mv(m,.12,.95,0);mv(P.grip,.75,.55,0);
-  mv(P.gServo,0,.42,0);mv(P.gHorn,0,.58,0);mv(P.clawL,.3,-.02,-.08);mv(P.clawR,.3,-.02,.08);
+  pose(j,false);for(const [ks,x,y,z] of APART)for(const k of ks.split(' '))G.A.shift(k,x*e,y*e,z*e);
   G.scene.updateMatrixWorld(true);G.cubes.forEach(c=>c.visible=false);G.ring.visible=false;
   const d=small?27:16.8,view={fov:25,p:V(2.2,3.1,d),t:V(.55,1.55,0),dx:small?0:.06,dy:small?.02:.02};
   draw(box,clip,view,'none');
   // one line from each label to the part it names; phones show one label at a time
-  [P.fore,P.gServo,P.servoE,P.servoS,P.base].forEach((m,i)=>{m.getWorldPosition(tmp);if(i===0){tmp.set(1.5,.05,0);P.fore.localToWorld(tmp);}if(i===4)tmp.set(.55,-.5,.4);tmp.project(G.cam);
+  ['006','servoG','servoE','servoS','012'].forEach((k,i)=>{G.A.spot(k,tmp.set(0,1,0)).project(G.cam);
     const x=(tmp.x+1)/2*box.width,y=(1-tmp.y)/2*box.height,g=tags[i],l=lines[i];
     const o=small?seg(p,.34+i*.12,.36+i*.12)*(i<4?1-seg(p,.44+i*.12,.46+i*.12):1):seg(p,.3+i*.05,.38+i*.05);
     const X=small?parseFloat(getComputedStyle(heroB).left):box.width*.82,Y=small?H*.285:box.height*[.17,.31,.45,.59,.75][i];
     g.style.opacity=l.style.opacity=o;g.style.transform=`translate(${X.toFixed(1)}px,${Y.toFixed(1)}px)`;
     l.setAttribute('d',small?`M${X+6} ${Y+48}V${y.toFixed(1)}H${x.toFixed(1)}`:`M${X-10} ${Y+10}H${(X-46).toFixed(1)}L${x.toFixed(1)} ${y.toFixed(1)}`);});
-  resetParts();P.gServo.position.set(.2,-.12+.17,0);P.gHorn.position.set(.28,-.12+.255,0);P.clawL.position.set(.36,-.12,-.085);P.clawR.position.set(.36,-.12,.085);
-  P.fore.position.z=P.elbowPin.position.z=0;P.upperA.position.z=.17;P.upperB.position.z=-.17;P.horn.position.z=P.driveRod.position.z=-.35;P.levRod1.position.z=-.3;P.levRod2.position.z=-.24;
+  G.A.reset();
 }
 let px=0,py=0,fx=0,fy=0;addEventListener('pointermove',e=>{px=e.clientX/W*2-1;py=e.clientY/H*2-1;kick();},{passive:true});
 function footer(p,box,clip){
   fx=lerp(fx,calm||touch?0:px,.07);fy=lerp(fy,calm||touch?0:py,.07);
-  const k=ease(seg(p,.35,.95)),j=at(-32+fx*26+(calm?0:Math.sin(now*.7)*4),lerp(1.7,2.0,k),lerp(.7,1.9,k)-fy*.3,0);
+  const k=ease(seg(p,.35,.95)),j=at(-32+fx*26+(calm?0:Math.sin(now*.7)*4),lerp(2.14,2.44,k),lerp(.7,1.9,k)-fy*.3,0);
   pose(j,true);G.ring.visible=false;G.cubes.forEach((c,i)=>c.visible=i===0);const c=G.cubes[0];c.material.color.set(0xf04800);c.position.copy(heldPos());c.rotation.y=j.yaw*DEG;
-  draw(box,clip,{fov:24,p:V(3,3,small?10.5:9.4),t:V(.85,1.3,0)},'none');
+  draw(box,clip,{fov:24,p:V(3,3,small?10.5:9.4),t:V(1.05,1.3,0)},'none');
 }
 
 /* ---------- the arm you can use ---------- */
-const T={cur:{...at(-20,1.9,1.4,1)},vel:{},q:[],held:-1,cubes:[],say:$('say')};
-T.cubes=[[1.7,.95],[2.25,.12],[1.75,-.9]].map(([x,z])=>({x,y:CUBE/2,z,vy:0}));for(const k in T.cur)T.vel[k]=0;
+const T={cur:{...at(-20,2.34,1.4,1)},vel:{},q:[],held:-1,cubes:[],say:$('say')};
+T.cubes=[[2.08,1.16],[2.69,.14],[2.14,-1.1]].map(([x,z])=>({x,y:CUBE/2,z,vy:0}));for(const k in T.cur)T.vel[k]=0;
 const tell=s=>{if(T.say.textContent!==s)T.say.textContent=s;};
 const polar=(x,z)=>({r:Math.hypot(x,z),yaw:Math.atan2(-z,x)/DEG});
-const reach=(yaw,r,y)=>{for(let k=r;k>1;k-=.04){const j=ik(yaw,k,y);if(j)return j;}return null;};
+const reach=(yaw,r,y)=>{for(let k=r;k>1.44;k-=.04){const j=ik(yaw,k,y);if(j)return j;}return null;};
 function stackY(x,z,not){let y=0;T.cubes.forEach((c,i)=>{if(i!==not&&Math.abs(c.x-x)<.27&&Math.abs(c.z-z)<.27)y=Math.max(y,c.y+CUBE/2);});return y+CUBE/2;}
 function plan(...steps){T.q.push(...steps);kick();}
 function pickUp(i){const c=T.cubes[i],{r,yaw}=polar(c.x,c.z);
   plan({j:()=>({...reach(yaw,r,c.y+.75),grip:1})},{j:()=>({...ik(yaw,r,c.y),grip:1})},{j:()=>({grip:0}),w:.12,f:()=>{T.held=i;}},{j:()=>({...reach(yaw,r,c.y+.95)}),f:()=>tell('Now tap where it goes.')});}
-function putDown(x,z){let {r,yaw}=polar(x,z);yaw=clamp(yaw,-88,88);r=clamp(r,1.2,2.6);const X=Math.cos(yaw*DEG)*r,Z=-Math.sin(yaw*DEG)*r;
+function putDown(x,z){let {r,yaw}=polar(x,z);yaw=clamp(yaw,-88,88);r=clamp(r,1.64,3.04);const X=Math.cos(yaw*DEG)*r,Z=-Math.sin(yaw*DEG)*r;
   let snap=null;T.cubes.forEach((c,i)=>{if(i!==T.held&&Math.hypot(c.x-X,c.z-Z)<.36)snap=c;});
   const tx=snap?snap.x:X,tz=snap?snap.z:Z,p=polar(tx,tz),y=stackY(tx,tz,T.held);
   if(!ik(p.yaw,p.r,y+.02)||y>1.5){tell('Too high there. Try another spot.');return;}
@@ -165,14 +154,14 @@ function tryScene(box,clip){
   pose(T.cur,T.held>=0);
   G.cubes.forEach((c,i)=>{const s=T.cubes[i];c.visible=true;c.material.color.set(COLORS[ORDER[i]]);if(i===T.held){const h=heldPos();s.x=h.x;s.y=h.y;s.z=h.z;s.rest=null;c.rotation.y=T.cur.yaw*DEG;}c.position.set(s.x,s.y,s.z);});
   G.ring.visible=!!hover;if(hover)G.ring.position.set(hover.x,.01,hover.z);
-  tryView={fov:small?34.7:27.1,p:V(small?8.4:8.6,small?6:5,small?4.4:6),t:V(.95,.9,small?0:.05),dy:small?.115:.15};draw(box,clip,tryView,'light');
+  tryView={fov:small?34.7:27.1,p:V(small?8.4:8.6,small?6:5,small?4.4:6),t:V(1.15,.9,small?0:.05),dy:small?.115:.15};draw(box,clip,tryView,'light');
 }
 function hit(e){
   const b=playBox(),c=G.cam;c.fov=tryView.fov;c.aspect=b.width/b.height;c.clearViewOffset();if(tryView.dy)c.setViewOffset(b.width,b.height,0,-tryView.dy*b.height,b.width,b.height);c.position.copy(tryView.p);c.lookAt(tryView.t);c.updateProjectionMatrix();c.updateMatrixWorld();
   G.ray.setFromCamera({x:(e.clientX-b.left)/b.width*2-1,y:1-(e.clientY-b.top)/b.height*2},c);
   G.cubes.forEach((m,i)=>{const s=T.cubes[i];m.position.set(s.x,s.y,s.z);m.updateMatrixWorld();});
   let best=-1,bd=.36;const pt=V(0,0,0);T.cubes.forEach((s,i)=>{if(i===T.held)return;const d=G.ray.ray.distanceToPoint(pt.set(s.x,s.y,s.z));if(d<bd){bd=d;best=i;}});
-  const o=G.ray.ray.intersectPlane(new THREE.Plane(V(0,1,0),0),V(0,0,0));return{cube:best,x:o?.x??2,z:o?.z??0};
+  const o=G.ray.ray.intersectPlane(new THREE.Plane(V(0,1,0),0),V(0,0,0));return{cube:best,x:o?.x??2.4,z:o?.z??0};
 }
 play.addEventListener('click',e=>{if(!G||!tryView||T.q.length)return;const h=hit(e);
   if(T.held<0){if(h.cube>=0){if(stackY(T.cubes[h.cube].x,T.cubes[h.cube].z,h.cube)>T.cubes[h.cube].y+.01){tell('Take the top one first.');return;}pickUp(h.cube);tell('Picking it up.');}else tell('Tap a cube.');}
@@ -181,7 +170,7 @@ play.addEventListener('pointermove',e=>{if(touch||!G||!tryView)return;const h=hi
 play.addEventListener('pointerleave',()=>{hover=null;if(G)G.dirty=true;kick();});
 $('stack').onclick=()=>{if(!G||T.q.length)return;
   // everything goes on the tallest pile, one by one; a finished pile is taken apart first
-  const X_=T.cubes.filter((c,i)=>i!==T.held).sort((a,b)=>b.y-a.y||Math.abs(a.z)-Math.abs(b.z))[0],X=X_.x,Z=X_.z,top=i=>stackY(T.cubes[i].x,T.cubes[i].z,i)<=T.cubes[i].y+.01,free=[[1.7,.95],[1.75,-.9]];
+  const X_=T.cubes.filter((c,i)=>i!==T.held).sort((a,b)=>b.y-a.y||Math.abs(a.z)-Math.abs(b.z))[0],X=X_.x,Z=X_.z,top=i=>stackY(T.cubes[i].x,T.cubes[i].z,i)<=T.cubes[i].y+.01,free=[[2.08,1.16],[2.14,-1.1]];
   tell('Watch.');
   const on=()=>T.cubes.map((c,i)=>i).filter(i=>i!==T.held&&Math.hypot(T.cubes[i].x-X,T.cubes[i].z-Z)<.05);
   const next=()=>{if(T.held>=0){putDown(X,Z);plan({j:()=>({}),f:next});return;}

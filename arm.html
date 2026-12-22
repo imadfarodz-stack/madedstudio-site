@@ -770,7 +770,7 @@ body.vr .vrui{display:block;position:absolute;inset:0;pointer-events:none;z-inde
           <div class="seg" id="inoSeg">
             <button type="button" class="on" data-ino="recv">Receiver</button>
             <button type="button" data-ino="sort">Sorter</button>
-            <button type="button" data-ino="mk2">MK2</button>
+            <button type="button" data-ino="mk2">Full control</button>
             <button type="button" data-ino="steps">My steps</button>
           </div>
           <label for="inoWiresIn" class="sw" id="inoWires" hidden><span>Position wires soldered <button type="button" class="i" data-t="Position wires" aria-label="About: Position wires"></button><span class="info" hidden><span class="p">Turn this on only after you solder one thin wire to the middle leg of the potentiometer inside the base, shoulder and elbow servos. The Health tab can then see where the real joints are.</span><span class="p">Base wire to A4, shoulder to A5, elbow to A0. Move the color sensor's S0 wire from A0 to D12 to make room.</span><span class="p">Opening a servo is easy to get wrong. Try it on a spare one first.</span></span></span><input type="checkbox" id="inoWiresIn"><i></i></label>
@@ -1025,7 +1025,7 @@ body.vr .vrui{display:block;position:absolute;inset:0;pointer-events:none;z-inde
 
       <div class="sub on" data-group="build" data-sub="guide">
         <div class="sec">
-          <h3>Build guide <button type="button" class="i" data-t="Build guide" aria-label="About: Build guide"></button><span class="info" hidden><span class="p">Every step from the parts to the finished arm. Press play to watch it come together, or open one step. Drag to look around, pinch to zoom.</span><span class="p">The arm is the EEZYbotARM MK2 by daGHIZmo. The shapes and the order come from the designer's files and guide. Where something is our own estimate, the step says so.</span><span class="p">Tick a step's number when it is done. That stays on this device.</span></span><small id="bgCount">0 done</small></h3>
+          <h3>Build guide <button type="button" class="i" data-t="Build guide" aria-label="About: Build guide"></button><span class="info" hidden><span class="p">Every step from the parts to the finished arm. Press play to watch it come together, or open one step. Drag to look around, pinch to zoom.</span><span class="p">The MS arm is based on the open design EEZYbotARM MK2 by daGHIZmo. The shapes and the order come from the designer's files and guide. Where something is our own estimate, the step says so.</span><span class="p">Tick a step's number when it is done. That stays on this device.</span></span><small id="bgCount">0 done</small></h3>
           <div class="bar"><i id="bgDoneBar"></i></div>
           <div id="bgList"></div>
         </div>
@@ -1163,7 +1163,7 @@ body.vr .vrui{display:block;position:absolute;inset:0;pointer-events:none;z-inde
             <select class="inp" id="unoProg">
               <option value="link">MS ARM receiver</option>
               <option value="sort">MS ARM sorter</option>
-              <option value="mk2">MK2 full control</option>
+              <option value="mk2">MS ARM full control</option>
               <option value="file" disabled>Your .hex file</option>
             </select></div>
           <div class="kv"><div><span>Speed</span><b id="unoSpd">–</b></div><div><span>Running for</span><b id="unoUp">–</b></div><div><span>Serial</span><b>115200</b></div></div>
@@ -1386,7 +1386,7 @@ body.vr .vrui{display:block;position:absolute;inset:0;pointer-events:none;z-inde
       <div class="jr"><label for="setFloor">Min height</label><input type="range" id="setFloor" min="0" max="150" step="10"><output id="oSetFloor"></output></div>
     </div>
     <div class="sec">
-      <h3>Arm model <button type="button" class="i" data-t="Arm model" aria-label="About: Arm model"></button><span class="info" hidden><span class="p">Used for the torques in the Lab and the report. The masses here are estimates, so weigh your real parts and type them in.</span><span class="p">Servo torque is the stall value from its data sheet. An MG996R gives about 9.4 kg·cm at 4.8 V and 11 at 6 V.</span><span class="p">The safety factor keeps the servos away from that limit. 2× means use at most half of it.</span><span class="p">The link lengths are those of the printed MK2, so they are fixed.</span></span></h3>
+      <h3>Arm model <button type="button" class="i" data-t="Arm model" aria-label="About: Arm model"></button><span class="info" hidden><span class="p">Used for the torques in the Lab and the report. The masses here are estimates, so weigh your real parts and type them in.</span><span class="p">Servo torque is the stall value from its data sheet. An MG996R gives about 9.4 kg·cm at 4.8 V and 11 at 6 V.</span><span class="p">The safety factor keeps the servos away from that limit. 2× means use at most half of it.</span><span class="p">The link lengths are those of the printed MS arm, so they are fixed.</span></span></h3>
       <div class="jr"><label for="setM1">Upper arm</label><input type="range" id="setM1" min="10" max="300" step="5"><output id="oSetM1"></output></div>
       <div class="jr"><label for="setM2">Forearm</label><input type="range" id="setM2" min="10" max="300" step="5"><output id="oSetM2"></output></div>
       <div class="jr"><label for="setMg">Gripper</label><input type="range" id="setMg" min="10" max="300" step="5"><output id="oSetMg"></output></div>
@@ -1427,8 +1427,9 @@ window.addEventListener('error',function(e){if(!window.__msarm)window.__armFail(
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
-import * as MX from '/arm-math.js?v=1';
+import * as MX from '/arm-math.js?v=2';
 import * as MV2 from '/arm-valid.js?v=1';
+import { createArm } from '/arm-build.js?v=2';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 
 /* =========================================================================
@@ -1437,7 +1438,7 @@ import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.j
 const H0 = 0.95;              // shoulder axis height above the table
 const L1 = 1.35;              // upper arm (shoulder → elbow)
 const L2 = 1.47;              // forearm (elbow → wrist)
-const GX = 0.60, GY = -0.12;  // wrist → tool point (gripper stays level)
+const GX = 1.04, GY = -0.12;  // wrist → middle of a held cube, which sits in front of the claw plate (gripper stays level)
 const CUBE = 0.32;
 const LIM = { yaw:[-90,90], sh:[30,150], el:[-80,40], rel:[22,165] };
 const DEG = Math.PI/180;
@@ -1447,11 +1448,11 @@ const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 const isPhone=()=>matchMedia('(max-width:860px)').matches;
 
 // work cell
-const BELT = { x:2.3, w:0.8, top:0.55, z0:-3.6, z1:3.4, pickZ:0.0, sensorZ:-0.55 };
+const BELT = { x:2.74, w:0.8, top:0.55, z0:-3.6, z1:3.4, pickZ:0.0, sensorZ:-0.55 };
 const BINS = [
-  { name:'Red',   color:0xc8342b, yaw:90,  r:2.05 },
-  { name:'Green', color:0x2b8a4b, yaw:58,  r:2.15 },
-  { name:'Blue',  color:0x2a62b8, yaw:-90, r:2.05 },
+  { name:'Red',   color:0xc8342b, yaw:90,  r:2.49 },
+  { name:'Green', color:0x2b8a4b, yaw:58,  r:2.59 },
+  { name:'Blue',  color:0x2a62b8, yaw:-90, r:2.49 },
 ].map(b=>({ ...b, x:Math.cos(b.yaw*DEG)*b.r, z:-Math.sin(b.yaw*DEG)*b.r, size:0.92, h:0.46, count:0 }));
 const COLORS = [0xc8342b,0x2b8a4b,0x2a62b8];
 
@@ -1589,8 +1590,8 @@ function canvasTex(w,h,draw,repeat){
 const printBump=canvasTex(8,256,(g,w,h)=>{g.fillStyle='#808080';g.fillRect(0,0,w,h);for(let y=0;y<h;y+=4){g.fillStyle='#9a9a9a';g.fillRect(0,y,w,1);g.fillStyle='#6a6a6a';g.fillRect(0,y+2,w,1);}},true);
 printBump.colorSpace=THREE.NoColorSpace;printBump.repeat.set(1,10);
 // drilled aluminium base plate, holes every 25 mm
-const PLATE={w:7,d:8.4,x:0.4,z:-0.1};
-const plateTex=canvasTex(1400,1680,(g,w,h)=>{
+const PLATE={w:7.5,d:8.4,x:0.65,z:-0.1};
+const plateTex=canvasTex(1500,1680,(g,w,h)=>{
   g.fillStyle='#b9bdc1';g.fillRect(0,0,w,h);
   for(let i=0;i<1700;i++){g.fillStyle=`rgba(${Math.random()>.5?'255,255,255':'0,0,0'},.025)`;g.fillRect(0,Math.random()*h,w,1);}
   for(let x=25;x<w;x+=50)for(let y=15;y<h;y+=50){g.fillStyle='#d3d6d9';g.beginPath();g.arc(x,y+1,7,0,7);g.fill();g.fillStyle='#4a4e53';g.beginPath();g.arc(x,y,5.5,0,7);g.fill();}
@@ -1601,9 +1602,6 @@ const beltTex=canvasTex(128,256,(g,w,h)=>{
   g.fillStyle='#1d1f21';for(let y=0;y<h;y+=32)g.fillRect(0,y,w,3);
 },true);
 beltTex.repeat.set(1,9);
-function labelTex(text,sub,bg,fg){
-  return canvasTex(512,256,(g,w,h)=>{g.fillStyle=bg;g.fillRect(0,0,w,h);g.fillStyle=fg;g.font='700 82px Arial';g.textAlign='center';g.fillText(text,w/2,h/2+18);if(sub){g.globalAlpha=.6;g.font='600 34px Arial';g.fillText(sub,w/2,h/2+72);}});
-}
 
 /* ---------- materials ---------- */
 const M={
@@ -1628,153 +1626,21 @@ ground.rotation.x=-Math.PI/2;ground.position.y=-0.1;scene.add(ground);
  const plate=mesh(new THREE.BoxGeometry(PLATE.w,0.1,PLATE.d),[side,side,top,side,side,side]);plate.position.set(PLATE.x,-0.05,PLATE.z);scene.add(plate);}
 
 /* =========================================================================
-   Arm model (EEZYbotARM MK2 style: parallel links keep the gripper level)
+   Arm model: the real printed parts of the MS arm (arm-build.js).
+   Parallel links keep the gripper level.
    ========================================================================= */
-// flat printed link with round ends and holes, from (0,0) to (len,0), thickness t (centered on z)
-function plateGeo(len,w,t,{holes=true,slots=0,hole=0.055}={}){
-  const r=w/2, s=new THREE.Shape();
-  s.absarc(0,0,r,Math.PI/2,Math.PI*1.5,false);
-  s.lineTo(len,-r);
-  s.absarc(len,0,r,-Math.PI/2,Math.PI/2,false);
-  s.lineTo(0,r);
-  if(holes){
-    for(const x of [0,len]){const p=new THREE.Path();p.absarc(x,0,hole,0,Math.PI*2,true);s.holes.push(p);}
-  }
-  for(let i=0;i<slots;i++){
-    const cx=len*(i+1)/(slots+1), sl=len/(slots+1)*0.55, sr=w*0.2;
-    const p=new THREE.Path();
-    p.moveTo(cx-sl/2,-sr);p.lineTo(cx+sl/2,-sr);p.absarc(cx+sl/2,0,sr,-Math.PI/2,Math.PI/2,false);p.lineTo(cx-sl/2,sr);p.absarc(cx-sl/2,0,sr,Math.PI/2,Math.PI*1.5,false);
-    s.holes.push(p);
-  }
-  const g=new THREE.ExtrudeGeometry(s,{depth:t,bevelEnabled:true,bevelThickness:0.008,bevelSize:0.008,bevelSegments:2,curveSegments:20});
-  g.translate(0,0,-t/2);
-  return g;
-}
-function pin(len,r=0.035,mat=M.steel){const g=new THREE.CylinderGeometry(r,r,len,16);g.rotateX(Math.PI/2);return mesh(g,mat,true,false);}
-function servoBody(label,w=0.4,h=0.2,d=0.2,blue=false){
-  const grp=new THREE.Group();
-  const body=mesh(new RoundedBoxGeometry(w,h,d,3,0.018),blue?M.servoBlue:M.servo);grp.add(body);
-  const ears=mesh(new RoundedBoxGeometry(w*1.36,0.03,d,2,0.01),blue?M.servoBlue:M.servo);ears.position.y=h*0.22;grp.add(ears);
-  if(label){const lab=mesh(new THREE.PlaneGeometry(w*0.8,h*0.42),new THREE.MeshStandardMaterial({map:labelTex(label,'SERVO','#111214','#e7e9ec'),roughness:0.5}),false,false);lab.position.set(0,-h*0.05,d/2+0.002);grp.add(lab);}
-  return grp;
-}
-
 const arm=new THREE.Group();scene.add(arm);
-
-// base housing (lathe profile)
-const baseProfile=[[0,0],[0.82,0],[0.84,0.02],[0.84,0.08],[0.78,0.14],[0.74,0.36],[0.70,0.40],[0,0.40]].map(p=>new THREE.Vector2(p[0],p[1]));
-const base=mesh(new THREE.LatheGeometry(baseProfile,64),M.pla);arm.add(base);
-const baseRing=mesh(new THREE.TorusGeometry(0.72,0.018,10,64),M.plaDark);baseRing.rotation.x=Math.PI/2;baseRing.position.y=0.36;arm.add(baseRing);
-const statusLed=mesh(new THREE.BoxGeometry(0.16,0.035,0.02),new THREE.MeshStandardMaterial({color:0x34d399,emissive:0x34d399,emissiveIntensity:2}),false,false);
-statusLed.position.set(0.76,0.24,0);statusLed.rotation.y=Math.PI/2;statusLed.rotation.z=-0.08;arm.add(statusLed);
-// bearing balls under the turntable
-for(let i=0;i<18;i++){const b=mesh(new THREE.SphereGeometry(0.028,10,8),M.steel,false,false);const a=i/18*Math.PI*2;b.position.set(Math.cos(a)*0.55,0.43,Math.sin(a)*0.55);arm.add(b);}
-
-const yawG=new THREE.Group();yawG.position.y=0.42;arm.add(yawG);   // everything below turns with the base
-const H=H0-0.42;                                                    // shoulder height inside yawG
-const turnt=mesh(new THREE.CylinderGeometry(0.64,0.66,0.1,64),M.pla);turnt.position.y=0.05;yawG.add(turnt);
-const turnRim=mesh(new THREE.CylinderGeometry(0.645,0.645,0.025,64),M.plaDark);turnRim.position.y=0.1;yawG.add(turnRim);
-// shoulder towers
-for(const z of [-0.29,0.29]){
-  const tw=new THREE.Shape();tw.moveTo(-0.34,0);tw.lineTo(0.3,0);tw.lineTo(0.16,H-0.02);tw.absarc(0,H,0.17,0,Math.PI,false);tw.lineTo(-0.34,0);
-  const hp=new THREE.Path();hp.absarc(0,H,0.06,0,Math.PI*2,true);tw.holes.push(hp);
-  const g=new THREE.ExtrudeGeometry(tw,{depth:0.07,bevelEnabled:true,bevelThickness:0.01,bevelSize:0.01,bevelSegments:2,curveSegments:24});g.translate(0,0.1,-0.035);
-  const m=mesh(g,M.pla);m.position.z=z;yawG.add(m);
-}
-// shoulder and elbow-drive servos on the sides
-const servoS=servoBody('MG996R');servoS.rotation.y=Math.PI/2;servoS.rotation.x=Math.PI/2;servoS.position.set(-0.02,H,0.46);yawG.add(servoS);
-const servoE=servoBody('MG996R');servoE.rotation.y=-Math.PI/2;servoE.rotation.x=Math.PI/2;servoE.position.set(-0.02,H,-0.46);yawG.add(servoE);
-const shAxle=pin(1.02,0.045);shAxle.position.set(0,H,0);yawG.add(shAxle);
-// rear point of the levelling link, fixed to the turret
-const D1={x:-0.26,y:-0.1};
-const rearPost=mesh(plateGeo(0.24,0.12,0.06,{holes:false}),M.pla);rearPost.position.set(D1.x,H+D1.y,-0.4);rearPost.rotation.z=-Math.PI/2;yawG.add(rearPost);
-
-// moving links (positions updated every frame)
-const upperA=mesh(plateGeo(L1,0.2,0.06,{slots:2}),M.orange);upperA.position.z=0.17;yawG.add(upperA);
-const upperB=mesh(plateGeo(L1,0.2,0.06,{slots:2}),M.orange);upperB.position.z=-0.17;yawG.add(upperB);
-const upperRib=mesh(new RoundedBoxGeometry(L1*0.7,0.06,0.3,2,0.02),M.plaDark);yawG.add(upperRib);
-const TAIL=0.36;  // forearm extends behind the elbow; the drive rod pushes on this tail
-const fore=mesh(plateGeo(L2+TAIL,0.18,0.07,{slots:3}),M.orange);fore.position.z=0;yawG.add(fore);
-const foreAccent=mesh(plateGeo(L2*0.6,0.07,0.075,{holes:false}),M.orange);yawG.add(foreAccent);foreAccent.visible=false;
-const elbowPin=pin(0.46,0.04);yawG.add(elbowPin);
-const horn=mesh(plateGeo(TAIL,0.13,0.05),M.plaDark);horn.position.z=-0.35;yawG.add(horn);
-const driveRod=mesh(plateGeo(L1,0.08,0.04),M.plaDark);driveRod.position.z=-0.35;yawG.add(driveRod);
-const tailPin=pin(0.42,0.03);yawG.add(tailPin);
-const hornPin=pin(0.1,0.03);yawG.add(hornPin);
-// levelling parallelogram: rear post → triangle at the elbow → gripper bracket
-const D2={x:0.02,y:0.26};
-const levRod1=mesh(plateGeo(L1,0.07,0.04),M.plaDark);levRod1.position.z=-0.3;yawG.add(levRod1);
-const triShape=new THREE.Shape();triShape.moveTo(0,0);triShape.lineTo(D1.x,D1.y);triShape.lineTo(D2.x,D2.y);triShape.lineTo(0,0);
-const tri=mesh(new THREE.ExtrudeGeometry(triShape,{depth:0.05,bevelEnabled:true,bevelThickness:0.02,bevelSize:0.045,bevelSegments:3}),M.plaDark);tri.position.z=-0.27;yawG.add(tri);
-const levRod2=mesh(plateGeo(L2,0.07,0.04),M.plaDark);levRod2.position.z=-0.24;yawG.add(levRod2);
-const levPins=[0,1,2,3].map(()=>{const p=pin(0.16,0.026);yawG.add(p);return p;});
-
-// gripper (stays level)
-const grip=new THREE.Group();yawG.add(grip);
-const bracket=mesh(new RoundedBoxGeometry(0.18,0.34,0.26,3,0.03),M.pla);bracket.position.set(0.02,0.08,0);grip.add(bracket);
-const palm=mesh(new RoundedBoxGeometry(0.34,0.08,0.42,3,0.025),M.pla);palm.position.set(0.22,GY+0.06,0);grip.add(palm);
-const gServo=servoBody('MG90S',0.24,0.13,0.12,true);gServo.position.set(0.2,GY+0.17,0);grip.add(gServo);
-const gHorn=mesh(new THREE.CylinderGeometry(0.03,0.03,0.04,12),M.steel);gHorn.position.set(0.28,GY+0.255,0);grip.add(gHorn);
-// two meshing gears drive the claws
-function gearGeo(r,teeth,t){
-  const s=new THREE.Shape(),n=teeth*2;
-  for(let i=0;i<=n;i++){const a=i/n*Math.PI*2,rr=i%2?r:r*0.82;const p=[Math.cos(a)*rr,Math.sin(a)*rr];i?s.lineTo(...p):s.moveTo(...p);}
-  const h=new THREE.Path();h.absarc(0,0,r*0.3,0,Math.PI*2,true);s.holes.push(h);
-  const g=new THREE.ExtrudeGeometry(s,{depth:t,bevelEnabled:false});g.rotateX(-Math.PI/2);return g;
-}
-const PIVX=0.36, PIVZ=0.085, FL=0.32;      // claw pivots and claw length
-const gearL=mesh(gearGeo(0.088,10,0.04),M.plaDark);gearL.position.set(PIVX,GY+0.01,-PIVZ);grip.add(gearL);
-const gearR=mesh(gearGeo(0.088,10,0.04),M.plaDark);gearR.position.set(PIVX,GY+0.01,PIVZ);grip.add(gearR);
-function clawGeo(side){
-  // curved claw drawn flat, then laid down; inner edge faces the other claw
-  const s=new THREE.Shape(),k=side;
-  s.moveTo(0,-0.045*k);s.quadraticCurveTo(FL*0.55,-0.10*k,FL,-0.035*k);s.lineTo(FL+0.02,0.01*k);s.quadraticCurveTo(FL*0.6,-0.02*k,0,0.045*k);s.lineTo(0,-0.045*k);
-  const g=new THREE.ExtrudeGeometry(s,{depth:0.07,bevelEnabled:true,bevelThickness:0.01,bevelSize:0.01,bevelSegments:2,curveSegments:16});
-  g.translate(0,0,-0.035);g.rotateX(Math.PI/2);return g;
-}
-const clawL=new THREE.Group();clawL.position.set(PIVX,GY,-PIVZ);grip.add(clawL);
-const clawR=new THREE.Group();clawR.position.set(PIVX,GY,PIVZ);grip.add(clawR);
-clawL.add(mesh(clawGeo(1),M.pla));clawR.add(mesh(clawGeo(-1),M.pla));
-const padL=mesh(new RoundedBoxGeometry(0.1,0.06,0.02,2,0.008),M.rubber);padL.position.set(FL-0.06,0,0.03);clawL.add(padL);
-const padR=mesh(new RoundedBoxGeometry(0.1,0.06,0.02,2,0.008),M.rubber);padR.position.set(FL-0.06,0,-0.03);clawR.add(padR);
-const tcpObj=new THREE.Object3D();tcpObj.position.set(GX,GY,0);grip.add(tcpObj);
-// claw angle from opening: tip distance from centre goes from 0.035 (shut) to 0.33 (open)
+const MS=createArm({url:'/files/ms-parts.bin',color:CFG.arm});
+MS.root.position.y=0.0075;arm.add(MS.root);                        // the shoulder axis sits at H0
+MS.ready.catch(()=>toast('The arm could not load. Check your internet and reload.'));
+const tcpObj=new THREE.Object3D();tcpObj.position.set(GX*100,0,GY*100);MS.G.wrist.add(tcpObj);
+const JMARK={yaw:MS.G.turret,sh:MS.G.upper,el:MS.G.fore};          // where the health check points
+// half the opening between the fingertips: 0.035 (shut) to 0.33 (open); the angle comes from the real finger shape
 const halfGap=g=>0.035+g*(0.33-0.035);
-const clawAng=h=>Math.asin(clamp((h-PIVZ+0.03)/FL,-0.9,0.9));
-
-// servo cables (one bundle along the arm)
-const cableMat=new THREE.MeshStandardMaterial({color:0x2b2f36,roughness:0.6});
-const cable=mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3([new THREE.Vector3(),new THREE.Vector3(0,1,0)]),20,0.018,6),cableMat,true,false);
-yawG.add(cable);cable.visible=false;   // hidden: the bundle along the arm cluttered close-up views
-let cableT=0;
-function updateCable(e,w){
-  const pts=[new THREE.Vector3(-0.3,0.2,0.36),new THREE.Vector3(-0.22,H+0.2,0.4),new THREE.Vector3(e.x*0.5,H+(e.y-H)*0.55+0.12,0.27),new THREE.Vector3(e.x-0.05,e.y+0.14,0.22),new THREE.Vector3((e.x+w.x)/2,(e.y+w.y)/2+0.16,0.16),new THREE.Vector3(w.x+0.15,w.y+0.24,0.06)];
-  cable.geometry.dispose();cable.geometry=new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts),40,0.018,6);
-}
-
-function place(m,p,ang,z){m.position.set(p.x,p.y,z??m.position.z);m.rotation.z=ang;}
+const clawAng=h=>(h*100-6.3)/0.66;
 function applyPose(j){
-  yawG.rotation.y=j.yaw*DEG;
-  const a=j.sh*DEG,b=j.el*DEG, ca=Math.cos(a),sa=Math.sin(a),cb=Math.cos(b),sb=Math.sin(b);
-  const S={x:0,y:H}, E={x:L1*ca,y:H+L1*sa}, W={x:E.x+L2*cb,y:E.y+L2*sb};
-  const T={x:E.x-TAIL*cb,y:E.y-TAIL*sb}, Hn={x:-TAIL*cb,y:H-TAIL*sb};
-  place(upperA,S,a);place(upperB,S,a);
-  upperRib.position.set(E.x*0.5,(S.y+E.y)/2,0);upperRib.rotation.z=a;
-  place(fore,T,b);
-  foreAccent.position.set(E.x+cb*L2*0.18,E.y+sb*L2*0.18,0);foreAccent.rotation.z=b;
-  elbowPin.position.set(E.x,E.y,0);
-  place(horn,Hn,b);place(driveRod,Hn,a);
-  hornPin.position.set(Hn.x,Hn.y,-0.35);tailPin.position.set(T.x,T.y,-0.17);
-  const P1={x:D1.x,y:H+D1.y}, P2={x:E.x+D1.x,y:E.y+D1.y}, P3={x:E.x+D2.x,y:E.y+D2.y}, P4={x:W.x+D2.x,y:W.y+D2.y};
-  place(levRod1,P1,a);tri.position.set(E.x,E.y,-0.27);place(levRod2,P3,b);
-  levPins[0].position.set(P1.x,P1.y,-0.3);levPins[1].position.set(P2.x,P2.y,-0.28);levPins[2].position.set(P3.x,P3.y,-0.24);levPins[3].position.set(P4.x,P4.y,-0.2);
-  grip.position.set(W.x,W.y,0);
-  // claws: stop on a held cube
-  let h=halfGap(j.grip); if(st.held) h=Math.max(h,CUBE/2+0.005);
-  const ang=clawAng(h);
-  clawL.rotation.y=ang;clawR.rotation.y=-ang;
-  gearL.rotation.y=ang*1.0;gearR.rotation.y=-ang*1.0;
-  if(cable.visible&&++cableT%3===0) updateCable(E,W);
+  let h=halfGap(j.grip); if(st.held) h=Math.max(h,CUBE/2+0.005);     // the fingers stop on a held cube
+  MS.pose(j.yaw,j.sh,j.el,clawAng(h));
 }
 
 /* =========================================================================
@@ -2022,7 +1888,7 @@ const d11Direct=jumper(unoPin(UNO_D[11]),hole(24,bbZ('j')),wireMat(0xa78bfa),0.1
 tagAt('hm10',new THREE.Vector3(bbX(22.5),0.3,0.07));tagAt('res',new THREE.Vector3(bbX(26),0.2,0.16));
 
 /* ---------- belt drive: L298N, 12 V supply, wires to the Uno ---------- */
-const drvG=new THREE.Group();drvG.position.set(3.3,0,2.3);cell.add(drvG);
+const drvG=new THREE.Group();drvG.position.set(3.74,0,2.3);cell.add(drvG);
 {const red=new THREE.MeshStandardMaterial({color:0xb4231f,roughness:0.55});
  const pcb=mesh(new THREE.BoxGeometry(0.43,0.016,0.43),red);pcb.position.y=0.06;drvG.add(pcb);
  for(const [x,z] of [[-0.19,-0.19],[0.19,-0.19],[-0.19,0.19],[0.19,0.19]]){const so=mesh(new THREE.CylinderGeometry(0.014,0.014,0.052,8),M.steel);so.position.set(x,0.026,z);drvG.add(so);}
@@ -2039,12 +1905,12 @@ const drvG=new THREE.Group();drvG.position.set(3.3,0,2.3);cell.add(drvG);
 }
 const drvLed=new THREE.MeshStandardMaterial({color:0x3a3d42,emissive:0xef4444,emissiveIntensity:0.9});
 {const l=mesh(new THREE.BoxGeometry(0.02,0.01,0.012),drvLed,false,false);l.position.set(-0.15,0.072,0.12);drvG.add(l);}
-const psu12=new THREE.Group();psu12.position.set(4.0,0,2.9);cell.add(psu12);
+const psu12=new THREE.Group();psu12.position.set(4.44,0,2.9);cell.add(psu12);
 {const b=mesh(new RoundedBoxGeometry(0.95,0.3,0.46,3,0.04),MB.brick);b.position.y=0.15;psu12.add(b);
  const p=new THREE.Mesh(new THREE.PlaneGeometry(0.6,0.3),new THREE.MeshStandardMaterial({map:psuLabel('12 V ⎓ 2 A','belt motor supply'),roughness:0.6}));p.rotation.x=-Math.PI/2;p.position.y=0.302;psu12.add(p);}
-gw('drvPow',tube([new THREE.Vector3(3.53,0.12,2.9),new THREE.Vector3(3.6,0.03,2.72),new THREE.Vector3(3.32,0.03,2.68),new THREE.Vector3(3.24,0.03,2.64)],0.012,MB.gray,scene));   // 12 V supply cable
-for(const [x,mt] of [[3.2,MB.red],[3.25,MB.black]])gw('drvPow',tube([new THREE.Vector3(3.24,0.03,2.64),new THREE.Vector3(x,0.05,2.58),new THREE.Vector3(x,0.16,2.5),new THREE.Vector3(x,0.13,2.49)],0.006,mt,scene));   // into 12V and GND
-tube([new THREE.Vector3(4.48,0.12,2.9),new THREE.Vector3(4.8,0.01,3.0),new THREE.Vector3(5.4,0.01,3.4)],0.014,MB.gray,scene);
+gw('drvPow',tube([new THREE.Vector3(3.97,0.12,2.9),new THREE.Vector3(4.04,0.03,2.72),new THREE.Vector3(3.76,0.03,2.68),new THREE.Vector3(3.68,0.03,2.64)],0.012,MB.gray,scene));   // 12 V supply cable
+for(const [x,mt] of [[3.64,MB.red],[3.69,MB.black]])gw('drvPow',tube([new THREE.Vector3(3.68,0.03,2.64),new THREE.Vector3(x,0.05,2.58),new THREE.Vector3(x,0.16,2.5),new THREE.Vector3(x,0.13,2.49)],0.006,mt,scene));   // into 12V and GND
+tube([new THREE.Vector3(4.92,0.12,2.9),new THREE.Vector3(5.24,0.01,3.0),new THREE.Vector3(5.84,0.01,3.4)],0.014,MB.gray,scene);
 // motor bracket, terminals, coupling, and its wires from OUT1/OUT2
 const motorX=BELT.x+BELT.w/2+0.26;
 {const br=mesh(new THREE.BoxGeometry(0.2,BELT.top-0.21,0.22),M.frame);br.position.set(motorX,(BELT.top-0.21)/2,BELT.z1);cell.add(br);
@@ -2054,14 +1920,14 @@ const coupling=mesh(new THREE.CylinderGeometry(0.045,0.045,0.08,16),new THREE.Me
 coupling.rotation.z=Math.PI/2;coupling.position.set(BELT.x+BELT.w/2+0.075,BELT.top-0.1,BELT.z1);cell.add(coupling);
 const couplingMark=mesh(new THREE.BoxGeometry(0.082,0.012,0.012),MB.black,false,false);couplingMark.position.y=0.044;coupling.add(couplingMark);
 for(const [dz,mt] of [[-0.025,MB.red],[0.025,MB.black]])
-  gw('motor',tube([new THREE.Vector3(3.11,0.128,2.22+dz),new THREE.Vector3(3.0,0.02,2.5+dz),new THREE.Vector3(3.3,0.02,3.05),new THREE.Vector3(motorX+0.3,0.2,BELT.z1+dz),new THREE.Vector3(motorX+0.18,BELT.top-0.1+(dz>0?0.04:-0.04),BELT.z1)],0.008,mt,scene));
+  gw('motor',tube([new THREE.Vector3(3.55,0.128,2.22+dz),new THREE.Vector3(3.44,0.02,2.5+dz),new THREE.Vector3(3.74,0.02,3.05),new THREE.Vector3(motorX+0.3,0.2,BELT.z1+dz),new THREE.Vector3(motorX+0.18,BELT.top-0.1+(dz>0?0.04:-0.04),BELT.z1)],0.008,mt,scene));
 // IN1, IN2 and ground back to the Uno and the ground rail
 {bk.updateMatrixWorld(true);const W=v=>bk.localToWorld(v.clone());
- const runs=[[unoPin(UNO_D[7]),0x84cc16,0.06,3.3854,0.118],[unoPin(UNO_D[8]),0x06b6d4,0.085,3.4108,0.118],[hole(1,RAIL.nn),0x222428,0.11,3.25,0.128]];   // D7 → IN1, D8 → IN2, ground → GND terminal
+ const runs=[[unoPin(UNO_D[7]),0x84cc16,0.06,3.8254,0.118],[unoPin(UNO_D[8]),0x06b6d4,0.085,3.8508,0.118],[hole(1,RAIL.nn),0x222428,0.11,3.69,0.128]];   // D7 → IN1, D8 → IN2, ground → GND terminal
  runs.forEach(([pin,col,o,ex,ey],i)=>{const top=W(pin),up=W(pin.clone().add(new THREE.Vector3(0,0.06,-0.04)));
-   gw(i<2?'drvIn':'drvGnd',tube([new THREE.Vector3(ex,ey,2.49),new THREE.Vector3(ex,0.05,2.62),new THREE.Vector3(3.2,0.012,2.95+o*0.2),new THREE.Vector3(1.2,0.012,2.95+o*0.2),new THREE.Vector3(-0.95-o,0.012,2.6),new THREE.Vector3(-1.05-o,0.012,1.05-i*0.03),up.clone().setY(0.03),up,top],0.0075,wireMat(col),scene,96));});}
-BENCH_TAGS.l298={v:new THREE.Vector3(3.3,0.36,2.3),world:true};
-BENCH_TAGS.psu12={v:new THREE.Vector3(4.0,0.36,2.9),world:true};
+   gw(i<2?'drvIn':'drvGnd',tube([new THREE.Vector3(ex,ey,2.49),new THREE.Vector3(ex,0.05,2.62),new THREE.Vector3(3.64,0.012,2.95+o*0.2),new THREE.Vector3(1.2,0.012,2.95+o*0.2),new THREE.Vector3(-0.95-o,0.012,2.6),new THREE.Vector3(-1.05-o,0.012,1.05-i*0.03),up.clone().setY(0.03),up,top],0.0075,wireMat(col),scene,96));});}
+BENCH_TAGS.l298={v:new THREE.Vector3(3.74,0.36,2.3),world:true};
+BENCH_TAGS.psu12={v:new THREE.Vector3(4.44,0.36,2.9),world:true};
 // the bench side is drawn only once one of its cameras is opened, so the first view loads lighter
 bench.visible=drvG.visible=psu12.visible=wireG.visible=false;
 BENCH_TAGS.motor={v:new THREE.Vector3(motorX,BELT.top+0.08,BELT.z1),world:true};
@@ -2193,7 +2059,7 @@ const trailGeo=new THREE.BufferGeometry();trailGeo.setAttribute('position',new T
 const trail=new THREE.Line(trailGeo,new THREE.LineBasicMaterial({vertexColors:true,transparent:true}));trail.frustumCulled=false;scene.add(trail);
 let trailInit=false;
 function reachRing(r,op){const m=new THREE.Mesh(new THREE.RingGeometry(r-0.008,r+0.008,128,1,-Math.PI/2,Math.PI),new THREE.MeshBasicMaterial({color:0x17191c,transparent:true,opacity:op,depthWrite:false}));m.rotation.x=-Math.PI/2;m.position.y=0.004;scene.add(m);return m;}
-const rings=[reachRing(L1+L2+GX-0.15,0.35),reachRing(1.1,0.25)];
+const rings=[reachRing(L1+L2+GX-0.15,0.35),reachRing(1.54,0.25)];
 
 /* =========================================================================
    Cubes
@@ -2602,7 +2468,7 @@ async function unoWorkerUrl(){
   const [a,b]=await Promise.all(['/files/uno/avr8js.js','/files/uno/uno-worker.js?v=3'].map(async u=>{const r=await fetch(u);if(!r.ok)throw new Error('The Uno program could not load. Check the connection and try again.');return r.text();}));
   return unoUrl=URL.createObjectURL(new Blob([a,'\n',b.replace(/^importScripts\(.*$/m,'')],{type:'text/javascript'}));
 }
-const UNO_PROGS={link:{hex:'/files/uno/ms_arm_link.hex',name:'the MS ARM receiver'},mk2:{hex:'/files/uno/arm_mk2_serial.hex',name:'the MK2 full control sketch'},sort:{hex:'/files/uno/ms_arm_sorter.hex',name:'the MS ARM sorter'}};
+const UNO_PROGS={link:{hex:'/files/uno/ms_arm_link.hex',name:'the MS ARM receiver'},mk2:{hex:'/files/uno/ms_arm_full.hex',name:'the MS ARM full control sketch'},sort:{hex:'/files/uno/ms_arm_sorter.hex',name:'the MS ARM sorter'}};
 try{const p=localStorage.getItem('msarm.uno.prog');if(UNO_PROGS[p])UNO.prog=p;}catch{}
 const UNO_PINS=[['B','D3','Base'],['S','D5','Shoulder'],['E','D6','Elbow'],['G','D9','Gripper']];
 const unoName=()=>UNO.prog==='file'?(UNO.fileName||'your program'):UNO_PROGS[UNO.prog].name;
@@ -2916,8 +2782,8 @@ function toggleGrip(){
 /* =========================================================================
    Camera presets
    ========================================================================= */
-const CAMS={iso:{p:[5.4,3.5,5.6],t:[1.1,0.85,0.1]},top:{p:[0.9,10.5,0.01],t:[0.9,0,0]},side:{p:[1.2,1.8,8.6],t:[1.2,1.2,0]},
-  bench:{p:[0.05,2.2,2.6],t:[-1.95,0.1,1.2]},pins:{p:[-0.98,1.02,1.0],t:[-1.76,0.12,1.0]},cables:{p:[-2.28,1.72,1.21],t:[-1.75,0.11,1.21],mob:1.5},belt:{p:[5.3,1.9,4.9],t:[3.35,0.25,2.75]}};
+const CAMS={iso:{p:[5.8,3.6,5.9],t:[1.25,0.85,0.1]},top:{p:[1.1,11.2,0.01],t:[1.1,0,0]},side:{p:[1.4,1.8,9],t:[1.4,1.2,0]},
+  bench:{p:[0.05,2.2,2.6],t:[-1.95,0.1,1.2]},pins:{p:[-0.98,1.02,1.0],t:[-1.76,0.12,1.0]},cables:{p:[-2.28,1.72,1.21],t:[-1.75,0.11,1.21],mob:1.5},belt:{p:[5.74,1.9,4.9],t:[3.79,0.25,2.75]}};
 let camAnim=null;
 function setCam(name){
   st.cam=name;if(TAG_CAMS.has(name))showExtras();$$('#cams button').forEach(b=>b.classList.toggle('on',b.dataset.cam===name));
@@ -2930,11 +2796,11 @@ function setCam(name){
 canvas.addEventListener('pointerdown',()=>{camAnim=null;if(st.cam==='grip')setCam('iso');});
 function updateCam(dt){
   if(st.cam==='grip'){
-    const w=new THREE.Vector3();grip.getWorldPosition(w);
+    const w=new THREE.Vector3();MS.G.wrist.getWorldPosition(w);
     const yaw=st.cur.yaw*DEG,dir=new THREE.Vector3(Math.cos(yaw),0,-Math.sin(yaw));
-    const want=w.clone().addScaledVector(dir,-0.9).add(new THREE.Vector3(0,0.75,0)).addScaledVector(new THREE.Vector3(-dir.z,0,dir.x),0.35);
+    const want=w.clone().addScaledVector(dir,-0.5).add(new THREE.Vector3(0,1.35,0)).addScaledVector(new THREE.Vector3(-dir.z,0,dir.x),1.05);
     camera.position.lerp(want,1-Math.pow(0.001,dt));
-    const look=tcpWorld().addScaledVector(dir,0.4);look.y-=0.25;
+    const look=tcpWorld().addScaledVector(dir,-0.15);look.y-=0.2;
     controls.target.lerp(look,1-Math.pow(0.001,dt));camera.lookAt(controls.target);return;
   }
   if(camAnim){camAnim.t=Math.min(1,camAnim.t+dt*1.6);const e=1-Math.pow(1-camAnim.t,3);
@@ -3088,7 +2954,6 @@ function frame(now){
   // sensor colour
   const atPick=st.cubes.find(c=>c.state==='belt'&&Math.abs(c.m.position.z-BELT.sensorZ)<0.25);
   const sc=atPick?atPick.color:0xffffff;sensorLight.material.color.setHex(sc);sensorLed.material.color.setHex(sc);sensorLed.material.emissive.setHex(sc);sensorLight.material.opacity=atPick?0.16:0.06;
-  statusLed.material.emissive.setHex(st.estop?0xf43f5e:(A.on||P.playing||SRT.on)?0xff6a2b:0x34d399);statusLed.material.color.copy(statusLed.material.emissive);
   // tool helpers
   const t=tcpWorld(),gy=surfaceAt(t.x,t.z)+0.006;
   tcpRing.position.set(t.x,gy,t.z);const pa=dropGeo.attributes.position.array;pa[0]=t.x;pa[1]=t.y-0.05;pa[2]=t.z;pa[3]=t.x;pa[4]=gy;pa[5]=t.z;dropGeo.attributes.position.needsUpdate=true;dropLine.computeLineDistances();
@@ -3170,7 +3035,7 @@ $('#armCol').innerHTML=ARM_COLORS.map(([c,n])=>`<button type="button" data-c="${
 function applyLook(){
   const r=document.documentElement;if(CFG.theme==='light'||CFG.theme==='dark')r.dataset.theme=CFG.theme;else delete r.dataset.theme;
   readTheme();BACKDROP.set(TC.view1);ground.material.opacity=matchMedia('(prefers-color-scheme:dark)').matches&&CFG.theme!=='light'||CFG.theme==='dark'?0.45:0.22;
-  M.orange.color.set(CFG.arm);BG.B?.setLook({armColor:CFG.arm,shadows:!!CFG.shadows});$('#unit').textContent=CFG.units;
+  MS.setColor(CFG.arm);BG.B?.setLook({armColor:CFG.arm,shadows:!!CFG.shadows});$('#unit').textContent=CFG.units;
   if(labLast){drawLab();drawPoles(labPoles());}
 }
 function syncLookUI(){
@@ -3232,10 +3097,10 @@ $('#linkChip').onclick=()=>{openTab('build');openSub('build','conn');};
    Arduino code
    ========================================================================= */
 let inoMode='recv';
-const INO_SRC={recv:'/files/ms_arm_link.ino',sort:'/files/ms_arm_sorter.ino',mk2:'/files/arm_mk2_serial.ino'},INO_NAME={recv:'ms_arm_link.ino',sort:'ms_arm_sorter.ino',mk2:'arm_mk2_serial.ino',steps:'ms_arm_steps.ino'};
+const INO_SRC={recv:'/files/ms_arm_link.ino',sort:'/files/ms_arm_sorter.ino',mk2:'/files/ms_arm_full.ino'},INO_NAME={recv:'ms_arm_link.ino',sort:'ms_arm_sorter.ino',mk2:'ms_arm_full.ino',steps:'ms_arm_steps.ino'};
 const INO_HINT={recv:'Upload this once. It reads the moves this page sends over USB or Bluetooth and drives the four servos.',
   sort:'Does everything the receiver does, and also runs the belt, reads the color sensor and sorts by itself. The poses in it come from your servo calibration, so copy it again if you change that. Upload it instead of the receiver.',
-  mk2:'Full control for the MK2 over USB: eased moves with a top speed (V) and acceleration (A), home (H), stop (X), release (R) and a position report (?). It takes the same B S E G lines as the receiver.'};
+  mk2:'Full control for the arm over USB: eased moves with a top speed (V) and acceleration (A), home (H), stop (X), release (R) and a position report (?). It takes the same B S E G lines as the receiver.'};
 const inoCache={},inoBusy={};
 function stepsSketch(){
   if(!P.steps.length)return '';
@@ -4047,7 +3912,7 @@ const vtCompare=()=>vtEach(async k=>{
 });
 
 /* ---------- test 3: the same three points again and again ---------- */
-const VT_POINTS=[[-65,2.2],[-48,1.95],[-42,2.3]]      // clear table on the side of the empty bin, so paper can lie under all three
+const VT_POINTS=[[-65,2.64],[-48,2.39],[-42,2.74]]      // clear table on the side of the empty bin, so paper can lie under all three
  ;
 const vtPoint=i=>{const [yaw,r]=VT_POINTS[i];const down=ik(yaw,r,.3),up=ik(yaw,r,.9);return down&&up&&safe(down)&&safe(up)?{down,up}:null;};
 const vtMm=j=>{const t=MX.tool(...radOf(j));return[t.x*1000,t.y*1000,t.z*1000];};
@@ -4192,7 +4057,7 @@ const PARTS=[
   ['Arm','uno','1×','Arduino Uno R3','Runs the receiver code, 50 Hz servo signals'],
   ['Arm','mg996','3×','MG996R servo','Base, shoulder and elbow · 11 kg·cm, metal gears'],
   ['Arm','mg90','1×','MG90S micro servo','Gripper'],
-  ['Arm','print','1×','EEZYbotARM MK2 printed parts','19 files, all shown in the build guide'],
+  ['Arm','print','1×','MS arm printed parts','19 files, all shown in the build guide'],
   ['Arm','brg','1×','606ZZ bearing','6 × 17 × 6 mm, in the middle of the base'],
   ['Arm','balls','25×','Steel balls, 6 mm','They carry the turntable'],
   ['Arm','m6','1×','M6 × 25 screw and locknut','Holds the turntable to the base'],
@@ -4866,7 +4731,7 @@ const GUIDE=[
   ['Simulate','Look at the bench','Press Bench under the 3D view. You see the Uno, breadboard, supplies and every wire. A wire lights up while the Uno drives its servo. The readings there are estimates. Press Pins to read every pin name up close.',()=>setCam('bench')],
   ['Simulate','Try a wiring mistake','On the bench, drag a wire\'s end to another pin, or tap it and then tap a pin. Build, Wiring does the same with lists. The page says what is wrong and how to fix it, and the arm shows what the real one would do. Press Reset to correct after.',goWire],
   ['Build','Get the parts','Build, Parts lists everything with quantities. Tick each part as you get it. The 3D button shows where it goes on the bench.',()=>{openTab('build');openSub('build','parts');}],
-  ['Build','Print and assemble the MK2','The build guide shows every step in 3D, from the printed parts to the finished arm.',()=>{openTab('build');openSub('build','guide');}],
+  ['Build','Print and assemble the MS arm','The build guide shows every step in 3D, from the printed parts to the finished arm.',()=>{openTab('build');openSub('build','guide');}],
   ['Build','Upload the receiver','Install the free Arduino IDE on a computer. Copy the Receiver code from Code, Arduino, then pick Tools, Board, Arduino Uno and the port, and press Upload. It only uses the built-in Servo and SoftwareSerial libraries, so there is nothing extra to install. Keep the servo supply off while you upload.',()=>{openTab('code');inoMode='recv';openSub('code','ino');}],
   ['Build','Wire it','Follow Build, Wiring: signals on D3, D5, D6 and D9, servo power from the 5 V 5 A supply, and Arduino GND joined to the supply −. Then set the wiring check to what you built and fix anything it flags.',goWire],
   ['Build','Connect over USB','Use Chrome or Edge on a computer. Build, Connect, USB cable, Connect, and pick the Arduino port at 115200. Turn on Send moves to the arm. The browser has this built in, so no plugin or app is needed.',()=>goConn('usb')],
@@ -4900,9 +4765,9 @@ const goCode=()=>{openTab('code');inoMode='recv';openSub('code','ino');};
 // k: scene step · sheet: things on the mat · main: the studio's own bench or work cell · x: longer text · b: [button, action]
 const BGS=[
   {g:'Get ready',k:'buy',sheet:'buy',az:90,el:52,t:'Get the parts',d:'Everything to buy is in the Parts tab. Tick what you have.',
-    x:['The servos, bearing, balls, rods and M4 screws are those of the MK2 designer. The electronics are the ones this studio is made for.','The designer lists only two M3 × 20 and one M3 × 10. The track plate and the gripper need a few more M3 screws, so an assortment box with 10, 12, 16 and 20 mm is easiest. Those extra lengths are our estimate.'],b:[['Open the parts list',()=>openSub('build','parts')],['Copy the list',()=>bgCopy()]]},
-  {k:'print',sheet:'print',az:90,el:58,t:'Print the 19 parts',d:'The bed must be about 200 × 200 mm. PLA works well. The forearm, 006, needs supports.',
-    x:['The files already lie the right way up. The designer printed in ABS and says PLA works too.','Layers of 0.2 mm and 30 to 40 % infill are our suggestion, not the designer\'s.','Print the small gear with 25 teeth first. If it is too tight against the big gear, print the 22 tooth version.','The part shapes here come from EEZYbotARM MK2 by daGHIZmo, licence CC BY-NC: free to use with credit, not for sale.'],b:[['Get the print files',()=>open(BG.mod?.SOURCE||'https://www.thingiverse.com/thing:1454048','_blank','noopener')]],list:1},
+    x:['The servos, bearing, balls, rods and M4 screws are those of the original designer. The electronics are the ones this studio is made for.','The designer lists only two M3 × 20 and one M3 × 10. The track plate and the gripper need a few more M3 screws, so an assortment box with 10, 12, 16 and 20 mm is easiest. Those extra lengths are our estimate.'],b:[['Open the parts list',()=>openSub('build','parts')],['Copy the list',()=>bgCopy()]]},
+  {k:'print',sheet:'print',az:90,el:58,t:'Print the 19 parts',d:'The bed must be about 200 × 200 mm. PLA works well. The forearm, 006, needs supports. Print our 006 and 019 instead of the original ones: they say MS.',
+    x:['The files already lie the right way up. The designer printed in ABS and says PLA works too.','Layers of 0.2 mm and 30 to 40 % infill are our suggestion, not the designer\'s.','Print the small gear with 25 teeth first. If it is too tight against the big gear, print the 22 tooth version.','The part shapes here come from EEZYbotARM MK2 by daGHIZmo, licence CC BY-NC: free to use with credit, not for sale. The MS lettering on 006 and 019 is ours.'],b:[['Get the print files',()=>open(BG.mod?.SOURCE||'https://www.thingiverse.com/thing:1454048','_blank','noopener')],['Forearm with MS',()=>bgFile('ms-arm-forearm.stl')],['Cover with MS ARM',()=>bgFile('ms-arm-cover.stl')]],list:1},
   {k:'holes',sheet:'print',az:90,el:58,t:'Clean the holes',d:'Run a 4 mm drill through every joint hole, by hand. Screws should turn freely, with no wobble.',
     x:['The holes are printed tight on purpose, so you can fit them exactly.','Also remove every support and thread, above all in the ball track of 013 and 011.']},
   {g:'Electronics on the table',k:'code',main:'bench',t:'Upload the code',d:'Put the Receiver code on the Arduino. Keep the servo supply off while you do it.',
@@ -4944,6 +4809,7 @@ const BGS=[
   {k:'belt',main:'iso',t:'Add the belt, sensor and boxes',d:'Place them like this around the arm. Then upload the Sorter code.',
     x:['There is no finished drawing for the belt yet. The sizes here are those of the studio: belt 80 mm wide and 55 mm high, its middle 230 mm in front of the base.','The red and blue boxes stand 90° to the side. With the original base gears the real arm turns only about 45°, so they must move closer to the front, or the base needs other gears or a 270° servo.'],b:[['Open the wiring',()=>openSub('build','wire')],['Run the simulation',()=>openTab('auto')]]},
 ];
+function bgFile(n){const a=document.createElement('a');a.href='/files/'+n;a.download=n;a.click();}
 function bgCopy(){const t=PARTS.map(p=>`${p[2]} ${tr(p[3])}`).join('\n');(navigator.clipboard?.writeText(t)||Promise.reject()).then(()=>toast('Parts list copied'),()=>toast('Copying is blocked here'));}
 function bgList(){
   let h='';BGS.forEach((s,i)=>{if(s.g)h+=`<div class="grp">${s.g}</div>`;const on=i===BG.i;
@@ -4953,7 +4819,7 @@ function bgList(){
 function bgBody(s){
   const B=BG.mod?.PARTS||[];let h=`<p>${s.d}${s.x?' '+infoHtml(s.t,s.x.map(x=>`<span class="p">${x}</span>`).join('')):''}</p>`;
   if(s.home){const d=servoDeg(HOME);h+=`<div class="bgn">${[['Base',d.B],['Shoulder',d.S],['Elbow',d.E],['Gripper',d.G]].map(([n,v])=>`<div><span>${n}</span><b>${v}°</b></div>`).join('')}</div>`;}
-  if(s.list)h+=`<details class="bgd"><summary>Files to print</summary><table class="vtt">${B.map(p=>`<tr><td class="mono">${p[0]}</td><td>${p[1]}</td><td class="mono" dir="ltr">EBAmk2_${p[2]}</td></tr>`).join('')}</table></details>`;
+  if(s.list)h+=`<details class="bgd"><summary>Files to print</summary><table class="vtt">${B.map(p=>`<tr><td class="mono">${p[0]}</td><td>${p[1]}</td><td class="mono" dir="ltr">${{'006':'ms-arm-forearm','019':'ms-arm-cover'}[p[0]]||p[2]}</td></tr>`).join('')}</table></details>`;
   if(s.b)h+=`<div class="bgb">${s.b.map((b,i)=>`<button type="button" class="btn sm${i?'':' pri'}" data-bb="${i}">${b[0]}</button>`).join('')}</div>`;
   return h;
 }
@@ -4980,7 +4846,7 @@ function bgScene(cam){
 }
 function bgLoadIt(){
   if(BG.load||NO3D)return;
-  BG.load=import('/arm-build.js?v=1').then(async m=>{BG.mod=m;const B=m.createBuild({url:'/files/mk2-parts.bin',env:scene.environment,armColor:CFG.arm});
+  BG.load=import('/arm-build.js?v=2').then(async m=>{BG.mod=m;const B=m.createBuild({url:'/files/ms-parts.bin',env:scene.environment,armColor:CFG.arm});
     B.setDefs(BGS);const d=servoDeg(HOME);B.S.homeDeg=[d.B,d.S,d.E,d.G];await B.ready;BG.B=B;B.setLook({armColor:CFG.arm,shadows:!!CFG.shadows});BG.snap=true;bgList();bgGo(BG.i);})
     .catch(e=>{console.warn('build guide',e);BG.err=true;BG.load=null;bgScene(false);});
 }
@@ -5110,7 +4976,7 @@ fdTag.scale.set(1.9,0.475,1);fdTag.renderOrder=11;fdTag.visible=false;scene.add(
 let fdTagTxt='';
 function fdVisual(){
   const f=RP.on?{k:RP.inc.k,title:'Replay: '+RP.inc.title}:FD.found;fdMark.visible=fdTag.visible=!!f;if(!f)return;
-  const obj=f.k==='yaw'?baseRing:f.k==='sh'?shAxle:elbowPin;obj.getWorldPosition(fdMark.position);
+  (JMARK[f.k]||JMARK.el).getWorldPosition(fdMark.position);if(f.k==='yaw')fdMark.position.y=0.4;
   const s=1+0.25*Math.sin(st.time*8);fdMark.scale.setScalar(s);
   fdTag.position.copy(fdMark.position).add(new THREE.Vector3(0,0.75,0));
   if(fdTagTxt!==f.title){fdTagTxt=f.title;const g=fdTagCv.getContext('2d');g.clearRect(0,0,512,128);
@@ -5834,7 +5700,7 @@ appUI();
 
 setTimeout(loadTex,900);
 try{if(!localStorage.getItem('msarm.guide.seen')){localStorage.setItem('msarm.guide.seen','1');setTimeout(()=>openGuide(true),1200);}}catch{}
-window.__msarm={VT,vtPoint,ik,safe,vtBook,vtSortStats,MV2,LAB,labSim,sdModel,sdScript,MV,mvPlan,mvShortest,openReport,setTarget,get W(){return W},PLUGS,SOCK,PLAB,plugTo,unplug,plugWhy,BS,applyWiring,wiringCheck,wiredPose,benchCh,BENCH_TAGS,openGuide,focusTag,NO3D,UNO,unoDrives,link,L,st,fk,ik,command,CFG,BG,BGS,LAB,labSim,labMetrics,labPoles,polyRoots,stepsSketch,openTab,openSub,setSpeed,setMotion,labTry,P,PL,FD,SRT,FB,ctl,sorterSketch,A,tcpWorld,HAND,VR,RM,setFault,enterVR,exitVR};
+window.__msarm={MS,VT,vtPoint,ik,safe,vtBook,vtSortStats,MV2,LAB,labSim,sdModel,sdScript,MV,mvPlan,mvShortest,openReport,setTarget,get W(){return W},PLUGS,SOCK,PLAB,plugTo,unplug,plugWhy,BS,applyWiring,wiringCheck,wiredPose,benchCh,BENCH_TAGS,openGuide,focusTag,NO3D,UNO,unoDrives,link,L,st,fk,ik,command,CFG,BG,BGS,LAB,labSim,labMetrics,labPoles,polyRoots,stepsSketch,openTab,openSub,setSpeed,setMotion,labTry,P,PL,FD,SRT,FB,ctl,sorterSketch,A,tcpWorld,HAND,VR,RM,setFault,enterVR,exitVR};
 </script>
 <script>
 // if the module never ran (no network to the 3D library), say so instead of spinning forever
