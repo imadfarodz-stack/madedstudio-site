@@ -11,7 +11,7 @@
 // arm-login.txt is that key, locked with the password, as one line of base64:
 // "MSL1" | rounds u32 | salt 16 | iv 12 | wrapped key 48, using PBKDF2-SHA256(password).
 // With the password turned off it is "MSL0" | key.
-// arm-password.html makes a new line for the same key in the browser, for a change without this tool.
+// The owner's private MS_arm_password.html makes a new line for the same key, for a change without this tool.
 // "password" here also makes a new key, so nobody who had the old password can open newer files.
 import { readFileSync, writeFileSync, existsSync, mkdirSync } from 'node:fs';
 import { dirname, join } from 'node:path';
