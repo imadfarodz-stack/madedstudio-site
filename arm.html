@@ -16,15 +16,15 @@
 <!-- The login page. The studio itself is locked in arm.enc; tools/lock.mjs opens and locks it. -->
 <script>
 (function(){var h=document.documentElement;try{var s=JSON.parse(localStorage.getItem("msarm.settings.v1")||"{}");
-if(s.theme==="light"||s.theme==="dark")h.dataset.theme=s.theme;
+h.dataset.theme=s.theme==="dark"||s.theme==="auto"&&s.rev>=4&&matchMedia("(prefers-color-scheme:dark)").matches?"dark":"light";
 }catch(e){}
 h.classList.add("known");})();
 </script>
 <style>
-:root{color-scheme:light;--bg:#fff;--panel2:#eff0f1;--line2:#c9ccd0;--text:#17191c;--mute:#5b6067;--view1:#eceded;--view2:#cfd2d5;--pri:#1d2024;--prit:#fff;--err:#c8201b;--focus:#2a62b8;--r:6px;
-  --sans:"IBM Plex Sans","IBM Plex Sans Arabic",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
-@media (prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#1b1d20;--panel2:#282b2f;--line2:#454a50;--text:#eceded;--mute:#a2a7ad;--view1:#2a2d31;--view2:#1d1f22;--pri:#eceded;--prit:#17191c;--err:#ff8b85;--focus:#6ea3f2}}
-:root[data-theme=dark]{color-scheme:dark;--bg:#1b1d20;--panel2:#282b2f;--line2:#454a50;--text:#eceded;--mute:#a2a7ad;--view1:#2a2d31;--view2:#1d1f22;--pri:#eceded;--prit:#17191c;--err:#ff8b85;--focus:#6ea3f2}
+@font-face{font-family:Montserrat;src:url(/fonts/montserrat-latin-var.woff2) format("woff2");font-weight:100 900;font-display:swap}
+:root{color-scheme:light;--bg:#fff;--panel2:#f3f3f6;--line2:#c9cad1;--text:#0a0a0b;--mute:#5f6068;--view1:#f4f4f7;--view2:#e4e4ea;--pri:#0a0a0b;--prit:#fff;--err:#c8201b;--focus:#2a62b8;--r:16px;
+  --sans:Montserrat,"IBM Plex Sans","IBM Plex Sans Arabic",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+:root[data-theme=dark]{color-scheme:dark;--bg:#0b0b0d;--panel2:#1c1c20;--line2:#4a4a52;--text:#eceded;--mute:#a2a7ad;--view1:#1c1c20;--view2:#111113;--pri:#eceded;--prit:#17191c;--err:#ff8b85;--focus:#6ea3f2}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 [hidden]{display:none!important}
 body{margin:0;background:var(--bg);color:var(--text);font:15px/1.4 var(--sans)}
@@ -50,9 +50,9 @@ label{display:block;margin:0 0 6px;font-weight:500}
 .eye{position:absolute;inset-inline-end:2px;top:2px;width:44px;height:44px;border:0;border-radius:var(--r);background:none;color:var(--mute);display:grid;place-items:center;padding:0}
 .eye svg{width:20px;height:20px}.eye[aria-pressed=false] .sl{display:none}
 .msg{min-height:21px;margin:8px 0 12px;color:var(--err);font-size:14px}
-.go{width:100%;height:48px;border:0;border-radius:var(--r);background:var(--pri);color:var(--prit);font-weight:500}
+.go{width:100%;height:52px;border:0;border-radius:var(--r);background:var(--pri);color:var(--prit);font-weight:600}
 .go:hover{opacity:.9}.go[aria-disabled=true]{opacity:.6;cursor:default}
-.art{display:grid;place-items:center;background:linear-gradient(var(--view1),var(--view2));overflow:hidden}
+.art{margin:12px;border-radius:28px;display:grid;place-items:center;background:linear-gradient(var(--view1),var(--view2));overflow:hidden}
 .art img{width:min(92%,96vh);height:auto}
 .wait{display:none;position:fixed;inset:0;place-items:center;background:var(--view1);color:var(--mute);padding:24px;text-align:center}
 .known .wait{display:grid}.known .gate{visibility:hidden}
@@ -60,7 +60,7 @@ label{display:block;margin:0 0 6px;font-weight:500}
   .gate{grid-template-columns:1fr;grid-template-rows:auto auto minmax(0,1fr)}
   .side{display:contents}
   .top{grid-row:1;padding:8px 20px}
-  .art{grid-row:2;position:relative;height:clamp(150px,32vh,300px)}.art img{position:absolute;top:50%;left:50%;width:auto;height:122%;transform:translate(-46%,-48%)}
+  .art{grid-row:2;margin:0 12px;position:relative;height:clamp(150px,32vh,300px)}.art img{position:absolute;top:50%;left:50%;width:auto;height:122%;transform:translate(-46%,-48%)}
   form{grid-row:3;max-width:420px;margin:0 auto;padding:28px 20px 32px}
   h1{font-size:24px;margin-bottom:20px}
 }
@@ -136,8 +136,9 @@ function fromPassword(pw,t){
 function unlock(key,url){return load(url).then(function(b){return dec(key,b,4,b.byteLength)}).then(function(z){
   return new Response(new Blob([z]).stream().pipeThrough(new DecompressionStream('gzip')))})}
 
+var STUDIO=/[?&]old\b/.test(location.search)?'/arm-old.enc':'/arm.enc';
 function enter(key){
-  return unlock(key,'/arm.enc').then(function(r){return r.text()}).then(function(html){
+  return unlock(key,STUDIO).then(function(r){return r.text()}).then(function(html){
     theKey=key;boxes={};
     document.open();document.write(html);document.close();
   });
@@ -164,11 +165,12 @@ $('f').addEventListener('submit',function(e){
   }).catch(function(x){var c=x&&x.gate||'net';say(c,c==='wrong'?'p':null)});
 });
 
+// /arm?old opens the studio from before the December 2026 redesign, kept as a way back
 var ok=!!(window.crypto&&crypto.subtle&&window.DecompressionStream&&window.indexedDB);
 var want=settings().lang||(navigator.language||'en').slice(0,2);lang=T[want]?want:'en';paint();
 var user=get(UK);
 if(ok){
-  load('/arm.enc').catch(function(){});
+  load(STUDIO).catch(function(){});
   line().then(function(t){
     if(isOpen(t)){window.msGate.open=true;return fromPassword('',t).then(enter)}
     if(!user)return say('');
