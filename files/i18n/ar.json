@@ -1294,7 +1294,6 @@
 "Add the belt, sensor and boxes": "أضف السير والحساس والصناديق",
 "Place them like this around the arm. Then upload the Sorter code.": "ضعها هكذا حول الذراع، ثم ارفع كود الفارز.",
 "There is no finished drawing for the belt yet. The sizes here are those of the studio: belt # mm wide and # mm high, its middle # mm in front of the base.": "لا يوجد بعد رسم نهائي للسير. المقاسات هنا هي مقاسات الاستوديو: عرض السير # مم وارتفاعه # مم، ومنتصفه أمام القاعدة بـ# مم.",
-"The red and blue boxes stand #° to the side. With the original base gears the real arm turns only about #°, so they must move closer to the front, or the base needs other gears or a #° servo.": "الصندوقان الأحمر والأزرق على زاوية #° جانبًا. مع تروس القاعدة الأصلية تدور الذراع الحقيقية نحو #° فقط، لذا يجب تقريبهما إلى الأمام، أو تغيير التروس، أو استعمال محرك #°.",
 "Open the wiring": "افتح التوصيل",
 "Run the simulation": "شغّل المحاكاة",
 "# files, all shown in the build guide": "# ملفًا، كلها معروضة في دليل التركيب",
@@ -1391,7 +1390,6 @@
 "Press Home and compare. If a joint stands wrong, change its Offset. If it turns the wrong way, change Dir.": "اضغط «الأصل» وقارن. إذا كان مفصل منحرفًا فغيّر الإزاحة. وإذا دار بالعكس فغيّر الاتجاه.",
 "Screw the base down first and keep a hand on the supply switch.": "ثبّت القاعدة أولًا وأبقِ يدك على مفتاح التغذية.",
 "If a joint is off by more than about #°, take the servo off its horn and put it back one or more teeth further.": "إذا انحرف مفصل أكثر من نحو #° فانزع المحرك عن ذراعه وأعده بفارق سن أو أكثر.",
-"The original gears turn the base only half as far as its servo, and the studio still counts one to one. So a base angle of #° on the screen is #° on the real arm.": "التروس الأصلية تدير القاعدة نصف دوران محركها، والاستوديو ما زال يحسب واحدًا لواحد. فزاوية قاعدة #° على الشاشة تساوي #° على الذراع الحقيقية.",
 "Open the calibration": "افتح المعايرة",
 "Set the speed to about # % and move one joint at a time. Stop at once if something rubs or a servo hums.": "اضبط السرعة على نحو # % وحرّك مفصلًا واحدًا كل مرة. توقف فورًا إذا احتك شيء أو أصدر محرك طنينًا.",
 "Open the controls": "افتح التحكم",
@@ -1400,5 +1398,7 @@
 "The build guide shows every step in #D, from the printed parts to the finished arm.": "يعرض دليل التركيب كل خطوة بـ#D، من القطع المطبوعة إلى الذراع الجاهزة.",
 "Forearm with MS": "الساعد مع MS",
 "Cover with MS ARM": "الغطاء مع MS ARM",
-"The arm could not load. Check your internet and reload.": "تعذّر تحميل الذراع. تحقق من الإنترنت وأعد التحميل."
+"The arm could not load. Check your internet and reload.": "تعذّر تحميل الذراع. تحقق من الإنترنت وأعد التحميل.",
+"The gears turn the base half as far as its servo. The studio already counts that, so a base angle of #° on the screen is #° on the real arm.": "التروس تدير القاعدة نصف دوران محركها. الاستوديو يحسب ذلك، فزاوية قاعدة #° على الشاشة تساوي #° على الذراع الحقيقية.",
+"The three boxes are # mm wide and stand # mm from the middle of the base: red #° to the left, green #° and blue #° to the right. That is as far as the base turns with these gears and a #° servo.": "عرض الصناديق الثلاثة # مم وتقع على بعد # مم من مركز القاعدة: الأحمر #° يسارًا، والأخضر #° والأزرق #° يمينًا. وهذا أقصى دوران للقاعدة بهذه التروس ومحرك #°."
 }

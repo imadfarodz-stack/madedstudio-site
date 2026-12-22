@@ -8,16 +8,16 @@ const L1 = 1.35;              // upper arm (shoulder → elbow)
 const L2 = 1.47;              // forearm (elbow → wrist)
 const GX = 1.04, GY = -0.12;  // wrist → middle of a held cube (gripper stays level)
 const CUBE = 0.32;
-const LIM = { yaw:[-90,90], sh:[30,150], el:[-80,40], rel:[22,165] };
+const LIM = { yaw:[-45,45], sh:[30,150], el:[-80,40], rel:[22,165] };
 const DEG = Math.PI/180;
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 const lerp=(a,b,t)=>a+(b-a)*t;
 const BELT = { x:2.74, w:0.8, top:0.55, z0:-3.6, z1:3.4, pickZ:0.0, sensorZ:-0.55 };
 const BINS = [
-  { name:'Red',   color:0xc8342b, yaw:90,  r:2.49 },
-  { name:'Green', color:0x2b8a4b, yaw:58,  r:2.59 },
-  { name:'Blue',  color:0x2a62b8, yaw:-90, r:2.49 },
-].map(b=>({ ...b, x:Math.cos(b.yaw*DEG)*b.r, z:-Math.sin(b.yaw*DEG)*b.r, size:0.92, h:0.46, count:0 }));
+  { name:'Red',   color:0xc8342b, yaw:45,  r:1.85 },
+  { name:'Green', color:0x2b8a4b, yaw:-16, r:1.85 },
+  { name:'Blue',  color:0x2a62b8, yaw:-45, r:1.85 },
+].map(b=>({ ...b, x:Math.cos(b.yaw*DEG)*b.r, z:-Math.sin(b.yaw*DEG)*b.r, size:0.7, h:0.46, count:0 }));
 const COLORS = [0xc8342b,0x2b8a4b,0x2a62b8];
 
 /* =========================================================================
@@ -112,12 +112,12 @@ for(const z of [BELT.z0+0.2,beltMid,BELT.z1-0.2]) for(const s of [-1,1]){const l
 const motor=mesh(new THREE.CylinderGeometry(0.11,0.11,0.3,24),M.servo);motor.rotation.z=Math.PI/2;motor.position.set(BELT.x+BELT.w/2+0.26,BELT.top-0.1,BELT.z1);cell.add(motor);
 // colour sensor bridge over the pick point
 const bridge=new THREE.Group();bridge.position.set(BELT.x,BELT.top,BELT.sensorZ);cell.add(bridge);
-for(const s of [-1,1]){const p=mesh(new RoundedBoxGeometry(0.05,0.62,0.07,2,0.015),M.frame);p.position.set(s*(BELT.w/2+0.09),0.27,0);bridge.add(p);}
-const bar=mesh(new RoundedBoxGeometry(BELT.w+0.25,0.06,0.09,2,0.02),M.frame);bar.position.y=0.6;bridge.add(bar);
-const sensorHead=mesh(new RoundedBoxGeometry(0.2,0.1,0.14,2,0.02),M.servo);sensorHead.position.y=0.52;bridge.add(sensorHead);
-const sensorLight=new THREE.Mesh(new THREE.ConeGeometry(0.17,0.42,24,1,true),new THREE.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:0.07,depthWrite:false,side:THREE.DoubleSide}));
-sensorLight.position.y=0.26;bridge.add(sensorLight);
-const sensorLed=mesh(new THREE.SphereGeometry(0.025,10,8),new THREE.MeshStandardMaterial({color:0xffffff,emissive:0xffffff,emissiveIntensity:1.5}),false,false);sensorLed.position.set(0,0.47,0);bridge.add(sensorLed);
+for(const s of [-1,1]){const p=mesh(new RoundedBoxGeometry(0.05,0.5,0.07,2,0.015),M.frame);p.position.set(s*(BELT.w/2+0.09),0.21,0);bridge.add(p);}
+const bar=mesh(new RoundedBoxGeometry(BELT.w+0.25,0.06,0.09,2,0.02),M.frame);bar.position.y=0.48;bridge.add(bar);
+const sensorHead=mesh(new RoundedBoxGeometry(0.2,0.1,0.14,2,0.02),M.servo);sensorHead.position.y=0.41;bridge.add(sensorHead);
+const sensorLight=new THREE.Mesh(new THREE.ConeGeometry(0.17,0.34,24,1,true),new THREE.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:0.07,depthWrite:false,side:THREE.DoubleSide}));
+sensorLight.position.y=0.19;bridge.add(sensorLight);
+const sensorLed=mesh(new THREE.SphereGeometry(0.025,10,8),new THREE.MeshStandardMaterial({color:0xffffff,emissive:0xffffff,emissiveIntensity:1.5}),false,false);sensorLed.position.set(0,0.36,0);bridge.add(sensorLed);
 // pick marker on the belt
 const pickMark=new THREE.Mesh(new THREE.RingGeometry(0.2,0.235,48),new THREE.MeshBasicMaterial({color:0xe8590c,transparent:true,opacity:0.85,depthWrite:false}));
 pickMark.rotation.x=-Math.PI/2;pickMark.position.set(BELT.x,BELT.top+0.003,BELT.pickZ);cell.add(pickMark);

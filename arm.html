@@ -666,7 +666,7 @@ body.vr .vrui{display:block;position:absolute;inset:0;pointer-events:none;z-inde
 
       <div class="sub" data-group="jog" data-sub="joints"><div class="sec">
         <h3>Joints <button type="button" class="i" data-t="Joints" aria-label="About: Joints"></button><span class="info" hidden>Each slider sets one servo directly. − and + move it by the joint step chosen in Settings. Speed limits how fast every servo turns.</span></h3>
-        <div class="jr n"><label for="sB">Base</label><button type="button" data-n="B" data-d="-1" aria-label="Base minus">−</button><input type="range" id="sB" min="-90" max="90" step="1"><button type="button" data-n="B" data-d="1" aria-label="Base plus">+</button><output id="oB">0</output></div>
+        <div class="jr n"><label for="sB">Base</label><button type="button" data-n="B" data-d="-1" aria-label="Base minus">−</button><input type="range" id="sB" min="-45" max="45" step="1"><button type="button" data-n="B" data-d="1" aria-label="Base plus">+</button><output id="oB">0</output></div>
         <div class="jr n"><label for="sS">Shoulder</label><button type="button" data-n="S" data-d="-1" aria-label="Shoulder minus">−</button><input type="range" id="sS" min="30" max="150" step="1"><button type="button" data-n="S" data-d="1" aria-label="Shoulder plus">+</button><output id="oS">0</output></div>
         <div class="jr n"><label for="sE">Elbow</label><button type="button" data-n="E" data-d="-1" aria-label="Elbow minus">−</button><input type="range" id="sE" min="-80" max="40" step="1"><button type="button" data-n="E" data-d="1" aria-label="Elbow plus">+</button><output id="oE">0</output></div>
         <div class="jr n"><label for="sG">Gripper</label><button type="button" data-n="G" data-d="-1" aria-label="Gripper minus">−</button><input type="range" id="sG" min="0" max="100" step="1"><button type="button" data-n="G" data-d="1" aria-label="Gripper plus">+</button><output id="oG">0</output></div>
@@ -1382,7 +1382,7 @@ body.vr .vrui{display:block;position:absolute;inset:0;pointer-events:none;z-inde
     </div>
     <div class="sec">
       <h3>Safety limits <button type="button" class="i" data-t="Safety limits" aria-label="About: Safety limits"></button><span class="info" hidden><span class="p">Base range is how far the base may turn to each side when you drive it by hand.</span><span class="p">Min height keeps the tool at least this far above the table, belt or bin. Picking up a cube by hand needs a low value.</span><span class="p">Sorting, programs, scripts and saved poses are not limited.</span></span></h3>
-      <div class="jr"><label for="setRange">Base range</label><input type="range" id="setRange" min="15" max="90" step="5"><output id="oSetRange"></output></div>
+      <div class="jr"><label for="setRange">Base range</label><input type="range" id="setRange" min="15" max="45" step="5"><output id="oSetRange"></output></div>
       <div class="jr"><label for="setFloor">Min height</label><input type="range" id="setFloor" min="0" max="150" step="10"><output id="oSetFloor"></output></div>
     </div>
     <div class="sec">
@@ -1440,7 +1440,8 @@ const L1 = 1.35;              // upper arm (shoulder → elbow)
 const L2 = 1.47;              // forearm (elbow → wrist)
 const GX = 1.04, GY = -0.12;  // wrist → middle of a held cube, which sits in front of the claw plate (gripper stays level)
 const CUBE = 0.32;
-const LIM = { yaw:[-90,90], sh:[30,150], el:[-80,40], rel:[22,165] };
+const GEAR = { B:2, S:1, E:1 };   // servo turns per joint turn: the base gears have 25 and 50 teeth, so a 180° servo gives ±45°
+const LIM = { yaw:[-45,45], sh:[30,150], el:[-80,40], rel:[22,165] };
 const DEG = Math.PI/180;
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 const lerp=(a,b,t)=>a+(b-a)*t;
@@ -1450,10 +1451,10 @@ const isPhone=()=>matchMedia('(max-width:860px)').matches;
 // work cell
 const BELT = { x:2.74, w:0.8, top:0.55, z0:-3.6, z1:3.4, pickZ:0.0, sensorZ:-0.55 };
 const BINS = [
-  { name:'Red',   color:0xc8342b, yaw:90,  r:2.49 },
-  { name:'Green', color:0x2b8a4b, yaw:58,  r:2.59 },
-  { name:'Blue',  color:0x2a62b8, yaw:-90, r:2.49 },
-].map(b=>({ ...b, x:Math.cos(b.yaw*DEG)*b.r, z:-Math.sin(b.yaw*DEG)*b.r, size:0.92, h:0.46, count:0 }));
+  { name:'Red',   color:0xc8342b, yaw:45,  r:1.85 },
+  { name:'Green', color:0x2b8a4b, yaw:-16, r:1.85 },
+  { name:'Blue',  color:0x2a62b8, yaw:-45, r:1.85 },
+].map(b=>({ ...b, x:Math.cos(b.yaw*DEG)*b.r, z:-Math.sin(b.yaw*DEG)*b.r, size:0.7, h:0.46, count:0 }));
 const COLORS = [0xc8342b,0x2b8a4b,0x2a62b8];
 
 /* =========================================================================
@@ -1505,9 +1506,10 @@ const st = {
 
 /* ---------- settings (saved on this device) ---------- */
 const SKEY='msarm.settings.v1';
-const CFG_DEF={theme:'auto',lang:'en',runOn:'page',arm:'#e8590c',units:'mm',step:'5',range:90,floor:0,invX:false,invH:false,speed:60,v:{yaw:95,sh:80,el:80,grip:160},acc:4,motion:'smooth',jog:100,stick:'fine',haptics:true,quality:'balanced',shadows:true,trail:true,rings:true,m1:60,m2:50,mg:70,load:100,stall:9.4,sf:2,ang:'deg',tq:'kgcm',dec:2,sing:true,axes:false};
+const CFG_DEF={theme:'auto',lang:'en',runOn:'page',arm:'#e8590c',units:'mm',step:'5',range:45,floor:0,invX:false,invH:false,speed:60,v:{yaw:95,sh:80,el:80,grip:160},acc:4,motion:'smooth',jog:100,stick:'fine',haptics:true,quality:'balanced',shadows:true,trail:true,rings:true,m1:60,m2:50,mg:70,load:100,stall:9.4,sf:2,ang:'deg',tq:'kgcm',dec:2,sing:true,axes:false};
 const CFG=JSON.parse(JSON.stringify(CFG_DEF));
 try{const s=JSON.parse(localStorage.getItem(SKEY)||'null');if(s&&typeof s==='object')for(const k in CFG_DEF){if(k==='v'){if(s.v&&typeof s.v==='object')for(const j in CFG.v)if(isFinite(s.v[j]))CFG.v[j]=+s.v[j];}else if(k in s&&typeof s[k]===typeof CFG_DEF[k])CFG[k]=s[k];}}catch{}
+CFG.range=Math.min(CFG.range,LIM.yaw[1]);
 const saveCfg=()=>{try{localStorage.setItem(SKEY,JSON.stringify(CFG))}catch{}};
 st.speed=clamp(+CFG.speed||60,10,100)/100;
 // colors for the charts, read from the page theme
@@ -1658,12 +1660,12 @@ for(const z of [BELT.z0+0.2,beltMid,BELT.z1-0.2]) for(const s of [-1,1]){const l
 const motor=mesh(new THREE.CylinderGeometry(0.11,0.11,0.3,24),M.servo);motor.rotation.z=Math.PI/2;motor.position.set(BELT.x+BELT.w/2+0.26,BELT.top-0.1,BELT.z1);cell.add(motor);
 // colour sensor bridge over the pick point
 const bridge=new THREE.Group();bridge.position.set(BELT.x,BELT.top,BELT.sensorZ);cell.add(bridge);
-for(const s of [-1,1]){const p=mesh(new RoundedBoxGeometry(0.05,0.62,0.07,2,0.015),M.frame);p.position.set(s*(BELT.w/2+0.09),0.27,0);bridge.add(p);}
-const bar=mesh(new RoundedBoxGeometry(BELT.w+0.25,0.06,0.09,2,0.02),M.frame);bar.position.y=0.6;bridge.add(bar);
-const sensorHead=mesh(new RoundedBoxGeometry(0.2,0.1,0.14,2,0.02),M.servo);sensorHead.position.y=0.52;bridge.add(sensorHead);
-const sensorLight=new THREE.Mesh(new THREE.ConeGeometry(0.17,0.42,24,1,true),new THREE.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:0.07,depthWrite:false,side:THREE.DoubleSide}));
-sensorLight.position.y=0.26;bridge.add(sensorLight);
-const sensorLed=mesh(new THREE.SphereGeometry(0.025,10,8),new THREE.MeshStandardMaterial({color:0xffffff,emissive:0xffffff,emissiveIntensity:1.5}),false,false);sensorLed.position.set(0,0.47,0);bridge.add(sensorLed);
+for(const s of [-1,1]){const p=mesh(new RoundedBoxGeometry(0.05,0.5,0.07,2,0.015),M.frame);p.position.set(s*(BELT.w/2+0.09),0.21,0);bridge.add(p);}
+const bar=mesh(new RoundedBoxGeometry(BELT.w+0.25,0.06,0.09,2,0.02),M.frame);bar.position.y=0.48;bridge.add(bar);
+const sensorHead=mesh(new RoundedBoxGeometry(0.2,0.1,0.14,2,0.02),M.servo);sensorHead.position.y=0.41;bridge.add(sensorHead);
+const sensorLight=new THREE.Mesh(new THREE.ConeGeometry(0.17,0.34,24,1,true),new THREE.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:0.07,depthWrite:false,side:THREE.DoubleSide}));
+sensorLight.position.y=0.19;bridge.add(sensorLight);
+const sensorLed=mesh(new THREE.SphereGeometry(0.025,10,8),new THREE.MeshStandardMaterial({color:0xffffff,emissive:0xffffff,emissiveIntensity:1.5}),false,false);sensorLed.position.set(0,0.36,0);bridge.add(sensorLed);
 // pick marker on the belt
 const pickMark=new THREE.Mesh(new THREE.RingGeometry(0.2,0.235,48),new THREE.MeshBasicMaterial({color:0xe8590c,transparent:true,opacity:0.85,depthWrite:false}));
 pickMark.rotation.x=-Math.PI/2;pickMark.position.set(BELT.x,BELT.top+0.003,BELT.pickZ);cell.add(pickMark);
@@ -1931,7 +1933,7 @@ BENCH_TAGS.psu12={v:new THREE.Vector3(4.44,0.36,2.9),world:true};
 // the bench side is drawn only once one of its cameras is opened, so the first view loads lighter
 bench.visible=drvG.visible=psu12.visible=wireG.visible=false;
 BENCH_TAGS.motor={v:new THREE.Vector3(motorX,BELT.top+0.08,BELT.z1),world:true};
-BENCH_TAGS.tcs={v:new THREE.Vector3(BELT.x,BELT.top+0.66,BELT.sensorZ),world:true};
+BENCH_TAGS.tcs={v:new THREE.Vector3(BELT.x,BELT.top+0.55,BELT.sensorZ),world:true};
 for(const t of Object.values(BENCH_TAGS))if(!t.world){t.v=bk.localToWorld(t.v.clone());t.world=true;}
 
 /* ---------- names on pins, plugs and terminals (shown when close enough to read) ---------- */
@@ -2112,7 +2114,7 @@ function updateCubes(dt){
       if(p.y<=floorY){
         p.y=floorY;
         if(bin){bin.count++;c.state='bin';const k=(bin.count-1)%4;const off=[[-1,-1],[1,-1],[-1,1],[1,1]][k];
-          const ca=Math.cos(bin.yaw*DEG),sa=Math.sin(bin.yaw*DEG);const ox=off[0]*0.19,oz=off[1]*0.19;p.x=bin.x+ox*ca+oz*sa;p.z=bin.z-ox*sa+oz*ca;c.m.rotation.y=bin.yaw*DEG;
+          const ca=Math.cos(bin.yaw*DEG),sa=Math.sin(bin.yaw*DEG);const ox=off[0]*0.13,oz=off[1]*0.13;p.x=bin.x+ox*ca+oz*sa;p.z=bin.z-ox*sa+oz*ca;c.m.rotation.y=bin.yaw*DEG;
           if(st.cubes.filter(x=>x.state==='bin').length>36){removeCube(st.cubes.find(x=>x.state==='bin'));}
         }
         else if(Math.abs(p.x-BELT.x)<=BELT.w/2&&p.z>=BELT.z0&&p.z<=BELT.z1){c.state='belt';}
@@ -2212,7 +2214,7 @@ function poseFor(name){
   if(name==='home') return {...HOME};
   if(name==='rest') return {yaw:0,sh:118,el:-62,grip:0.2};
   if(name==='ready') return {...cyc(0,BELT.x,BELT.top+0.95),grip:1};
-  if(name.startsWith('bin')){const b=BINS[+name.slice(3)];return {...cyc(b.yaw,b.r,b.h+0.75),grip:st.tgt.grip};}
+  if(name.startsWith('bin')){const b=BINS[+name.slice(3)];return {...cyc(b.yaw,b.r,b.h+0.8),grip:st.tgt.grip};}
 }
 function goPose(name){if(st.estop)return;vtCancel();stopAuto();stopProg();const p=poseFor(name);if(p)setTarget(p,true);}
 
@@ -2248,7 +2250,7 @@ function updateAuto(dt){
     case 'above': if(reached()){autoTarget(A.pick.yaw,A.pick.r,pickY,1);A.stage='down';A.t=0;} break;
     case 'down': if(reached(0.5)){st.tgt.grip=0;A.stage='grip';A.t=0;} break;
     case 'grip': if(A.t>0.25)tryGrab(); if(st.held&&A.t>0.45){autoTarget(A.pick.yaw,A.pick.r,pickY+0.75,0);A.stage='lift';A.t=0;} else if(A.t>1.5){A.stage='back';autoTarget(0,BELT.x,BELT.top+0.95,1);} break;
-    case 'lift': if(reached()){const b=BINS[A.bin];autoTarget(b.yaw,b.r,b.h+0.62,0);A.stage='tobin';A.t=0;} break;
+    case 'lift': if(reached()){const b=BINS[A.bin];autoTarget(b.yaw,b.r,b.h+0.8,0);A.stage='tobin';A.t=0;} break;
     case 'tobin': if(reached()){st.tgt.grip=1;A.stage='drop';A.t=0;} break;
     case 'drop': if(A.t>0.15&&st.held)release(); if(A.t>0.45){
         A.sorted[A.bin]++;A.times.push(st.time-A.cycleStart);if(A.times.length>20)A.times.shift();vtSorted(A.cube.ci);
@@ -2264,7 +2266,7 @@ const P=st.prog;
 const PKEY='msarm.program.v1';
 // the program library: every program keeps its own steps and loop setting
 const PLKEY='msarm.programs.v1',PL={cur:0,list:[]};
-const okSteps=a=>Array.isArray(a)?a.filter(x=>x&&isFinite(x.yaw)&&isFinite(x.sh)&&isFinite(x.el)).map(x=>({yaw:+x.yaw,sh:+x.sh,el:+x.el,grip:clamp(+x.grip||0,0,1),wait:clamp(+x.wait||0,0,20)})):[];
+const okSteps=a=>Array.isArray(a)?a.filter(x=>x&&isFinite(x.yaw)&&isFinite(x.sh)&&isFinite(x.el)).map(x=>({yaw:clamp(+x.yaw,...LIM.yaw),sh:+x.sh,el:+x.el,grip:clamp(+x.grip||0,0,1),wait:clamp(+x.wait||0,0,20)})):[];
 try{const s=JSON.parse(localStorage.getItem(PLKEY)||'null');
   if(s&&Array.isArray(s.list))PL.list=s.list.map(x=>({name:String(x.name||'Program').slice(0,40),loop:!!x.loop,steps:okSteps(x.steps)}));
   if(s)PL.cur=clamp(s.cur|0,0,Math.max(0,PL.list.length-1));}catch{}
@@ -2283,7 +2285,7 @@ function demoProg(){
   const pick=(yaw,r,y,g,w=0.2)=>({...ik(yaw,r,y),grip:g,wait:w});
   const by=BELT.top+CUBE/2;
   if(P.steps.length)addProg('Demo');
-  P.steps=[pick(0,BELT.x,by+0.7,1),pick(0,BELT.x,by,1),pick(0,BELT.x,by,0,0.4),pick(0,BELT.x,by+0.8,0),pick(58,BINS[1].r,BINS[1].h+0.62,0),pick(58,BINS[1].r,BINS[1].h+0.62,1,0.4),{...HOME,wait:0.5}]
+  P.steps=[pick(0,BELT.x,by+0.7,1),pick(0,BELT.x,by,1),pick(0,BELT.x,by,0,0.4),pick(0,BELT.x,by+0.8,0),pick(BINS[1].yaw,BINS[1].r,BINS[1].h+0.8,0),pick(BINS[1].yaw,BINS[1].r,BINS[1].h+0.8,1,0.4),{...HOME,wait:0.5}]
     .map(s=>({yaw:+s.yaw.toFixed(1),sh:+s.sh.toFixed(1),el:+s.el.toFixed(1),grip:s.grip,wait:s.wait}));
   saveProg();renderSteps();
   // put a cube on the pick point so the demo has something to carry
@@ -2338,7 +2340,7 @@ L.mirror=false;  // never start sending to the arm by itself
 const link={ kind:null, port:null, writer:null, reader:null, dev:null, chr:null, busy:false, pending:null, last:'', sendT:0 };
 
 function servoDeg(j){
-  const c=L.cal, s=(k,v)=>Math.round(clamp(c[k].off+c[k].dir*v,c[k].min,c[k].max));
+  const c=L.cal, s=(k,v)=>Math.round(clamp(c[k].off+c[k].dir*GEAR[k]*v,c[k].min,c[k].max));
   return { B:s('B',j.yaw), S:s('S',j.sh), E:s('E',j.el), G:Math.round(lerp(L.gClosed,L.gOpen,clamp(j.grip,0,1))) };
 }
 const command=j=>{const d=servoDeg(j);return L.tpl.replace(/\{([BSEG])\}/g,(_,k)=>d[k]);};
@@ -2511,7 +2513,7 @@ function stepArm(dt){
   const put=(j,v)=>{st.vel[j]=lerp(st.vel[j],(v-st.cur[j])*inv,0.35);if(Math.abs(st.vel[j])<0.05)st.vel[j]=0;st.cur[j]=v;};
   for(const [k,j] of [['B','yaw'],['S','sh'],['E','el']]){
     const d=UNO.deg[k];if(d==null)continue;
-    const v=(d-c[k].off)/(c[k].dir||1);
+    const v=(d-c[k].off)/((c[k].dir||1)*GEAR[k]);
     put(j,Math.abs(v-plan[j])<=0.5?plan[j]:v);    // servo degrees are whole numbers: inside half a degree, it's there
   }
   const g=UNO.deg.G;
@@ -2555,7 +2557,7 @@ $('#unoFile').addEventListener('change',e=>{
    ========================================================================= */
 const SRT={has:false,on:false,belt:false,see:-1,txt:'',pose:null,hold:null,sync:0,hT:0,wT:0,grabbed:false};
 const CI={R:0,G:1,B:2,E:3},CNAME=['Red','Green','Blue','Empty belt'];
-const jointOf=(k,d)=>{const c=L.cal[k];return (d-c.off)/(c.dir||1);};
+const jointOf=(k,d)=>{const c=L.cal[k];return (d-c.off)/((c.dir||1)*GEAR[k]);};
 const gripOf=d=>L.gOpen===L.gClosed?st.cur.grip:clamp((d-L.gClosed)/(L.gOpen-L.gClosed),0,1);
 // every line the Arduino sends comes through here
 function fromArm(l){
@@ -2627,7 +2629,7 @@ function sorterLink(dt){
   if(SRT.on){SRT.hT+=dt;if(SRT.hT>1){SRT.hT=0;ctl('H');}}
   else if(L.mirror&&st.belt!==SRT.belt){SRT.belt=st.belt;ctl(st.belt?'M1':'M0');}
   if(link.kind==='emu'){envT+=dt;if(envT>1/30){envT=0;   // what the virtual sensor and position wires pick up
-    const c=st.cubes.find(c=>c.state==='belt'&&Math.abs(c.m.position.z-BELT.sensorZ)<0.25),j=FD.phys,f=(k,v)=>clamp(L.cal[k].off+L.cal[k].dir*v,0,180);
+    const c=st.cubes.find(c=>c.state==='belt'&&Math.abs(c.m.position.z-BELT.sensorZ)<0.25),j=FD.phys,f=(k,v)=>clamp(L.cal[k].off+L.cal[k].dir*GEAR[k]*v,0,180);
     UNO.w?.postMessage({t:'env',col:c?c.ci:3,pot:[f('B',j.yaw),f('S',j.sh),f('E',j.el)]});}}
 }
 $('#srtLearn').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(SRT.on){toast('Stop sorting first');return;}ctl('C'+b.dataset.c);};
@@ -2640,7 +2642,7 @@ function sorterSketch(src){
 const int ABOVE_POSE[3]  = ${f(0,BELT.x,y+0.6)};
 const int PICK_POSE[3]   = ${f(0,BELT.x,y)};
 const int LIFT_POSE[3]   = ${f(0,BELT.x,y+0.75)};
-const int BIN_POSE[3][3] = {${BINS.map(b=>f(b.yaw,b.r,b.h+0.62)).join(', ')}};   // red, green, blue
+const int BIN_POSE[3][3] = {${BINS.map(b=>f(b.yaw,b.r,b.h+0.8)).join(', ')}};   // red, green, blue
 const int GRIP_OPEN = ${L.gOpen}, GRIP_CLOSED = ${L.gClosed};
 `;
   return src.replace(/(\/\/ \[poses\]\r?\n)[\s\S]*?(\/\/ \[\/poses\])/,(_,a,b)=>a+t+b).replace(/(#define POSITION_WIRES )\d/,(_,a)=>a+(FB.wires?1:0));
@@ -2653,7 +2655,7 @@ try{const s=JSON.parse(localStorage.getItem(FBKEY)||'null');if(s){FB.on=!!s.on;F
 const saveFB=()=>{try{localStorage.setItem(FBKEY,JSON.stringify({on:FB.on,wires:FB.wires,cal:FB.cal}))}catch{}};
 const FBJ=[['yaw','B'],['sh','S'],['el','E']];
 // joint angle = a × reading + b. The virtual Uno's wires are known, a real arm needs calibrating once
-const EMU_CAL=FBJ.map(([,k])=>{const c=L.cal[k],a=5/1023/2.2*180,b=-0.4/2.2*180;return{a:a/(c.dir||1),b:(b-c.off)/(c.dir||1)};});
+const EMU_CAL=FBJ.map(([,k])=>{const c=L.cal[k],a=5/1023/2.2*180,b=-0.4/2.2*180;const g=(c.dir||1)*GEAR[k];return{a:a/g,b:(b-c.off)/g};});
 const fbCal=()=>link.kind==='emu'?FB.emuCal||EMU_CAL:FB.cal;
 const fbHeard=()=>FB.on&&!!link.kind&&st.time-FB.t<1;
 const fbLive=()=>fbHeard()&&!!fbCal();
@@ -3884,7 +3886,7 @@ function vtRx(l){                                      // the recorder's lines; 
   return false;
 }
 async function vtRecord(k,to,move){
-  const i=VJ.findIndex(v=>v[0]===k),key=VJ[i][1],c=L.cal[key],deg=Math.round(clamp(c.off+c.dir*to,c.min,c.max)),cal=fbCal()[i],from=servoDeg(st.cur)[key];
+  const i=VJ.findIndex(v=>v[0]===k),key=VJ[i][1],c=L.cal[key],deg=Math.round(clamp(c.off+c.dir*GEAR[key]*to,c.min,c.max)),cal=fbCal()[i],from=servoDeg(st.cur)[key];
   VT.rec={};ctl(`T${key}${deg} ${Math.round(move*1000)}`);
   await vtUntil(()=>VT.rec.done||VT.rec.bad,move+8,'No recording came back. Upload the newest Sorter code to the Arduino.');
   const r=VT.rec;VT.rec=null;
@@ -3912,7 +3914,7 @@ const vtCompare=()=>vtEach(async k=>{
 });
 
 /* ---------- test 3: the same three points again and again ---------- */
-const VT_POINTS=[[-65,2.64],[-48,2.39],[-42,2.74]]      // clear table on the side of the empty bin, so paper can lie under all three
+const VT_POINTS=[[-44,2.4],[-37,2.55],[-43,2.75]]      // clear table on the side of the empty bin, so paper can lie under all three
  ;
 const vtPoint=i=>{const [yaw,r]=VT_POINTS[i];const down=ik(yaw,r,.3),up=ik(yaw,r,.9);return down&&up&&safe(down)&&safe(up)?{down,up}:null;};
 const vtMm=j=>{const t=MX.tool(...radOf(j));return[t.x*1000,t.y*1000,t.z*1000];};
@@ -4170,7 +4172,7 @@ function wiredPose(j){
   for(const k of CH){const s=srcOf(k);out[k]=dead||brown||!s?BS.hold[k]:sd[s];if(!dead&&!brown)BS.hold[k]=out[k];}
   const shake=!W.gnd?4:(W.power==='ext'&&W.psu==='5v2a'&&BS.Itot>2)?2.5:0;
   if(shake&&!dead)for(const k of CH){BS.jit[k]=lerp(BS.jit[k],(Math.random()-0.5)*2*shake,0.35);out[k]+=BS.jit[k];}
-  const inv=(k,v)=>(v-c[k].off)/(c[k].dir||1);
+  const inv=(k,v)=>(v-c[k].off)/((c[k].dir||1)*GEAR[k]);
   return {...j,yaw:inv('B',out.B),sh:inv('S',out.S),el:inv('E',out.E),grip:L.gOpen===L.gClosed?j.grip:clamp((out.G-L.gClosed)/(L.gOpen-L.gClosed),0,1)};
 }
 function benchUnoPulse(k){                       // pulse on the pin this servo is wired to, in µs, or null
@@ -4804,10 +4806,10 @@ const BGS=[
   {g:'Finish',k:'cables',az:-152,el:30,r:1.7,t:'Lead the wires and close the cover',d:'Run the gripper wire through the forearm and gather all wires at the back. Then press on the cover.',
     x:['Leave enough slack for the base to turn and the arm to stretch out.','Plug the servos back in: base D3, shoulder D5, elbow D6, gripper D9.']},
   {k:'cal',free:'cal',len:5,az:58,el:16,t:'Calibrate',d:'Press Home and compare. If a joint stands wrong, change its Offset. If it turns the wrong way, change Dir.',
-    x:['Screw the base down first and keep a hand on the supply switch.','If a joint is off by more than about 15°, take the servo off its horn and put it back one or more teeth further.','The original gears turn the base only half as far as its servo, and the studio still counts one to one. So a base angle of 40° on the screen is 20° on the real arm.'],b:[['Open the calibration',()=>goConn()]]},
+    x:['Screw the base down first and keep a hand on the supply switch.','If a joint is off by more than about 15°, take the servo off its horn and put it back one or more teeth further.','The gears turn the base half as far as its servo. The studio already counts that, so a base angle of 40° on the screen is 40° on the real arm.'],b:[['Open the calibration',()=>goConn()]]},
   {k:'move',free:'move',len:7,az:52,el:20,r:2,t:'First moves, slowly',d:'Set the speed to about 30 % and move one joint at a time. Stop at once if something rubs or a servo hums.',b:[['Open the controls',()=>openTab('jog')]]},
   {k:'belt',main:'iso',t:'Add the belt, sensor and boxes',d:'Place them like this around the arm. Then upload the Sorter code.',
-    x:['There is no finished drawing for the belt yet. The sizes here are those of the studio: belt 80 mm wide and 55 mm high, its middle 230 mm in front of the base.','The red and blue boxes stand 90° to the side. With the original base gears the real arm turns only about 45°, so they must move closer to the front, or the base needs other gears or a 270° servo.'],b:[['Open the wiring',()=>openSub('build','wire')],['Run the simulation',()=>openTab('auto')]]},
+    x:['There is no finished drawing for the belt yet. The sizes here are those of the studio: belt 80 mm wide and 55 mm high, its middle 274 mm in front of the base.','The three boxes are 70 mm wide and stand 185 mm from the middle of the base: red 45° to the left, green 16° and blue 45° to the right. That is as far as the base turns with these gears and a 180° servo.'],b:[['Open the wiring',()=>openSub('build','wire')],['Run the simulation',()=>openTab('auto')]]},
 ];
 function bgFile(n){const a=document.createElement('a');a.href='/files/'+n;a.download=n;a.click();}
 function bgCopy(){const t=PARTS.map(p=>`${p[2]} ${tr(p[3])}`).join('\n');(navigator.clipboard?.writeText(t)||Promise.reject()).then(()=>toast('Parts list copied'),()=>toast('Copying is blocked here'));}

@@ -61,7 +61,7 @@ const int WAIT_POSE[3]   = {90, 74, 65};
 const int ABOVE_POSE[3]  = {90, 70, 58};
 const int PICK_POSE[3]   = {90, 52, 36};
 const int LIFT_POSE[3]   = {90, 73, 63};
-const int BIN_POSE[3][3] = {{180, 72, 45}, {148, 69, 47}, {0, 72, 45}};   // red, green, blue
+const int BIN_POSE[3][3] = {{180, 106, 54}, {58, 106, 54}, {0, 106, 54}};   // red, green, blue
 const int GRIP_OPEN = 30, GRIP_CLOSED = 80;
 // [/poses]
 

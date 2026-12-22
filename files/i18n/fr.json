@@ -1294,7 +1294,6 @@
 "Add the belt, sensor and boxes": "Ajouter le tapis, le capteur et les bacs",
 "Place them like this around the arm. Then upload the Sorter code.": "Placez-les ainsi autour du bras. Téléversez ensuite le code Trieur.",
 "There is no finished drawing for the belt yet. The sizes here are those of the studio: belt # mm wide and # mm high, its middle # mm in front of the base.": "Il n'y a pas encore de plan définitif du tapis. Les dimensions sont celles du studio : tapis de # mm de large et # mm de haut, son milieu à # mm devant la base.",
-"The red and blue boxes stand #° to the side. With the original base gears the real arm turns only about #°, so they must move closer to the front, or the base needs other gears or a #° servo.": "Les bacs rouge et bleu sont à #° sur les côtés. Avec les engrenages d'origine, le vrai bras ne tourne que d'environ #° : il faut les rapprocher de l'avant, ou changer les engrenages, ou mettre un servo de #°.",
 "Open the wiring": "Ouvrir le câblage",
 "Run the simulation": "Lancer la simulation",
 "# files, all shown in the build guide": "# fichiers, tous montrés dans le guide de montage",
@@ -1391,7 +1390,6 @@
 "Press Home and compare. If a joint stands wrong, change its Offset. If it turns the wrong way, change Dir.": "Appuyez sur Origine et comparez. Si un axe est décalé, changez son Décalage. S'il tourne à l'envers, changez le Sens.",
 "Screw the base down first and keep a hand on the supply switch.": "Vissez d'abord la base et gardez une main sur l'interrupteur de l'alimentation.",
 "If a joint is off by more than about #°, take the servo off its horn and put it back one or more teeth further.": "Si un axe est décalé de plus de #° environ, retirez le servo de son palonnier et remettez-le une ou plusieurs dents plus loin.",
-"The original gears turn the base only half as far as its servo, and the studio still counts one to one. So a base angle of #° on the screen is #° on the real arm.": "Les engrenages d'origine tournent la base deux fois moins que son servo, et le studio compte encore un pour un. Un angle de base de #° à l'écran fait donc #° sur le vrai bras.",
 "Open the calibration": "Ouvrir l'étalonnage",
 "Set the speed to about # % and move one joint at a time. Stop at once if something rubs or a servo hums.": "Réglez la vitesse à environ # % et bougez un axe à la fois. Arrêtez tout de suite si ça frotte ou si un servo bourdonne.",
 "Open the controls": "Ouvrir les commandes",
@@ -1400,5 +1398,7 @@
 "The build guide shows every step in #D, from the printed parts to the finished arm.": "Le guide de montage montre chaque étape en #D, des pièces imprimées au bras terminé.",
 "Forearm with MS": "Avant-bras avec MS",
 "Cover with MS ARM": "Capot avec MS ARM",
-"The arm could not load. Check your internet and reload.": "Le bras n'a pas pu se charger. Vérifiez Internet et rechargez."
+"The arm could not load. Check your internet and reload.": "Le bras n'a pas pu se charger. Vérifiez Internet et rechargez.",
+"The gears turn the base half as far as its servo. The studio already counts that, so a base angle of #° on the screen is #° on the real arm.": "Les engrenages tournent la base deux fois moins que son servo. Le studio en tient déjà compte : un angle de base de #° à l'écran fait #° sur le vrai bras.",
+"The three boxes are # mm wide and stand # mm from the middle of the base: red #° to the left, green #° and blue #° to the right. That is as far as the base turns with these gears and a #° servo.": "Les trois bacs font # mm de large et sont à # mm du centre de la base : rouge à #° à gauche, vert à #° et bleu à #° à droite. C'est le maximum que tourne la base avec ces engrenages et un servo de #°."
 }

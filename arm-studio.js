@@ -3,7 +3,7 @@
 import * as THREE from 'three';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
-import { buildArm, buildCell, mesh, beltTex, BINS, BELT, CUBE, COLORS, DEG, ik, clamp, lerp } from './arm-studio-model.js?v=2';
+import { buildArm, buildCell, mesh, beltTex, BINS, BELT, CUBE, COLORS, DEG, ik, clamp, lerp } from './arm-studio-model.js?v=3';
 
 const D=document,R=D.documentElement,$=i=>D.getElementById(i),$$=s=>[...D.querySelectorAll(s)];
 const calm=matchMedia('(prefers-reduced-motion: reduce)').matches,touch=matchMedia('(hover: none)').matches;
@@ -62,7 +62,7 @@ const at=(yaw,r,y,grip)=>({...ik(yaw,r,y),grip});
 
 /* ---------- scenes ---------- */
 const REST={yaw:-18,sh:128,el:-58,grip:0.3};
-const heroK=[[0,at(0,2.49,1.05,1)],[.06,at(0,2.49,1.05,1)],[.26,at(0,2.49,.17,1)],[.33,at(0,2.49,.17,0)],[.36,at(0,2.49,.17,0)],[.6,at(-14,2.39,2.2,0)],[1,at(-66,2.59,1.75,0)]];
+const heroK=[[0,at(0,2.49,1.05,1)],[.06,at(0,2.49,1.05,1)],[.26,at(0,2.49,.17,1)],[.33,at(0,2.49,.17,0)],[.36,at(0,2.49,.17,0)],[.6,at(-14,2.39,2.2,0)],[1,at(-45,2.59,1.75,0)]];
 function hero(p,box,clip){
   const intro=calm?1:ease(seg(now,.15,1.5));
   let j=along(heroK,p);
@@ -77,7 +77,7 @@ function hero(p,box,clip){
 }
 // three cubes, one after the other
 const ABOVE=at(0,BELT.x,BELT.top+.95,1),PICK=at(0,BELT.x,BELT.top+.17,1),ORDER=[0,2,1];
-const sortK=ORDER.map(b=>{const B=BINS[b],bin=at(B.yaw,B.r,B.h+.62,0),up=at(0,BELT.x,BELT.top+1.0,0);
+const sortK=ORDER.map(b=>{const B=BINS[b],bin=at(B.yaw,B.r,B.h+.8,0),up=at(0,BELT.x,BELT.top+1.0,0);
   return [[0,ABOVE],[.24,ABOVE],[.36,PICK],[.41,{...PICK,grip:0}],[.53,up],[.74,bin],[.79,{...bin,grip:1}],[1,ABOVE]];});
 const sortL=[...$('sortL').children],countP=[...$('count').children];let sortNow='';
 function sorting(p,box,clip){
@@ -85,7 +85,7 @@ function sorting(p,box,clip){
   pose(j,held);G.ring.visible=false;
   const gap=1.55;beltTex.offset.y=-((i+ride)*gap)/7*9;
   G.cubes.forEach((c,k)=>{c.visible=true;c.material.color.set(COLORS[ORDER[k]]);const B=BINS[ORDER[k]];
-    if(k<i||(k===i&&q>=.77)){const f=k<i?1:seg(q,.77,.82);c.position.set(B.x,lerp(B.h+.62,.05+CUBE/2,f*f),B.z);c.rotation.y=B.yaw*DEG;}
+    if(k<i||(k===i&&q>=.77)){const f=k<i?1:seg(q,.77,.82);c.position.set(B.x,lerp(B.h+.8,.05+CUBE/2,f*f),B.z);c.rotation.y=B.yaw*DEG;}
     else if(k===i&&held){c.position.copy(heldPos());c.rotation.y=j.yaw*DEG;}
     else{c.position.set(BELT.x,BELT.top+CUBE/2,Math.min(0,-gap*(k-i)-gap*(1-ride)));c.rotation.y=0;}});
   const c=G.cubes[i],see=Math.abs(c.position.z-BELT.sensorZ)<.3&&c.position.x>2.6&&q<.3||(q>=.13&&q<.26),col=see?COLORS[ORDER[i]]:0xffffff;
@@ -118,7 +118,7 @@ function explode(p,box,clip){
 let px=0,py=0,fx=0,fy=0;addEventListener('pointermove',e=>{px=e.clientX/W*2-1;py=e.clientY/H*2-1;kick();},{passive:true});
 function footer(p,box,clip){
   fx=lerp(fx,calm||touch?0:px,.07);fy=lerp(fy,calm||touch?0:py,.07);
-  const k=ease(seg(p,.35,.95)),j=at(-32+fx*26+(calm?0:Math.sin(now*.7)*4),lerp(2.14,2.44,k),lerp(.7,1.9,k)-fy*.3,0);
+  const k=ease(seg(p,.35,.95)),j=at(-22+fx*18+(calm?0:Math.sin(now*.7)*4),lerp(2.14,2.44,k),lerp(.7,1.9,k)-fy*.3,0);
   pose(j,true);G.ring.visible=false;G.cubes.forEach((c,i)=>c.visible=i===0);const c=G.cubes[0];c.material.color.set(0xf04800);c.position.copy(heldPos());c.rotation.y=j.yaw*DEG;
   draw(box,clip,{fov:24,p:V(3,3,small?10.5:9.4),t:V(1.05,1.3,0)},'none');
 }
@@ -133,7 +133,7 @@ function stackY(x,z,not){let y=0;T.cubes.forEach((c,i)=>{if(i!==not&&Math.abs(c.
 function plan(...steps){T.q.push(...steps);kick();}
 function pickUp(i){const c=T.cubes[i],{r,yaw}=polar(c.x,c.z);
   plan({j:()=>({...reach(yaw,r,c.y+.75),grip:1})},{j:()=>({...ik(yaw,r,c.y),grip:1})},{j:()=>({grip:0}),w:.12,f:()=>{T.held=i;}},{j:()=>({...reach(yaw,r,c.y+.95)}),f:()=>tell('Now tap where it goes.')});}
-function putDown(x,z){let {r,yaw}=polar(x,z);yaw=clamp(yaw,-88,88);r=clamp(r,1.64,3.04);const X=Math.cos(yaw*DEG)*r,Z=-Math.sin(yaw*DEG)*r;
+function putDown(x,z){let {r,yaw}=polar(x,z);yaw=clamp(yaw,-44,44);r=clamp(r,1.64,3.04);const X=Math.cos(yaw*DEG)*r,Z=-Math.sin(yaw*DEG)*r;
   let snap=null;T.cubes.forEach((c,i)=>{if(i!==T.held&&Math.hypot(c.x-X,c.z-Z)<.36)snap=c;});
   const tx=snap?snap.x:X,tz=snap?snap.z:Z,p=polar(tx,tz),y=stackY(tx,tz,T.held);
   if(!ik(p.yaw,p.r,y+.02)||y>1.5){tell('Too high there. Try another spot.');return;}
