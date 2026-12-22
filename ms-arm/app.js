@@ -7,6 +7,7 @@ import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.j
 import { buildArm, buildCell, beltTex, mesh, BINS, BELT, CUBE, COLORS, DEG, fk, ik, jointsOk, surfaceAt, clamp, lerp } from '/arm-studio-model.js?v=6';
 import { WORDS } from './words.js?v=1';
 import * as login from './login.js?v=1';
+import { calm, SOFT, POP, run, done, rect, clip, enter, swap, digits, resize, glide, island, openFrom, closeTo } from './anim.js?v=1';
 
 const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
 const read = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } };
@@ -28,25 +29,32 @@ function words() {
   document.documentElement.lang = CFG.lang;
   document.documentElement.dir = CFG.lang === 'ar' ? 'rtl' : 'ltr';
   $$('[data-t]').forEach(e => put(e, t(e.dataset.t)));
-  $$('#lang button').forEach(b => b.setAttribute('aria-pressed', b.dataset.l === CFG.lang));
+  $$('#lang button').forEach(b => b.setAttribute('aria-pressed', b.dataset.l === CFG.lang)); marks();
   $('nav .mid').setAttribute('aria-label', t('Drive the arm'));
   $('#stick').setAttribute('aria-label', t('Turn and reach'));
   $('#lift').setAttribute('aria-label', t('Height'));
   $('#code').setAttribute('aria-label', t('Studio code'));
 }
-let toastT = 0;
-function toast(s, act, run) {
-  const b = $('#toast'); b.textContent = t(s);
-  if (act) { const a = document.createElement('button'); a.type = 'button'; a.textContent = t(act); a.onclick = () => { b.classList.remove('on'); run(); }; b.append(a); }
-  b.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => b.classList.remove('on'), act ? 6000 : 3200);
+// the black markers under the menu and behind the language
+const marks = () => { const a = $('nav a[aria-current]'); if (a) glide($('nav>div'), a, a.className ? [64] : [22]); $('nav').classList.toggle('m', !!a?.className); glide($('#lang'), $('#lang [aria-pressed=true]')); };
+function toast(s, act, then) {
+  const kids = [t(s)]; let close;
+  if (act) kids.push(el('button', {type: 'button', textContent: t(act), onclick: () => { close(); then(); }}));
+  close = island($('#toast'), kids, act ? 6000 : 3200);
 }
-// a small dialog; resolves to true when the person agrees
+let tapped = null; addEventListener('click', e => { tapped = e.target.closest?.('button,a'); tile = null; }, true);
+// a small dialog; resolves to true when the person agrees. It opens out of the button that was tapped.
 function dialog(title, body, ok, no) {
   const d = $('#dlg'); put($('#dT'), title); $('#dB').replaceChildren(...body);
   put($('#dOk'), ok); $('#dNo').hidden = !no; put($('#dNo'), no || '');
-  d.returnValue = ''; d.showModal();
+  const from = tapped; d.returnValue = ''; d.showModal(); openFrom(d, from);
   return new Promise(k => d.onclose = () => k(d.returnValue === 'ok'));
 }
+$('#dlg form').addEventListener('submit', () => closeTo($('#dlg'))); $('#dlg').addEventListener('cancel', () => closeTo($('#dlg')));
+// Stop works through an open dialog too
+const onStop = e => { const r = $('#stop').getBoundingClientRect(); return e.target === e.currentTarget && e.clientX > r.left && e.clientX < r.right && e.clientY > r.top && e.clientY < r.bottom; };
+$('#dlg').addEventListener('pointerdown', e => { if (onStop(e)) stop(true); });
+$('#dlg').addEventListener('click', e => { if (onStop(e)) { closeTo(e.target); e.target.close(); } });   // on the click, so it can't reach Stop itself and release it
 const el = (tag, p = {}, ...kids) => { const e = Object.assign(document.createElement(tag), p); e.append(...kids); return e; };
 
 /* ---------- state ----------
@@ -79,27 +87,59 @@ function make3D() {
   const key = new THREE.DirectionalLight(0xffffff, 2.4); key.position.set(3, 7, 4); key.castShadow = true; key.shadow.mapSize.set(1024, 1024);
   Object.assign(key.shadow.camera, {left: -4.5, right: 4.5, top: 4.5, bottom: -4.5, near: 1, far: 18}); key.shadow.normalBias = .02; key.shadow.radius = 5; scene.add(key);
   const g = new THREE.Mesh(new THREE.PlaneGeometry(40, 40), new THREE.ShadowMaterial({opacity: .16})); g.rotation.x = -Math.PI / 2; g.receiveShadow = true; scene.add(g, floor);
-  A = buildArm('#f0560c', '/files/ms-parts.bin?v=2'); scene.add(A.arm); A.ready.then(() => wake = 2, () => toast('Could not load the arm. Check the connection.'));
+  A = buildArm('#f0560c', '/files/ms-parts.bin?v=2'); scene.add(A.arm); A.ready.then(assemble, () => toast('Could not load the arm. Check the connection.'));
   cell = buildCell(); scene.add(cell.cell);
   controls = new OrbitControls(camera, gl.domElement);
   Object.assign(controls, {enablePan: false, minPolarAngle: .15, maxPolarAngle: 1.5, minDistance: 3, maxDistance: 22, enableDamping: false});
-  controls.addEventListener('change', () => wake = 1);
+  controls.addEventListener('start', () => land()); controls.addEventListener('change', () => wake = 1);
 }
 const usesCell = () => !(LINK.kind === 'ble' && st.mode !== 'sort' && view !== 'sort') && (view === 'drive' || view === 'sort' || VR.on || (view === 'moves' && st.mode === 'play' && MV[sel]?.cube));
-function show(name) {                                         // the one picture moves to the page that is open
-  const slot = $(`[data-view="${name}"]`); view = slot ? name : '';
+// the one picture moves to the page that is open, and the camera glides there from where it was
+const G = {on: false, t: 0, ms: 0, a: null, b: null, x: 0, y: 0, cell: 0, fly: -1, off: null};
+const eye = r => { const d = camera.position.clone().sub(controls.target), n = d.length(); return {d: d.divideScalar(n), t: controls.target.clone(), s: r.height / (2 * n * Math.tan(camera.fov * DEG / 2)), r}; };
+function show(name, ms = 640) {
+  const slot = $(`[data-view="${name}"]`), was = view && !VR.on && gl && gl.domElement.offsetWidth ? eye(gl.domElement.getBoundingClientRect()) : null; view = slot ? name : ''; land();
   if (!slot || !gl) return;
   slot.append(gl.domElement); const c = CAMS[name];
   camera.position.set(...c.d).add(new THREE.Vector3(...c.t)); controls.target.set(...c.t);
   controls.enabled = name === 'drive' || name === 'sort';
   gl.domElement.style.touchAction = controls.enabled ? 'none' : 'auto';
   fit(true);
+  if (was && !calm && ms) { const b = eye(slot.getBoundingClientRect()), a = was.r, r = b.r; Object.assign(G, {on: true, t: 0, ms, a: was, b, x: a.left + a.width / 2 - r.left - r.width / 2, y: a.top + a.height / 2 - r.top - r.height / 2}); }
+  render();                                                   // at once, so the picture is never empty
+}
+// a still of the arm for the page that is left, while the live picture is already on the next one
+function photo() {
+  if (!gl || !view) return null; const c = el('canvas'), g = gl.domElement; c.width = g.width; c.height = g.height; c.style.cssText = 'width:100%;height:100%'; render(); c.getContext('2d').drawImage(g, 0, 0); return c;
+}
+const land = () => { if (G.on) { G.on = false; G.t = G.ms; place(1); camera.clearViewOffset(); } };
+// position, target and size share one eased time, so the arm never wobbles
+function place(k) {
+  const {a, b} = G, s = lerp(a.s, b.s, k), d = a.d.clone().lerp(b.d, k).normalize(); controls.target.copy(a.t).lerp(b.t, k);
+  camera.position.copy(d).multiplyScalar(b.r.height / (2 * s * Math.tan(camera.fov * DEG / 2))).add(controls.target); camera.lookAt(controls.target);
+  camera.setViewOffset(fitW, fitH, -G.x * (1 - k), -G.y * (1 - k), fitW, fitH);
+}
+function glideCam(dt) {
+  if (G.on) { G.t += dt * 1000; const x = 7.5 * G.t / G.ms; if (x >= 7.5) land(); else place(1 - Math.exp(-x) * (1 + x)); wake = Math.max(wake, .2); }
+  const want = usesCell() ? 1 : 0; if (G.cell === want) return;             // the belt and boxes rise from the table
+  G.cell = calm || VR.on || Math.abs(want - G.cell) < .004 ? want : lerp(G.cell, want, 1 - Math.exp(-dt * (want ? 9 : 16))); wake = Math.max(wake, .2);
+}
+// the opening: every part flies in from its own place in the air, one after the other
+function assemble() {
+  wake = 2; if (calm) return; A.applyPose(st.cur); A.arm.updateMatrixWorld(true); G.off = []; const v = new THREE.Vector3();
+  A.arm.traverse(o => { if (o.userData.c) { A.spot(o.name, v); G.off.push([o.name, ...(o.name === '012' ? [0, 0, 0] : [(v.x - .35) * 2, (v.y - .55) * 1.6 + 1.2, (v.z || .02) * 6.2])]); } });
+  G.fly = -.25;
+}
+function flyParts(dt) {
+  G.fly += dt; const n = G.off.length; let end = true; wake = Math.max(wake, .2); A.reset();
+  G.off.forEach(([k, x, y, z], i) => { const p = clamp((G.fly - .1 - i * .75 / n) / 1.15, 0, 1); if (p >= 1) return; end = false; const e = (1 - p) ** 3 * (1 - p * 1.15); A.shift(k, x * e, y * e, z * e); });
+  if (end) G.off = null;
 }
 let fitW = 0, fitH = 0;
 function fit(force) {
   const box = VR.on ? $('#vr') : gl.domElement.parentElement; if (!box) return;
   const w = box.clientWidth, h = box.clientHeight; if (!w || !h || (!force && w === fitW && h === fitH)) return;
-  fitW = w; fitH = h; gl.setPixelRatio(Math.min(devicePixelRatio, VR.on ? 1.6 : 2)); gl.setSize(w, h); wake = 1;
+  if (!force) land(); fitW = w; fitH = h; gl.setPixelRatio(Math.min(devicePixelRatio, VR.on ? 1.6 : 2)); gl.setSize(w, h); wake = 1;
   if (VR.on || !CAMS[view]) return;
   camera.aspect = w / h; camera.updateProjectionMatrix();
   const c = CAMS[view], tan = Math.tan(camera.fov * DEG / 2), dist = Math.max(c.h / tan, c.w / (tan * camera.aspect));
@@ -284,7 +324,7 @@ function endMode() {
 /* ---------- recording ---------- */
 const REC = {on: false, steps: []};
 function recUI() {
-  $('#rec').hidden = !REC.on; $('.ways').hidden = REC.on; if (!REC.on) return;
+  const was = $('#rec').hidden; $('#rec').hidden = !REC.on; $('.ways').hidden = REC.on; if (!REC.on) { if (!was) [...$('.ways').children].forEach((e, i) => enter(e, i)); return; } if (was) [...$('#rec').children].forEach((e, i) => enter(e, i));
   put($('#recTxt'), t(REC.steps.length === 1 ? '1 step' : REC.steps.length ? '{n} steps' : 'Move the arm, then add a step', {n: REC.steps.length})); put($('#recAdd'), t('Add step {n}', {n: REC.steps.length + 1}));
 }
 $('#mNew').onclick = () => { byHand(); REC.on = true; REC.steps = []; recUI(); go('drive'); };
@@ -437,14 +477,14 @@ document.addEventListener('visibilitychange', () => { if (document.hidden) { sti
 /* ---------- touch controls ---------- */
 const sticks = [stick($('#stick'), 1), stick($('#lift'), 0)];
 function stick(b, both) {
-  const k = b.firstElementChild, s = {x: 0, y: 0, on: false, off() { s.x = s.y = 0; s.on = false; k.style.setProperty('--x', '0px'); k.style.setProperty('--y', '0px'); }};
+  const k = b.firstElementChild, s = {x: 0, y: 0, on: false, off() { s.x = s.y = 0; s.on = false; b.classList.remove('on'); k.style.setProperty('--x', '0px'); k.style.setProperty('--y', '0px'); }};
   const move = e => {
     const r = b.getBoundingClientRect(), R = (r.height - k.offsetHeight) / 2 - 6; let x = both ? e.clientX - r.left - r.width / 2 : 0, y = e.clientY - r.top - r.height / 2;
     const d = Math.hypot(x, y); if (d > R) { x *= R / d; y *= R / d; }
     k.style.setProperty('--x', x + 'px'); k.style.setProperty('--y', y + 'px');
     const n = v => Math.abs(v) < .1 ? 0 : Math.sign(v) * ((Math.abs(v) - .1) / .9) ** 1.5; s.x = n(x / R); s.y = n(y / R);
   };
-  b.addEventListener('pointerdown', e => { if (!may()) return; byHand(); b.setPointerCapture(e.pointerId); s.on = true; move(e); });
+  b.addEventListener('pointerdown', e => { if (!may()) return; byHand(); b.setPointerCapture(e.pointerId); s.on = true; b.classList.add('on'); move(e); });
   b.addEventListener('pointermove', e => { if (s.on) move(e); });
   for (const n of ['pointerup', 'pointercancel', 'lostpointercapture']) b.addEventListener(n, s.off);
   b.addEventListener('contextmenu', e => e.preventDefault());
@@ -466,8 +506,8 @@ function gamepad() {
 }
 $('#bPad').onclick = () => {
   const dl = el('dl'); for (const [a, b] of PADMAP) dl.append(el('dt', {textContent: t(a)}), el('dd', {textContent: t(b)}));
-  const p = el('p'), tick = () => { put(p, PAD.name ? PAD.name.replace(/\s*\(.*$/, '').slice(0, 40) : t('No gamepad found. Pair it, then press a button on it.')); if ($('#dlg').open) setTimeout(tick, 400); };
-  dialog(t('Gamepad'), [p, dl], t('Close')); tick();
+  const p = el('p'), name = () => put(p, PAD.name ? PAD.name.replace(/\s*\(.*$/, '').slice(0, 40) : t('No gamepad found. Pair it, then press a button on it.')), tick = () => { name(); if ($('#dlg').open) setTimeout(tick, 400); };
+  name(); dialog(t('Gamepad'), [p, dl], t('Close')); tick();
 };
 
 /* ---------- the hand in front of the camera (MediaPipe, runs on the phone) ---------- */
@@ -553,12 +593,12 @@ $('#bVR').onclick = async () => {
   try { await document.documentElement.requestFullscreen?.({navigationUI: 'hide'}); } catch {}
   try { await screen.orientation?.lock?.('landscape'); } catch {}
   try { VR.lock = await navigator.wakeLock?.request('screen'); } catch {}
-  VR.on = true; VR.q = VR.look = null; $('#vr').hidden = false; $('#vr').append(gl.domElement); controls.enabled = false; scene.background = new THREE.Color(0xe9ebef); floor.visible = true; fit(true);
+  land(); VR.on = true; VR.q = VR.look = null; $('#vr').hidden = false; $('#vr').append(gl.domElement); controls.enabled = false; scene.background = new THREE.Color(0xe9ebef); floor.visible = true; fit(true);
   $('#vrTxt').classList.remove('off'); setTimeout(() => $('#vrTxt').classList.add('off'), 5000); if (HAND.on) stopHand(); if (CFG.hand) startHand('environment');
 };
 function leaveVR() {
   if (!VR.on) return; VR.on = false; $('#vr').hidden = true; scene.background = null; floor.visible = false; if (HAND.on || HAND.busy) stopHand();
-  if (document.fullscreenElement) document.exitFullscreen?.().catch(() => {}); try { screen.orientation?.unlock?.(); } catch {} try { VR.lock?.release(); } catch {} show(page);
+  if (document.fullscreenElement) document.exitFullscreen?.().catch(() => {}); try { screen.orientation?.unlock?.(); } catch {} try { VR.lock?.release(); } catch {} show(page, 0);
 }
 document.addEventListener('fullscreenchange', () => { if (!document.fullscreenElement) leaveVR(); });
 $('#vr').addEventListener('pointerdown', e => { const n = performance.now(); if (n - VR.tap < 350) { leaveVR(); return; } VR.tap = n; center(); if (VR.look) VR.drag = [e.clientX, e.clientY, ...VR.look]; });
@@ -567,19 +607,42 @@ addEventListener('pointerup', () => VR.drag = null);
 addEventListener('keydown', e => { if (e.key === 'Escape') leaveVR(); });
 
 /* ---------- pages ---------- */
-const PAGES = ['home', 'drive', 'sort', 'moves', 'connect']; let page = '';
+const PAGES = ['home', 'drive', 'sort', 'moves', 'connect']; let page = '', tile = null, clean = () => {}; const came = {};
 function open(p) {
   if (!PAGES.includes(p)) p = 'home'; if (page === 'drive' && p !== 'drive' && HAND.on) stopHand();
-  sticks.forEach(s => s.off()); page = p; PAGES.forEach(x => $('#' + x).hidden = x !== p); $$('nav a').forEach(a => a.dataset.go === p ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'));
-  show(p); draw();
+  clean(); sticks.forEach(s => s.off()); const from = page, a = from && $('#' + from), b = $('#' + p), face = v => $(`[data-view=${v}]`)?.closest('.hero,.now');
+  const grow = tile && from === 'home' ? tile : null, back = p === 'home' && came[from]; tile = null; came[p] = grow; if (from !== 'home') came[from] = null;
+  const r0 = a && {page: rect(a), top: a.offsetTop, h: a.offsetHeight, hero: face(from) && rect(face(from)), tile: grow && rect(grow)};
+  page = p; PAGES.forEach(x => $('#' + x).hidden = x !== p); $$('nav a').forEach(x => x.dataset.go === p ? x.setAttribute('aria-current', 'page') : x.removeAttribute('aria-current')); marks();
+  const pic = a && a !== b && !calm && (grow || !face(p)) && photo(); draw(); show(p, from && !grow ? 640 : 0); if (!a || a === b || calm) return;
+  // the old page stays a moment under the new one; taps already go to the new one
+  a.hidden = false; a.inert = true; a.classList.add('out'); Object.assign(a.style, {top: r0.top + 'px', height: r0.h + 'px'}); b.classList.add('in'); const extra = []; if (pic) { $(`[data-view=${from}]`).append(pic); extra.push(pic); }
+  clean = () => { clean = () => {}; a.classList.remove('out'); a.style.top = a.style.height = ''; a.inert = false; a.hidden = page !== a.id; b.classList.remove('in'); extra.forEach(e => e.remove()); };
+  const fin = clean, end = () => { if (clean === fin) clean(); }, hero = face(p), rest = [...b.children].filter(e => e !== hero && !e.hidden).flatMap(e => e.className === 'tiles' || e.className === 'boxes' ? [...e.children] : e);
+  const sheet = (t, r, out) => {                              // a tile grows into the whole page, or the page shrinks into its tile
+    const P = r0.page, m = el('div', {className: 'morph'}), c = t.cloneNode(true), full = `inset(0px 0px 0px 0px round 0px)`, small = clip(r, P), ink = getComputedStyle(t).backgroundColor, bg = '#f3f4f7';
+    Object.assign(m.style, {left: 0, top: r0.top + 'px', width: P.width + 'px', height: P.height + 'px', background: out ? ink : bg}); Object.assign(c.style, {left: r.left - P.left + 'px', top: r.top - P.top + 'px', width: r.width + 'px', height: r.height + 'px'}); c.inert = true; m.append(c); $('#app').append(m); extra.push(m);
+    run(m, out ? [{backgroundColor: bg}, {backgroundColor: ink}] : [{backgroundColor: ink}, {backgroundColor: ink, offset: .4}, {backgroundColor: bg}], out ? 200 : 340, 'ease-out', {fill: 'both'});
+    run(c, out ? [{opacity: 0}, {opacity: 1}] : [{opacity: 1}, {opacity: 0}], out ? 260 : 200, 'ease-out', {fill: 'both', delay: out ? 170 : 0});
+    done(run(m, [{clipPath: out ? full : small}, {clipPath: out ? small : full}], out ? 520 : 600, SOFT, {fill: 'both'}), end);
+  };
+  if (grow) { b.classList.add('over'); extra.push({remove: () => b.classList.remove('over')}); sheet(grow, r0.tile); enter(hero, 0, 130, 60); rest.forEach((e, i) => enter(e, i, 190, 60)); return; }
+  if (back) { a.hidden = true; sheet(back, rect(back), true); run(b, [{transform: 'scale(.94)'}, {transform: 'none'}], 560); return; }
+  const gone = run(a, [{opacity: 1}, {opacity: 0}], 150, 'ease-out', {fill: 'both'}); extra.push({remove: () => gone.cancel()}); rest.forEach((e, i) => enter(e, i, 60));
+  if (!hero) { done(gone, end); return; }
+  if (!r0.hero) { done(enter(hero), end); return; }
+  // the picture's card changes its shape from the old one, its color washes over
+  const h = rect(hero), w = el('div', {className: 'wash'}), v = $(`[data-view=${p}]`), f = v.parentElement; w.style.background = getComputedStyle($(`[data-view=${from}]`).parentElement).background; f.prepend(w); extra.push(w);
+  run(w, [{opacity: 1}, {opacity: 0}], 300, 'ease-out', {fill: 'both'}); done(run(hero, [{clipPath: clip(r0.hero, h)}, {clipPath: `inset(-50px round ${h.rad + 50}px)`}], 600), end);
+  [...f.children, ...hero.children].filter(e => e !== v && e !== w && e !== f && !e.hidden).forEach((e, i) => run(e, [{opacity: 0}, {opacity: 1}], 320, 'ease-out', {delay: 90 + i * 40}));
 }
 const go = p => { if (location.hash.slice(1) !== p) location.hash = p; else open(p); };
-addEventListener('hashchange', () => open(location.hash.slice(1)));
+addEventListener('hashchange', () => { const p = location.hash.slice(1); if (p !== page) open(p); });
 function goHome() { if (!may()) return; endMode(); if (LINK.kind === 'studio') { RM.send({t: 'home'}); ctlT = -9; } else aim(HOME, true); if (st.held) st.tgt.grip = 0; }
 const sorting = () => st.mode === 'sort' || RM.auto;
 function endSort() { if (LINK.kind === 'studio') { if (may() && RM.auto) RM.send({t: 'cmd', a: 'auto'}); } else endMode(); }
 $$('.tile').forEach(b => b.onclick = () => {
-  const a = b.dataset.act; buzz(8);
+  const a = b.dataset.act; buzz(8); tile = a === 'home' || (a === 'cube' && !sim()) ? null : b;
   if (a === 'home') goHome();
   else if (a === 'cube') { if (!sim()) toggleGrip(); else if (may()) { go('drive'); pickOne(); } }
   else if (a === 'sort') { if (!sorting()) startSort(); go('sort'); }
@@ -599,6 +662,14 @@ let ask = null; const installed = matchMedia('(display-mode:standalone)').matche
 addEventListener('beforeinstallprompt', e => { e.preventDefault(); ask = e; $('#bInst').hidden = false; $('#instTxt').hidden = true; });
 $('#bInst').onclick = async () => { if (!ask) return; ask.prompt(); const r = await ask.userChoice; ask = null; $('#bInst').hidden = true; if (r.outcome === 'accepted') $('#inst').hidden = true; else $('#instTxt').hidden = false; };
 
+// Start melts into a round pause button, and back
+const PAUSE = '<svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="5" width="4.200" height="14" rx="1.500"/><rect x="13.800" y="5" width="4.200" height="14" rx="1.500"/></svg>';
+function melt(b, on, stopWord, word) {
+  const say = t(on ? stopWord : word); if (b.ariaLabel === say) return;
+  if (!b.lastElementChild) b.innerHTML = '<span></span>' + PAUSE;
+  resize(b, () => { b.classList.toggle('go', on); swap(b.firstElementChild, on ? '' : say); }); b.setAttribute('aria-label', say);
+}
+
 /* ---------- what the pages say ---------- */
 let listKey = '';
 function drawList() {
@@ -612,22 +683,22 @@ function drawList() {
 function draw() {
   const k = LINK.kind, watch = k === 'studio' && !RM.drive, move = !there(1.5) || !!st.mode;
   put($('#linkTxt'), t(st.stop ? 'Stopped' : k === 'ble' ? 'Bluetooth' : watch ? 'Watching' : k === 'studio' ? 'Studio' : 'Simulation')); $('#dot').className = st.stop ? 'bad' : k === 'sim' || watch ? '' : 'on';
-  const s = $('#stop'); s.classList.toggle('on', st.stop); s.setAttribute('aria-pressed', st.stop); put(s.lastElementChild, t(st.stop ? 'Release' : 'Stop'));
-  put($('#hT'), t(st.stop ? 'Nothing moves' : sorting() ? 'Sorting' : move ? 'Moving' : 'Ready to move'));
-  put($('#hS'), t(st.stop ? 'Press Release to go on' : k === 'ble' ? 'Connected by Bluetooth' : watch ? 'The studio lets you watch only' : k === 'studio' ? 'Connected to the studio' : 'No real arm connected'));
+  const s = $('#stop'); s.classList.toggle('on', st.stop); $('#app').classList.toggle('halt', st.stop); s.setAttribute('aria-pressed', st.stop); put(s.lastElementChild, t(st.stop ? 'Release' : 'Stop'));
+  swap($('#hT'), t(st.stop ? 'Nothing moves' : sorting() ? 'Sorting' : move ? 'Moving' : 'Ready to move'));
+  swap($('#hS'), t(st.stop ? 'Press Release to go on' : k === 'ble' ? 'Connected by Bluetooth' : watch ? 'The studio lets you watch only' : k === 'studio' ? 'Connected to the studio' : 'No real arm connected'));
   const f = fk(st.cur), V = {turn: Math.round(st.cur.yaw).toString().replace('-', '−').replace(/^−0$/, '0') + '°', reach: Math.round(f.r * 10) + ' cm', height: Math.round(f.y * 10) + ' cm', grip: t(st.tgt.grip > .5 ? 'Open' : 'Closed')};
-  $$('[data-v]').forEach(e => put(e, V[e.dataset.v])); put($('#grip').lastElementChild, t(st.tgt.grip > .5 ? 'Close it' : 'Open it'));
+  $$('[data-v]').forEach(e => put(e, V[e.dataset.v])); swap($('#grip').lastElementChild, t(st.tgt.grip > .5 ? 'Close it' : 'Open it'));
   const c = $('[data-act=cube]'); put(c.querySelector('b'), t(sim() ? 'Pick up a cube' : 'Gripper')); put(c.querySelector('small'), t(sim() ? 'From the belt' : 'Open or close')); put($('[data-act=play] small'), MV[sel] ? mvName(MV[sel]) : t('Record a new move'));
   // sorting
-  put($('#sT'), t(sorting() ? 'Sorting' : 'Ready to sort')); put($('#sS'), t(!sorting() ? 'Each cube to its box' : st.see >= 0 ? ['Red', 'Green', 'Blue'][st.see] + ' cube, to its box' : k === 'studio' ? 'Connected to the studio' : 'Waiting for a cube'));
-  put($('#sGo'), t(sorting() ? 'Finish' : 'Start')); put($('#beltTxt'), t(st.belt ? 'Running' : sorting() ? 'Waits while the arm picks' : 'Off')); st.sorted.forEach((n, i) => put($(`[data-n=${'rgb'[i]}]`), String(n)));
+  swap($('#sT'), t(sorting() ? 'Sorting' : 'Ready to sort')); swap($('#sS'), t(!sorting() ? 'Each cube to its box' : st.see >= 0 ? ['Red', 'Green', 'Blue'][st.see] + ' cube, to its box' : k === 'studio' ? 'Connected to the studio' : 'Waiting for a cube'));
+  melt($('#sGo'), sorting(), 'Finish', 'Start'); put($('#beltTxt'), t(st.belt ? 'Running' : sorting() ? 'Waits while the arm picks' : 'Off')); st.sorted.forEach((n, i) => { const e = $(`[data-n=${'rgb'[i]}]`); if (digits(e, n)) run(e.closest('.box'), [{transform: 'none'}, {transform: 'scale(1.06)', offset: .25}, {transform: 'none'}], 520, 'ease-out'); });
   // moves
   const m = MV[sel], on = st.mode === 'play'; put($('#mN'), t('{n} saved', {n: MV.length})); $('.now').hidden = !m;
   if (m) {
-    put($('#mT'), mvName(m)); put($('#mS'), on ? t('Step {a} of {b}', {a: P.i + 1, b: m.steps.length}) : many(m)); put($('#mGo'), t(on ? 'Pause' : 'Play')); $('#mRep').setAttribute('aria-pressed', !!m.loop);
+    swap($('#mT'), mvName(m)); swap($('#mS'), on ? t('Step {a} of {b}', {a: P.i + 1, b: m.steps.length}) : many(m)); melt($('#mGo'), on, 'Pause', 'Play'); $('#mRep').setAttribute('aria-pressed', !!m.loop);
     const g = $('#segs'); while (g.children.length > m.steps.length) g.lastChild.remove(); while (g.children.length < m.steps.length) g.append(el('i')); [...g.children].forEach((x, i) => x.className = !on ? '' : i < P.i ? 'd' : i === P.i ? 'c' : '');
   }
-  const key = sel + JSON.stringify(MV.map(x => [x.name, x.loop, x.steps.length])) + CFG.lang; if (key !== listKey) { drawList(); listKey = key; }
+  const key = sel + JSON.stringify(MV.map(x => [x.name, x.loop, x.steps.length])) + CFG.lang; if (key !== listKey) { const old = listKey; drawList(); listKey = key; if (old && page === 'moves') [...$('#list').children].forEach((e, i) => enter(e, i)); }
   // links
   $('#wSim').classList.toggle('on', k === 'sim'); $('#wBle').classList.toggle('on', k === 'ble'); $('#wStu').classList.toggle('on', k === 'studio');
   put($('#bBle'), t(k === 'ble' ? 'Leave' : BLE.dev ? 'Looking…' : 'Find')); put($('#bJoin'), t(k === 'studio' ? 'Leave' : RM.busy || RM.peer ? 'Looking…' : 'Join')); $('#code').hidden = k === 'studio'; put($('#spdO'), CFG.speed + '%');
@@ -646,31 +717,42 @@ function step(dt) {
   if (sim()) moveCubes(dt); stepBle(dt);
 }
 function render() {
-  if (VR.on) { fit(); cell.cell.visible = true; st.cubes.forEach(c => c.m.visible = true); drawVR(); return; }
-  if (!view) return; fit(); const all = cell.cell.visible = !!usesCell(); st.cubes.forEach(c => c.m.visible = all || c === st.held); RM.cubes.forEach(m => m.visible = all); gl.render(scene, camera);
+  if (VR.on) { fit(); cell.cell.visible = true; cell.cell.scale.y = G.cell = 1; st.cubes.forEach(c => c.m.visible = true); drawVR(); return; }
+  if (!view) return; fit(); cell.cell.visible = G.cell > .01; cell.cell.scale.y = Math.max(G.cell, .001); const all = G.cell > .96 && usesCell(); st.cubes.forEach(c => c.m.visible = all || c === st.held); RM.cubes.forEach(m => m.visible = all); gl.render(scene, camera);
 }
 function frame(now) {
-  requestAnimationFrame(frame); const dt = Math.min(.05, (now - last) / 1000 || 0); last = now; step(dt);
+  requestAnimationFrame(frame); const dt = Math.min(.05, (now - last) / 1000 || 0); last = now; step(dt); glideCam(dt); if (G.off) flyParts(dt);
   if (st.mode || st.belt || sticks.some(s => s.on) || !there(.02) || st.cubes.some(c => c.state === 'fall')) wake = Math.max(wake, .4);
-  if (VR.on || wake > 0) { wake -= dt; render(); } else if (view) fit();    // nothing moves: save the battery
+  if (VR.on || wake > 0) { wake -= dt; render(); } else if (view) { fit(); if (wake > 0) render(); }    // nothing moves: save the battery
   uiT += dt; if (uiT > .12) { uiT = 0; draw(); }
 }
 
 /* ---------- start ---------- */
 function start() {
-  $('#login').remove(); $('#app').hidden = false; document.body.classList.remove('wait');
-  try { make3D(); } catch { toast('Could not load the arm. Check the connection.'); return; }
-  open(location.hash.slice(1)); recUI(); requestAnimationFrame(frame);
+  const l = $('#login'), was = !l.hidden && rect(l.querySelector('.logo svg')); l.remove(); $('#app').hidden = false; document.body.classList.remove('wait');
+  let bad; try { make3D(); } catch { bad = true; }
+  open(location.hash.slice(1)); recUI(); marks(); if (bad) toast('Could not load the arm. Check the connection.'); else requestAnimationFrame(frame);
+  opening($('header .logo svg'), was); const k = [...$('#' + page).children].filter(e => !e.hidden).flatMap(e => e.className === 'tiles' ? [...e.children] : e);
+  if (!calm) { k.forEach((e, i) => enter(e, i * 1.6, 160, 46)); run($('nav'), [{transform: 'translateY(100%)'}, {transform: 'none'}], 800, SOFT, {delay: 200}); run($('.mark'), [{opacity: 0, transform: 'scale(1.25)'}, {opacity: 1, transform: 'none'}], 1300, SOFT, {delay: 450}); }
+}
+// the logo has been drawing itself since the page opened; now it flies to its place. Stop is above it the whole time.
+function opening(to, was) {
+  const o = $('#intro'), l = o?.querySelector('svg'); if (!o && !was) return; if (calm) { o?.remove(); return; }
+  const b = to.getBoundingClientRect(), fly = (e, a) => run(e, [{transform: `translate(${a.left + a.width / 2 - b.left - b.width / 2}px,${a.top + a.height / 2 - b.top - b.height / 2}px) scale(${a.width / b.width})`}, {transform: 'none'}], 900, SOFT, {delay: o ? 140 : 0});
+  if (!o) { fly(to, was); return; }
+  const a = l.getBoundingClientRect(); l.classList.add('full'); to.style.opacity = 0;
+  done(run(l, [{transform: 'none'}, {transform: `translate(${b.left + b.width / 2 - a.left - a.width / 2}px,${b.top + b.height / 2 - a.top - a.height / 2}px) scale(${b.width / a.width})`}], 900, SOFT, {fill: 'both', delay: 140}), () => { to.style.opacity = ''; o.remove(); });
+  run(o.firstElementChild, [{opacity: 1}, {opacity: 0}], 420, 'ease-out', {fill: 'both', delay: 100});
 }
 words();
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('/ms-arm/sw.js').catch(() => {});
 login.known().catch(() => false).then(ok => {
   if (ok) return start();
-  document.body.classList.remove('wait'); const f = $('#login'), b = f.querySelector('.btn'); f.hidden = false;
+  document.body.classList.remove('wait'); const f = $('#login'), b = f.querySelector('.btn'); f.hidden = false; opening(f.querySelector('.logo svg')); [...f.children].slice(1).forEach((e, i) => enter(e, i, 180, 40));
   f.onsubmit = async e => {
     e.preventDefault(); if (b.disabled || !$('#pw').value) return; b.disabled = true; put($('#pwMsg'), '');
-    try { if (await login.open($('#pw').value)) return start(); put($('#pwMsg'), t('Wrong password')); $('#pw').select(); } catch { put($('#pwMsg'), t('Check the connection and try again')); }
+    try { if (await login.open($('#pw').value)) return start(); put($('#pwMsg'), t('Wrong password')); run($('#pw'), [0, -9, 8, -6, 4, 0].map(x => ({transform: `translateX(${x}px)`})), 380, 'ease-out'); $('#pw').select(); } catch { put($('#pwMsg'), t('Check the connection and try again')); }
     b.disabled = false;
   };
 });
-if (location.hostname === 'localhost') window.__ms = {st, S, P, REC, BLE, RM, LINK, HAND, VR, MV, step, render, draw, heard, stop, play, startSort, endSort, pickOne, goHome, go, start, jog, fk};
+if (location.hostname === 'localhost') window.__ms = {st, S, P, REC, BLE, RM, LINK, HAND, VR, MV, step, render, draw, heard, stop, play, startSort, endSort, pickOne, goHome, go, start, jog, fk, G, glideCam, flyParts, camera};

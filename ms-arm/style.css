@@ -97,9 +97,10 @@ nav .mid{flex:0 0 78px;padding:0}nav .mid span{width:64px;height:64px;border-rad
 nav .mid[aria-current] span{background:var(--or)}
 @media (max-height:700px){:root{--nav:94px}nav>div{padding-top:8px}.pads small{font-size:12px}#drive{gap:10px}}
 
-#toast{position:fixed;left:50%;top:calc(max(14px,env(safe-area-inset-top) + 8px) + 66px);transform:translate(-50%,-12px);width:max-content;max-width:min(360px,calc(100vw - 40px));padding:12px 18px;border-radius:16px;background:var(--ink);color:#fff;font-size:14px;text-align:center;opacity:0;pointer-events:none;transition:.2s;z-index:30;display:flex;align-items:center;gap:14px;box-shadow:0 0 0 1px #ffffff22,0 10px 26px rgba(12,13,15,.25)}
-#toast.on{opacity:1;transform:translate(-50%,0);pointer-events:auto}#toast button{background:none;color:#ff9a66;font-weight:600;min-height:32px}
-dialog{border:0;border-radius:26px;padding:22px;width:min(350px,calc(100vw - 40px));color:var(--ink);box-shadow:0 24px 60px rgba(12,13,15,.3)}dialog::backdrop{background:rgba(12,13,15,.45)}
+#toast{position:fixed;left:50%;top:calc(max(14px,env(safe-area-inset-top) + 8px) + 66px);transform:translate(-50%,0);width:max-content;max-width:min(360px,calc(100vw - 40px));min-height:44px;border-radius:22px;background:var(--ink);color:#fff;font-size:14px;text-align:center;visibility:hidden;pointer-events:none;z-index:30}
+#toast.on{visibility:visible}#toast.on button{pointer-events:auto}#toast div{min-height:44px;padding:8px 20px;display:flex;align-items:center;justify-content:center;gap:14px}#toast button{background:none;color:#ff9a66;font-weight:600;min-height:32px}
+dialog form,.dlgb form{padding:22px}dialog::backdrop{animation:in .3s}@keyframes in{from{opacity:0}}.dlgb{position:fixed;z-index:29;overflow:hidden;background:#fff;pointer-events:none;box-shadow:0 24px 60px rgba(12,13,15,.2)}.gone{visibility:hidden}
+dialog{border:0;border-radius:26px;padding:0;overflow:hidden;width:min(350px,calc(100vw - 40px));color:var(--ink);box-shadow:0 24px 60px rgba(12,13,15,.3)}dialog::backdrop{background:rgba(12,13,15,.45)}
 #dB{margin:12px 0 18px;display:flex;flex-direction:column;gap:10px;font-size:14.500px;color:var(--mute)}#dB input[type=text]{height:52px;border:0;border-radius:16px;background:var(--bg);color:var(--ink);padding:0 16px;font-size:17px;width:100%;user-select:text}
 #dB label.ck{display:flex;align-items:center;gap:12px;min-height:44px;color:var(--ink)}#dB label.ck input{width:22px;height:22px;accent-color:var(--ink)}
 #dB dl{margin:0;display:grid;grid-template-columns:auto 1fr;gap:9px 16px}#dB dt{font-weight:600;color:var(--ink)}#dB dd{margin:0}
@@ -111,5 +112,25 @@ dialog{border:0;border-radius:26px;padding:22px;width:min(350px,calc(100vw - 40p
 
 #vr{position:fixed;inset:0;background:#000;z-index:20;touch-action:none}#vr canvas{display:block;position:absolute;inset:0}
 #vrTxt{position:absolute;left:0;right:0;bottom:16px;text-align:center;color:#fff;z-index:1;transition:opacity .4s;text-shadow:0 1px 3px #000;pointer-events:none}#vrTxt.off{opacity:0}
-@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+
+/* motion: anim.js moves things, these are the resting shapes */
+#app{overflow:hidden}header{position:relative;z-index:6}
+.pg.out{position:absolute;left:0;right:0;pointer-events:none;overflow:hidden}.pg.in{position:relative}.pg.over{z-index:2}
+.morph{position:absolute;z-index:1;pointer-events:none;overflow:hidden}.morph>*{position:absolute;margin:0;box-shadow:none!important;background:none!important}
+.face .bar,.now>*{position:relative}.now>.wash,.wash{position:absolute;inset:0}
+.sw,.dg{display:inline-block}#hT,#hS,#sT,#sS,#mT,#mS,#grip span{position:relative}.old{position:absolute;inset-inline-start:0;top:0;pointer-events:none;white-space:nowrap}.old::before{content:attr(data-t)}
+.btn,.tile,.way,#grip,.ways button,.mv button{transition:scale .45s var(--pop)}.btn:active,.tile:active,#grip:active,.ways button:active,.mv button:active{scale:.94;opacity:1}button.way:active{scale:.975;opacity:1}
+#sGo,#mGo{overflow:hidden;gap:0;position:relative}#sGo>span,#mGo>span{position:relative;display:block;min-height:1.35em}.btn .old{left:50%;translate:-50%;inset-inline-end:auto}#sGo svg,#mGo svg{position:absolute;left:50%;top:50%;margin:-13px;opacity:0;scale:.3;transition:opacity .2s,scale .45s var(--pop)}.btn.go{min-width:0;width:50px;padding:0;border-radius:25px}.btn.go svg{opacity:1!important;scale:1!important}
+#stick i,#lift i{transition:transform .5s var(--pop),scale .35s var(--pop)}.pads .on i{transition:scale .35s var(--pop)!important;scale:1.14}
+nav .ind{position:absolute;left:0;top:74px;height:5px;border-radius:3px;background:var(--ink);transition:opacity .15s .1s}nav.m .ind{opacity:0}
+nav .mid span{transition:scale .5s var(--pop),background .25s}nav .mid[aria-current] span{scale:1.07}nav a .ic{transition:scale .5s var(--pop)}nav a[aria-current]:not(.mid) .ic{scale:1.1}
+#lang{position:relative}#lang .ind{position:absolute;left:0;top:0;height:44px;border-radius:14px;background:var(--ink)}#lang button{position:relative;transition:color .2s}#lang button[aria-pressed=true]{background:none}
+.way{transition:scale .45s var(--pop),background .3s,color .3s}.way>i{transition:background .3s}.way>u .ic{scale:.3;transition:scale .5s var(--pop)}.way.on>u .ic{scale:1}.segs i{transition:background .3s}
+.face::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;box-shadow:inset 0 0 0 0 var(--stop);transition:box-shadow .5s var(--pop)}.halt .face::after{box-shadow:inset 0 0 0 5px var(--stop)}
+#stop i{transition:border-radius .35s,scale .45s var(--pop)}#stop.on i{scale:1.2}#stop:active{scale:.95}
+#cam:not([hidden]){animation:cam .5s var(--pop)}@keyframes cam{from{opacity:0;scale:.3;translate:0 60px}}
+#intro{position:fixed;inset:0;z-index:5;pointer-events:none;display:grid;place-items:center}#intro b{position:absolute;inset:0;background:var(--bg)}#intro svg{position:relative;width:min(56vw,300px);overflow:visible}
+#intro path{stroke-width:1.6;stroke-dasharray:1100;fill-opacity:0;stroke:var(--ink);animation:trace 1.5s cubic-bezier(.5,0,.2,1) infinite alternate;transition:fill-opacity .3s}#intro path+path{stroke:var(--or)}#intro .full path{animation:none;fill-opacity:1}#intro path:first-child{fill:var(--ink)}@keyframes trace{from{stroke-dashoffset:1100}to{stroke-dashoffset:0}}
+@media (max-height:700px){nav .ind{top:68px}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after,*::backdrop{transition:none!important;animation:none!important}#intro{display:none}}
 @media (orientation:landscape) and (max-height:520px){.face{height:200px}#drive{overflow-y:auto}.grow{min-height:220px}}

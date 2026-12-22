@@ -12,11 +12,12 @@
 <link rel="icon" href="/images/arm/icon-192.png">
 <link rel="apple-touch-icon" href="/images/arm/icon-192.png">
 <link rel="preload" href="/fonts/montserrat-latin-var.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/ms-arm/style.css?v=1">
+<link rel="stylesheet" href="/ms-arm/style.css?v=2">
 <script type="importmap">{"imports":{"three":"/vendor/three/three.module.min.js","three/addons/":"/vendor/three/addons/"}}</script>
 </head>
 <body class="wait">
 <!-- MS ARM phone app. app.js runs it, words.js holds French and Arabic, login.js asks for the studio's password. -->
+<div id="intro" aria-hidden="true"><b></b><svg viewBox="0 0 292 100"><path d="M26.4 0L133.6 0L160 26.4L160 100L138 100L138 35.6L124.4 22L35.6 22L22 35.6L22 100L0 100L0 26.4ZM205.6 39L271.6 39L292 59.4L292 79.6L271.6 100L176 100L198 78L262.4 78L270 70.4L270 68.6L262.4 61L196.4 61L176 40.6L176 20.4L196.4 0L292 0L270 22L205.6 22L198 29.6L198 31.4Z"/><path d="M69 36L91 36L91 78L69 100Z" fill="#f0560c"/></svg></div>
 <form id="login" hidden>
   <span class="logo"><svg width="50" height="17" viewBox="0 0 292 100" fill="currentColor" role="img" aria-label="MS" style="flex:none"><path d="M26.4 0L133.6 0L160 26.4L160 100L138 100L138 35.6L124.4 22L35.6 22L22 35.6L22 100L0 100L0 26.4ZM205.6 39L271.6 39L292 59.4L292 79.6L271.6 100L176 100L198 78L262.4 78L270 70.4L270 68.6L262.4 61L196.4 61L176 40.6L176 20.4L196.4 0L292 0L270 22L205.6 22L198 29.6L198 31.4Z"/><path d="M69 36L91 36L91 78L69 100Z" fill="#f0560c"/></svg></span>
   <img src="/ms-arm/hero.webp" alt="" width="681" height="613">
@@ -91,6 +92,6 @@
 <div id="vr" hidden><small id="vrTxt" data-t="Tap to center, double tap to leave"></small></div>
 <dialog id="dlg"><form method="dialog"><h2 id="dT"></h2><div id="dB"></div><div class="dr"><button class="btn lite" value="no" id="dNo"></button><button class="btn" value="ok" id="dOk"></button></div></form></dialog>
 <div id="toast" role="status"></div>
-<script type="module" src="/ms-arm/app.js?v=1"></script>
+<script type="module" src="/ms-arm/app.js?v=2"></script>
 </body>
 </html>

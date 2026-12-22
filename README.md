@@ -42,6 +42,7 @@ To update the site, change the files and push to `main`. GitHub publishes it wit
 - `app.js` runs it, `words.js` holds French and Arabic, `login.js` asks for the studio's password (same `arm-login.txt`). The files themselves are not locked. `sw.js` keeps it working offline: raise `CACHE` and the `?v=` numbers when files change.
 - The 3D arm, belt and kinematics come from `arm-studio-model.js`, shared with the landing page.
 - Real arm: Bluetooth (HM-10) with the lines of `files/ms_arm.ino`; it moves nothing until the arm has said where it is. Or through the studio's Remote, with the same messages (`t:'s'` also carries `a`, sorting on, and `n`, sorted counts).
+- `anim.js` holds the motion (springs, melting words, the message drop, dialogs that open from their button). `open()` in `app.js` moves between pages with the one 3D canvas. Stop never waits for an animation, and all motion is off when the phone asks for reduced motion.
 - Saved moves stay in the phone's browser under `msarm.phone.moves.v1`.
 
 ## Arm studio landing page (`arm-studio.html`, served at /arm-studio)
