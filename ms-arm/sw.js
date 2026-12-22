@@ -1,6 +1,6 @@
 // Opens the phone app from the saved copy, at once and without internet, and fetches changes in the background.
 // Raise CACHE with every update: the open app then offers the new version. Only the password file asks the network first.
-const CACHE = 'msphone-3';
+const CACHE = 'msphone-4';
 const FILES = [
   '/ms-arm/', '/ms-arm/app.js', '/ms-arm/anim.js', '/ms-arm/light.js', '/ms-arm/arm-light.bin', '/ms-arm/style.css', '/ms-arm/words.js', '/ms-arm/login.js', '/ms-arm/hero.webp', '/ms-arm/app.webmanifest', '/arm-login.txt',
   '/arm-studio-model.js', '/arm-build.js', '/files/ms-parts.bin',

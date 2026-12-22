@@ -5,7 +5,7 @@ import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 import { buildArm, buildCell, beltTex, mesh, BINS, BELT, CUBE, COLORS, DEG, fk, ik, jointsOk, surfaceAt, clamp, lerp } from '/arm-studio-model.js?v=6';
-import { WORDS } from './words.js?v=2';
+import { WORDS } from './words.js?v=3';
 import { lighten } from './light.js?v=1';
 import * as login from './login.js?v=1';
 import { calm, SOFT, POP, run, done, rect, clip, enter, swap, digits, resize, glide, island, openFrom, closeTo } from './anim.js?v=1';
@@ -246,10 +246,10 @@ function hold() { st.tgt = {...st.cur}; for (const k in st.vel) st.vel[k] = 0; }
 // true when the person may move the arm now; says why not otherwise
 function may() {
   if (st.stop) { toast('Release the stop first'); return false; }
-  if (LINK.kind === 'studio' && !RM.drive) { toast('The studio has not allowed driving'); return false; }
+  if (LINK.kind === 'studio' && !RM.drive) { toast('You can only watch for now'); return false; }
   return !(LINK.kind === 'ble' && !BLE.ready);
 }
-function byHand() { if (st.mode) endMode(); }                 // touching the controls ends sorting or a move
+function byHand() { ROOM.mine = st.time; if (st.mode) endMode(); }                 // touching the controls ends sorting or a move
 function setGrip(open) {
   st.tgt.grip = open ? 1 : 0; ctlT = st.time; wake = 1; buzz(12);
   if (sim()) open ? letGo() : setTimeout(grab, 280);
@@ -438,12 +438,12 @@ const RM = {peer: null, conn: null, drive: false, last: null, rx: 0, auto: false
 const pack = j => [+j.yaw.toFixed(2), +j.sh.toFixed(2), +j.el.toFixed(2), +j.grip.toFixed(3)], unpack = a => ({yaw: +a[0], sh: +a[1], el: +a[2], grip: +a[3]});
 const loadPeer = () => window.Peer ? Promise.resolve() : new Promise((ok, no) => { const s = el('script', {src: 'https://cdn.jsdelivr.net/npm/peerjs@1.5.5/dist/peerjs.min.js', onload: ok, onerror: no}); document.head.append(s); });
 async function join(code) {
-  code = code.trim().toUpperCase(); if (!/^[A-Z0-9]{4}$/.test(code)) { toast('Type the 4 letters from the studio'); return; }
-  leaveStudio(); await unlink(); endMode(); RM.busy = true; draw();
+  code = code.trim().toUpperCase(); if (!/^[A-Z0-9]{4}$/.test(code)) { toast('Type the 4 letters of the room'); return; }
+  closeRoom(); leaveStudio(); await unlink(); endMode(); RM.busy = true; draw();
   try { await loadPeer(); } catch { RM.busy = false; draw(); toast('Check the connection and try again'); return; }
   const p = RM.peer = new window.Peer(), fail = m => { if (RM.peer !== p) return; leaveStudio(); toast(m); };
   const late = setTimeout(() => { if (!RM.conn?.open) fail('Check the connection and try again'); }, 15000);
-  p.on('error', e => { clearTimeout(late); fail(e.type === 'peer-unavailable' ? 'No studio is open with this code' : 'Check the connection and try again'); });
+  p.on('error', e => { clearTimeout(late); fail(e.type === 'peer-unavailable' ? 'No room is open with this code' : 'Check the connection and try again'); });
   p.on('open', () => {
     const c = RM.conn = p.connect('madedstudio-arm-' + code, {serialization: 'json'});
     c.on('open', () => { clearTimeout(late); RM.busy = false; RM.rx = performance.now(); LINK.kind = 'studio'; st.stop = false; clearCubes(); toast('Connected'); buzz(20); draw(); });
@@ -460,7 +460,7 @@ function leaveStudio() {
 function fromStudio(m) {
   if (!m || typeof m !== 'object') return; RM.rx = performance.now();
   if (m.t === 'ping') RM.send({t: 'pong', ts: m.ts});
-  else if (m.t === 'perm') { RM.drive = !!m.drive; toast(RM.drive ? 'You can drive the arm now' : 'The studio lets you watch only'); draw(); }
+  else if (m.t === 'perm') { RM.drive = !!m.drive; toast(RM.drive ? 'You can drive the arm now' : 'You can only watch for now'); draw(); }
   else if (m.t === 's' && Array.isArray(m.cur) && Array.isArray(m.tgt) && m.cur.every(isFinite) && m.tgt.every(isFinite)) {
     RM.last = m; RM.drive = !!m.dr; st.belt = !!m.b; if (!!m.e !== st.stop && st.time - (RM.stopT || -9) > .8) { st.stop = !!m.e; if (st.stop) st.mode = ''; draw(); }
     if (st.time - ctlT > .6) st.tgt = unpack(m.tgt);
@@ -481,15 +481,79 @@ function stepStudio(dt) {
   if (RM.drive && !st.stop && st.time - ctlT < .6 && s !== RM.sent) { RM.sent = s; RM.send({t: 'tgt', j: pack(st.tgt)}); }
 }
 
+/* ---------- a room on this phone: others join with its code and see this arm, and drive it when allowed ----------
+   Same messages as the studio's Share, so a phone or the studio on a computer can join. */
+const ROOM = {peer: null, code: '', busy: false, allow: false, who: [], t: 0, ping: 0, mine: -9, by: null, byT: -9, held: false, lock: null};
+const roomSay = m => ROOM.who.forEach(w => { try { if (w.c.open) w.c.send(m); } catch {} });
+async function openRoom(tries = 0) {
+  if (ROOM.peer || (ROOM.busy && !tries)) return; leaveStudio(); ROOM.busy = true; draw(); const bad = () => { closeRoom(); toast('Check the connection and try again'); };
+  try { await loadPeer(); } catch { bad(); return; }
+  if (!ROOM.busy) return;
+  const abc = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789', code = [...crypto.getRandomValues(new Uint32Array(4))].map(n => abc[n % abc.length]).join(''), p = ROOM.peer = new window.Peer('madedstudio-arm-' + code);
+  const late = setTimeout(() => { if (ROOM.peer === p && ROOM.busy) bad(); }, 15000);
+  p.on('open', () => { clearTimeout(late); if (ROOM.peer !== p || !ROOM.busy) return; Object.assign(ROOM, {busy: false, code}); awake(); toast('The room is open'); buzz(20); draw(); });
+  p.on('connection', c => { if (ROOM.who.length >= 6) { c.on('open', () => c.close()); return; } c.on('open', () => arrive(c)); });
+  p.on('error', e => {
+    if (ROOM.peer !== p) return; clearTimeout(late);
+    if (e.type === 'unavailable-id' && tries < 3) { ROOM.peer = null; p.destroy(); openRoom(tries + 1); } else if (ROOM.busy) bad();
+  });
+  p.on('disconnected', () => { if (ROOM.peer === p) setTimeout(() => { try { if (ROOM.peer === p) p.reconnect(); } catch {} }, 1000); });
+}
+async function awake() { try { if (ROOM.peer && !document.hidden) ROOM.lock = await navigator.wakeLock?.request('screen'); } catch {} }   // a dark screen would freeze the room
+function arrive(c) {
+  const w = {c, rx: performance.now()}; ROOM.who.push(w); c.on('data', m => fromGuest(w, m)); c.on('close', () => part(w)); c.send({t: 'perm', drive: ROOM.allow}); buzz(20); draw();
+  if (ROOM.allow) toast('Someone joined'); else toast('Someone joined', 'Let them drive', () => allow(true));
+}
+function part(w) {
+  if (!ROOM.who.includes(w)) return; ROOM.who = ROOM.who.filter(x => x !== w); try { w.c.close(); } catch {}
+  if (ROOM.by === w) { if (st.time - ROOM.byT < 3) { endMode(); hold(); } ROOM.by = null; } if (ROOM.peer) toast('Someone left'); draw();
+}
+function allow(on) { if (!ROOM.peer) return; ROOM.allow = on; if (!on && ROOM.by) { if (st.time - ROOM.byT < 3) { endMode(); hold(); } ROOM.by = null; } roomSay({t: 'perm', drive: on}); draw(); }
+function closeRoom() {
+  const p = ROOM.peer, who = ROOM.who; if (ROOM.by && st.time - ROOM.byT < 3) { endMode(); hold(); }
+  try { ROOM.lock?.release(); } catch {} Object.assign(ROOM, {peer: null, code: '', busy: false, allow: false, who: [], by: null, held: false, lock: null}); who.forEach(w => { try { w.c.close(); } catch {} }); try { p?.destroy(); } catch {} draw();
+}
+function fromGuest(w, m) {
+  if (!m || typeof m !== 'object' || !ROOM.who.includes(w)) return; w.rx = performance.now();
+  if (m.t === 'ping') { try { w.c.send({t: 'pong', ts: m.ts}); } catch {} return; }
+  if ((m.t === 'estop' && m.on) || (m.t === 'cmd' && m.a === 'stop' && !st.stop)) { stop(true, w); return; }   // anyone may stop the arm
+  if (!ROOM.allow) return;
+  if (m.t === 'estop' || (m.t === 'cmd' && m.a === 'stop')) { if (st.stop && ROOM.stopBy) stop(false, w); return; }   // your own Stop is only released here
+  if (st.stop || (LINK.kind === 'ble' && !BLE.ready) || !['tgt', 'home', 'cmd'].includes(m.t)) return;
+  if (st.time - ROOM.mine < 1 || sticks.some(s => s.on) || (ROOM.by && ROOM.by !== w && st.time - ROOM.byT < 1)) return;      // one at a time, and you come first
+  if (m.t === 'tgt') {
+    if (!Array.isArray(m.j) || m.j.length < 4 || !m.j.slice(0, 4).every(Number.isFinite)) return; const j = unpack(m.j); for (const k of J3) j[k] = clamp(j[k], ...LIM[k]); if (!jointsOk(j)) return;
+    if (st.mode) endMode(); const shut = st.tgt.grip < .5; aim({yaw: j.yaw, sh: j.sh, el: j.el}, true); if (j.grip < .5 !== shut) setGrip(shut); else st.tgt.grip = clamp(j.grip, 0, 1);
+  } else if (m.t === 'home') goHome();
+  else if (m.a === 'grip') { if (st.mode) endMode(); setGrip(st.tgt.grip < .5); } else if (m.a === 'home') goHome(); else if (m.a === 'auto') sorting() ? endSort() : startSort(); else return;
+  ROOM.by = w; ROOM.byT = st.time; ROOM.held = false; draw();
+}
+function stepRoom(dt) {
+  if (!ROOM.who.length) return; const now = performance.now(), b = ROOM.by;
+  if (b && !ROOM.held && now - b.rx > 600 && st.time - ROOM.byT < 3 && !st.mode) { hold(); ROOM.held = true; toast('Their link went quiet, the arm holds'); }   // the driver's phone stopped answering
+  ROOM.who.filter(w => now - w.rx > 8000).forEach(part);
+  ROOM.ping += dt; if (ROOM.ping > 1) { ROOM.ping = 0; roomSay({t: 'ping', ts: now}); }
+  ROOM.t += dt; if (ROOM.t < 1 / 25) return; ROOM.t = 0; const cur = pack(st.cur);
+  roomSay({t: 's', dr: ROOM.allow ? 1 : 0, dp: [0, 0, 0, 0, 0, 0], cur, meas: cur, tgt: pack(st.tgt), r: [0, 0, 0], e: st.stop ? 1 : 0, b: st.belt ? 1 : 0, a: st.mode === 'sort' ? 1 : 0, n: st.sorted, inj: '', f: null,
+    c: st.cubes.slice(-24).map(({m}) => [+m.position.x.toFixed(3), +m.position.y.toFixed(3), +m.position.z.toFixed(3), +m.rotation.y.toFixed(2), m.material.color.getHex()])});
+}
+$('#rNew').onclick = () => openRoom(); $('#rEnd').onclick = closeRoom; $('#rAll').onchange = e => allow(e.target.checked);
+$('#rShare').onclick = async () => {
+  const url = 'https://maded.studio/ms-arm/?join=' + ROOM.code;
+  try { if (navigator.share) await navigator.share({title: 'MS ARM', text: t('Join my arm with the code {c}', {c: ROOM.code}), url}); else { await navigator.clipboard.writeText(url); toast('Link copied'); } } catch {}
+};
+addEventListener('pagehide', closeRoom);
+
 /* ---------- Stop ---------- */
-function stop(on = !st.stop) {
+function stop(on = !st.stop, guest = null) {
+  if (on && !(st.stop && !ROOM.stopBy)) ROOM.stopBy = guest;
   st.stop = on; if (on) { st.mode = ''; st.belt = false; hold(); buzz([40, 40, 40]); }
   if (BLE.chr) { if (on) BLE.sync = 1.2; ble(on ? 'X' : 'R'); }
   if (LINK.kind === 'studio') { RM.stopT = st.time; RM.send({t: 'estop', on}); }
   if (on) toast('Stopped. Press Release to go on.'); wake = 1; draw();
 }
 $('#stop').onclick = () => stop();
-document.addEventListener('visibilitychange', () => { if (document.hidden) { sticks.forEach(s => s.off()); if (st.mode) endMode(); hold(); if (HAND.on) stopHand(); } wake = 1; });
+document.addEventListener('visibilitychange', () => { if (document.hidden) { sticks.forEach(s => s.off()); if (st.mode) endMode(); hold(); if (HAND.on) stopHand(); } else awake(); wake = 1; });
 
 /* ---------- touch controls ---------- */
 const sticks = [stick($('#stick'), 1), stick($('#lift'), 0)];
@@ -699,15 +763,15 @@ function drawList() {
 }
 function draw() {
   const k = LINK.kind, watch = k === 'studio' && !RM.drive, move = !there(1.5) || !!st.mode;
-  put($('#linkTxt'), t(st.stop ? 'Stopped' : k === 'ble' ? 'Bluetooth' : watch ? 'Watching' : k === 'studio' ? 'Studio' : 'Simulation')); $('#dot').className = st.stop ? 'bad' : k === 'sim' || watch ? '' : 'on';
+  put($('#linkTxt'), t(st.stop ? 'Stopped' : k === 'ble' ? 'Bluetooth' : watch ? 'Watching' : k === 'studio' ? 'In a room' : 'Simulation') + (ROOM.code ? ' · ' + ROOM.code : '')); $('#dot').className = st.stop ? 'bad' : k === 'sim' || watch ? '' : 'on';
   const s = $('#stop'); s.classList.toggle('on', st.stop); $('#app').classList.toggle('halt', st.stop); s.setAttribute('aria-pressed', st.stop); put(s.lastElementChild, t(st.stop ? 'Release' : 'Stop'));
   swap($('#hT'), t(st.stop ? 'Nothing moves' : sorting() ? 'Sorting' : move ? 'Moving' : 'Ready to move'));
-  swap($('#hS'), t(st.stop ? 'Press Release to go on' : k === 'ble' ? 'Connected by Bluetooth' : watch ? 'The studio lets you watch only' : k === 'studio' ? 'Connected to the studio' : 'No real arm connected'));
+  swap($('#hS'), t(st.stop ? 'Press Release to go on' : k === 'ble' ? 'Connected by Bluetooth' : watch ? 'You can only watch for now' : k === 'studio' ? 'In a room' : 'No real arm connected'));
   const f = fk(st.cur), V = {turn: Math.round(st.cur.yaw).toString().replace('-', '−').replace(/^−0$/, '0') + '°', reach: Math.round(f.r * 10) + ' cm', height: Math.round(f.y * 10) + ' cm', grip: t(st.tgt.grip > .5 ? 'Open' : 'Closed')};
   $$('[data-v]').forEach(e => put(e, V[e.dataset.v])); swap($('#grip').lastElementChild, t(st.tgt.grip > .5 ? 'Close it' : 'Open it'));
   const c = $('[data-act=cube]'); put(c.querySelector('b'), t(sim() ? 'Pick up a cube' : 'Gripper')); put(c.querySelector('small'), t(sim() ? 'From the belt' : 'Open or close')); put($('[data-act=play] small'), MV[sel] ? mvName(MV[sel]) : t('Record a new move'));
   // sorting
-  swap($('#sT'), t(sorting() ? 'Sorting' : 'Ready to sort')); swap($('#sS'), t(!sorting() ? 'Each cube to its box' : st.see >= 0 ? ['Red', 'Green', 'Blue'][st.see] + ' cube, to its box' : k === 'studio' ? 'Connected to the studio' : 'Waiting for a cube'));
+  swap($('#sT'), t(sorting() ? 'Sorting' : 'Ready to sort')); swap($('#sS'), t(!sorting() ? 'Each cube to its box' : st.see >= 0 ? ['Red', 'Green', 'Blue'][st.see] + ' cube, to its box' : k === 'studio' ? 'In a room' : 'Waiting for a cube'));
   melt($('#sGo'), sorting(), 'Finish', 'Start'); put($('#beltTxt'), t(st.belt ? 'Running' : sorting() ? 'Waits while the arm picks' : 'Off')); st.sorted.forEach((n, i) => { const e = $(`[data-n=${'rgb'[i]}]`); if (digits(e, n)) run(e.closest('.box'), [{transform: 'none'}, {transform: 'scale(1.06)', offset: .25}, {transform: 'none'}], 520, 'ease-out'); });
   // moves
   const m = MV[sel], on = st.mode === 'play'; put($('#mN'), t('{n} saved', {n: MV.length})); $('.now').hidden = !m;
@@ -718,7 +782,9 @@ function draw() {
   const key = sel + JSON.stringify(MV.map(x => [x.name, x.loop, x.steps.length])) + CFG.lang; if (key !== listKey) { const old = listKey; drawList(); listKey = key; if (old && page === 'moves') [...$('#list').children].forEach((e, i) => enter(e, i)); }
   // links
   $('#wSim').classList.toggle('on', k === 'sim'); $('#wBle').classList.toggle('on', k === 'ble'); $('#wStu').classList.toggle('on', k === 'studio');
-  put($('#bBle'), t(k === 'ble' ? 'Leave' : BLE.dev ? 'Looking…' : 'Find')); put($('#bJoin'), t(k === 'studio' ? 'Leave' : RM.busy || RM.peer ? 'Looking…' : 'Join')); $('#code').hidden = k === 'studio'; put($('#spdO'), CFG.speed + '%');
+  put($('#bBle'), t(k === 'ble' ? 'Leave' : BLE.dev ? 'Looking…' : 'Find')); put($('#bJoin'), t(k === 'studio' ? 'Leave' : RM.busy || RM.peer ? 'Looking…' : 'Join')); $('#code').hidden = k === 'studio';
+  const host = !!ROOM.code, n = ROOM.who.length; $('#room').hidden = !host; $('#join').hidden = host; $('#rNew').hidden = host || k === 'studio' || !!RM.peer || RM.busy; put($('#rNew').lastElementChild, t(ROOM.busy ? 'Opening…' : 'Create a room'));
+  put($('#wStu small'), t(host ? n === 0 ? 'Waiting for someone to join' : n === 1 ? '1 person is here' : '{n} people are here' : watch ? 'You can only watch for now' : k === 'studio' ? 'You see and drive the arm of this room' : 'See and drive one arm together, from anywhere', {n})); if (host) { swap($('#rCode'), ROOM.code); $('#rAll').checked = ROOM.allow; } put($('#spdO'), CFG.speed + '%');
 }
 
 /* ---------- the loop ---------- */
@@ -731,7 +797,7 @@ function step(dt) {
   if (!st.stop) { if (st.mode === 'sort' && sim()) stepSort(dt); else if (st.mode === 'play') stepPlay(dt); else if (st.mode === 'pick') stepPick(dt); }
   if (LINK.kind === 'studio') stepStudio(dt); else if (!(LINK.kind === 'ble' && (st.mode === 'sort' || BLE.sync > 0))) servo(dt);
   A.applyPose(st.cur, !!st.held); A.arm.updateMatrixWorld(true);
-  if (sim()) moveCubes(dt); stepBle(dt);
+  if (sim()) moveCubes(dt); stepBle(dt); stepRoom(dt);
 }
 let shade = '';
 function shadows() {                                          // the shadow is drawn again only when the arm or a cube moved
@@ -754,6 +820,7 @@ function start() {
   const l = $('#login'), was = !l.hidden && rect(l.querySelector('.logo svg')); l.remove(); $('#app').hidden = false; document.body.classList.remove('wait');
   let bad; try { make3D(); } catch { bad = true; }
   open(location.hash.slice(1)); recUI(); marks(); if (bad) toast('Could not load the arm. Check the connection.'); else requestAnimationFrame(frame);
+  const j = new URLSearchParams(location.search).get('join'); if (j) { history.replaceState(null, '', location.pathname + '#connect'); if (!bad) { if (page !== 'connect') open('connect'); $('#code').value = j.slice(0, 4).toUpperCase(); join(j); } }
   opening($('header .logo svg'), was); const k = [...$('#' + page).children].filter(e => !e.hidden).flatMap(e => e.className === 'tiles' ? [...e.children] : e);
   if (!calm) { k.forEach((e, i) => enter(e, i * 1.6, 160, 46)); run($('nav'), [{transform: 'translateY(100%)'}, {transform: 'none'}], 800, SOFT, {delay: 200}); run($('.mark'), [{opacity: 0, transform: 'scale(1.25)'}, {opacity: 1, transform: 'none'}], 1300, SOFT, {delay: 450}); }
 }
@@ -780,4 +847,4 @@ login.known().catch(() => false).then(ok => {
     b.disabled = false;
   };
 });
-if (location.hostname === 'localhost') window.__ms = {st, S, P, REC, BLE, RM, LINK, HAND, VR, MV, step, render, draw, heard, stop, play, startSort, endSort, pickOne, goHome, go, start, jog, fk, G, gl: () => gl, glideCam, flyParts, camera};
+if (location.hostname === 'localhost') window.__ms = {ROOM, openRoom, closeRoom, allow, st, S, P, REC, BLE, RM, LINK, HAND, VR, MV, step, render, draw, heard, stop, play, startSort, endSort, pickOne, goHome, go, start, jog, fk, G, gl: () => gl, glideCam, flyParts, camera};

@@ -12,7 +12,7 @@
 <link rel="icon" href="/images/arm/icon-192.png">
 <link rel="apple-touch-icon" href="/images/arm/icon-192.png">
 <link rel="preload" href="/fonts/montserrat-latin-var.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/ms-arm/style.css?v=3">
+<link rel="stylesheet" href="/ms-arm/style.css?v=4">
 <script type="importmap">{"imports":{"three":"/vendor/three/three.module.min.js","three/addons/":"/vendor/three/addons/"}}</script>
 </head>
 <body class="wait">
@@ -76,7 +76,11 @@
     <h1 data-t="How to reach the arm"></h1>
     <button type="button" class="way" id="wSim"><i><svg class="ic" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6.500" y="3" width="11" height="18" rx="2.500"/><path d="M10.500 18h3"/></svg></i><p><b data-t="Simulation"></b><small data-t="Try everything without the arm"></small></p><u><svg class="ic" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.500l4.500 4.500L19 7.500"/></svg></u></button>
     <div class="way" id="wBle"><i><svg class="ic" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 8l10 8-5 4V4l5 4-10 8"/></svg></i><p><b data-t="Bluetooth"></b><small data-t="Next to the arm, with the HM-10"></small></p><button type="button" class="btn sm" id="bBle"></button></div>
-    <div class="way" id="wStu"><i><svg class="ic" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.500 9.500a12 12 0 0 1 17 0M6.500 13a7.500 7.500 0 0 1 11 0M9.500 16.300a3.500 3.500 0 0 1 5 0"/></svg></i><p><b data-t="Through the studio"></b><small data-t="From anywhere. On the computer: Drive, Remote, Share"></small></p>
+    <div class="way" id="wStu"><i><svg class="ic" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.500 9.500a12 12 0 0 1 17 0M6.500 13a7.500 7.500 0 0 1 11 0M9.500 16.300a3.500 3.500 0 0 1 5 0"/></svg></i><p><b data-t="Room"></b><small></small></p>
+      <button type="button" class="btn wide" id="rNew"><svg class="ic" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span></span></button>
+      <div id="room" hidden><p dir="ltr"><b id="rCode"></b><button type="button" class="btn" id="rShare" data-t="Share"></button></p>
+        <label><span data-t="Others can drive"></span><input type="checkbox" role="switch" id="rAll"></label>
+        <button type="button" class="btn lite wide" id="rEnd" data-t="Close the room"></button></div>
       <form id="join" dir="ltr"><input id="code" maxlength="4" autocapitalize="characters" autocomplete="off" autocorrect="off" spellcheck="false" placeholder="ABCD"><button class="btn" id="bJoin"></button></form></div>
     <div class="card list">
       <label for="spd"><span data-t="Speed"></span><input type="range" id="spd" min="20" max="100" step="5"><b id="spdO"></b></label>
@@ -92,6 +96,6 @@
 <div id="vr" hidden><small id="vrTxt" data-t="Tap to center, double tap to leave"></small></div>
 <dialog id="dlg"><form method="dialog"><h2 id="dT"></h2><div id="dB"></div><div class="dr"><button class="btn lite" value="no" id="dNo"></button><button class="btn" value="ok" id="dOk"></button></div></form></dialog>
 <div id="toast" role="status"></div>
-<script type="module" src="/ms-arm/app.js?v=3"></script>
+<script type="module" src="/ms-arm/app.js?v=4"></script>
 </body>
 </html>
