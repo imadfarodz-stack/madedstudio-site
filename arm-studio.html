@@ -16,9 +16,9 @@
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='5' fill='%23000'/%3E%3Cpath d='M5 19h9M8 19v-3L6.5 9.500l8-3 3 2.300M14.500 6.500l3-1.500' fill='none' stroke='%23ff5a14' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
 <link rel="preload" href="fonts/inter-tight-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="site.css?v=2612210925">
-<link rel="stylesheet" href="arm-studio.css?v=3">
+<link rel="stylesheet" href="arm-studio.css?v=4">
 <script type="importmap">{"imports":{"three":"/vendor/three/three.module.min.js","three/addons/":"/vendor/three/addons/"}}</script>
-<script type="module" src="arm-studio.js?v=7"></script>
+<script type="module" src="arm-studio.js?v=8"></script>
 <script src="site.js?v=2612212030" defer></script>
 </head>
 <body>
@@ -116,7 +116,7 @@
   <div class="ph-t">
     <h2>In your pocket.</h2>
     <p>Sticks, sorting, saved moves, VR and hand control, made for one screen in your hand. Next to the real arm it connects by Bluetooth. Far away, it joins your room. Next to your computer, it's the joystick.</p>
-    <div class="ph-b"><a class="x-btn x-btn-l x-btn-ink" href="/ms-arm/">Open the phone app</a><a class="x-btn x-btn-l" href="/files/MS_ARM.apk" download>Get the Android app</a></div>
+    <div class="ph-b"><a class="x-btn x-btn-l x-btn-ink" href="/ms-arm/">Open the phone app</a><a class="x-btn x-btn-l" id="apk" href="/files/MS_ARM.apk" download>Get the Android app</a></div>
   </div>
   <div class="ph-s" id="phS"><img src="images/arm/app-moves.webp" width="585" height="1200" alt="Saved moves in the phone app" loading="lazy"><img src="images/arm/app-drive.webp" width="585" height="1200" alt="Driving the arm with two sticks in the phone app" loading="lazy"><img src="images/arm/app-sort.webp" width="585" height="1200" alt="Sorting cubes in the phone app" loading="lazy"></div>
 </section>
@@ -172,5 +172,19 @@
   </div>
   <p class="legal"><span>&copy; 2026 madedstudio</span><span><a href="/privacy">Privacy</a><a href="/terms">Terms</a><button type="button" data-cookie-settings>Cookies</button></span></p>
 </footer>
+
+<dialog class="dl" id="dl" aria-labelledby="dlH">
+  <div class="dl-t">
+    <button type="button" class="dl-x" id="dlX" aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+    <h2 id="dlH" tabindex="-1">Downloading.</h2>
+    <p class="dl-f"><b>MS_ARM.apk</b><span>Version 2.1, <span id="dlS">10.6 MB</span>, for Android 7 or newer</span></p>
+    <i class="dl-b" aria-hidden="true"></i>
+    <p class="dl-n">Your browser saves it in Downloads. Nothing there? <a href="/files/MS_ARM.apk" download>Download again</a></p>
+  </div>
+  <div class="dl-s">
+    <ol><li><b>Open the file</b><span>Tap MS_ARM.apk in your downloads.</span></li><li><b>Allow the install</b><span>Android asks once, because the app doesn't come from the Play Store.</span></li><li><b>Tap Install</b><span>The app asks for the same password as the studio.</span></li></ol>
+    <figure id="dlQ"><canvas width="1" height="1" role="img" aria-label="Code to scan with your phone"></canvas><figcaption>On a computer? Scan this to download it on your phone.</figcaption></figure>
+  </div>
+</dialog>
 </body>
 </html>

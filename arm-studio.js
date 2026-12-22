@@ -274,3 +274,15 @@ size();D.fonts?.ready.then(size);
 function start(){t0=performance.now();try{init();}catch(e){G=null;console.warn(e);}kick();}
 if(D.readyState==='complete')setTimeout(start,30);else addEventListener('load',()=>setTimeout(start,30));
 if(/^(localhost|127)/.test(location.hostname))window.__land={T,get G(){return G},sm,kick};
+
+/* ---------- the Android app: the link downloads the file by itself, this panel says so and shows how to install it ---------- */
+{const dl=D.querySelector('#dl'),qr=dl.querySelector('canvas');let drawn=false;
+ D.querySelector('#apk').addEventListener('click',()=>{
+   dl.showModal();dl.scrollTop=0;D.querySelector('#dlH').focus({preventScroll:true});
+   fetch('/files/MS_ARM.apk',{method:'HEAD'}).then(r=>{const n=+r.headers.get('content-length');if(r.ok&&n>1e6)D.querySelector('#dlS').textContent=(n/1e6).toFixed(1)+' MB';}).catch(()=>{});
+   if(drawn||!qr.checkVisibility())return;drawn=true;
+   import('/vendor/qrcode/qrcode.js').then(({default:qrcode})=>{const q=qrcode(0,'M');q.addData('https://maded.studio/files/MS_ARM.apk');q.make();
+     const n=q.getModuleCount(),g=qr.getContext('2d');qr.width=qr.height=n*8;for(let y=0;y<n;y++)for(let x=0;x<n;x++)if(q.isDark(y,x))g.fillRect(x*8,y*8,8,8);}).catch(()=>{D.querySelector('#dlQ').hidden=true;});
+ });
+ D.querySelector('#dlX').addEventListener('click',()=>dl.close());
+ dl.addEventListener('click',e=>{if(e.target===dl)dl.close();});}
