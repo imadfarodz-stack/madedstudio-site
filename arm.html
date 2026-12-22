@@ -526,6 +526,30 @@ body.vr .vrui{display:block;position:absolute;inset:0;pointer-events:none;z-inde
 .rtl :is(output,.tqr b,.stat b,.fdr b,.jr b,.sld b){direction:ltr;unicode-bidi:isolate;text-align:start}
 .rtl .stat b{text-align:right}
 .rtl :is(h1,h2,h3,h4,.btn,.badge){letter-spacing:0}
+
+/* build guide */
+.bg-on .vtop,.bg-on .vbot,.bg-on .wbanner,.bg-on .rcard,.bg-on .btags,.bg-on .plabs{display:none}
+#bgTop{position:absolute;left:12px;top:12px;max-width:calc(100% - 24px);padding:8px 12px;z-index:2;pointer-events:none;line-height:1.3}
+#bgTop[hidden],#bgBar[hidden],#bgLoad[hidden]{display:none}
+#bgTop span{display:block;font-size:13px;color:var(--mute);font-variant-numeric:tabular-nums}#bgTop b{font-size:16px;font-weight:600}
+#bgLoad{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);padding:10px 14px;font-size:14px;color:var(--mute);z-index:2;text-align:center}
+#bgBar{position:absolute;left:12px;right:12px;bottom:12px;max-width:640px;margin:0 auto;height:44px;display:flex;align-items:center;gap:2px;padding:0 4px;z-index:3;direction:ltr}
+#bgBar button{flex:none;display:grid;place-items:center;width:40px;height:44px;padding:0;border:0;background:none;color:var(--text)}#bgBar button:disabled{opacity:.3}#bgBar svg{width:22px;height:22px}
+#bgSeg{flex:1;min-width:0;height:44px;display:flex;align-items:center;gap:2px;cursor:pointer;touch-action:none}
+#bgSeg i{flex:1;min-width:0;height:4px;border-radius:1px;background:var(--panel3)}#bgSeg i.full{background:var(--mute)}
+#bgSeg i.now{height:10px;background:linear-gradient(90deg,var(--accent) calc(var(--f,1)*100%),var(--line2) 0)}
+.bgtags{position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:1}
+.bgtags span{position:absolute;left:0;top:0;padding:1px 5px;border-radius:3px;background:var(--panel);color:var(--text);font:500 12px/17px var(--mono);white-space:nowrap;direction:ltr}
+.bgs{scroll-margin:64px 0 12px;display:flex;align-items:flex-start;gap:12px;min-height:44px;border-top:1px solid var(--line)}.grp+.bgs{border-top:0}
+.bgs>label{position:relative;flex:none;display:grid;place-items:center;height:44px;width:28px;cursor:pointer}.bgs input{position:absolute;opacity:0;width:1px;height:1px;pointer-events:none}
+.bgs>label i{display:grid;place-items:center;width:26px;height:26px;border-radius:50%;font:500 13px var(--sans,inherit);font-style:normal;font-variant-numeric:tabular-nums;color:var(--mute);box-shadow:inset 0 0 0 1.5px var(--line2)}
+.bgs.on>label i{background:var(--text);color:var(--panel);box-shadow:none}
+.bgs input:checked+i{background:var(--ok);box-shadow:none;font-size:0}.bgs input:checked+i::after{content:"";width:10px;height:5px;border:solid var(--panel);border-width:0 0 2px 2px;transform:rotate(-45deg) translate(1px,-1px)}
+.bgs input:focus-visible+i{outline:2px solid var(--s2);outline-offset:2px}
+.bgs .nm{flex:1;min-width:0}.bgt{display:block;width:100%;min-height:44px;padding:10px 0;border:0;background:none;color:inherit;text-align:start;line-height:1.35}.bgs.have .bgt{color:var(--mute)}.bgs.on .bgt{font-weight:600;color:var(--text)}
+.bgs p{margin:-4px 0 12px;line-height:1.5}.bgb{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}.bgn{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:0 0 14px}.bgn span{display:block;font-size:13px;color:var(--mute)}.bgn b{font-size:18px;font-weight:600;font-variant-numeric:tabular-nums}
+.bgd{margin:0 0 14px}.bgd summary{min-height:36px;line-height:36px;cursor:pointer}.bgd td{white-space:normal;overflow-wrap:anywhere}
+@media (max-width:860px){#bgTop{left:8px;top:8px;padding:6px 10px}#bgTop b{font-size:15px}#bgBar{left:8px;right:8px;bottom:8px;height:40px}#bgBar button,#bgSeg{height:40px}.bgtags span{font-size:11px;line-height:15px;padding:0 4px}}
 </style>
 <script type="importmap">
 {"imports":{
@@ -570,6 +594,15 @@ body.vr .vrui{display:block;position:absolute;inset:0;pointer-events:none;z-inde
       <span id="cmdline" hidden></span>
     </div>
     <div class="btags" id="btags" aria-hidden="true"></div>
+    <div class="bgtags" id="bgTags" aria-hidden="true" data-raw></div>
+    <div class="card" id="bgTop" hidden><span id="bgN"></span><b id="bgT" aria-live="polite"></b></div>
+    <div class="card" id="bgLoad" role="status" hidden></div>
+    <div class="card" id="bgBar" role="group" aria-label="Build guide" hidden>
+      <button type="button" id="bgPrev" aria-label="Step back"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.500 6l-6 6 6 6"/></svg></button>
+      <button type="button" id="bgPlay" aria-label="Play"></button>
+      <div id="bgSeg" aria-hidden="true"></div>
+      <button type="button" id="bgNext" aria-label="Next step"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9.500 6l6 6-6 6"/></svg></button>
+    </div>
     <div class="plabs" id="plabs" aria-hidden="true"></div>
     <span id="simNote" hidden></span>
     <div class="card rcard" id="rcard" hidden>
@@ -984,12 +1017,21 @@ body.vr .vrui{display:block;position:absolute;inset:0;pointer-events:none;z-inde
     <!-- BUILD -->
     <div class="pane" id="p-build">
       <div class="seg subseg" data-group="build">
-        <button type="button" class="on" data-sub="parts">Parts</button>
+        <button type="button" class="on" data-sub="guide">Build guide</button>
+        <button type="button" data-sub="parts">Parts</button>
         <button type="button" data-sub="wire">Wiring</button>
         <button type="button" data-sub="conn">Connect</button>
       </div>
 
-      <div class="sub on" data-group="build" data-sub="parts">
+      <div class="sub on" data-group="build" data-sub="guide">
+        <div class="sec">
+          <h3>Build guide <button type="button" class="i" data-t="Build guide" aria-label="About: Build guide"></button><span class="info" hidden><span class="p">Every step from the parts to the finished arm. Press play to watch it come together, or open one step. Drag to look around, pinch to zoom.</span><span class="p">The arm is the EEZYbotARM MK2 by daGHIZmo. The shapes and the order come from the designer's files and guide. Where something is our own estimate, the step says so.</span><span class="p">Tick a step's number when it is done. That stays on this device.</span></span><small id="bgCount">0 done</small></h3>
+          <div class="bar"><i id="bgDoneBar"></i></div>
+          <div id="bgList"></div>
+        </div>
+      </div>
+
+      <div class="sub" data-group="build" data-sub="parts">
         <div class="sec">
           <h3>Parts <button type="button" class="i" data-t="Parts" aria-label="About: Parts"></button><span class="info" hidden>Tick each part when you have it. The list stays on this device. 3D shows where the part goes on the bench.</span><small id="partsCount">0 ready</small></h3>
           <div class="bar"><i id="partsBar"></i></div>
@@ -3057,11 +3099,12 @@ function frame(now){
     trailGeo.attributes.position.needsUpdate=true;trailGeo.attributes.color.needsUpdate=true;}
   guardT-=dt;
   updateCam(dt);
-  axesPose(FD.vis);liveFrame(dt);
+  axesPose(FD.vis);liveFrame(dt);const own=bgFrame(dt);
   if(VR.on)renderVR();
+  else if(own){renderer.render(BG.B.scene,camera);bgTags();}
   else if(PV.on&&PV.full&&RM.role==='station'&&PV.view)pvRender();
   else{renderer.render(scene,camera);if(PV.on&&RM.role==='station')pvRender();}
-  if(VR.on)vrAdapt(dt);else{updateTags(dt);updatePlugs();}
+  if(VR.on)vrAdapt(dt);else if(!own){updateTags(dt);updatePlugs();}
   uiT+=dt;if(uiT>1/15){uiT=0;updateReadouts(t);mathLive();liveUI();if(lv&&$('#p-lab').classList.contains('on')&&(lv.t<lv.len+.2)){drawLab();if(labSub()==='diag')sdScope();}}
 }
 function updateReadouts(t){
@@ -3127,7 +3170,7 @@ $('#armCol').innerHTML=ARM_COLORS.map(([c,n])=>`<button type="button" data-c="${
 function applyLook(){
   const r=document.documentElement;if(CFG.theme==='light'||CFG.theme==='dark')r.dataset.theme=CFG.theme;else delete r.dataset.theme;
   readTheme();BACKDROP.set(TC.view1);ground.material.opacity=matchMedia('(prefers-color-scheme:dark)').matches&&CFG.theme!=='light'||CFG.theme==='dark'?0.45:0.22;
-  M.orange.color.set(CFG.arm);$('#unit').textContent=CFG.units;
+  M.orange.color.set(CFG.arm);BG.B?.setLook({armColor:CFG.arm,shadows:!!CFG.shadows});$('#unit').textContent=CFG.units;
   if(labLast){drawLab();drawPoles(labPoles());}
 }
 function syncLookUI(){
@@ -4149,8 +4192,13 @@ const PARTS=[
   ['Arm','uno','1×','Arduino Uno R3','Runs the receiver code, 50 Hz servo signals'],
   ['Arm','mg996','3×','MG996R servo','Base, shoulder and elbow · 11 kg·cm, metal gears'],
   ['Arm','mg90','1×','MG90S micro servo','Gripper'],
-  ['Arm','print','1×','EEZYbotARM MK2 printed parts','PLA+, 0.2 mm layers'],
-  ['Arm','hw','kit','608ZZ bearing, M3 and M4 screws','Turntable and joints'],
+  ['Arm','print','1×','EEZYbotARM MK2 printed parts','19 files, all shown in the build guide'],
+  ['Arm','brg','1×','606ZZ bearing','6 × 17 × 6 mm, in the middle of the base'],
+  ['Arm','balls','25×','Steel balls, 6 mm','They carry the turntable'],
+  ['Arm','m6','1×','M6 × 25 screw and locknut','Holds the turntable to the base'],
+  ['Arm','m4','set','M4 screws: 5 × 20, 1 × 30, 1 × 40 mm','With 9 M4 locknuts and some washers, for the arm joints'],
+  ['Arm','rod','2×','M4 threaded rod, 60 and 32 mm','The two main axes of the upper arm'],
+  ['Arm','m3','box','M3 screws, 10 to 20 mm, with nuts','Track plate, big gear and gripper. An assortment box covers all of them.'],
   ['Power','psu','1×','5 V 5 A power supply','For the servos only'],
   ['Power','cap','1×','1000 µF 16 V capacitor','Across the servo supply, stops resets'],
   ['Power','bb','1×','Half-size breadboard','Servo power rails and the HM-10'],
@@ -4405,7 +4453,7 @@ function plugDrop(x,y){
 }
 const evXY=e=>{const r=canvas.getBoundingClientRect();return [e.clientX-r.left,e.clientY-r.top];};
 view3d.addEventListener('pointerdown',e=>{
-  if(NO3D||st.cam==='grip'||e.target!==canvas||(e.pointerType==='mouse'&&e.button!==0))return;
+  if(NO3D||BG.on||st.cam==='grip'||e.target!==canvas||(e.pointerType==='mouse'&&e.button!==0))return;
   const [x,y]=evXY(e),touch=e.pointerType!=='mouse';
   if(PD.k&&PD.mode==='carry'){PD.tap={x,y,id:e.pointerId};return;}          // let the camera move; a still tap drops
   const k=plugAt(x,y,rads(touch).grab);if(!k)return;
@@ -4418,7 +4466,7 @@ view3d.addEventListener('pointermove',e=>{
   if(PD.k&&PD.mode==='press'&&e.pointerId===PD.id){if(Math.hypot(x-PD.sx,y-PD.sy)>7){PD.mode='drag';}else return;}
   if(PD.k&&PD.mode==='drag'&&e.pointerId===PD.id){e.stopPropagation();plugHeld(PD.k,x,y);return;}
   if(PD.k&&PD.mode==='carry'&&e.pointerType==='mouse'){plugHeld(PD.k,x,y);return;}
-  if(!PD.k&&e.pointerType==='mouse'&&!e.buttons&&e.target===canvas&&st.cam!=='grip'){const k=plugAt(x,y,rads(false).grab);PD.hover=k;canvas.style.cursor=k?'grab':'';}
+  if(!BG.on&&!PD.k&&e.pointerType==='mouse'&&!e.buttons&&e.target===canvas&&st.cam!=='grip'){const k=plugAt(x,y,rads(false).grab);PD.hover=k;canvas.style.cursor=k?'grab':'';}
 },{capture:true});
 view3d.addEventListener('pointerup',e=>{
   if(!PD.k)return;const [x,y]=evXY(e);
@@ -4768,7 +4816,7 @@ const PLAB_MIN=13;
 let benchTip=false;
 function updatePlugs(){
   const show=!NO3D&&st.cam!=='grip';
-  if(show&&!benchTip&&(st.cam==='bench'||st.cam==='pins')&&isPhone()){benchTip=true;toast($('#simHint').textContent);}
+  if(show&&!benchTip&&(st.cam==='bench'||st.cam==='pins')&&isPhone()){benchTip=true;BG.on||toast($('#simHint').textContent);}
   if(!show){for(const d of plabEl)d.hidden=true;for(const k in plugEl)plugEl[k].hidden=true;for(const id in sockMark)sockMark[id].visible=false;return;}
   const r=canvas.getBoundingClientRect(),W2=r.width,H2=r.height;
   const gOk={};for(const g in LG)gOk[g]=groupPx(g)>=PLAB_MIN;
@@ -4818,7 +4866,7 @@ const GUIDE=[
   ['Simulate','Look at the bench','Press Bench under the 3D view. You see the Uno, breadboard, supplies and every wire. A wire lights up while the Uno drives its servo. The readings there are estimates. Press Pins to read every pin name up close.',()=>setCam('bench')],
   ['Simulate','Try a wiring mistake','On the bench, drag a wire\'s end to another pin, or tap it and then tap a pin. Build, Wiring does the same with lists. The page says what is wrong and how to fix it, and the arm shows what the real one would do. Press Reset to correct after.',goWire],
   ['Build','Get the parts','Build, Parts lists everything with quantities. Tick each part as you get it. The 3D button shows where it goes on the bench.',()=>{openTab('build');openSub('build','parts');}],
-  ['Build','Print and assemble the MK2','Print in PLA+ at 0.2 mm layers. Fit the bearing and the servos, but leave the servo horns off for now.',()=>{openTab('build');openSub('build','parts');}],
+  ['Build','Print and assemble the MK2','The build guide shows every step in 3D, from the printed parts to the finished arm.',()=>{openTab('build');openSub('build','guide');}],
   ['Build','Upload the receiver','Install the free Arduino IDE on a computer. Copy the Receiver code from Code, Arduino, then pick Tools, Board, Arduino Uno and the port, and press Upload. It only uses the built-in Servo and SoftwareSerial libraries, so there is nothing extra to install. Keep the servo supply off while you upload.',()=>{openTab('code');inoMode='recv';openSub('code','ino');}],
   ['Build','Wire it','Follow Build, Wiring: signals on D3, D5, D6 and D9, servo power from the 5 V 5 A supply, and Arduino GND joined to the supply −. Then set the wiring check to what you built and fix anything it flags.',goWire],
   ['Build','Connect over USB','Use Chrome or Edge on a computer. Build, Connect, USB cable, Connect, and pick the Arduino port at 115200. Turn on Send moves to the arm. The browser has this built in, so no plugin or app is needed.',()=>goConn('usb')],
@@ -4839,6 +4887,134 @@ $('#guideList').addEventListener('change',e=>{const i=e.target.dataset.gi;if(i==
 $('#guideList').addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(!b)return;openGuide(false);GUIDE[+b.dataset.go][3]();});
 $('#guideReset').onclick=()=>{gDone={};try{localStorage.removeItem(GKEY)}catch{};renderGuide();};
 addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#guide').hidden)openGuide(false);});
+
+/* =========================================================================
+   Build guide: the real arm, step by step, on a workbench of its own
+   ========================================================================= */
+const BGKEY='msarm.build.v1';
+const BG={on:false,own:false,mod:null,load:null,err:false,i:0,t:0,play:false,run:false,done:{},cam0:null,tagT:0};
+try{const s=JSON.parse(localStorage.getItem(BGKEY)||'null');if(s){BG.i=s.i|0;BG.done=s.done||{};}}catch{}
+const bgSave=()=>{try{localStorage.setItem(BGKEY,JSON.stringify({i:BG.i,done:BG.done}))}catch{}};
+const LOCKNUT='Tighten each locknut until the joint stops moving, then turn it back a little until the joint moves freely without wobble.';
+const goCode=()=>{openTab('code');inoMode='recv';openSub('code','ino');};
+// k: scene step · sheet: things on the mat · main: the studio's own bench or work cell · x: longer text · b: [button, action]
+const BGS=[
+  {g:'Get ready',k:'buy',sheet:'buy',az:90,el:52,t:'Get the parts',d:'Everything to buy is in the Parts tab. Tick what you have.',
+    x:['The servos, bearing, balls, rods and M4 screws are those of the MK2 designer. The electronics are the ones this studio is made for.','The designer lists only two M3 × 20 and one M3 × 10. The track plate and the gripper need a few more M3 screws, so an assortment box with 10, 12, 16 and 20 mm is easiest. Those extra lengths are our estimate.'],b:[['Open the parts list',()=>openSub('build','parts')],['Copy the list',()=>bgCopy()]]},
+  {k:'print',sheet:'print',az:90,el:58,t:'Print the 19 parts',d:'The bed must be about 200 × 200 mm. PLA works well. The forearm, 006, needs supports.',
+    x:['The files already lie the right way up. The designer printed in ABS and says PLA works too.','Layers of 0.2 mm and 30 to 40 % infill are our suggestion, not the designer\'s.','Print the small gear with 25 teeth first. If it is too tight against the big gear, print the 22 tooth version.','The part shapes here come from EEZYbotARM MK2 by daGHIZmo, licence CC BY-NC: free to use with credit, not for sale.'],b:[['Get the print files',()=>open(BG.mod?.SOURCE||'https://www.thingiverse.com/thing:1454048','_blank','noopener')]],list:1},
+  {k:'holes',sheet:'print',az:90,el:58,t:'Clean the holes',d:'Run a 4 mm drill through every joint hole, by hand. Screws should turn freely, with no wobble.',
+    x:['The holes are printed tight on purpose, so you can fit them exactly.','Also remove every support and thread, above all in the ball track of 013 and 011.']},
+  {g:'Electronics on the table',k:'code',main:'bench',t:'Upload the code',d:'Put the Receiver code on the Arduino. Keep the servo supply off while you do it.',
+    x:['Doing the electronics first lets you set every servo to its start angle before it goes into the arm. Taking a servo out later is much more work.'],b:[['Open the code',goCode]]},
+  {k:'wire',main:'bench',t:'Wire it',d:'16 short steps, one wire at a time. Leave the servos loose on the table for now.',b:[['Open the wiring guide',()=>{w2Show(true);gGo(0,false);}]],
+    x:['The belt motor and its driver can wait until the arm works.']},
+  {k:'center',sheet:'center',az:90,el:46,t:'Set the servos to their start angle',d:'Connect, turn the servo supply on and press Home. Then switch the supply off and do not turn the shafts by hand.',
+    x:['Now the program and the arm agree: with every servo at its start angle, the arm is built in its Home pose.','If a shaft gets turned by accident, repeat this step.'],home:1,b:[['Connect',()=>goConn()]]},
+  {g:'Base',k:'servoB',az:-150,el:58,t:'Fit the base servo and three nuts',d:'The servo shaft goes toward the round end. Use the screws that came with it. Then press three M3 nuts into the base.',
+    x:['If the nuts are loose, a drop of glue holds them. Keep the glue out of the thread.']},
+  {k:'bearing',solo:'track',over:1,pos:[0,0,42],az:50,el:42,t:'Press in the bearing',d:'Turn the track plate over and press the 606ZZ bearing into its middle.'},
+  {k:'plate',az:-125,el:46,r:.85,t:'Screw down the track plate',d:'Three M3 screws. Check that the bearing still turns freely.'},
+  {k:'gear',az:-140,el:38,t:'Put the small gear on the servo',d:'A servo horn goes on the shaft first, then the gear on top, with one or two small screws between them.',
+    x:['The small gear has 25 teeth and the big one 50, so the base turns half as far as its servo. A normal 180° servo gives about 45° to each side.']},
+  {k:'balls',az:-125,el:48,t:'Fill the track with balls',d:'About 25 steel balls of 6 mm. They carry the weight of the arm.',
+    x:['A little grease keeps them in place and makes the turn smoother. The grease is our suggestion.']},
+  {k:'turn',solo:'turret',over:1,pos:[0,0,165],az:-50,el:34,r:.95,t:'Join the big gear and the turntable',d:'Press the M6 locknut into the bottom of the turntable, then fix the gear over it with two M3 × 20 screws and nuts.'},
+  {k:'m6',flip:1,az:18,el:12,r:1.35,t:'Bolt the turntable to the base',d:'Lower it onto the balls, turn everything over and tighten the M6 × 25 screw through the bearing.',
+    x:['Tighten it until there is no play, then loosen it slightly. The turntable must turn by hand without effort.','The three feet have holes to screw the base to a board. Do that before the first moves, because the arm can tip.']},
+  {g:'Arm',k:'upper',az:-52,el:20,t:'Hang in the upper arm',d:'Slide a 32 mm piece of 4 mm threaded rod through the upper arm, the turntable and the drive lever.'},
+  {k:'servoA',az:-52,el:16,r:1.05,t:'Fit the shoulder and elbow servos',d:'Push a single horn into the upper arm and into the lever, then each servo onto its horn. Four screws per servo.',
+    x:['Looking from behind the arm, the left servo moves the lever and the forearm, the right one moves the upper arm.','Build it in the Home pose you see here: the upper arm leans back 10°. If the splines do not match exactly, take the nearest tooth. You correct the rest in the calibration.']},
+  {k:'link4',az:-118,el:14,r:1.15,t:'Connect the straight link',d:'Part 004 goes on the end of the drive lever with an M4 × 20 screw and a locknut.',x:[LOCKNUT]},
+  {k:'link5',az:118,el:14,r:1.15,t:'Connect the angled link',d:'Part 005 goes on the fixed point at the back of the turntable, on the other side.',x:[LOCKNUT]},
+  {k:'fore',az:35,el:16,r:1.7,t:'Mount the forearm and the triangle',d:'A 60 mm piece of M4 rod holds both on top of the upper arm, with a locknut at each end.',x:[LOCKNUT]},
+  {k:'close',az:125,el:18,r:1.0,t:'Close the two links',d:'The straight link goes to the end of the forearm, the angled link to the triangle.',
+    x:['Two M4 × 20 screws. If one is too short for its locknut, use a 25 mm screw there.','Now move the arm by hand. The triangle must always stay level.']},
+  {k:'front',az:48,el:14,r:1.35,t:'Add the front bracket and the top link',d:'M4 × 30 at the wrist, M4 × 40 at the top of the bracket and M4 × 20 at the triangle.',
+    x:['The top link keeps the gripper level whatever the arm does.','Which screw goes where is not in the designer\'s guide. We worked it out from the widths of the parts.']},
+  {g:'Gripper',k:'clawS',solo:'claw',pos:[-205,0,-205],r:.55,az:38,el:34,t:'Fit the gripper servo',d:'The MG90S sits on the claw plate with its shaft pointing down. Two small screws hold it.'},
+  {k:'claw',solo:'claw',over:1,pos:[-205,0,250],r:.62,az:38,el:44,t:'Add the gears and the fingers',d:'The drive gear goes on the servo shaft. The driven gear clicks under the left finger, and both fingers mesh.',
+    x:['Fit the gears with the fingers open, because the start angle of this servo is open.','Two M3 screws with locknuts are the hinges. The fingers must swing easily.']},
+  {k:'clip',az:52,el:12,r:.85,t:'Slide the gripper on',d:'The claw plate slides over the wedge of the front bracket. One M3 × 10 screw locks it.'},
+  {g:'Finish',k:'cables',az:-152,el:30,r:1.7,t:'Lead the wires and close the cover',d:'Run the gripper wire through the forearm and gather all wires at the back. Then press on the cover.',
+    x:['Leave enough slack for the base to turn and the arm to stretch out.','Plug the servos back in: base D3, shoulder D5, elbow D6, gripper D9.']},
+  {k:'cal',free:'cal',len:5,az:58,el:16,t:'Calibrate',d:'Press Home and compare. If a joint stands wrong, change its Offset. If it turns the wrong way, change Dir.',
+    x:['Screw the base down first and keep a hand on the supply switch.','If a joint is off by more than about 15°, take the servo off its horn and put it back one or more teeth further.','The original gears turn the base only half as far as its servo, and the studio still counts one to one. So a base angle of 40° on the screen is 20° on the real arm.'],b:[['Open the calibration',()=>goConn()]]},
+  {k:'move',free:'move',len:7,az:52,el:20,r:2,t:'First moves, slowly',d:'Set the speed to about 30 % and move one joint at a time. Stop at once if something rubs or a servo hums.',b:[['Open the controls',()=>openTab('jog')]]},
+  {k:'belt',main:'iso',t:'Add the belt, sensor and boxes',d:'Place them like this around the arm. Then upload the Sorter code.',
+    x:['There is no finished drawing for the belt yet. The sizes here are those of the studio: belt 80 mm wide and 55 mm high, its middle 230 mm in front of the base.','The red and blue boxes stand 90° to the side. With the original base gears the real arm turns only about 45°, so they must move closer to the front, or the base needs other gears or a 270° servo.'],b:[['Open the wiring',()=>openSub('build','wire')],['Run the simulation',()=>openTab('auto')]]},
+];
+function bgCopy(){const t=PARTS.map(p=>`${p[2]} ${tr(p[3])}`).join('\n');(navigator.clipboard?.writeText(t)||Promise.reject()).then(()=>toast('Parts list copied'),()=>toast('Copying is blocked here'));}
+function bgList(){
+  let h='';BGS.forEach((s,i)=>{if(s.g)h+=`<div class="grp">${s.g}</div>`;const on=i===BG.i;
+    h+=`<div class="bgs${on?' on':''}${BG.done[s.k]?' have':''}" data-i="${i}"><label><input type="checkbox" data-bk="${s.k}"${BG.done[s.k]?' checked':''} aria-label="Done"><i data-raw>${i+1}</i></label><div class="nm"><button type="button" class="bgt" aria-expanded="${on}">${s.t}</button>${on?bgBody(s):''}</div></div>`;});
+  $('#bgList').innerHTML=h;const c=BGS.filter(s=>BG.done[s.k]).length;$('#bgCount').textContent=`${c} of ${BGS.length} done`;$('#bgDoneBar').style.width=(c/BGS.length*100)+'%';
+}
+function bgBody(s){
+  const B=BG.mod?.PARTS||[];let h=`<p>${s.d}${s.x?' '+infoHtml(s.t,s.x.map(x=>`<span class="p">${x}</span>`).join('')):''}</p>`;
+  if(s.home){const d=servoDeg(HOME);h+=`<div class="bgn">${[['Base',d.B],['Shoulder',d.S],['Elbow',d.E],['Gripper',d.G]].map(([n,v])=>`<div><span>${n}</span><b>${v}°</b></div>`).join('')}</div>`;}
+  if(s.list)h+=`<details class="bgd"><summary>Files to print</summary><table class="vtt">${B.map(p=>`<tr><td class="mono">${p[0]}</td><td>${p[1]}</td><td class="mono" dir="ltr">EBAmk2_${p[2]}</td></tr>`).join('')}</table></details>`;
+  if(s.b)h+=`<div class="bgb">${s.b.map((b,i)=>`<button type="button" class="btn sm${i?'':' pri'}" data-bb="${i}">${b[0]}</button>`).join('')}</div>`;
+  return h;
+}
+function bgHead(){const s=BGS[BG.i];$('#bgN').textContent=`Step ${BG.i+1} of ${BGS.length}`;$('#bgT').textContent=s.t;$('#bgPrev').disabled=BG.i===0;$('#bgNext').disabled=BG.i===BGS.length-1;
+  $$('#bgSeg i').forEach((e,i)=>{e.className=i<BG.i?'full':i===BG.i?'now':'';});
+  $('#bgPlay').innerHTML=BG.play?'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 5h3.5v14H7zM13.500 5H17v14h-3.500z"/></svg>':'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>';$('#bgPlay').setAttribute('aria-label',BG.play?'Pause':'Play');}
+const bgStill=()=>matchMedia('(prefers-reduced-motion:reduce)').matches;
+// open a step; run: play its animation, keep: keep playing into the next ones
+function bgGo(i,{run=true,keep=false,t=null}={}){
+  i=clamp(i|0,0,BGS.length-1);const moved=i!==BG.i;BG.i=i;BG.play=keep;const s=BGS[i];
+  BG.dur=BG.B&&!s.main?BG.B.S.defs[i].dur||2.4:2.4;BG.t=t!=null?t:run&&!bgStill()?0:BG.dur;BG.run=run&&t==null&&!bgStill();
+  bgSave();if(moved||!$('#bgList .on'))bgList();bgHead();
+  if(moved){const e=$('#bgList .on');if(e&&$('#p-build').classList.contains('on'))e.scrollIntoView({block:'nearest'});}
+  bgScene(moved||t==null);
+}
+function bgScene(cam){
+  const s=BGS[BG.i];BG.own=!s.main&&!!BG.B;$('#bgLoad').hidden=!!s.main||!!BG.B;$('#bgLoad').textContent=BG.err?'The 3D parts could not load. The steps still work.':'Loading the 3D parts';
+  if(!BG.on)return;
+  if(s.main){view.classList.remove('bg-own');$('#bgTags').innerHTML='';controls.minDistance=2.5;if(cam)setCam(s.main);return;}
+  view.classList.add('bg-own');if(!BG.B)return;
+  BG.B.draw(BG.i,BG.t);
+  if(cam){const v=BG.B.view(BG.i,camera.aspect,camera.fov,view.clientHeight||600);controls.minDistance=1;controls.enabled=true;st.cam='build';
+    camAnim={t:BG.snap?1:0,p0:camera.position.clone(),t0:controls.target.clone(),p1:new THREE.Vector3(...v.p),t1:new THREE.Vector3(...v.t)};BG.snap=false;}
+}
+function bgLoadIt(){
+  if(BG.load||NO3D)return;
+  BG.load=import('/arm-build.js?v=1').then(async m=>{BG.mod=m;const B=m.createBuild({url:'/files/mk2-parts.bin',env:scene.environment,armColor:CFG.arm});
+    B.setDefs(BGS);const d=servoDeg(HOME);B.S.homeDeg=[d.B,d.S,d.E,d.G];await B.ready;BG.B=B;B.setLook({armColor:CFG.arm,shadows:!!CFG.shadows});BG.snap=true;bgList();bgGo(BG.i);})
+    .catch(e=>{console.warn('build guide',e);BG.err=true;BG.load=null;bgScene(false);});
+}
+function bgShow(on){
+  if(on===BG.on)return;BG.on=on;view.classList.toggle('bg-on',on);$('#bgTop').hidden=$('#bgBar').hidden=!on;
+  if(on){BG.err=false;BG.cam0=st.cam==='build'?'iso':st.cam;bgLoadIt();BG.snap=true;bgGo(BG.i);}
+  else{BG.play=BG.run=BG.own=false;view.classList.remove('bg-own');$('#bgTags').innerHTML='';$('#bgLoad').hidden=true;controls.minDistance=2.5;setCam(BG.cam0||'iso');if(camAnim)camAnim.t=.98;}
+}
+const bgPane=$('#p-build'),bgSub=$('.sub[data-group="build"][data-sub="guide"]');
+// called every frame; true when the guide's own scene is what to show
+function bgFrame(dt){
+  const want=bgPane.classList.contains('on')&&bgSub.classList.contains('on')&&!VR.on&&RM.role!=='viewer';
+  if(want!==BG.on)bgShow(want);
+  if(!BG.on)return false;
+  if(BG.run){BG.t+=dt;if(BG.t>=BG.dur){BG.t=BG.dur;BG.run=false;if(BG.play){if(BG.i<BGS.length-1)bgGo(BG.i+1,{keep:true});else{BG.play=false;bgHead();}}else if(BGS[BG.i].free)bgGo(BG.i);}}
+  const e=$('#bgSeg i.now');if(e)e.style.setProperty('--f',BG.dur?clamp(BG.t/BG.dur,0,1):1);
+  if(!BG.own)return false;
+  BG.B.draw(BG.i,BG.t);return true;
+}
+function bgTags(){
+  const el=$('#bgTags');if(!BG.own){if(el.firstChild)el.innerHTML='';return;}
+  const w=view.clientWidth,h=view.clientHeight,L=BG.B.tags(camera,w,h).filter(t=>w>560||BG.i||!/^(M\d|4 )/.test(t.text)).sort((a,b)=>a.y-b.y),put=[];
+  while(el.children.length<L.length)el.appendChild(document.createElement('span'));while(el.children.length>L.length)el.lastChild.remove();
+  L.forEach((t,i)=>{t.text=tr(t.text);let y=t.y;const x=t.x,hw=t.text.length*4+8;for(const p of put)if(Math.abs(p.x-x)<p.hw+hw&&Math.abs(p.y-y)<21)y=p.y+21;put.push({x,y,hw});const s=el.children[i];if(s.textContent!==t.text)s.textContent=t.text;s.style.transform=`translate(${x.toFixed(1)}px,${y.toFixed(1)}px) translate(-50%,-50%)`;});
+}
+$('#bgSeg').innerHTML=BGS.map(()=>'<i></i>').join('');
+$('#bgList').addEventListener('change',e=>{const k=e.target.dataset.bk;if(!k)return;if(e.target.checked)BG.done[k]=1;else delete BG.done[k];bgSave();haptic(6);bgList();});
+$('#bgList').addEventListener('click',e=>{const r=e.target.closest('.bgs');if(!r)return;const b=e.target.closest('[data-bb]');if(b){BGS[+r.dataset.i].b[+b.dataset.bb][1]();return;}
+  if(e.target.closest('.bgt')){bgGo(+r.dataset.i);if(isPhone())$('#bgList .on')?.scrollIntoView({block:'nearest'});}});
+$('#bgPrev').onclick=()=>bgGo(BG.i-1);$('#bgNext').onclick=()=>bgGo(BG.i+1);
+$('#bgPlay').onclick=()=>{if(BG.play){BG.play=BG.run=false;bgHead();return;}if(BG.i===BGS.length-1&&BG.t>=BG.dur)bgGo(0,{keep:true});else if(BG.t>=BG.dur)bgGo(BG.i+(BG.t>0&&!BG.run&&BG.i<BGS.length-1?1:0),{keep:true});else{BG.play=BG.run=true;bgHead();}};
+{const seg=$('#bgSeg');let drag=false;const mv=e=>{const r=seg.getBoundingClientRect();let f=clamp((e.clientX-r.left)/r.width,0,.9999)*BGS.length;const i=f|0;bgGo(i,{run:false,t:(f-i)*(BG.B&&!BGS[i].main?BG.B.S.defs[i].dur||2.4:2.4)});};
+ seg.addEventListener('pointerdown',e=>{drag=true;seg.setPointerCapture(e.pointerId);mv(e);});seg.addEventListener('pointermove',e=>drag&&mv(e));seg.addEventListener('pointerup',()=>drag=false);seg.addEventListener('pointercancel',()=>drag=false);}
+bgList();bgHead();
 
 /* ---------- start ---------- */
 [...$$('input[type=range]')].forEach(fillRange);
@@ -5658,7 +5834,7 @@ appUI();
 
 setTimeout(loadTex,900);
 try{if(!localStorage.getItem('msarm.guide.seen')){localStorage.setItem('msarm.guide.seen','1');setTimeout(()=>openGuide(true),1200);}}catch{}
-window.__msarm={VT,vtPoint,ik,safe,vtBook,vtSortStats,MV2,LAB,labSim,sdModel,sdScript,MV,mvPlan,mvShortest,openReport,setTarget,get W(){return W},PLUGS,SOCK,PLAB,plugTo,unplug,plugWhy,BS,applyWiring,wiringCheck,wiredPose,benchCh,BENCH_TAGS,openGuide,focusTag,NO3D,UNO,unoDrives,link,L,st,fk,ik,command,CFG,LAB,labSim,labMetrics,labPoles,polyRoots,stepsSketch,openTab,openSub,setSpeed,setMotion,labTry,P,PL,FD,SRT,FB,ctl,sorterSketch,A,tcpWorld,HAND,VR,RM,setFault,enterVR,exitVR};
+window.__msarm={VT,vtPoint,ik,safe,vtBook,vtSortStats,MV2,LAB,labSim,sdModel,sdScript,MV,mvPlan,mvShortest,openReport,setTarget,get W(){return W},PLUGS,SOCK,PLAB,plugTo,unplug,plugWhy,BS,applyWiring,wiringCheck,wiredPose,benchCh,BENCH_TAGS,openGuide,focusTag,NO3D,UNO,unoDrives,link,L,st,fk,ik,command,CFG,BG,BGS,LAB,labSim,labMetrics,labPoles,polyRoots,stepsSketch,openTab,openSub,setSpeed,setMotion,labTry,P,PL,FD,SRT,FB,ctl,sorterSketch,A,tcpWorld,HAND,VR,RM,setFault,enterVR,exitVR};
 </script>
 <script>
 // if the module never ran (no network to the 3D library), say so instead of spinning forever
