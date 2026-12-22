@@ -277,6 +277,15 @@ canvas.chart.big{height:320px;margin-top:12px}canvas.chart.rz{height:300px;margi
 .tqb{position:relative;height:10px;border-radius:5px;background:var(--panel3);direction:ltr}.tqb i{position:absolute;inset:0 auto 0 0;border-radius:5px;background:var(--ok)}.tqb.l1 i{background:var(--warn)}.tqb.l2 i{background:var(--stop)}
 .tqb u{position:absolute;top:-3px;bottom:-3px;width:2px;margin-left:-1px;background:var(--text)}
 #dszRow.off{opacity:.4;pointer-events:none}
+/* block diagram */
+.sd{direction:ltr;overflow-x:auto;border:1px solid var(--line);border-radius:8px;background:var(--panel)}.sd svg{display:block;height:300px;width:auto;margin:auto}
+.sdg{fill:none;stroke:var(--text);stroke-width:1.2;font-family:inherit}.sdg .bk{fill:var(--panel)}.sdg text{fill:var(--text);stroke:none;font-size:13px;text-anchor:middle}.sdg .nm{fill:var(--mute);font-size:12px}.sdg .ar{fill:var(--text);stroke:none}.sdg .hit{fill:transparent;stroke:none}
+.sdg [data-b]{cursor:pointer;outline:0}.sdg [data-b].on .bk{stroke:var(--s2);stroke-width:2.4}.sdg [data-b]:focus-visible .bk{stroke:var(--s2);stroke-width:2.4}
+#sdP{margin-top:12px}#sdP h4{margin:0 0 4px;font-size:15px;font-weight:600}
+#sdF{position:fixed;inset:0;z-index:50;display:flex;flex-direction:column;gap:10px;padding:max(12px,env(safe-area-inset-top)) 12px 12px;background:var(--panel)}#sdF[hidden]{display:none}#sdF .btn{align-self:flex-start}
+#sdF .sd{flex:1;min-height:0;display:flex;align-items:center;border:0}#sdF .sd svg{flex:none;width:max(100%,900px);height:auto;max-height:100%}
+@media(max-width:700px) and (orientation:portrait){#sdF .sd{position:relative;overflow:hidden}#sdF .sd svg{position:absolute;top:50%;left:50%;width:calc(100dvh - 100px);height:calc(100vw - 24px);max-height:none;transform:translate(-50%,-50%) rotate(90deg)}}
+#repP .sdg{width:100%;height:auto;margin:14px 0;break-inside:avoid}
 /* the report: always paper white */
 #rep{position:fixed;inset:0;z-index:60;overflow:auto;background:#d9dbdd;color:#17191c;--panel:#fff;--line:#dcdee0;--mute:#5b6067;--text:#17191c;--ok:#1a7f45;--warn:#a35a00;--err:#c8201b;color-scheme:light}
 .rep-h{position:sticky;top:0;z-index:1;display:flex;justify-content:space-between;gap:8px;padding:max(10px,env(safe-area-inset-top)) 12px 10px;background:#fff;border-bottom:1px solid #dcdee0}
@@ -786,6 +795,7 @@ body.vr .vrui{display:block;position:absolute;inset:0;pointer-events:none;z-inde
     <div class="pane" id="p-lab">
       <div class="seg subseg" data-group="lab">
         <button type="button" class="on" data-sub="tune">Tune</button>
+        <button type="button" data-sub="diag">Diagram</button>
         <button type="button" data-sub="math">Math</button>
         <button type="button" data-sub="arm">Arm</button>
         <button type="button" data-sub="torque">Torque</button>
@@ -815,6 +825,13 @@ body.vr .vrui{display:block;position:absolute;inset:0;pointer-events:none;z-inde
         <button type="button" class="btn pri wide mt" id="labTry">Try it on the 3D arm</button>
       </div>
       <div class="sec">
+        <h3>Step and time <button type="button" class="i" data-t="Step and time" aria-label="About: Step and time"></button><span class="info" hidden><span class="p"><b>Step time:</b> when the joint is told to jump, like the Step block in Simulink. Rise time, peak and settling are counted from there.</span><span class="p"><b>Stop time:</b> how long the simulation runs.</span><span class="p"><b>Sample time:</b> how often the controller works out a new command. The Uno does it every 20 ms. Off means it never stops working, as in the equations.</span></span></h3>
+        <div class="jr"><label for="lT0">Step time</label><input type="range" id="lT0" min="0" max="5" step="0.1"><output id="oT0"></output></div>
+        <div class="jr"><label for="lStep">Step size</label><input type="range" id="lStep" min="5" max="60" step="1"><output id="oStep"></output></div>
+        <div class="jr"><label for="lT">Stop time</label><input type="range" id="lT" min="1" max="10" step="0.5"><output id="oT"></output></div>
+        <div class="jr"><label for="lTs">Sample time</label><input type="range" id="lTs" min="0" max="100" step="5"><output id="oTs"></output></div>
+      </div>
+      <div class="sec">
         <h3>Controller <button type="button" class="i" data-t="Controller" aria-label="About: Controller"></button><span class="info" hidden><span class="p"><span class="tex" data-tex="K_p">Kp</span> pushes harder the further the joint is from the target.</span><span class="p"><span class="tex" data-tex="K_i">Ki</span> adds up the error over time, so a load can't leave the joint short.</span><span class="p"><span class="tex" data-tex="K_d">Kd</span> brakes when the joint moves fast, which calms the overshoot.</span></span></h3>
         <div class="seg" id="labCtl" style="margin-bottom:12px">
           <button type="button" data-c="P">P</button>
@@ -835,14 +852,27 @@ body.vr .vrui{display:block;position:absolute;inset:0;pointer-events:none;z-inde
       </div>
       <div class="sec">
         <h3>Motor and load</h3>
-        <div class="jr"><label for="lStep">Step size</label><input type="range" id="lStep" min="5" max="60" step="1"><output id="oStep"></output></div>
         <div class="jr"><label for="lTau">Motor lag</label><input type="range" id="lTau" min="20" max="300" step="5"><output id="oTau"></output></div>
         <label for="lSat" class="sw"><span>Speed limit <button type="button" class="i" data-t="Speed limit" aria-label="About: Speed limit"></button><span class="info" hidden id="satTxt">The motor can't turn faster than its top speed</span></span><input type="checkbox" id="lSat"><i></i></label>
         <div class="jr"><label for="lDelay">Delay <button type="button" class="i" data-t="Delay" aria-label="About: Delay"></button><span class="info" hidden><span class="p">The time between a command and the servo acting on it. The Uno sends one pulse every 20 ms, and Bluetooth adds more.</span><span class="p">Delay eats the phase margin, so a fast controller can start to swing.</span></span></label><input type="range" id="lDelay" min="0" max="150" step="5"><output id="oDelay"></output></div>
         <div class="jr"><label for="lNoise">Noise <button type="button" class="i" data-t="Noise" aria-label="About: Noise"></button><span class="info" hidden><span class="p">A shaky angle reading, like the position wires give. The controller reacts to it, most of all the brake (Kd).</span></span></label><input type="range" id="lNoise" min="0" max="2" step="0.1"><output id="oNoise"></output></div>
-        <label for="lDist" class="sw"><span>Disturbance at 1.5 s <button type="button" class="i" data-t="Disturbance at 1.5 s" aria-label="About: Disturbance at 1.5 s"></button><span class="info" hidden><span class="p">Push is steady, like the weight of a cube. Knock is a short hit. Shake swings back and forth twice a second.</span></span></span><input type="checkbox" id="lDist"><i></i></label>
+        <label for="lDist" class="sw"><span>Disturbance <button type="button" class="i" data-t="Disturbance" aria-label="About: Disturbance"></button><span class="info" hidden><span class="p">Push is steady, like the weight of a cube. Knock is a short hit. Shake swings back and forth twice a second.</span></span></span><input type="checkbox" id="lDist"><i></i></label>
         <div id="dszRow"><div class="seg" id="lDkind" role="group" aria-label="Disturbance"><button type="button" data-v="push" class="on">Push</button><button type="button" data-v="knock">Knock</button><button type="button" data-v="shake">Shake</button></div>
+<div class="jr"><label for="lDt">Starts at</label><input type="range" id="lDt" min="0" max="9.5" step="0.1"><output id="oDt"></output></div>
         <div class="jr" style="margin-bottom:0"><label for="lDsz">Size</label><input type="range" id="lDsz" min="5" max="60" step="1"><output id="oDsz"></output></div></div>
+      </div>
+      </div>
+      <div class="sub" data-group="lab" data-sub="diag">
+      <div class="sec">
+        <h3>Block diagram <button type="button" class="i" data-t="Block diagram" aria-label="About: Block diagram"></button><span class="info" hidden><span class="p">The same loop as the Tune tab, drawn the way Simulink draws it. Tap a block to change its values.</span><span class="p">The Simulink file is a MATLAB script. Open it in MATLAB and press Run: it builds this model with your values, runs it and opens the scope. It needs MATLAB with Simulink.</span></span><button type="button" class="btn sm ghost" id="sdBig">Enlarge</button></h3>
+        <div class="sd" id="sdBox"></div>
+        <div id="sdP"></div>
+      </div>
+      <div class="sec">
+        <h3>Scope</h3>
+        <canvas class="chart lab" id="sdC"></canvas>
+        <div class="legend"><span><i class="sw4" style="background:var(--s5)"></i>Target</span><span><i class="sw4" style="background:var(--s1)"></i>Joint angle</span><span><i class="sw4" style="background:var(--s4)"></i>Motor command</span></div>
+        <button type="button" class="btn pri wide mt" id="sdGet">Download for Simulink</button>
       </div>
       </div>
       <div class="sub" data-group="lab" data-sub="math">
@@ -1359,6 +1389,7 @@ body.vr .vrui{display:block;position:absolute;inset:0;pointer-events:none;z-inde
   </div>
 </div>
 
+<div id="sdF" hidden role="dialog" aria-modal="true" aria-label="Block diagram"><button type="button" class="btn" id="sdX">Close</button><div class="sd"></div></div>
 <div id="rep" hidden role="dialog" aria-modal="true" aria-label="Report"><div class="rep-h"><button type="button" class="btn" id="repX">Close</button><button type="button" class="btn pri" id="repSave">Save as PDF</button></div><article id="repP"></article></div>
 <dialog id="info" aria-labelledby="infoH"><h4 id="infoH"></h4><div id="infoP"></div><form method="dialog"><button class="btn wide">Close</button></form></dialog>
 <dialog id="nameDlg" aria-labelledby="nameH"><form method="dialog"><h4 id="nameH">Name</h4><input class="inp" id="nameIn" maxlength="40" autocomplete="off" enterkeyhint="done" aria-labelledby="nameH"><div class="grid2"><button type="button" class="btn" id="nameNo">Cancel</button><button class="btn pri" value="ok">Save</button></div></form></dialog>
@@ -3051,7 +3082,7 @@ function frame(now){
   if(RM.role==='viewer'&&RM.last)viewerPose(dt); else stepArm(dt);
   fdStep(dt);fbJob(dt);
   updateBench(dt);
-  const lv=LAB.live;if(lv&&!lv.done){lv.t+=dt;lv.pts.push([lv.t,(st.cur[lv.k]-lv.start)*lv.dir]);if(lv.t>=3){lv.done=true;}}
+  const lv=LAB.live;if(lv&&!lv.done){lv.t+=dt;lv.pts.push([lv.t,(st.cur[lv.k]-lv.start)*lv.dir]);if(lv.t>=lv.len){lv.done=true;}}
   applyPose(RP.on?RP.pose:RM.role==='viewer'?FD.vis:wiredPose(FD.vis));
   if(RM.role!=='viewer')updateCubes(dt);
   updateLink(dt);
@@ -3077,7 +3108,7 @@ function frame(now){
   else{renderer.render(scene,camera);if(PV.on&&RM.role==='station')pvRender();}
   if(VR.on)vrAdapt(dt);else{updateTags(dt);updatePlugs();}
   histT+=dt;if(histT>1/30){histT=0;hist.push({...st.cur});if(hist.length>HIST)hist.shift();}
-  uiT+=dt;if(uiT>1/15){uiT=0;updateReadouts(t);drawChart();mathLive();liveUI();if(lv&&$('#p-lab').classList.contains('on')&&(lv.t<3.2))drawLab();}
+  uiT+=dt;if(uiT>1/15){uiT=0;updateReadouts(t);drawChart();mathLive();liveUI();if(lv&&$('#p-lab').classList.contains('on')&&(lv.t<lv.len+.2)){drawLab();if(labSub()==='diag')sdScope();}}
 }
 function updateReadouts(t){
   // scene units → mm, x forward, y sideways, z up
@@ -3432,26 +3463,28 @@ $('#btnToIno').onclick=()=>{if(!P.steps.length){toast('Add a step first');return
    Control lab: step response of one joint
    ========================================================================= */
 const LABKEY='msarm.lab.v1';
-const LAB_DEF={joint:'sh',ctl:'PD',kp:8,ki:20,kd:0.1,step:20,tau:80,sat:true,dist:false,dsz:20,dkind:'push',delay:0,noise:0,loop:'poles'};
+const LAB_DEF={joint:'sh',ctl:'PD',kp:8,ki:20,kd:0.1,step:20,tau:80,sat:true,dist:false,dsz:20,dkind:'push',delay:0,noise:0,loop:'poles',t0:.5,T:3,ts:0,dt0:2};
 const LAB={...LAB_DEF,live:null};
 try{const s=JSON.parse(localStorage.getItem(LABKEY)||'null');if(s)for(const k in LAB_DEF)if(k in s&&typeof s[k]===typeof LAB_DEF[k])LAB[k]=s[k];}catch{}
 if(!['yaw','sh','el'].includes(LAB.joint))LAB.joint='sh';if(!['P','PI','PD','PID'].includes(LAB.ctl))LAB.ctl='PD';if(!['push','knock','shake'].includes(LAB.dkind))LAB.dkind='push';if(!['poles','bode','nyq'].includes(LAB.loop))LAB.loop='poles';
+LAB.T=clamp(LAB.T,1,10);LAB.t0=clamp(LAB.t0,0,LAB.T-.5);LAB.dt0=clamp(LAB.dt0,0,LAB.T-.5);
 let dprNow=0;const DPR=()=>dprNow||devicePixelRatio;
 const saveLab=()=>{try{const o={};for(const k in LAB_DEF)o[k]=LAB[k];localStorage.setItem(LABKEY,JSON.stringify(o));}catch{}};
 const JNAME={yaw:'base',sh:'shoulder',el:'elbow'};
 function labGains(){const c=LAB.ctl;return {kp:LAB.kp,ki:c.includes('I')?LAB.ki:0,kd:c.includes('D')?LAB.kd:0,tau:LAB.tau/1000};}
 const labUmax=()=>VMAX[LAB.joint]*st.speed;
 function labSim(every=1){                          // every: a coarser step, for the search in Tune for me
-  const g=labGains(),h=0.001*every,T=3,r=LAB.step,umax=LAB.sat?labUmax():Infinity,tD=1.5,nd=Math.round(LAB.delay/1000/h),line=new Float64Array(nd+1),Tf=0.02;
-  const o={t:[],y:[],u:[],sat:0,r,tEnd:LAB.dist?tD:T};let x=0,v=0,I=0,n=0,z=0,seed=7;
+  const g=labGains(),h=0.001*every,T=LAB.T,t0=LAB.t0,r=LAB.step,umax=LAB.sat?labUmax():Infinity,tD=LAB.dt0,hold=Math.round(LAB.ts/1000/h),nd=Math.round(LAB.delay/1000/h),line=new Float64Array(nd+1),Tf=0.02;
+  const o={t:[],y:[],u:[],sat:0,r,t0,tEnd:LAB.dist&&tD>t0?tD:T};let uh=0,x=0,v=0,I=0,n=0,z=0,seed=7;
   const rnd=()=>{seed=seed*16807%2147483647;return seed/2147483647;},gs=()=>Math.sqrt(-2*Math.log(rnd()))*Math.cos(6.28318*rnd());
   const hit=t=>!LAB.dist||t<tD?0:LAB.dkind==='knock'?(t<tD+0.12?-LAB.dsz*4:0):LAB.dkind==='shake'?-LAB.dsz*Math.sin((t-tD)*4*Math.PI):-LAB.dsz;
   const each=Math.max(1,Math.round(5/every)),tick=Math.max(1,Math.round(20/every));
   for(let i=0;i<=T/h;i++){
     // with noise the speed is worked out from the noisy reading, as a real controller has to
     if(LAB.noise&&i%tick===0)n=gs()*LAB.noise;const xm=x+n,vm=LAB.noise?(xm-z)/Tf:v;z+=(xm-z)/Tf*h;
-    const t=i*h,e=r-xm;I+=e*h;let u=g.kp*e+g.ki*I-g.kd*vm;
+    const t=i*h,e=(t<t0-1e-9?0:r)-xm;I+=e*h;let u=g.kp*e+g.ki*I-g.kd*vm;
     if(Math.abs(u)>umax){u=Math.sign(u)*umax;I-=e*h;o.sat+=h;}
+    if(hold){if(i%hold===0)uh=u;u=uh;}                  // the command waits for the next sample
     if(i%each===0){o.t.push(t);o.y.push(x);o.u.push(u);}
     line[i%(nd+1)]=u;const ud=i<nd?0:line[(i-nd)%(nd+1)];
     v+=(ud+hit(t)-v)/g.tau*h;x+=v*h;
@@ -3461,12 +3494,12 @@ function labSim(every=1){                          // every: a coarser step, for
 }
 function labMetrics(o){
   const r=o.r,n=o.t.length;let t10=null,t90=null,ymax=-1e9,tp=0,last=-1;
-  for(let i=0;i<n&&o.t[i]<=o.tEnd;i++){const y=o.y[i],t=o.t[i];
+  for(let i=0;i<n&&o.t[i]<=o.tEnd;i++){const y=o.y[i],t=o.t[i]-o.t0;if(t<0){last=i;continue;}
     if(t10==null&&y>=0.1*r)t10=t;if(t90==null&&y>=0.9*r)t90=t;
     if(y>ymax){ymax=y;tp=t;} if(Math.abs(y-r)>0.02*r)last=i;}
   const iEnd=o.t.findIndex(t=>t>o.tEnd);const lastIn=iEnd<0?n-1:iEnd-1;
   return {rise:t10!=null&&t90!=null?t90-t10:null,os:Math.max(0,(ymax-r)/r*100),tp,
-    ts:last<lastIn?o.t[last+1]:null,ess:Math.abs(r-o.y[n-1])};
+    ts:last<lastIn?Math.max(0,o.t[last+1]-o.t0):null,ess:Math.abs(r-o.y[n-1])};
 }
 // polynomial roots (highest power first), Durand–Kerner
 function polyRoots(c){
@@ -3483,25 +3516,25 @@ let labC=$('#labChart'),labG=labC.getContext('2d'),poleC=$('#poleChart'),poleG=p
 function labSize(){for(const c of [labC,poleC]){const r=c.getBoundingClientRect();if(r.width){c.width=r.width*devicePixelRatio;c.height=r.height*devicePixelRatio;}}}
 let labLast=null;
 function drawLab(o){
-  o=o||labLast;if(!o)return;const w=labC.width,h=labC.height;if(!w)return;const g=labG,dp=DPR(),T=3;
+  o=o||labLast;if(!o)return;const w=labC.width,h=labC.height;if(!w)return;const g=labG,dp=DPR(),T=LAB.T,t0=o.t0;
   g.clearRect(0,0,w,h);
   const live=LAB.live&&LAB.live.k===LAB.joint?LAB.live.pts:[];
   let ymax=Math.max(o.r*1.25,...o.y.map(Math.abs).filter(isFinite),...live.map(p=>p[1]));ymax=Math.min(ymax,o.r*4);const ymin=Math.min(0,...o.y.filter(isFinite),...live.map(p=>p[1]))*1.05;
   const pl=32*dp,pb=18*dp,X=t=>pl+(w-pl-6*dp)*t/T,Y=v=>h-pb-(h-pb-8*dp)*(v-ymin)/(ymax-ymin);
   g.font=`${12*dp}px IBM Plex Sans, sans-serif`;g.fillStyle=TC.mute;g.strokeStyle=TC.line;g.lineWidth=1;
-  for(let s=0;s<=3;s++){g.beginPath();g.moveTo(X(s),8*dp);g.lineTo(X(s),h-pb);g.stroke();g.fillText(s+'s',X(s)-(s?14*dp:0),h-3*dp);}
+  for(let s=0,q=T>6?2:1;s<=T;s+=q){g.beginPath();g.moveTo(X(s),8*dp);g.lineTo(X(s),h-pb);g.stroke();g.fillText(s+'s',X(s)-(s?14*dp:0),h-3*dp);}
   for(const v of [0,o.r]){g.beginPath();g.moveTo(pl,Y(v));g.lineTo(w,Y(v));g.stroke();g.fillText(Math.round(v)+'°',2*dp,Y(v)+3*dp);}
   g.fillStyle='rgba(128,134,140,0.14)';g.fillRect(pl,Y(o.r*1.02),w-pl,Y(o.r*0.98)-Y(o.r*1.02));
-  if(LAB.dist){g.strokeStyle=TC.warn;g.setLineDash([3*dp,4*dp]);g.beginPath();g.moveTo(X(1.5),8*dp);g.lineTo(X(1.5),h-pb);g.stroke();g.setLineDash([]);}
+  if(LAB.dist){g.strokeStyle=TC.warn;g.setLineDash([3*dp,4*dp]);g.beginPath();g.moveTo(X(LAB.dt0),8*dp);g.lineTo(X(LAB.dt0),h-pb);g.stroke();g.setLineDash([]);}
   // motor command, scaled to the plot
   const umx=Math.max(...o.u.map(Math.abs),1e-6);g.strokeStyle=TC.s4;g.lineWidth=1.3*dp;g.beginPath();
   o.u.forEach((u,i)=>{const yy=Y(ymin+(ymax-ymin)*(0.5+0.45*u/umx));i?g.lineTo(X(o.t[i]),yy):g.moveTo(X(o.t[i]),yy);});g.stroke();
   // target
-  g.strokeStyle=TC.s5;g.lineWidth=1.4*dp;g.setLineDash([5*dp,4*dp]);g.beginPath();g.moveTo(X(0),Y(o.r));g.lineTo(X(T),Y(o.r));g.stroke();g.setLineDash([]);
+  g.strokeStyle=TC.s5;g.lineWidth=1.4*dp;g.setLineDash([5*dp,4*dp]);g.beginPath();g.moveTo(X(0),Y(0));g.lineTo(X(t0),Y(0));g.lineTo(X(t0),Y(o.r));g.lineTo(X(T),Y(o.r));g.stroke();g.setLineDash([]);
   // response
   g.strokeStyle=TC.s1;g.lineWidth=2.2*dp;g.beginPath();
   o.y.forEach((y,i)=>{const yy=Y(clamp(y,ymin-1e3,ymax+1e3));i?g.lineTo(X(o.t[i]),yy):g.moveTo(X(o.t[i]),yy);});g.stroke();
-  if(live.length>1){g.strokeStyle=TC.s2;g.lineWidth=2*dp;g.setLineDash([6*dp,3*dp]);g.beginPath();live.forEach((p,i)=>{i?g.lineTo(X(Math.min(p[0],T)),Y(p[1])):g.moveTo(X(p[0]),Y(p[1]));});g.stroke();g.setLineDash([]);}
+  if(live.length>1){g.strokeStyle=TC.s2;g.lineWidth=2*dp;g.setLineDash([6*dp,3*dp]);g.beginPath();live.forEach((p,i)=>{const x=X(Math.min(p[0]+t0,T));i?g.lineTo(x,Y(p[1])):g.moveTo(x,Y(p[1]));});g.stroke();g.setLineDash([]);}
   $('#lg3d').hidden=!live.length;
 }
 function drawPoles(ps){
@@ -3556,7 +3589,7 @@ function labUpdate(){
   const o=labSim(),m=labMetrics(o);labLast=o;
   const fmt=v=>v==null?'–':v.toFixed(2)+'s';
   $('#mRise').textContent=o.blow?'–':fmt(m.rise);$('#mOs').textContent=o.blow?'–':m.os.toFixed(1)+'%';
-  $('#mTs').textContent=o.blow?'–':m.ts==null?'> '+o.tEnd+'s':m.ts.toFixed(2)+'s';$('#mTp').textContent=o.blow?'–':m.tp.toFixed(2)+'s';
+  $('#mTs').textContent=o.blow?'–':m.ts==null?'> '+(o.tEnd-o.t0).toFixed(1)+'s':m.ts.toFixed(2)+'s';$('#mTp').textContent=o.blow?'–':m.tp.toFixed(2)+'s';
   $('#mEss').textContent=o.blow?'–':m.ess.toFixed(2)+'°';
   const ps=labTex(),stable=MX.stable(loopP());
   $('#mStab').textContent=stable?'Yes':'No';$('#mStab').style.color=stable?'var(--ok)':'var(--err)';
@@ -3565,7 +3598,7 @@ function labUpdate(){
   else if(!stable||o.blow)notes.push('This controller is unstable: the joint swings more and more.');
   else{
     if(o.sat>0.02)notes.push(`The motor hit its speed limit of ${Math.round(labUmax())}°/s for ${o.sat.toFixed(2)} s, so the start is a straight ramp and the math is only exact once it leaves the limit.`);
-    if(LAB.noise){const n=LAB.noise;LAB.noise=0;const c=labSim();LAB.noise=n;let q=0,k=0;o.t.forEach((t,i)=>{if(t>.6){q+=(o.u[i]-c.u[i])**2;k++;}});notes.push(`The noise makes the motor command jitter by ${Math.round(Math.sqrt(q/k))}°/s.`);}
+    if(LAB.noise){const n=LAB.noise;LAB.noise=0;const c=labSim();LAB.noise=n;let q=0,k=0;o.t.forEach((t,i)=>{if(t>o.t0+.6){q+=(o.u[i]-c.u[i])**2;k++;}});notes.push(`The noise makes the motor command jitter by ${Math.round(Math.sqrt(q/k))}°/s.`);}
     if(LAB.dist&&LAB.dkind!=='push'){}
     else if(LAB.dist&&!LAB.ctl.includes('I'))notes.push('The load leaves an error that P and PD can\'t remove. Try PI or PID.');
     else if(LAB.dist)notes.push('The integral term pushes the error back to zero after the load.');
@@ -3573,20 +3606,24 @@ function labUpdate(){
   $('#labNote').textContent=notes.join(' ');
   $('#labTag').textContent=`${LAB.ctl} on the ${JNAME[LAB.joint]}`;
   $('#satTxt').textContent=`The ${JNAME[LAB.joint]} can't turn faster than ${Math.round(labUmax())}°/s (from Settings)`;
-  drawLab(o);drawPoles(ps);loopUI();
+  drawLab(o);drawPoles(ps);loopUI();diagUI();
 }
 function syncLabUI(){
   const set=(id,v,txt)=>{const r=$('#'+id);r.value=v;fillRange(r);$('#o'+id.slice(1)).textContent=txt;};
   set('lKp',LAB.kp,f1(LAB.kp));set('lKi',LAB.ki,f1(LAB.ki));set('lKd',LAB.kd,LAB.kd.toFixed(2));
-  set('lStep',LAB.step,LAB.step+'°');set('lTau',LAB.tau,LAB.tau+' ms');set('lDsz',LAB.dsz,LAB.dsz+'°/s');set('lDelay',LAB.delay,LAB.delay+' ms');set('lNoise',LAB.noise,LAB.noise.toFixed(1)+'°');$$('#lDkind button').forEach(b=>b.classList.toggle('on',b.dataset.v===LAB.dkind));
+  set('lStep',LAB.step,LAB.step+'°');set('lT0',LAB.t0,LAB.t0.toFixed(1)+' s');set('lT',LAB.T,LAB.T.toFixed(1)+' s');set('lTs',LAB.ts,LAB.ts?LAB.ts+' ms':'Off');set('lDt',LAB.dt0,LAB.dt0.toFixed(1)+' s');set('lTau',LAB.tau,LAB.tau+' ms');set('lDsz',LAB.dsz,LAB.dsz+'°/s');set('lDelay',LAB.delay,LAB.delay+' ms');set('lNoise',LAB.noise,LAB.noise.toFixed(1)+'°');$$('#lDkind button').forEach(b=>b.classList.toggle('on',b.dataset.v===LAB.dkind));
   $('#lSat').checked=LAB.sat;$('#lDist').checked=LAB.dist;$('#dszRow').classList.toggle('off',!LAB.dist);
   $('#rKi').classList.toggle('off',!LAB.ctl.includes('I'));$('#rKd').classList.toggle('off',!LAB.ctl.includes('D'));
   $$('#labCtl button').forEach(b=>b.classList.toggle('on',b.dataset.c===LAB.ctl));
   $$('#labJoint button').forEach(b=>b.classList.toggle('on',b.dataset.j===LAB.joint));
 }
 const labChange=()=>{saveLab();syncLabUI();labUpdate();};
-for(const [id,k] of [['lKp','kp'],['lKi','ki'],['lKd','kd'],['lStep','step'],['lTau','tau'],['lDsz','dsz'],['lDelay','delay'],['lNoise','noise']])
-  $('#'+id).addEventListener('input',e=>{LAB[k]=+e.target.value;labChange();});
+for(const [id,k] of [['lKp','kp'],['lKi','ki'],['lKd','kd'],['lStep','step'],['lTau','tau'],['lDsz','dsz'],['lDelay','delay'],['lNoise','noise'],['lT0','t0'],['lT','T'],['lTs','ts'],['lDt','dt0']])
+  $('#'+id).addEventListener('input',e=>{
+    LAB[k]=+e.target.value;
+    if(k==='T'){LAB.t0=Math.min(LAB.t0,LAB.T-.5);LAB.dt0=Math.min(LAB.dt0,LAB.T-.5);}      // both have to happen before the end
+    else if(k==='t0'||k==='dt0')LAB.T=clamp(Math.max(LAB.T,Math.ceil((LAB[k]+.5)*2)/2),1,10);
+    labChange();});
 $('#lSat').addEventListener('change',e=>{LAB.sat=e.target.checked;labChange();});
 $('#lDist').addEventListener('change',e=>{LAB.dist=e.target.checked;labChange();});
 $('#labCtl').addEventListener('click',e=>{const b=e.target.closest('button[data-c]');if(b){LAB.ctl=b.dataset.c;labChange();}});
@@ -3604,7 +3641,7 @@ function labTry(){
   for(const j of ARMJ){PIDI[j]=0;}
   st.vel.yaw=st.vel.sh=st.vel.el=0;
   st.tgt=pick.n;
-  LAB.live={k,start:st.cur[k],dir:pick.dir,t:0,pts:[[0,0]],done:false};
+  LAB.live={k,len:Math.max(1,LAB.T-LAB.t0),start:st.cur[k],dir:pick.dir,t:0,pts:[[0,0]],done:false};
 }
 $('#labTry').onclick=labTry;
 
@@ -3819,7 +3856,7 @@ function mvServo(dt){                              // called instead of the norm
 const MV_T=r=>r.p.t[r.p.t.length-1];
 
 /* ---------- Loop: poles and root locus, Bode, Nyquist ---------- */
-const loopP=()=>({...labGains(),td:LAB.delay/1000});
+const loopP=()=>({...labGains(),td:(LAB.delay+LAB.ts/2)/1000});     // holding a sample delays the loop by half of it, on average
 function locus(){const g=labGains(),out=[];for(let i=0;i<=500;i++){const K=10**(-2+3.2*i/500);out.push(g.ki>0?polyRoots([g.tau,1+K*g.kd,K*g.kp,K*g.ki]):polyRoots([g.tau,1+K*g.kd,K*g.kp]));}return out;}
 function bodeDraw({g,w,h,dp},p,m){
   const B=MX.bode(p,.1,1000,300),x=B.map(b=>b.w),mark=[];if(m.wc)mark.push([m.wc,TC.s4]);if(m.wg)mark.push([m.wg,TC.warn]);
@@ -3848,12 +3885,130 @@ $('#loopSeg').addEventListener('click',e=>{const b=e.target.closest('button[data
 $('#lDkind').addEventListener('click',e=>{const b=e.target.closest('button[data-v]');if(!b)return;LAB.dkind=b.dataset.v;LAB.dist=true;labChange();});
 // fastest gains that stay calm: small overshoot and a healthy distance from trouble (Ms)
 $('#labAuto').onclick=()=>{
-  const keep={kp:LAB.kp,ki:LAB.ki,kd:LAB.kd},I=LAB.ctl.includes('I'),D=LAB.ctl.includes('D'),noise=LAB.noise,td=LAB.delay/1000,tau=LAB.tau/1000,c=[];LAB.noise=0;
+  const keep={kp:LAB.kp,ki:LAB.ki,kd:LAB.kd},I=LAB.ctl.includes('I'),D=LAB.ctl.includes('D'),noise=LAB.noise,td=loopP().td,tau=LAB.tau/1000,c=[],time={T:LAB.T,t0:LAB.t0,dt0:LAB.dt0};Object.assign(LAB,{noise:0,T:3,t0:0,dt0:1.5});
   for(const kp of [1,1.5,2,3,4,5,6,8,10,12,15,18,22,27,33,40,50,60])for(const ki of I?[2,5,10,15,20,30,45,60,80]:[0])for(const kd of D?[0,.1,.2,.35,.5,.75,1,1.25,1.5]:[0]){
     const p={kp,ki,kd,tau,td};if(!MX.stableNoDelay(p))continue;Object.assign(LAB,{kp,ki,kd});const o=labSim(4);if(o.blow)continue;const m=labMetrics(o);if(m.ts==null||m.os>8)continue;c.push({kp,ki,kd,j:m.ts+m.os*.03+(LAB.dist?m.ess*.3:0),p});}
   c.sort((a,b)=>a.j-b.j);const best=c.find(o=>MX.stable(o.p)&&MX.margins(o.p).ms<1.7);
-  Object.assign(LAB,best?{kp:best.kp,ki:I?best.ki:keep.ki,kd:D?best.kd:keep.kd}:keep,{noise});toast(best?'Gains tuned for this motor':'No calm setting found. Try another controller.');labChange();
+  Object.assign(LAB,best?{kp:best.kp,ki:I?best.ki:keep.ki,kd:D?best.kd:keep.kd}:keep,{noise,...time});toast(best?'Gains tuned for this motor':'No calm setting found. Try another controller.');labChange();
 };
+
+/* ---------- block diagram: one model, drawn here and written out for Simulink ---------- */
+// blocks: center y, size, name; m = library path and parameters for Simulink. lines: [from, port, to, port, points]
+function sdModel(){
+  const c=LAB.ctl,I=c.includes('I'),D=c.includes('D'),sat=LAB.sat,noisy=LAB.noise>0,y=110,B={},L=[],n=v=>String(+v.toFixed(6)),um=n(labUmax());
+  const add=(id,t,x,yy,w,h,txt,lib,prm={},o={})=>{B[id]={id,t,x,y:yy,w,h,txt,m:['simulink/'+lib,prm],...o};return x+w;};
+  const sum=(id,cx,yy,signs,o={})=>add(id,'sum',cx-10,yy,20,20,'','Math Operations/Sum',{IconShape:'round',Inputs:signs},o);
+  const out=id=>{const b=B[id];return [b.left?b.x:b.x+b.w,b.y];},line=(a,b,...p)=>L.push([a,1,...b,[out(a),...p]]);
+  const step=add('Step','step',20,y,36,36,'','Sources/Step',{Time:n(LAB.t0),Before:'0',After:n(LAB.step),SampleTime:'0'});
+  sum('Error',100,y,'|+-');line('Step',['Error',1],[90,y]);
+  let x=add('Kp','gain',150,y,44,40,f1(LAB.kp),'Math Operations/Gain',{Gain:n(LAB.kp)}),end='Kp';line('Error',['Kp',1],[150,y]);
+  if(I){add('Ki','gain',150,45,44,40,f1(LAB.ki),'Math Operations/Gain',{Gain:n(LAB.ki)});x=add('Integral','int',222,45,34,34,'','Continuous/Integrator',{InitialCondition:'0'});
+    line('Error',['Ki',1],[128,y],[128,45],[150,45]);line('Ki',['Integral',1],[222,45]);}
+  if(I||D){const cx=x+40;sum('PID sum',cx,y,I&&D?'++-':I?'++|':'|+-');line('Kp',['PID sum',I?2:1],[cx-10,y]);if(I)line('Integral',['PID sum',1],[cx,45],[cx,y-10]);end='PID sum';x=cx+10;}
+  const cs=x,next=(id,t,w,txt,lib,prm)=>{const x0=x+34;add(id,t,x0,y,w,36,txt,lib,prm);line(end,[id,1],[x0,y]);end=id;x=x0+w;};
+  if(sat)next('Motor limit','sat',36,'','Discontinuities/Saturation',{UpperLimit:um,LowerLimit:'-'+um});
+  if(LAB.ts)next('Hold','zoh',36,'','Discrete/Zero-Order Hold',{SampleTime:n(LAB.ts/1000)});
+  if(LAB.delay)next('Delay','delay',36,'','Continuous/Transport Delay',{DelayTime:n(LAB.delay/1000),InitialOutput:'0'});
+  if(LAB.dist){const cx=x+70,k=LAB.dkind,z=LAB.dsz,t=LAB.dt0;x=cx+10;sum('Load sum',cx,y,'++|');line(end,['Load sum',2],[cx-10,y]);end='Load sum';
+    add('Disturbance',k==='shake'?'sine':k==='knock'?'pulse':'step',cx-54,45,36,30,'','Sources/Step',{Time:n(t),Before:'0',After:n(k==='shake'?1:k==='knock'?-4*z:-z),SampleTime:'0'},{neg:1});line('Disturbance',['Load sum',1],[cx,45],[cx,y-10]);}
+  if(D&&noisy)x=Math.max(x,cs+190);
+  next('Motor','tf',92,['1',`${f1(LAB.tau/1000)}s + 1`],'Continuous/Transfer Fcn',{Numerator:'[1]',Denominator:`[${n(LAB.tau/1000)} 1]`});B.Motor.h=44;const vx=x+18;
+  x+=14;next('Angle','int',34,'','Continuous/Integrator',{InitialCondition:'0'});const ax=x+20,mx=x+56;
+  add('Mux','mux',mx,100,5,40,'','Signal Routing/Mux',{Inputs:'2'});line('Angle',['Mux',2],[mx,y]);line('Step',['Mux',1],[74,y],[74,6],[mx-16,6],[mx-16,90],[mx,90]);
+  add('Scope','scope',mx+35,100,36,36,'','Sinks/Scope');line('Mux',['Scope',1],[mx+35,100]);
+  let from='Angle',back=[[ax,y],[ax,250]],dsrc=['Motor',[vx,y],[vx,190]];
+  if(noisy){const cx=B.Motor.x+B.Motor.w-10;sum('Noise sum',cx,250,'|++',{left:1});line('Angle',['Noise sum',1],...back,[cx+10,250]);
+    add('Noise','noise',cx+36,300,36,30,'','Sources/Random Number',{Mean:'0',Variance:n(LAB.noise**2),Seed:'7',SampleTime:'0.02'},{left:1});line('Noise',['Noise sum',2],[cx,300],[cx,260]);
+    from='Noise sum';back=[];
+    if(D){add('Speed filter','tf',cx-120,190,84,40,['s','0.02s + 1'],'Continuous/Transfer Fcn',{Numerator:'[1 0]',Denominator:'[0.02 1]'},{left:1});line('Noise sum',['Speed filter',1],[cx-22,250],[cx-22,190],[cx-36,190]);dsrc=['Speed filter'];}}
+  line(from,['Error',2],...back,[100,250],[100,y+10]);
+  if(D){add('Kd','gain',cs+20,190,44,40,f1(LAB.kd),'Math Operations/Gain',{Gain:n(LAB.kd)},{left:1});line(dsrc[0],['Kd',1],...dsrc.slice(1),[cs+64,190]);line('Kd',['PID sum',I?3:2],[cs-10,190],[cs-10,y+10]);}
+  return {B,L,w:mx+90,h:noisy?342:276};
+}
+function sdSvg({B,L,w,h},sel){
+  const o=[],f=v=>+v.toFixed(1),used={};
+  for(const [a,,b,,p] of L){o.push(`<path d="M${p.map(q=>q.map(f).join(' ')).join('L')}"/>`);
+    const [x1,y1]=p[p.length-1],[x0,y0]=p[p.length-2],dx=Math.sign(x1-x0),dy=Math.sign(y1-y0);if(b!=='Mux')o.push(`<path class="ar" d="M${f(x1)} ${f(y1)}l${-8*dx-4*dy} ${-8*dy-4*dx}l${8*dy} ${8*dx}z"/>`);
+    (used[a]=used[a]||[]).push(p);}
+  for(const k in used){const far=Math.max(...used[k].map(p=>Math.abs(p[1][0]-p[0][0])));for(const p of used[k]){const q=p[1];if(q[1]===p[0][1]&&Math.abs(q[0]-p[0][0])<far)o.push(`<circle class="ar" cx="${f(q[0])}" cy="${f(q[1])}" r="2.6"/>`);}}
+  for(const b of Object.values(B)){
+    const {x,y,w,h}=b,t=y-h/2,cx=x+w/2,z=[],box=`<rect class="bk" x="${x}" y="${t}" width="${w}" height="${h}"/>`,P=d=>z.push(`<path d="${d}"/>`),frac=(a,c)=>z.push(`<text x="${cx}" y="${y-5}">${a}</text>`,`<path d="M${x+8} ${y}H${x+w-8}"/>`,`<text x="${cx}" y="${y+14}">${c}</text>`);
+    if(b.t==='sum'){z.push(`<circle class="bk" cx="${cx}" cy="${y}" r="10"/>`);const s=b.m[1].Inputs,pos=[[cx,y-2],[b.left?cx+5:cx-5,y+4],[cx,y+9]];[...s].forEach((c,i)=>c!=='|'&&z.push(`<text x="${pos[i][0]}" y="${pos[i][1]}" style="font-size:10px">${c==='-'?'−':c}</text>`));}
+    else if(b.t==='gain')z.push(`<path class="bk" d="${b.left?`M${x+w} ${t}V${t+h}L${x} ${y}z`:`M${x} ${t}V${t+h}L${x+w} ${y}z`}"/><text x="${cx+(b.left?6:-6)}" y="${y+4}" style="font-size:12px">${b.txt}</text>`);
+    else if(b.t==='mux')z.push(`<rect class="ar" x="${x}" y="${t}" width="${w}" height="${h}"/>`);
+    else{z.push(box);const a=x+7,e=x+w-7,u=t+8,d=t+h-8;
+      if(b.t==='tf')frac(...b.txt);else if(b.t==='int')frac('1','s');
+      else if(b.t==='step')P(b.neg?`M${a} ${u}H${cx}V${d}H${e}`:`M${a} ${d}H${cx}V${u}H${e}`);
+      else if(b.t==='pulse')P(`M${a} ${u}H${cx-4}V${d}H${cx+4}V${u}H${e}`);
+      else if(b.t==='sine')P(`M${a} ${y}q${(e-a)/4} ${-h*.7} ${(e-a)/2} 0t${(e-a)/2} 0`);
+      else if(b.t==='sat')P(`M${a} ${d}H${a+6}L${e-6} ${u}H${e}`);
+      else if(b.t==='zoh')P(`M${a} ${d}v-5h7v-6h7v-6h8`);
+      else if(b.t==='delay')P(`M${a} ${d}l8 -14M${cx} ${d}l8 -14M${a+2} ${u-2}h${w-18}m-4 -3l4 3l-4 3`);
+      else if(b.t==='noise')P(`M${a} ${y}l3 -6l3 11l3 -14l4 15l3 -10l3 7l3 -3`);
+      else if(b.t==='scope')z.push(`<rect x="${x+6}" y="${t+6}" width="${w-12}" height="${h-17}"/>`),P(`M${x+8} ${t+22}q4 -13 8 -10t12 1`);}
+    const tap=!['sum','mux'].includes(b.t);
+    if(tap)z.push(`<text class="nm" x="${cx}" y="${t+h+13}">${b.id}</text>`);
+    o.push(tap&&sel!==undefined?`<g data-b="${b.id}" tabindex="0" role="button" aria-label="${b.id}"${b.id===sel?' class="on"':''}>${z.join('')}<rect class="hit" x="${x-6}" y="${t-6}" width="${w+12}" height="${h+22}"/></g>`:`<g>${z.join('')}</g>`);
+  }
+  return `<svg class="sdg" viewBox="0 -6 ${f(w)} ${h+6}" role="img" aria-label="Block diagram">${o.join('')}</svg>`;
+}
+// what a tapped block shows: sliders shared with the Tune tab, fixed values, and one line of help
+const SDP={Step:[['lT0','lStep']],Kp:[['lKp']],Ki:[['lKi']],Kd:[['lKd']],Integral:[[],()=>LAB.sat?'Adds up the error over time. It pauses while the motor is at its limit.':'Adds up the error over time.'],
+  'Motor limit':[[],()=>`Keeps the command within ±${Math.round(labUmax())}°/s.`],'Hold':[['lTs']],Delay:[['lDelay']],Disturbance:[['lDt','lDsz']],Motor:[['lTau']],Angle:[[],()=>'Turns the joint speed into an angle.'],
+  Noise:[['lNoise']],'Speed filter':[[],()=>'Works out the speed from the noisy angle.'],Scope:[['lT']]};
+let sdSel='Step',sdShown='';
+function sdParams(){
+  const p=$('#sdP'),[ids,txt]=SDP[sdSel],hint=txt?txt():'';
+  if(sdShown!==sdSel+hint){sdShown=sdSel+hint;
+    p.innerHTML=`<h4 data-raw>${sdSel}</h4>${ids.map(i=>{const q=$('#'+i),l=q.closest('.jr').querySelector('label').cloneNode(true);l.querySelectorAll('.i,.info').forEach(e=>e.remove());return `<div class="jr"><label for="s${i}">${l.innerHTML}</label><input type="range" id="s${i}" data-of="${i}" min="${q.min}" max="${q.max}" step="${q.step}"><output></output></div>`;}).join('')}${hint?`<p class="hint">${hint}</p>`:''}`;}
+  p.querySelectorAll('input').forEach(e=>{const q=$('#'+e.dataset.of);e.value=q.value;fillRange(e);e.nextElementSibling.textContent=$('#o'+e.dataset.of.slice(1)).textContent;});
+}
+function sdScope(){const c=fitCanvas($('#sdC'));if(!c)return;const keep=[labC,labG];try{labC=$('#sdC');labG=c.g;drawLab();}finally{[labC,labG]=keep;}}
+function diagUI(){if(labSub()!=='diag')return;$('#sdBox').innerHTML=sdSvg(sdModel(),sdSel);sdParams();sdScope();}
+$('#sdP').addEventListener('input',e=>{const q=$('#'+e.target.dataset.of);q.value=e.target.value;q.dispatchEvent(new Event('input',{bubbles:true}));});
+const sdPick=e=>{const g=e.target.closest('[data-b]');if(!g||e.type==='keydown'&&e.key!=='Enter'&&e.key!==' ')return;e.preventDefault();sdSel=g.dataset.b;if(!$('#sdF').hidden)sdClose();const x=$('#sdBox').scrollLeft;diagUI();$('#sdBox').scrollLeft=x;$(`#sdBox [data-b="${sdSel}"]`)?.focus({preventScroll:true});};
+const sdClose=()=>{$('#sdF').hidden=true;$('#sdF .sd').innerHTML='';$('#sdBig').focus();};
+for(const b of ['#sdBox','#sdF .sd'])for(const t of ['click','keydown'])$(b).addEventListener(t,sdPick);
+$('#sdBig').onclick=()=>{$('#sdF .sd').innerHTML=sdSvg(sdModel(),sdSel);$('#sdF').hidden=false;$('#sdX').focus();};$('#sdX').onclick=sdClose;
+addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#sdF').hidden){e.stopImmediatePropagation();sdClose();}},true);
+// a MATLAB script that builds the same model, block by block
+function sdScript(){
+  const {B,L}=sdModel(),q=s=>`'${s}'`,o=[],n=v=>String(+v.toFixed(6)),put=(id,lib,prm,x,y,w,h,left)=>o.push(`add_block(${q(lib)}, [m ${q('/'+id)}], 'Position', [${[x,y-h/2+80,x+w,y+h/2+80].map(Math.round).join(' ')}]${left?", 'Orientation', 'left'":''}${Object.entries(prm).map(([k,v])=>`, ${q(k)}, ${q(v)}`).join('')});`);
+  for(const b of Object.values(B))put(b.id,...b.m,b.x,b.y,b.w,b.h,b.left);
+  let W=L.map(([a,i,b,j])=>[a,i,b,j]);const swap=(a,b,to)=>{const l=W.find(l=>l[0]===a&&l[2]===b);[l[2],l[3]]=to;};
+  if(LAB.dist&&LAB.dkind!=='push'){const {x}=B.Disturbance,z=LAB.dsz,t=LAB.dt0,knock=LAB.dkind==='knock',id=knock?'Knock':'Shake',l=W.find(l=>l[0]==='Disturbance');
+    if(knock){put('Knock end','simulink/Sources/Step',{Time:n(t+.12),Before:'0',After:n(4*z),SampleTime:'0'},x,-10,36,30);put(id,'simulink/Math Operations/Sum',{IconShape:'rectangular',Inputs:'++'},x+44,18,14,30);W.push(['Knock end',1,id,2]);}
+    else{put('Sine','simulink/Sources/Sine Wave',{Amplitude:n(-z),Frequency:'4*pi',Phase:`-4*pi*${n(t)}`,SampleTime:'0'},x,-10,36,30);put(id,'simulink/Math Operations/Product',{Inputs:'2'},x+44,18,14,30);W.push(['Sine',1,id,2]);}
+    W.push([id,1,l[2],l[3]]);[l[2],l[3]]=[id,1];}
+  if(B.Integral&&B['Motor limit']){                    // the integral pauses while the motor is at its limit
+    const x=B['Motor limit'].x;put('Inside limit','simulink/Logic and Bit Operations/Relational Operator',{Operator:'=='},x,-60,30,30);put('To number','simulink/Signal Attributes/Data Type Conversion',{OutDataTypeStr:'double'},x-90,-60,50,24,true);put('Pause','simulink/Math Operations/Product',{Inputs:'2'},110,20,20,30);
+    swap('Error','Ki',['Pause',1]);const u=W.find(l=>l[2]==='Motor limit')[0];W.push(['Pause',1,'Ki',1],[u,1,'Inside limit',1],['Motor limit',1,'Inside limit',2],['Inside limit',1,'To number',1],['To number',1,'Pause',2]);}
+  return `% ${LAB.ctl} control of the ${JNAME[LAB.joint]} joint, from MS ARM Studio (maded.studio/arm)
+% Open this file in MATLAB and press Run. It needs Simulink.
+% Angles are in degrees, times in seconds.
+
+m = 'ms_arm_joint';
+k = 1;
+while bdIsLoaded(m) || exist(m, 'file') == 4      % keep any model you already have
+    k = k + 1;
+    m = sprintf('ms_arm_joint_%d', k);
+end
+new_system(m);
+
+% blocks
+${o.join('\n')}
+
+% lines
+${W.map(([a,i,b,j])=>`add_line(m, ${q(a+'/'+i)}, ${q(b+'/'+j)}, 'autorouting', 'on');`).join('\n')}
+
+% run
+set_param(m, 'StopTime', '${n(LAB.T)}', 'Solver', 'ode45', 'MaxStep', '0.002');
+open_system(m);
+sim(m);
+open_system([m '/Scope']);
+`;
+}
+$('#sdGet').onclick=()=>{try{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([sdScript()],{type:'text/plain'}));a.download='ms_arm_joint_build.m';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000);}catch{toast('Download did not work here');}};
 
 /* ---------- the DH frames, drawn on the 3D arm ---------- */
 const axesG=new THREE.Group();axesG.visible=false;scene.add(axesG);
@@ -3909,8 +4064,9 @@ function rpHtml(){
     return `${kv([['From',name('mvFrom')],['To',name('mvTo')],['Profile',$(`#mvProf .on`).textContent],['Path',$('#mvPath .on').textContent],['Time',MV.T.toFixed(2)+' s']])}${T(poly+String.raw`,\quad u=t/T`)}<div class="two">${Object.keys(MVS).map(k=>fig(rpImg(330,190,c=>mvChart(c,p,k)),MVS[k][0])).join('')}</div>${lg}${mvTable(p)}`;});
   sec('ctl','Joint control',()=>{const p=loopP(),m=MX.margins(p),ok=MX.stable(p),s=labSim(),k=labMetrics(s),I=LAB.ctl.includes('I'),D=LAB.ctl.includes('D'),keep=[labC,labG,poleC,poleG];
     const im=(w,h,f)=>rpImg(w,h,f);let a,b;try{a=im(330,220,c=>{labC=c.c;labG=c.g;withDpr(c.dp,()=>drawLab(s));});b=im(330,220,c=>{poleC=c.c;poleG=c.g;withDpr(c.dp,()=>drawPoles(labPoles()));});}finally{[labC,labG,poleC,poleG]=keep;}
-    return `${kv([['Joint',JN[LAB.joint]],['Controller',LAB.ctl],['Kp',f1(LAB.kp)],...(I?[['Ki',f1(LAB.ki)]]:[]),...(D?[['Kd',LAB.kd.toFixed(2)]]:[]),['Motor lag',LAB.tau+' ms'],['Delay',LAB.delay+' ms']])}
-    ${T(String.raw`G(s)=\dfrac{1}{s(\tau s+1)},\quad L(s)=\left(K_p${I?String.raw`+\tfrac{K_i}{s}`:''}${D?'+K_d s':''}\right)G(s)${LAB.delay?'\\,e^{-sT_d}':''}`)}
+    return `${kv([['Joint',JN[LAB.joint]],['Controller',LAB.ctl],['Kp',f1(LAB.kp)],...(I?[['Ki',f1(LAB.ki)]]:[]),...(D?[['Kd',LAB.kd.toFixed(2)]]:[]),['Motor lag',LAB.tau+' ms'],['Delay',LAB.delay+' ms'],['Step time',LAB.t0.toFixed(1)+' s'],['Step size',LAB.step+'°'],['Sample time',LAB.ts?LAB.ts+' ms':'Off']])}
+    ${sdSvg(sdModel())}
+    ${T(String.raw`G(s)=\dfrac{1}{s(\tau s+1)},\quad L(s)=\left(K_p${I?String.raw`+\tfrac{K_i}{s}`:''}${D?'+K_d s':''}\right)G(s)${p.td?'\\,e^{-sT_d}':''}`)}
     <div class="two">${fig(a,'Step response')}${fig(b,'Poles and root locus')}${fig(im(330,300,c=>bodeDraw(c,p,m)),'Bode plot')}${fig(im(330,300,c=>nyqDraw(c,p)),'Nyquist plot')}</div>
     ${kv([['Stable',ok?'Yes':'No'],...(ok&&!s.blow?[['Rise time',k.rise==null?'–':k.rise.toFixed(2)+' s'],['Overshoot',k.os.toFixed(1)+'%'],['Settling',k.ts==null?'–':k.ts.toFixed(2)+' s'],['Gain margin',m.gm===Infinity?'∞':num(m.gm,1)+' dB'],['Phase margin',m.pm==null?'–':num(m.pm,0)+'°'],['Delay margin',Math.round((m.dm-p.td)*1000)+' ms'],['Worst peak',num(m.ms,2)]]:[])])}`;});
   const esc=s=>s.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])),who=['rtName','rtSchool'].map(i=>$('#'+i).value.trim()).filter(Boolean),ti=$('#rtTitle').value.trim();
@@ -5454,7 +5610,7 @@ appUI();
 
 setTimeout(loadTex,900);
 try{if(!localStorage.getItem('msarm.guide.seen')){localStorage.setItem('msarm.guide.seen','1');setTimeout(()=>openGuide(true),1200);}}catch{}
-window.__msarm={MV,mvPlan,mvShortest,openReport,setTarget,get W(){return W},PLUGS,SOCK,PLAB,plugTo,unplug,plugWhy,BS,applyWiring,wiringCheck,wiredPose,benchCh,BENCH_TAGS,openGuide,focusTag,NO3D,UNO,unoDrives,link,L,st,fk,ik,command,CFG,LAB,SC,parseScript,startScript,labSim,labMetrics,labPoles,polyRoots,stepsSketch,openTab,openSub,setSpeed,setMotion,labTry,P,PL,FD,SRT,FB,ctl,sorterSketch,A,tcpWorld,HAND,VR,RM,setFault,enterVR,exitVR};
+window.__msarm={LAB,labSim,sdModel,sdScript,MV,mvPlan,mvShortest,openReport,setTarget,get W(){return W},PLUGS,SOCK,PLAB,plugTo,unplug,plugWhy,BS,applyWiring,wiringCheck,wiredPose,benchCh,BENCH_TAGS,openGuide,focusTag,NO3D,UNO,unoDrives,link,L,st,fk,ik,command,CFG,LAB,SC,parseScript,startScript,labSim,labMetrics,labPoles,polyRoots,stepsSketch,openTab,openSub,setSpeed,setMotion,labTry,P,PL,FD,SRT,FB,ctl,sorterSketch,A,tcpWorld,HAND,VR,RM,setFault,enterVR,exitVR};
 </script>
 <script>
 // if the module never ran (no network to the 3D library), say so instead of spinning forever
