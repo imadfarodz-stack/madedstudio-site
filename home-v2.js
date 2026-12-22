@@ -13,7 +13,7 @@ function outc(t){return 1-Math.pow(1-t,3)}
 function back(t){t=cl(t);return 1+2.4*Math.pow(t-1,3)+1.4*Math.pow(t-1,2)}
 var W=innerWidth,H=innerHeight,small=W<=900,dpr=1;
 
-/* the films: same list as home-classic.html */
+/* the films */
 var P=[
  {full:"Binance product launch",k:"Product launch film",f:"binance",yt:"https://www.youtube.com/watch?v=siYGsG7hyM8"},
  {full:"Gemini AI integration",k:"SaaS motion design",f:"gemini",yt:"https://www.youtube.com/watch?v=TGOlhSHScu0"},

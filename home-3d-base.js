@@ -1,4 +1,4 @@
-/* Parts copied from home-classic.html (video window, questions, brief, package request, booking, rolling prices). Change them there and here. */
+/* Shared homepage parts (video window, questions, brief, package request, booking, rolling prices). */
 (function(){
 "use strict";
 var d=document,R=d.documentElement,$=function(s,c){return (c||d).querySelector(s)},$$=function(s,c){return [].slice.call((c||d).querySelectorAll(s))};

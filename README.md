@@ -28,14 +28,9 @@ To update the site, change the files and push to `main`. GitHub publishes it wit
 
 - `arm-studio.js` runs the scroll scenes and `arm-studio-model.js` holds the 3D arm and belt, copied from `arm.html`. The screenshots in `images/arm/` come from the studio. Bump `?v=` when a css or js file changes.
 
-## 3D homepage preview (`home-3d.html`, served at /home-3d)
-
-- Not linked and set to noindex. `home-3d.js` holds the 3D (own small WebGL2 renderer, no library), `home-3d.css` its layout.
-- `home-3d-base.css` and `home-3d-base.js` are shared with the homepage (prices, booking, brief, questions, dialogs), so repeat changes there.
-- `videos/loops/`: short silent versions of the films for the 3D screens. The full films in `videos/` play in the video window.
-
 ## Homepage (`index.html`)
 
 - Mostly 2D: canvas drawings and moving type in `home-v2.js`, layout in `home-v2.css`; the only 3D is CSS perspective on the film screens. Prices, booking, brief, questions and dialogs use `home-3d-base.css` and `home-3d-base.js`. Bump `?v=` in the page when a css or js file changes.
-- `home-classic.html` (/home-classic, noindex) is the previous homepage. To go back, copy it over `index.html` and remove its noindex line.
+- `videos/loops/`: short silent versions of the films for the screens. The full films in `videos/` play in the video window.
+- The older pages (home-classic, home-3d, outreach-classic, outreach-v2, outreach-v3) were removed on 2026-12-22; they are in the git history at 0c6eefd.
 - `/home-v2` forwards to the homepage.
