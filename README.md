@@ -10,7 +10,15 @@ The madedstudio website, served by GitHub Pages at https://maded.studio.
 
 To update the site, change the files and push to `main`. GitHub publishes it within a minute or two.
 
-## Arm studio (`arm.html`, served at /arm)
+## Early access login (`arm.html`, served at /arm)
+
+- `arm.html` is only the login page (name and one shared password, no database). The studio is `arm.enc`, encrypted with the password, and the page opens it in the visitor's browser. Never commit the readable studio, the password or the key.
+- To edit the studio: `node tools/lock.mjs open` writes `private/arm.html` (ignored by git), edit that, then `node tools/lock.mjs close` and commit `arm.enc`. Run `open --force` after pulling, or you will overwrite newer work with an old copy.
+- To change the password: `open`, then `node tools/lock.mjs password`. Everyone has to type the new one.
+- To lock another file, such as a download: add it to `FILES` in `tools/lock.mjs`. The studio reads it with `msGate.file('/path.enc')`, which gives a Blob.
+- The older, unlocked studio is still in the git history. The scripts, sketches and print files next to it are not locked.
+
+## Arm studio (`private/arm.html`, locked as `arm.enc`)
 
 - `vendor/three/`: three.js 0.165.0 (MIT), served from the site so the 3D view doesn't depend on a CDN
 - `files/uno/`: the virtual Arduino Uno. `avr8js.js` is avr8js 0.20.1 (MIT, Wokwi), `uno-worker.js` runs it, and the `.hex` files are the sketches in `files/` compiled for an Uno with avr-gcc (Arduino core, Servo 1.2.2, SoftwareSerial). Recompile and replace a `.hex` file whenever its sketch changes.
