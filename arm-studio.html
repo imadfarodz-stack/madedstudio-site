@@ -18,7 +18,7 @@
 <link rel="stylesheet" href="site.css?v=2612210925">
 <link rel="stylesheet" href="arm-studio.css?v=1">
 <script type="importmap">{"imports":{"three":"/vendor/three/three.module.min.js","three/addons/":"/vendor/three/addons/"}}</script>
-<script type="module" src="arm-studio.js?v=4"></script>
+<script type="module" src="arm-studio.js?v=5"></script>
 <script src="site.js?v=2612212030" defer></script>
 </head>
 <body>
@@ -101,9 +101,9 @@
 
 <!-- 6. The real arm comes apart -->
 <section class="build" id="build"><div class="pin">
-  <h2>Five servos.<span>One Arduino.</span></h2>
+  <h2>Four servos.<span>One Arduino.</span></h2>
   <svg class="lead" id="lead" aria-hidden="true"><path/><path/><path/><path/><path/></svg>
-  <div class="tags" id="tags"><p><b>Links</b>Printed in PLA</p><p><b>Elbow</b>MG996R servo</p><p><b>Wrist and gripper</b>Two MG90S servos</p><p><b>Shoulder</b>MG996R servo</p><p><b>Base</b>MG996R servo</p></div>
+  <div class="tags" id="tags"><p><b>Links</b>Printed in PLA+</p><p><b>Gripper</b>MG90S servo</p><p><b>Elbow</b>MG996R servo</p><p><b>Shoulder</b>MG996R servo</p><p><b>Base</b>MG996R servo</p></div>
   <div class="bfoot" id="bfoot"><p>Print it, wire it, upload the code. The studio shows where every wire goes and tells you when one is wrong.</p><a class="x-btn x-btn-l" href="/arm?open=build/parts">See the parts list</a></div>
 </div></section>
 <canvas class="flip" aria-hidden="true"></canvas>
@@ -114,7 +114,7 @@
   <div class="qa-l">
     <details><summary>Do I need the real arm?</summary><p>No. The 3D arm works on its own, with sorting, programs, VR and hand control. There is even a virtual Arduino that runs the real code.</p></details>
     <details><summary>What does it cost?</summary><p>The studio is free and needs no account. If you build the real arm, you buy the parts yourself.</p></details>
-    <details><summary>Which arm is it?</summary><p>The MS arm, our own design: 14 printed parts, an Arduino Uno and five hobby servos. Each joint has a sensor that measures where it really is.</p></details>
+    <details><summary>Which arm is it?</summary><p>The MS arm: printed at home, with an Arduino Uno and four hobby servos. It is based on the open design EEZYbotARM MK2 by daGHIZmo (CC BY-NC).</p></details>
     <details><summary>How does it connect to the real one?</summary><p>By USB from Chrome or Edge on a computer, or by Bluetooth from Chrome on Android with an HM-10 module. iPhone browsers don't allow Bluetooth from a web page.</p></details>
     <details><summary>Can I show it to someone far away?</summary><p>Yes. Share a code and they see your arm live on their own screen. They can only drive it if you let them, and you can stop it at any time.</p></details>
   </div>

@@ -4,37 +4,36 @@
 
   Wiring (servo signal wires)
     Base      MG996R  -> D3
-    Shoulder  MG996R  -> D5
-    Elbow     MG996R  -> D6
-    Wrist     MG90S   -> D12
+    Shoulder  MG996R  -> D5   (main arm)
+    Elbow     MG996R  -> D6   (forearm)
     Gripper   MG90S   -> D9
-  Power the servos from a separate 5 V 10 A supply.
+  Power the servos from a separate 5-6 V supply rated 5 A or more.
   Join that supply's GND to the Arduino GND. Do not feed the MG996Rs
   from the Arduino 5V pin: they pull far more current than it can give.
 
   Serial: 115200 baud, one command per line, ending in a newline.
-    B90 S100 E70 W10 G118   move joints to these angles (any subset, 0-180)
+    B90 S100 E80 G30   move joints to these angles (any subset, 0-180)
     V90                top speed, degrees per second
     A240               acceleration, degrees per second squared
     H                  go to the home pose
     X                  stop: hold where the arm is now and ignore moves
     R                  release after X
     ?                  report the current position
-  Replies: READY ..., POS B.. S.. E.. W.. G.., STOPPED, RELEASED, FROZEN, ERR ...
+  Replies: READY ..., POS B.. S.. E.. G.., STOPPED, RELEASED, FROZEN, ERR ...
 
   Every joint moves with a trapezoid profile (speed up, cruise, slow down),
   so moves are smooth even when the page sends big jumps.
 */
 #include <Servo.h>
 
-const uint8_t NJ = 5;
-const char    NAME[NJ]  = {'B', 'S', 'E', 'W', 'G'};
-const uint8_t PIN[NJ]   = {3, 5, 6, 12, 9};
-const float   HOME[NJ]  = {90, 100, 70, 10, 118};
-// What each joint can do, in servo degrees
-const float   MIN_A[NJ] = {0, 10, 30, 0, 80};
-const float   MAX_A[NJ] = {180, 135, 150, 120, 120};
-const int     US_MIN = 500, US_MAX = 2500;   // 0 and 180 degrees
+const uint8_t NJ = 4;
+const char    NAME[NJ]  = {'B', 'S', 'E', 'G'};
+const uint8_t PIN[NJ]   = {3, 5, 6, 9};
+const float   HOME[NJ]  = {90, 90, 90, 40};
+// Hardware limits. Tighten them once you know your arm's safe range.
+const float   MIN_A[NJ] = {0, 0, 0, 0};
+const float   MAX_A[NJ] = {180, 180, 180, 180};
+const int     US_MIN = 544, US_MAX = 2400;   // Servo library defaults
 
 Servo servo[NJ];
 float pos[NJ], vel[NJ], tgt[NJ];
