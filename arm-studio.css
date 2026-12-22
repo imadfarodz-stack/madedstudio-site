@@ -122,6 +122,7 @@ h2 span{color:var(--or)}
 .how b{display:block;font:600 22px/1.15 var(--display);letter-spacing:-.025em;color:#000;margin-bottom:6px}
 
 /* 7. phone app */
+.ph-b{display:flex;flex-wrap:wrap;gap:12px}
 .phone{padding:clamp(30px,5vw,80px) var(--gut) clamp(50px,6vw,100px);display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.6fr);gap:clamp(24px,4vw,72px);align-items:center;overflow:clip}
 .ph-t p{margin:24px 0 30px;max-width:40ch;font-size:18px;line-height:1.5;color:#4d4d54}
 .ph-s{display:grid;grid-template-columns:repeat(3,1fr);gap:clamp(8px,1.4vw,20px);padding:40px 0}
