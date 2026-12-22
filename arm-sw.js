@@ -1,8 +1,8 @@
 // Keeps MS ARM Studio working without internet. The network always comes first,
 // so a new release shows up on the next load; the saved copy is the fallback.
-const CACHE = 'arm-6';
+const CACHE = 'arm-7';
 const FILES = [
-  '/arm', '/arm.enc', '/images/arm/hero.webp', '/arm-math.js', '/arm-valid.js', '/arm-build.js', '/files/ms-parts.bin', '/arm.webmanifest', '/images/arm/icon-192.png',
+  '/arm', '/arm.enc', '/arm-login.txt', '/images/arm/hero.webp', '/arm-math.js', '/arm-valid.js', '/arm-build.js', '/files/ms-parts.bin', '/arm.webmanifest', '/images/arm/icon-192.png',
   '/vendor/three/three.module.min.js',
   '/vendor/three/addons/controls/OrbitControls.js',
   '/vendor/three/addons/environments/RoomEnvironment.js',

@@ -4,11 +4,15 @@
 //   node tools/lock.mjs close      private/arm.html -> arm.enc, same password as before
 //   node tools/lock.mjs password   sets a new password (typed, or piped in) and locks everything again
 //
-// "open" and "close" use the key file (--key FILE or MSARM_KEY, default below). Without it, "open"
+// "open" and "close" use the key file (--key FILE or MSARM_KEY, else private/studio.key). Without it, "open"
 // and "close" ask for the password. Never commit private/, the key file or the password.
 //
-// A locked file is: "MSL1" | rounds u32 | salt 16 | iv 12 | wrapped key 48 | iv 12 | AES-GCM(gzip(file)).
-// The random file key is wrapped with PBKDF2-SHA256(password). arm.html opens the same format.
+// A locked file is "MSL2" | iv 12 | AES-GCM(gzip(file)), all with one random key.
+// arm-login.txt is that key, locked with the password, as one line of base64:
+// "MSL1" | rounds u32 | salt 16 | iv 12 | wrapped key 48, using PBKDF2-SHA256(password).
+// With the password turned off it is "MSL0" | key.
+// arm-password.html makes a new line for the same key in the browser, for a change without this tool.
+// "password" here also makes a new key, so nobody who had the old password can open newer files.
 import { readFileSync, writeFileSync, existsSync, mkdirSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -22,11 +26,12 @@ const FILES = [
   ['private/arm.html', 'arm.enc'],
   ['private/MS_arm_files.zip', 'files/ms-arm-files.enc'],
 ];
-const ROUNDS = 600000, HEAD = 84;
+const ROUNDS = 600000;
 
 const args = process.argv.slice(2), cmd = args[0];
 const at = args.indexOf('--key');
-const KEYFILE = at > 0 ? args[at + 1] : process.env.MSARM_KEY || '/mnt/project-files/arm-access/studio.key';
+const KEYFILE = at > 0 ? args[at + 1] : process.env.MSARM_KEY ||
+  (existsSync(join(ROOT, 'private/studio.key')) ? join(ROOT, 'private/studio.key') : '/mnt/project-files/arm-access/studio.key');
 const die = m => { console.error(m); process.exit(1); };
 const abs = p => join(ROOT, p);
 const clean = s => s.normalize('NFC').trim().toLowerCase();   // capitals don't matter; arm.html does the same
@@ -47,26 +52,28 @@ async function ask(q) {
   const rl = createInterface({ input: process.stdin, output: process.stdout });
   const a = await rl.question(q); rl.close(); return a;
 }
+const LOGIN = 'arm-login.txt';
 const readLocked = p => {
   const b = readFileSync(abs(p));
-  if (b.subarray(0, 4).toString() !== 'MSL1') die(p + ' is not a locked file');
-  return b;
+  if (b.subarray(0, 4).toString() !== 'MSL2') die(p + ' is not a locked file');
+  return b.subarray(4);
 };
 // the current file key, checked against the first locked file
 async function currentKey() {
-  const b = readLocked(FILES[0][1]);
   let key;
   if (existsSync(KEYFILE)) key = Buffer.from(readFileSync(KEYFILE, 'utf8').trim(), 'base64');
   else {
-    try { key = unseal(derive(await ask('Password: '), b.subarray(8, 24), b.readUInt32BE(4)), b.subarray(24, HEAD)); }
+    const b = Buffer.from(readFileSync(abs(LOGIN), 'utf8').trim(), 'base64');
+    if (b.subarray(0, 4).toString() === 'MSL0') key = b.subarray(4);
+    else try { key = unseal(derive(await ask('Password: '), b.subarray(8, 24), b.readUInt32BE(4)), b.subarray(24)); }
     catch { die('Wrong password'); }
   }
-  try { unseal(key, b.subarray(HEAD)); } catch { die('This key does not open ' + FILES[0][1] + '. Was the password changed?'); }
+  try { unseal(key, readLocked(FILES[0][1])); } catch { die('This key does not open ' + FILES[0][1] + '. Use the newest studio.key.'); }
   return key;
 }
-const lockAll = (head, key) => {
+const lockAll = key => {
   for (const [src, out] of FILES) {
-    writeFileSync(abs(out), Buffer.concat([head, seal(key, gzipSync(readFileSync(abs(src)), { level: 9 }))]));
+    writeFileSync(abs(out), Buffer.concat([Buffer.from('MSL2'), seal(key, gzipSync(readFileSync(abs(src)), { level: 9 }))]));
     console.log('locked', out);
   }
 };
@@ -76,19 +83,21 @@ if (cmd === 'open') {
   for (const [src, out] of FILES) {
     if (existsSync(abs(src)) && !args.includes('--force')) { console.log('kept  ', src, '(already there; --force replaces it)'); continue; }
     mkdirSync(dirname(abs(src)), { recursive: true });
-    writeFileSync(abs(src), gunzipSync(unseal(key, readLocked(out).subarray(HEAD))));
+    writeFileSync(abs(src), gunzipSync(unseal(key, readLocked(out))));
     console.log('opened', src);
   }
 } else if (cmd === 'close') {
-  lockAll(readLocked(FILES[0][1]).subarray(0, HEAD), await currentKey());
+  lockAll(await currentKey());
 } else if (cmd === 'password') {
   for (const [src] of FILES) if (!existsSync(abs(src))) die(src + ' is missing. Run "open" first.');
   const pw = clean(await ask('New password: '));
   if (!pw) die('No password given');
-  if (pw.length < 10) console.warn('Short password: anyone can download the locked files and guess it.');
+  if (pw.length < 10) console.warn('Short password: anyone can download arm-login.txt and guess it.');
   const key = randomBytes(32), salt = randomBytes(16), rounds = Buffer.alloc(4);
   rounds.writeUInt32BE(ROUNDS);
-  lockAll(Buffer.concat([Buffer.from('MSL1'), rounds, salt, seal(derive(pw, salt, ROUNDS), key)]), key);
+  lockAll(key);
+  writeFileSync(abs(LOGIN), Buffer.concat([Buffer.from('MSL1'), rounds, salt, seal(derive(pw, salt, ROUNDS), key)]).toString('base64') + '\n');
+  console.log('wrote ', LOGIN);
   mkdirSync(dirname(KEYFILE), { recursive: true });
   writeFileSync(KEYFILE, key.toString('base64') + '\n', { mode: 0o600 });
   console.log('key saved in', KEYFILE);
