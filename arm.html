@@ -263,7 +263,32 @@ pre.code{max-height:360px;margin:12px 0;white-space:pre}
 /* lab */
 canvas.chart{width:100%;height:180px;display:block}
 canvas.chart.lab{height:210px}
-canvas.chart.poles{height:150px;margin-top:12px}
+canvas.chart.poles{height:200px;margin-top:12px}
+canvas.chart.big{height:320px;margin-top:12px}canvas.chart.rz{height:300px;margin-top:12px;cursor:crosshair;touch-action:pan-y}
+[data-sub=moves] .jr{min-height:50px}
+.stats.two{grid-template-columns:repeat(2,minmax(0,1fr))}
+.mt-t{width:100%;border-collapse:collapse;font-size:14px}
+.mt-t th{font-weight:400;color:var(--mute);text-align:start;padding:4px 6px 4px 0}.mt-t td{padding:7px 6px 7px 0;border-top:1px solid var(--line);white-space:nowrap}
+.mt-t .good{color:var(--ok)}.mt-t .bad{color:var(--err)}.mt-t .warn{color:var(--warn)}
+.mtx{direction:ltr;display:grid;grid-template-columns:repeat(var(--n),1fr);gap:10px 6px;margin:14px 0 6px;padding:8px 10px;border:solid var(--mute);border-width:0 1.5px;border-radius:8px;font-size:15px;text-align:center}
+.xyz{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;direction:ltr}.xyz label{display:flex;align-items:center;gap:8px;color:var(--mute)}
+.more{margin-top:12px}.more summary{cursor:pointer;min-height:36px;color:var(--mute);line-height:36px}#ikTex .tex{overflow-x:auto;padding:4px 0}
+.tqr{display:grid;grid-template-columns:76px minmax(0,1fr) 58px;align-items:center;gap:8px;min-height:36px}.tqr b{font-weight:500;text-align:end}
+.tqb{position:relative;height:10px;border-radius:5px;background:var(--panel3);direction:ltr}.tqb i{position:absolute;inset:0 auto 0 0;border-radius:5px;background:var(--ok)}.tqb.l1 i{background:var(--warn)}.tqb.l2 i{background:var(--stop)}
+.tqb u{position:absolute;top:-3px;bottom:-3px;width:2px;margin-left:-1px;background:var(--text)}
+#dszRow.off{opacity:.4;pointer-events:none}
+/* the report: always paper white */
+#rep{position:fixed;inset:0;z-index:60;overflow:auto;background:#d9dbdd;color:#17191c;--panel:#fff;--line:#dcdee0;--mute:#5b6067;--text:#17191c;--ok:#1a7f45;--warn:#a35a00;--err:#c8201b;color-scheme:light}
+.rep-h{position:sticky;top:0;z-index:1;display:flex;justify-content:space-between;gap:8px;padding:max(10px,env(safe-area-inset-top)) 12px 10px;background:#fff;border-bottom:1px solid #dcdee0}
+.rep-h .btn{background:#eff0f1;color:#17191c}.rep-h .btn.pri{background:#1d2024;color:#fff}
+#repP{max-width:794px;margin:16px auto;padding:clamp(20px,6vw,56px);background:#fff;font-size:15px;line-height:1.5}
+#repP h1{margin:0 0 6px;font-size:32px;line-height:1.15;font-weight:600;overflow-wrap:anywhere}#repP h2{margin:36px 0 10px;font-size:21px;font-weight:600}#repP h3{margin:20px 0 6px;font-size:16px;font-weight:600}
+#repP p{margin:8px 0}#repP .rh p{margin:2px 0;color:#5b6067}#repP .cap,#repP figcaption{font-size:13px;color:#5b6067}
+#repP figure{margin:14px 0;break-inside:avoid}#repP figure img{max-width:100%;height:auto;display:block;margin:auto}#repP figure.hero img{width:100%;border-radius:6px}
+#repP .two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(280px,100%),1fr));gap:4px 20px}#repP .kvt{max-width:420px;margin:12px 0}#repP .kvt td:last-child{text-align:end;font-weight:500}
+#repP .rtex{direction:ltr;overflow-x:auto;overflow-y:hidden;padding:2px 0}#repP .mtx{max-width:460px;margin-inline:auto}#repP :is(table,.nb,.mtx,.rtex,.rlg){break-inside:avoid}#repP h3{break-after:avoid}#repP .rlg i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-inline-start:10px}
+@page{size:A4;margin:14mm}
+@media print{html,body{height:auto!important;overflow:visible!important;background:#fff!important}body>*:not(#rep){display:none!important}#rep{position:static;overflow:visible;background:#fff}.rep-h{display:none}#repP{max-width:none;margin:0;padding:0;font-size:11pt}#repP h2{break-after:avoid}#repP .two{grid-template-columns:1fr 1fr}*{print-color-adjust:exact;-webkit-print-color-adjust:exact}}
 .texrow{padding:10px 0;border-top:1px solid var(--line)}
 .texrow:first-of-type{border-top:0;padding-top:0}
 .texrow>span{font-size:14px;color:var(--mute)}
@@ -491,9 +516,12 @@ body.vr .vrui{display:block;position:absolute;inset:0;pointer-events:none;z-inde
 @media (prefers-reduced-motion:reduce){*{transition:none!important}.w2new,.w2pop,.w2pulse{animation:none;stroke-dasharray:none;stroke-dashoffset:0}.w2pulse{opacity:.8}}
 /* Arabic */
 .rtl body{--sans:"IBM Plex Sans","IBM Plex Sans Arabic",system-ui,sans-serif}
-.rtl :is(aside,.sheet,.tabs,#info,#nameDlg,.toast,.rmask,.rpbar,.rcard,.w2-side,.w2-h,.wbanner,.handcard span,.chip,.vtop button,.vbot button){direction:rtl}
+.rtl :is(aside,#repP,.sheet,.tabs,#info,#nameDlg,.toast,.rmask,.rpbar,.rcard,.w2-side,.w2-h,.wbanner,.handcard span,.chip,.vtop button,.vbot button){direction:rtl}
 .rtl :is(.sticks,.stick,.mono,pre,code,textarea,.katex,input[type=range],#log,canvas){direction:ltr}
-.rtl :is(output,.fdr b,.jr b,.sld b){direction:ltr;unicode-bidi:isolate;text-align:start}
+.rtl .tex{direction:ltr;unicode-bidi:isolate;text-align:right}
+.rtl .mt-t td{unicode-bidi:plaintext;text-align:right}.rtl .kvt td:last-child{text-align:left!important}
+.rtl :is(output,.tqr b,.stat b,.fdr b,.jr b,.sld b){direction:ltr;unicode-bidi:isolate;text-align:start}
+.rtl .stat b{text-align:right}
 .rtl :is(h1,h2,h3,h4,.btn,.badge){letter-spacing:0}
 </style>
 <script type="importmap">
@@ -759,7 +787,11 @@ body.vr .vrui{display:block;position:absolute;inset:0;pointer-events:none;z-inde
       <div class="seg subseg" data-group="lab">
         <button type="button" class="on" data-sub="tune">Tune</button>
         <button type="button" data-sub="math">Math</button>
+        <button type="button" data-sub="arm">Arm</button>
+        <button type="button" data-sub="torque">Torque</button>
+        <button type="button" data-sub="moves">Moves</button>
         <button type="button" data-sub="vals">Joints</button>
+        <button type="button" data-sub="report">Report</button>
       </div>
       <div class="sub on" data-group="lab" data-sub="tune">
       <div class="sec">
@@ -799,14 +831,18 @@ body.vr .vrui{display:block;position:absolute;inset:0;pointer-events:none;z-inde
           <button type="button" class="btn sm" data-preset="shaky">Too much push</button>
           <button type="button" class="btn sm" data-preset="load">Holds a load</button>
         </div>
+        <button type="button" class="btn wide mt" id="labAuto">Tune for me</button>
       </div>
       <div class="sec">
         <h3>Motor and load</h3>
         <div class="jr"><label for="lStep">Step size</label><input type="range" id="lStep" min="5" max="60" step="1"><output id="oStep"></output></div>
         <div class="jr"><label for="lTau">Motor lag</label><input type="range" id="lTau" min="20" max="300" step="5"><output id="oTau"></output></div>
         <label class="sw"><span>Speed limit <button type="button" class="i" data-t="Speed limit" aria-label="About: Speed limit"></button><span class="info" hidden id="satTxt">The motor can't turn faster than its top speed</span></span><input type="checkbox" id="lSat"><i></i></label>
-        <label class="sw"><span>Load at 1.5 s <button type="button" class="i" data-t="Load at 1.5 s" aria-label="About: Load at 1.5 s"></button><span class="info" hidden>A steady push, like the weight of a cube</span></span><input type="checkbox" id="lDist"><i></i></label>
-        <div class="jr" id="dszRow" style="margin-bottom:0"><label for="lDsz">Load size</label><input type="range" id="lDsz" min="5" max="60" step="1"><output id="oDsz"></output></div>
+        <div class="jr"><label for="lDelay">Delay <button type="button" class="i" data-t="Delay" aria-label="About: Delay"></button><span class="info" hidden><span class="p">The time between a command and the servo acting on it. The Uno sends one pulse every 20 ms, and Bluetooth adds more.</span><span class="p">Delay eats the phase margin, so a fast controller can start to swing.</span></span></label><input type="range" id="lDelay" min="0" max="150" step="5"><output id="oDelay"></output></div>
+        <div class="jr"><label for="lNoise">Noise <button type="button" class="i" data-t="Noise" aria-label="About: Noise"></button><span class="info" hidden><span class="p">A shaky angle reading, like the position wires give. The controller reacts to it, most of all the brake (Kd).</span></span></label><input type="range" id="lNoise" min="0" max="2" step="0.1"><output id="oNoise"></output></div>
+        <label class="sw"><span>Disturbance at 1.5 s <button type="button" class="i" data-t="Disturbance at 1.5 s" aria-label="About: Disturbance at 1.5 s"></button><span class="info" hidden><span class="p">Push is steady, like the weight of a cube. Knock is a short hit. Shake swings back and forth twice a second.</span></span></span><input type="checkbox" id="lDist"><i></i></label>
+        <div id="dszRow"><div class="seg" id="lDkind" role="group" aria-label="Disturbance"><button type="button" data-v="push" class="on">Push</button><button type="button" data-v="knock">Knock</button><button type="button" data-v="shake">Shake</button></div>
+        <div class="jr" style="margin-bottom:0"><label for="lDsz">Size</label><input type="range" id="lDsz" min="5" max="60" step="1"><output id="oDsz"></output></div></div>
       </div>
       </div>
       <div class="sub" data-group="lab" data-sub="math">
@@ -819,8 +855,88 @@ body.vr .vrui{display:block;position:absolute;inset:0;pointer-events:none;z-inde
         <div class="texrow"><span>Behaviour</span><div class="tex" id="texPar"></div></div>
       </div>
       <div class="sec">
-        <h3>Poles <button type="button" class="i" data-t="Poles" aria-label="About: Poles"></button><span class="info" hidden>Each × is a pole of the closed loop. Poles left of the dashed line are stable. Further left settles faster, and further from the middle line swings more.</span></h3>
+        <h3>Loop <button type="button" class="i" data-t="Loop" aria-label="About: Loop"></button><span class="info" hidden><span class="p"><b>Poles:</b> each × is a pole of the closed loop. Left of the dashed line is stable. The thin lines are the root locus: where the poles go as the whole gain grows from zero. They leave the delay out.</span><span class="p"><b>Bode:</b> gain and phase of the open loop. The purple line is where the gain crosses 0 dB, the amber line where the phase crosses −180°.</span><span class="p"><b>Nyquist:</b> the same loop as one curve. It must not wrap around the red point −1.</span></span></h3>
+        <div class="seg" id="loopSeg" role="group" aria-label="Loop"><button type="button" data-v="poles" class="on">Poles</button><button type="button" data-v="bode">Bode</button><button type="button" data-v="nyq">Nyquist</button></div>
         <canvas class="chart poles" id="poleChart"></canvas>
+        <canvas class="chart big" id="bodeC" hidden></canvas>
+        <canvas class="chart big" id="nyqC" hidden></canvas>
+        <div class="stats" style="margin-top:12px">
+          <div class="stat"><span>Gain margin</span><b id="lgGm">–</b></div>
+          <div class="stat"><span>Phase margin</span><b id="lgPm">–</b></div>
+          <div class="stat"><span>Delay margin</span><b id="lgDm">–</b></div>
+          <div class="stat"><span>Crossover</span><b id="lgWc">–</b></div>
+          <div class="stat"><span>Bandwidth</span><b id="lgBw">–</b></div>
+          <div class="stat"><span>Worst peak <button type="button" class="i" data-t="Margins" aria-label="About: Margins"></button><span class="info" hidden><span class="p"><b>Gain margin:</b> how much stronger the loop can get before it swings forever. ∞ means it never does.</span><span class="p"><b>Phase margin:</b> above 45° is calm, below 30° rings.</span><span class="p"><b>Delay margin:</b> how much more delay it can take.</span><span class="p"><b>Crossover and bandwidth</b> are in rad/s. Higher is faster.</span><span class="p"><b>Worst peak</b> (Ms): how much the loop can amplify a disturbance. Below 1.7 is healthy.</span></span></span><b id="lgMs">–</b></div>
+        </div>
+      </div>
+      </div>
+      <div class="sub" data-group="lab" data-sub="arm">
+      <div class="sec">
+        <h3>Reach zone <button type="button" class="i" data-t="Reach zone" aria-label="About: Reach zone"></button><span class="info" hidden><span class="p">The colored area is every point the tool can get to inside the joint limits. From above, it is drawn for the height the tool has now.</span><span class="p">Tap inside it to send the arm there.</span></span><small id="rzTag"></small></h3>
+        <div class="seg" id="rzSeg" role="group" aria-label="Reach zone"><button type="button" data-v="side" class="on">Side</button><button type="button" data-v="top">Top</button></div>
+        <canvas class="chart rz" id="rzC"></canvas>
+      </div>
+      <div class="sec">
+        <h3>DH table <button type="button" class="i" data-t="DH table" aria-label="About: DH table"></button><span class="info" hidden><span class="p">Four rows of numbers describe the whole arm (Denavit–Hartenberg). θ is the joint angle, d and a are lengths, α is the twist to the next axis.</span><span class="p">Each row makes one matrix, and their product T gives the tool from the base.</span><span class="p">Row 4 is not a motor: parallel rods keep the gripper level.</span><span class="p">Frames on the arm draws the axes in the 3D view. Red is x, green is y, blue is z.</span></span></h3>
+        <div id="dhT" dir="ltr"></div>
+        <div class="mt2"><div class="seg" id="matSeg" role="group" aria-label="Matrix"><button type="button" data-m="1">A₁</button><button type="button" data-m="2">A₂</button><button type="button" data-m="3">A₃</button><button type="button" data-m="4">A₄</button><button type="button" data-m="T" class="on">T</button></div></div>
+        <div id="dhM"></div>
+        <label class="sw"><span>Frames on the arm</span><input type="checkbox" id="axesOn"><i></i></label>
+      </div>
+      <div class="sec" id="ikBox">
+        <h3>Inverse <button type="button" class="i" data-t="Inverse" aria-label="About: Inverse"></button><span class="info" hidden><span class="p">Type a point and this finds the joint angles that reach it. There are two answers, elbow up and elbow down. This arm can only use the ones inside its limits.</span></span><button type="button" class="btn sm ghost" id="ikNow">Use tool point</button></h3>
+        <div class="xyz"><label>X<input class="inp" id="ikX" type="text" inputmode="text" autocomplete="off"></label><label>Y<input class="inp" id="ikY" type="text" inputmode="text" autocomplete="off"></label><label>Z<input class="inp" id="ikZ" type="text" inputmode="text" autocomplete="off"></label></div>
+        <p class="hint" id="ikNote"></p>
+        <div id="ikSol"></div>
+        <button type="button" class="btn pri wide mt" id="ikGo">Go there</button>
+        <details class="more"><summary>Steps</summary><div id="ikTex"></div></details>
+      </div>
+      <div class="sec">
+        <h3>Jacobian <button type="button" class="i" data-t="Jacobian" aria-label="About: Jacobian"></button><span class="info" hidden><span class="p">It turns joint speeds into tool speed. Rows are x, y and z. Columns are the base, shoulder and elbow servos, in mm per radian.</span><span class="p"><b>Dexterity</b> is 100% when the two arms are square to each other. Near 0% they line up, and the tool can no longer move in or out: a singular pose.</span><span class="p"><b>Condition</b> compares the easiest direction with the hardest one. 1 is perfect.</span></span><span class="badge" id="jBadge">Good</span></h3>
+        <div id="jacM"></div>
+        <div class="stats two" style="margin-top:12px">
+          <div class="stat"><span>Dexterity</span><b id="jDex">–</b></div>
+          <div class="stat"><span>Condition</span><b id="jCond">–</b></div>
+          <div class="stat"><span>Determinant, cm³</span><b id="jDet">–</b></div>
+          <div class="stat"><span>Tool speed, mm/s</span><b id="jSpd">–</b></div>
+        </div>
+      </div>
+      </div>
+      <div class="sub" data-group="lab" data-sub="torque">
+      <div class="sec">
+        <h3>Holding still <button type="button" class="i" data-t="Holding still" aria-label="About: Holding still"></button><span class="info" hidden><span class="p">The torque each servo needs just to keep the arm where it is. The small mark is the safe limit from Settings.</span><span class="p">The base turns flat, so it holds nothing.</span><span class="p">The rods carry the gripper, so only the load itself counts for the elbow, not how far it sticks out.</span><span class="p"><span class="tex" data-tex="g_2=g\,a_2\cos\theta_2\left(\tfrac{m_1}{2}+m_2+m_g+m_L\right)"></span></span><span class="p"><span class="tex" data-tex="g_3=g\,a_3\cos(\theta_2+\theta_3)\left(\tfrac{m_2}{2}+m_g+m_L\right)"></span></span></span><span class="badge" id="tqBadge">OK</span></h3>
+        <div id="tqBars"></div>
+        <div class="jr mt"><label for="tqLoad">Load</label><input type="range" id="tqLoad" min="0" max="600" step="10"><output id="oTqLoad"></output></div>
+        <div class="stats two mt">
+          <div class="stat"><span>Safe load here</span><b id="tqSafe">–</b></div>
+          <div class="stat"><span>Most it can hold</span><b id="tqMax">–</b></div>
+        </div>
+        <p class="hint"><span id="tqUnit">kg·cm</span> · <span>Servo torque</span> <span id="tqStall"></span></p>
+        <button type="button" class="btn wide mt" data-open-set>Masses and servo</button>
+      </div>
+      <div class="sec">
+        <h3>Where it can lift <button type="button" class="i" data-t="Where it can lift" aria-label="About: Where it can lift"></button><span class="info" hidden><span class="p">The same reach zone, colored by the hardest working servo with this load.</span><span class="p">Tap inside it to send the arm there.</span></span></h3>
+        <canvas class="chart rz" id="tqC"></canvas>
+        <div class="legend"><span><i class="sw4" style="background:var(--s3)"></i>Safe</span><span><i class="sw4" style="background:var(--warn)"></i>Close to the limit</span><span><i class="sw4" style="background:var(--stop)"></i>Too much</span></div>
+      </div>
+      </div>
+      <div class="sub" data-group="lab" data-sub="moves">
+      <div class="sec">
+        <h3>Planned move <button type="button" class="i" data-t="Planned move" aria-label="About: Planned move"></button><span class="info" hidden><span class="p"><b>Trapezoid</b> speeds up, cruises and slows down. Its acceleration jumps, so the arm jerks a little.</span><span class="p"><b>Cubic</b> starts and stops with zero speed.</span><span class="p"><b>Quintic</b> also starts and stops with zero acceleration. It is the smoothest.</span><span class="p"><b>Joints</b> moves each joint evenly. <b>Straight</b> keeps the tool on a straight line, using the inverse solution and the Jacobian.</span><span class="p"><span class="tex" data-tex="s(u)=10u^3-15u^4+6u^5,\quad u=t/T"></span></span></span><span class="badge" id="mvBadge">OK</span></h3>
+        <div class="jr"><label for="mvFrom">From</label><select class="inp" id="mvFrom"><option value="now">Where it is now</option><option value="home">Home</option><option value="ready">Over belt</option><option value="bin0">Red bin</option><option value="bin1">Green bin</option><option value="bin2">Blue bin</option></select></div>
+        <div class="jr"><label for="mvTo">To</label><select class="inp" id="mvTo"><option value="home">Home</option><option value="ready">Over belt</option><option value="bin0">Red bin</option><option value="bin1">Green bin</option><option value="bin2">Blue bin</option></select></div>
+        <div class="mt"></div><div class="seg" id="mvProf" role="group" aria-label="Profile"><button type="button" data-v="trap">Trapezoid</button><button type="button" data-v="cubic">Cubic</button><button type="button" data-v="quintic">Quintic</button></div>
+        <div class="mt"><div class="seg" id="mvPath" role="group" aria-label="Path"><button type="button" data-v="joint">Joints</button><button type="button" data-v="line">Straight</button></div></div>
+        <div class="jr"><label for="mvT">Time</label><input type="range" id="mvT" min="0.3" max="6" step="0.05"><output id="oMvT"></output></div>
+        <p class="hint" id="mvNote"></p>
+        <div class="grid2 mt"><button type="button" class="btn" id="mvFast">Shortest time</button><button type="button" class="btn pri" id="mvRun">Run it on the 3D arm</button></div>
+      </div>
+      <div class="sec">
+        <h3>Charts <button type="button" class="i" data-t="Charts" aria-label="About: Charts"></button><span class="info" hidden><span class="p">The torque chart adds the effort of moving to the effort of holding, for the load set in the Torque tab. The dashed line is the safe limit.</span><span class="p">Shortest time keeps every joint under its top speed and under the safe torque.</span></span></h3>
+        <div class="seg" id="mvShow" role="group" aria-label="Chart"><button type="button" data-v="q">Angle</button><button type="button" data-v="v">Speed</button><button type="button" data-v="w">Accel.</button><button type="button" data-v="tau">Torque</button></div>
+        <canvas class="chart lab mt" id="mvC"></canvas>
+        <div class="legend"><span><i class="sw4" style="background:var(--s1)"></i>Base</span><span><i class="sw4" style="background:var(--s2)"></i>Shoulder</span><span><i class="sw4" style="background:var(--s3)"></i>Elbow</span></div>
+        <div id="mvPk" class="mt2"></div>
       </div>
       </div>
       <div class="sub" data-group="lab" data-sub="vals">
@@ -839,6 +955,20 @@ body.vr .vrui{display:block;position:absolute;inset:0;pointer-events:none;z-inde
           <div class="stat"><span>Reach</span><b id="dR">0</b></div>
           <div class="stat"><span>Frame rate</span><b id="dF">0</b></div>
         </div>
+      </div>
+      </div>
+      <div class="sub" data-group="lab" data-sub="report">
+      <div class="sec">
+        <h3>Report <button type="button" class="i" data-t="Report" aria-label="About: Report"></button><span class="info" hidden><span class="p">It uses the arm as it stands now, the move from the Moves tab and the controller from the Tune tab. Set those first.</span><span class="p">The name and school stay on this device.</span></span></h3>
+        <div class="field"><label for="rtTitle">Title</label><input class="inp" id="rtTitle" maxlength="90" autocomplete="off"></div>
+        <div class="field"><label for="rtName">Name</label><input class="inp" id="rtName" maxlength="90" autocomplete="off"></div>
+        <div class="field"><label for="rtSchool">School or company</label><input class="inp" id="rtSchool" maxlength="90" autocomplete="off"></div>
+        <label class="sw"><span>Kinematics</span><input type="checkbox" id="rp_kin" checked><i></i></label>
+        <label class="sw"><span>Jacobian and reach</span><input type="checkbox" id="rp_jac" checked><i></i></label>
+        <label class="sw"><span>Joint torques</span><input type="checkbox" id="rp_dyn" checked><i></i></label>
+        <label class="sw"><span>Planned move</span><input type="checkbox" id="rp_traj" checked><i></i></label>
+        <label class="sw"><span>Joint control</span><input type="checkbox" id="rp_ctl" checked><i></i></label>
+        <button type="button" class="btn pri wide mt" id="rpOpen">Make the report</button>
       </div>
       </div>
     </div>
@@ -1205,6 +1335,22 @@ body.vr .vrui{display:block;position:absolute;inset:0;pointer-events:none;z-inde
       <div class="jr"><label for="setRange">Base range</label><input type="range" id="setRange" min="15" max="90" step="5"><output id="oSetRange"></output></div>
       <div class="jr"><label for="setFloor">Min height</label><input type="range" id="setFloor" min="0" max="150" step="10"><output id="oSetFloor"></output></div>
     </div>
+    <div class="sec">
+      <h3>Arm model <button type="button" class="i" data-t="Arm model" aria-label="About: Arm model"></button><span class="info" hidden><span class="p">Used for the torques in the Lab and the report. The masses here are estimates, so weigh your real parts and type them in.</span><span class="p">Servo torque is the stall value from its data sheet. An MG996R gives about 9.4 kg·cm at 4.8 V and 11 at 6 V.</span><span class="p">The safety factor keeps the servos away from that limit. 2× means use at most half of it.</span><span class="p">The link lengths are those of the printed MK2, so they are fixed.</span></span></h3>
+      <div class="jr"><label for="setM1">Upper arm</label><input type="range" id="setM1" min="10" max="300" step="5"><output id="oSetM1"></output></div>
+      <div class="jr"><label for="setM2">Forearm</label><input type="range" id="setM2" min="10" max="300" step="5"><output id="oSetM2"></output></div>
+      <div class="jr"><label for="setMg">Gripper</label><input type="range" id="setMg" min="10" max="300" step="5"><output id="oSetMg"></output></div>
+      <div class="jr"><label for="setStall">Servo torque</label><input type="range" id="setStall" min="2" max="40" step="0.2"><output id="oSetStall" style="white-space:nowrap"></output></div>
+      <div class="jr"><label for="setSf">Safety factor</label><input type="range" id="setSf" min="1" max="4" step="0.25"><output id="oSetSf"></output></div>
+    </div>
+    <div class="sec">
+      <h3>Math</h3>
+      <div class="jr"><label>Angles</label><div class="seg" id="angSeg" role="group" aria-label="Angles"><button type="button" data-v="deg">Degrees</button><button type="button" data-v="rad">Radians</button></div></div>
+      <div class="jr"><label>Torque</label><div class="seg" id="tqSeg" role="group" aria-label="Torque"><button type="button" data-v="kgcm">kg·cm</button><button type="button" data-v="nm">N·m</button></div></div>
+      <div class="jr"><label>Decimals</label><div class="seg" id="decSeg" role="group" aria-label="Decimals"><button type="button" data-v="1">1</button><button type="button" data-v="2">2</button><button type="button" data-v="3">3</button></div></div>
+      <label class="sw"><span>Singular pose warning <button type="button" class="i" data-t="Singular pose warning" aria-label="About: Singular pose warning"></button><span class="info" hidden><span class="p">Shows Near singular over the 3D view when the two arms almost line up, or the tool is above the base.</span></span></span><input type="checkbox" id="setSing"><i></i></label>
+      <label class="sw"><span>Frames on the arm</span><input type="checkbox" id="setAxes"><i></i></label>
+    </div>
     <div class="sec" id="appSec">
       <h3>App <button type="button" class="i" data-t="App" aria-label="About: App"></button><span class="info" hidden><span class="p">Installed, the studio gets its own icon, opens full screen and starts without internet.</span><span class="p">Without internet the 3D arm, sorting, programs, scripts, the Lab, wiring, the virtual Uno and the USB or Bluetooth link all work. The hand camera and remote access need a connection.</span><span class="p">On iPhone: tap Share, then Add to Home Screen.</span></span><small id="appState"></small></h3>
       <button type="button" class="btn wide" id="appGet">Install the app</button>
@@ -1213,6 +1359,7 @@ body.vr .vrui{display:block;position:absolute;inset:0;pointer-events:none;z-inde
   </div>
 </div>
 
+<div id="rep" hidden role="dialog" aria-modal="true" aria-label="Report"><div class="rep-h"><button type="button" class="btn" id="repX">Close</button><button type="button" class="btn pri" id="repSave">Save as PDF</button></div><article id="repP"></article></div>
 <dialog id="info" aria-labelledby="infoH"><h4 id="infoH"></h4><div id="infoP"></div><form method="dialog"><button class="btn wide">Close</button></form></dialog>
 <dialog id="nameDlg" aria-labelledby="nameH"><form method="dialog"><h4 id="nameH">Name</h4><input class="inp" id="nameIn" maxlength="40" autocomplete="off" enterkeyhint="done" aria-labelledby="nameH"><div class="grid2"><button type="button" class="btn" id="nameNo">Cancel</button><button class="btn pri" value="ok">Save</button></div></form></dialog>
 <div class="toast" id="toast"></div>
@@ -1228,6 +1375,7 @@ window.addEventListener('error',function(e){if(!window.__msarm)window.__armFail(
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+import * as MX from '/arm-math.js?v=1';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 
 /* =========================================================================
@@ -1303,7 +1451,7 @@ const st = {
 
 /* ---------- settings (saved on this device) ---------- */
 const SKEY='msarm.settings.v1';
-const CFG_DEF={theme:'auto',lang:'en',runOn:'page',arm:'#e8590c',units:'mm',step:'5',range:90,floor:0,invX:false,invH:false,speed:60,v:{yaw:95,sh:80,el:80,grip:160},acc:4,motion:'smooth',jog:100,stick:'fine',haptics:true,quality:'balanced',shadows:true,trail:true,rings:true};
+const CFG_DEF={theme:'auto',lang:'en',runOn:'page',arm:'#e8590c',units:'mm',step:'5',range:90,floor:0,invX:false,invH:false,speed:60,v:{yaw:95,sh:80,el:80,grip:160},acc:4,motion:'smooth',jog:100,stick:'fine',haptics:true,quality:'balanced',shadows:true,trail:true,rings:true,m1:60,m2:50,mg:70,load:100,stall:9.4,sf:2,ang:'deg',tq:'kgcm',dec:2,sing:true,axes:false};
 const CFG=JSON.parse(JSON.stringify(CFG_DEF));
 try{const s=JSON.parse(localStorage.getItem(SKEY)||'null');if(s&&typeof s==='object')for(const k in CFG_DEF){if(k==='v'){if(s.v&&typeof s.v==='object')for(const j in CFG.v)if(isFinite(s.v[j]))CFG.v[j]=+s.v[j];}else if(k in s&&typeof s[k]===typeof CFG_DEF[k])CFG[k]=s[k];}}catch{}
 const saveCfg=()=>{try{localStorage.setItem(SKEY,JSON.stringify(CFG))}catch{}};
@@ -2088,8 +2236,10 @@ function pidJoints(dt){
   }
 }
 function stepServos(dt){
-  if(st.estop) {for(const k in st.vel) st.vel[k]=0; return;}
-  if(CFG.motion==='pid') pidJoints(dt);
+  if(st.estop) {for(const k in st.vel) st.vel[k]=0; mvStop(); return;}
+  const run=mvServo(dt);
+  if(run){}
+  else if(CFG.motion==='pid') pidJoints(dt);
   else {
     let T=0;   // synced: every joint takes as long as the slowest one
     if(CFG.motion==='sync') for(const k of ARMJ) T=Math.max(T,Math.abs(st.tgt[k]-st.cur[k])/(VMAX[k]*st.speed));
@@ -2642,7 +2792,7 @@ $('#fbCal').onclick=fbCalibrate;
 function haptic(ms){if(!CFG.haptics)return;try{navigator.vibrate&&navigator.vibrate(ms)}catch{}}
 let toastT;
 function toast(msg){const t=$('#toast');t.textContent=msg;t.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('on'),2200);}
-function takeManual(){ if(SRT.on){stopSorter();toast('Sorting stopped for manual control');} if(A.on){stopAuto();toast('Auto paused for manual control');} if(P.playing)stopProg(); if(SC.on){stopScript('Stopped: you took manual control');} }
+function takeManual(){ mvStop();if(SRT.on){stopSorter();toast('Sorting stopped for manual control');} if(A.on){stopAuto();toast('Auto paused for manual control');} if(P.playing)stopProg(); if(SC.on){stopScript('Stopped: you took manual control');} }
 
 // virtual sticks
 function makeStick(el,vertical){
@@ -2921,19 +3071,19 @@ function frame(now){
     trailGeo.attributes.position.needsUpdate=true;trailGeo.attributes.color.needsUpdate=true;}
   guardT-=dt;
   updateCam(dt);
-  liveFrame(dt);
+  axesPose(FD.vis);liveFrame(dt);
   if(VR.on)renderVR();
   else if(PV.on&&PV.full&&RM.role==='station'&&PV.view)pvRender();
   else{renderer.render(scene,camera);if(PV.on&&RM.role==='station')pvRender();}
   if(VR.on)vrAdapt(dt);else{updateTags(dt);updatePlugs();}
   histT+=dt;if(histT>1/30){histT=0;hist.push({...st.cur});if(hist.length>HIST)hist.shift();}
-  uiT+=dt;if(uiT>1/15){uiT=0;updateReadouts(t);drawChart();liveUI();if(lv&&$('#p-lab').classList.contains('on')&&(lv.t<3.2))drawLab();}
+  uiT+=dt;if(uiT>1/15){uiT=0;updateReadouts(t);drawChart();mathLive();liveUI();if(lv&&$('#p-lab').classList.contains('on')&&(lv.t<3.2))drawLab();}
 }
 function updateReadouts(t){
   // scene units → mm, x forward, y sideways, z up
   $('#tx').textContent=inUnit(t.x*100);$('#ty').textContent=inUnit(-t.z*100);$('#tz').textContent=inUnit(t.y*100);
   const g=$('#guard');
-  if(st.estop){g.textContent='Stopped';g.className='badge err';} else if(guardT>0){g.textContent='At limit';g.className='badge warn';} else {g.textContent='Safe';g.className='badge';}
+  if(st.estop){g.textContent='Stopped';g.className='badge err';} else if(guardT>0){g.textContent='At limit';g.className='badge warn';} else if(CFG.sing&&nearSing(st.cur)){g.textContent='Near singular';g.className='badge warn';} else {g.textContent='Safe';g.className='badge';}
   const c=command(st.cur);$('#cmdline').textContent=c;$('#cmdline2').textContent=c;
   const j=st.cur;
   if(dragging!=='B'){sl.B.value=Math.round(st.tgt.yaw);}
@@ -2988,7 +3138,7 @@ function syncSettingsUI(){
   setMotion(CFG.motion);
   $$('#stickSeg button').forEach(b=>b.classList.toggle('on',b.dataset.s===CFG.stick));
   $$('#qualSeg button').forEach(b=>b.classList.toggle('on',b.dataset.g===CFG.quality));
-  $('#setHap').checked=!!CFG.haptics;$('#setShadow').checked=!!CFG.shadows;$('#setTrail').checked=!!CFG.trail;$('#setRings').checked=!!CFG.rings;
+  syncMathSet();$('#setHap').checked=!!CFG.haptics;$('#setShadow').checked=!!CFG.shadows;$('#setTrail').checked=!!CFG.trail;$('#setRings').checked=!!CFG.rings;
 }
 const ARM_COLORS=[['#e8590c','Orange'],['#c8342b','Red'],['#2a62b8','Blue'],['#2b8a4b','Green'],['#e0a400','Yellow'],['#4a4f55','Gray']];
 $('#armCol').innerHTML=ARM_COLORS.map(([c,n])=>`<button type="button" data-c="${c}" style="--c:${c}" aria-label="${n}" title="${n}"></button>`).join('');
@@ -3031,7 +3181,7 @@ $('#setHap').addEventListener('change',e=>{CFG.haptics=e.target.checked;saveCfg(
 $('#setShadow').addEventListener('change',e=>{CFG.shadows=e.target.checked;saveCfg();applyGraphics();});
 $('#setTrail').addEventListener('change',e=>{CFG.trail=e.target.checked;saveCfg();applyGraphics();});
 $('#setRings').addEventListener('change',e=>{CFG.rings=e.target.checked;saveCfg();applyGraphics();});
-$('#setReset').onclick=()=>{Object.assign(CFG,JSON.parse(JSON.stringify(CFG_DEF)));saveCfg();applyMotionCfg();applyGraphics();applyLook();syncSettingsUI();toast('Settings back to defaults');};
+$('#setReset').onclick=()=>{Object.assign(CFG,JSON.parse(JSON.stringify(CFG_DEF)));saveCfg();applyMotionCfg();applyGraphics();applyLook();syncSettingsUI();mathLive(true);toast('Settings back to defaults');};
 
 /* =========================================================================
    Tabs and sub tabs
@@ -3039,7 +3189,7 @@ $('#setReset').onclick=()=>{Object.assign(CFG,JSON.parse(JSON.stringify(CFG_DEF)
 function openTab(name){
   $$('.tabs button').forEach(x=>x.classList.toggle('on',x.dataset.tab===name));
   $$('.pane').forEach(p=>p.classList.toggle('on',p.id==='p-'+name));
-  if(name==='lab'){sizeChart();labSize();labUpdate();}
+  if(name==='lab'){sizeChart();labSize();labUpdate();mathLive(true);}
   if(name==='code'&&$('.sub.on[data-group="code"]')?.dataset.sub==='script')renderGut();
 }
 function openSub(g,name){
@@ -3047,7 +3197,7 @@ function openSub(g,name){
   $$(`.sub[data-group="${g}"]`).forEach(p=>p.classList.toggle('on',p.dataset.sub===name));
   if(name==='ino')showIno();
   if(name==='script')renderGut();
-  if(g==='lab'){sizeChart();labSize();labUpdate();}
+  if(g==='lab'){sizeChart();labSize();labUpdate();mathLive(true);$('.subseg[data-group="lab"] .on')?.scrollIntoView({block:'nearest',inline:'center'});}
 }
 $$('.tabs button').forEach(b=>b.onclick=()=>openTab(b.dataset.tab));
 $$('.subseg').forEach(seg=>seg.addEventListener('click',e=>{const b=e.target.closest('button[data-sub]');if(b)openSub(seg.dataset.group,b.dataset.sub);}));
@@ -3282,23 +3432,29 @@ $('#btnToIno').onclick=()=>{if(!P.steps.length){toast('Add a step first');return
    Control lab: step response of one joint
    ========================================================================= */
 const LABKEY='msarm.lab.v1';
-const LAB_DEF={joint:'sh',ctl:'PD',kp:8,ki:20,kd:0.1,step:20,tau:80,sat:true,dist:false,dsz:20};
+const LAB_DEF={joint:'sh',ctl:'PD',kp:8,ki:20,kd:0.1,step:20,tau:80,sat:true,dist:false,dsz:20,dkind:'push',delay:0,noise:0,loop:'poles'};
 const LAB={...LAB_DEF,live:null};
 try{const s=JSON.parse(localStorage.getItem(LABKEY)||'null');if(s)for(const k in LAB_DEF)if(k in s&&typeof s[k]===typeof LAB_DEF[k])LAB[k]=s[k];}catch{}
-if(!['yaw','sh','el'].includes(LAB.joint))LAB.joint='sh';if(!['P','PI','PD','PID'].includes(LAB.ctl))LAB.ctl='PD';
+if(!['yaw','sh','el'].includes(LAB.joint))LAB.joint='sh';if(!['P','PI','PD','PID'].includes(LAB.ctl))LAB.ctl='PD';if(!['push','knock','shake'].includes(LAB.dkind))LAB.dkind='push';if(!['poles','bode','nyq'].includes(LAB.loop))LAB.loop='poles';
+let dprNow=0;const DPR=()=>dprNow||devicePixelRatio;
 const saveLab=()=>{try{const o={};for(const k in LAB_DEF)o[k]=LAB[k];localStorage.setItem(LABKEY,JSON.stringify(o));}catch{}};
 const JNAME={yaw:'base',sh:'shoulder',el:'elbow'};
 function labGains(){const c=LAB.ctl;return {kp:LAB.kp,ki:c.includes('I')?LAB.ki:0,kd:c.includes('D')?LAB.kd:0,tau:LAB.tau/1000};}
 const labUmax=()=>VMAX[LAB.joint]*st.speed;
-function labSim(){
-  const g=labGains(),h=0.001,T=3,r=LAB.step,umax=LAB.sat?labUmax():Infinity,tD=1.5;
-  const o={t:[],y:[],u:[],sat:0,r,tEnd:LAB.dist?tD:T};let x=0,v=0,I=0;
+function labSim(every=1){                          // every: a coarser step, for the search in Tune for me
+  const g=labGains(),h=0.001*every,T=3,r=LAB.step,umax=LAB.sat?labUmax():Infinity,tD=1.5,nd=Math.round(LAB.delay/1000/h),line=new Float64Array(nd+1),Tf=0.02;
+  const o={t:[],y:[],u:[],sat:0,r,tEnd:LAB.dist?tD:T};let x=0,v=0,I=0,n=0,z=0,seed=7;
+  const rnd=()=>{seed=seed*16807%2147483647;return seed/2147483647;},gs=()=>Math.sqrt(-2*Math.log(rnd()))*Math.cos(6.28318*rnd());
+  const hit=t=>!LAB.dist||t<tD?0:LAB.dkind==='knock'?(t<tD+0.12?-LAB.dsz*4:0):LAB.dkind==='shake'?-LAB.dsz*Math.sin((t-tD)*4*Math.PI):-LAB.dsz;
+  const each=Math.max(1,Math.round(5/every)),tick=Math.max(1,Math.round(20/every));
   for(let i=0;i<=T/h;i++){
-    const t=i*h,e=r-x;I+=e*h;let u=g.kp*e+g.ki*I-g.kd*v;
+    // with noise the speed is worked out from the noisy reading, as a real controller has to
+    if(LAB.noise&&i%tick===0)n=gs()*LAB.noise;const xm=x+n,vm=LAB.noise?(xm-z)/Tf:v;z+=(xm-z)/Tf*h;
+    const t=i*h,e=r-xm;I+=e*h;let u=g.kp*e+g.ki*I-g.kd*vm;
     if(Math.abs(u)>umax){u=Math.sign(u)*umax;I-=e*h;o.sat+=h;}
-    if(i%5===0){o.t.push(t);o.y.push(x);o.u.push(u);}
-    const d=LAB.dist&&t>=tD?-LAB.dsz:0;
-    v+=(u+d-v)/g.tau*h;x+=v*h;
+    if(i%each===0){o.t.push(t);o.y.push(x);o.u.push(u);}
+    line[i%(nd+1)]=u;const ud=i<nd?0:line[(i-nd)%(nd+1)];
+    v+=(ud+hit(t)-v)/g.tau*h;x+=v*h;
     if(!isFinite(x)||Math.abs(x)>50*r){o.blow=true;break;}
   }
   return o;
@@ -3323,11 +3479,11 @@ function polyRoots(c){
   return z.map(p=>[p[0],Math.abs(p[1])<1e-7*R?0:p[1]]);
 }
 function labPoles(){const g=labGains();return g.ki>0?polyRoots([g.tau,1+g.kd,g.kp,g.ki]):polyRoots([g.tau,1+g.kd,g.kp]);}
-const labC=$('#labChart'),labG=labC.getContext('2d'),poleC=$('#poleChart'),poleG=poleC.getContext('2d');
+let labC=$('#labChart'),labG=labC.getContext('2d'),poleC=$('#poleChart'),poleG=poleC.getContext('2d');
 function labSize(){for(const c of [labC,poleC]){const r=c.getBoundingClientRect();if(r.width){c.width=r.width*devicePixelRatio;c.height=r.height*devicePixelRatio;}}}
 let labLast=null;
 function drawLab(o){
-  o=o||labLast;if(!o)return;const w=labC.width,h=labC.height;if(!w)return;const g=labG,dp=devicePixelRatio,T=3;
+  o=o||labLast;if(!o)return;const w=labC.width,h=labC.height;if(!w)return;const g=labG,dp=DPR(),T=3;
   g.clearRect(0,0,w,h);
   const live=LAB.live&&LAB.live.k===LAB.joint?LAB.live.pts:[];
   let ymax=Math.max(o.r*1.25,...o.y.map(Math.abs).filter(isFinite),...live.map(p=>p[1]));ymax=Math.min(ymax,o.r*4);const ymin=Math.min(0,...o.y.filter(isFinite),...live.map(p=>p[1]))*1.05;
@@ -3349,13 +3505,14 @@ function drawLab(o){
   $('#lg3d').hidden=!live.length;
 }
 function drawPoles(ps){
-  const w=poleC.width,h=poleC.height;if(!w)return;const g=poleG,dp=devicePixelRatio;g.clearRect(0,0,w,h);
+  const w=poleC.width,h=poleC.height;if(!w)return;const g=poleG,dp=DPR();g.clearRect(0,0,w,h);
   const m=Math.max(5,...ps.map(p=>Math.hypot(p[0],p[1])))*1.15;
   const cx=w*0.82,cy=h/2,sc=Math.min((cx-14*dp)/m,(h/2-10*dp)/m);
   g.fillStyle='rgba(200,32,27,0.1)';g.fillRect(cx,0,w-cx,h);
   g.strokeStyle=TC.line2;g.lineWidth=1;g.beginPath();g.moveTo(0,cy);g.lineTo(w,cy);g.stroke();
   g.setLineDash([4*dp,4*dp]);g.strokeStyle=TC.mute;g.beginPath();g.moveTo(cx,0);g.lineTo(cx,h);g.stroke();g.setLineDash([]);
   g.font=`${12*dp}px IBM Plex Sans, sans-serif`;g.fillStyle=TC.mute;g.fillText('Re',w-20*dp,cy-5*dp);g.fillText('Im',cx+4*dp,12*dp);g.fillText('−'+Math.round(m/1.15),6*dp,cy-5*dp);
+  g.fillStyle=TC.s2;g.globalAlpha=.55;for(const row of locus())for(const [re,im] of row){const x=cx+re*sc,y=cy-im*sc;if(x>-2&&x<w+2&&y>-2&&y<h+2)g.fillRect(x-.8*dp,y-.8*dp,1.6*dp,1.6*dp);}g.globalAlpha=1;
   g.lineWidth=2.2*dp;
   for(const [re,im] of ps){const x=cx+re*sc,y=cy-im*sc,s=5*dp;g.strokeStyle=re>0?TC.stop:TC.s1;g.beginPath();g.moveTo(x-s,y-s);g.lineTo(x+s,y+s);g.moveTo(x+s,y-s);g.lineTo(x-s,y+s);g.stroke();}
 }
@@ -3401,37 +3558,40 @@ function labUpdate(){
   $('#mRise').textContent=o.blow?'–':fmt(m.rise);$('#mOs').textContent=o.blow?'–':m.os.toFixed(1)+'%';
   $('#mTs').textContent=o.blow?'–':m.ts==null?'> '+o.tEnd+'s':m.ts.toFixed(2)+'s';$('#mTp').textContent=o.blow?'–':m.tp.toFixed(2)+'s';
   $('#mEss').textContent=o.blow?'–':m.ess.toFixed(2)+'°';
-  const ps=labTex(),stable=!ps.some(p=>p[0]>1e-9);
+  const ps=labTex(),stable=MX.stable(loopP());
   $('#mStab').textContent=stable?'Yes':'No';$('#mStab').style.color=stable?'var(--ok)':'var(--err)';
   const notes=[];
-  if(!stable||o.blow)notes.push('This controller is unstable: the joint swings more and more.');
+  if(!stable&&!ps.some(p=>p[0]>1e-9))notes.push('The delay makes this loop swing more and more. Lower the gains.');
+  else if(!stable||o.blow)notes.push('This controller is unstable: the joint swings more and more.');
   else{
     if(o.sat>0.02)notes.push(`The motor hit its speed limit of ${Math.round(labUmax())}°/s for ${o.sat.toFixed(2)} s, so the start is a straight ramp and the math is only exact once it leaves the limit.`);
-    if(LAB.dist&&!LAB.ctl.includes('I'))notes.push('The load leaves an error that P and PD can\'t remove. Try PI or PID.');
+    if(LAB.noise){const n=LAB.noise;LAB.noise=0;const c=labSim();LAB.noise=n;let q=0,k=0;o.t.forEach((t,i)=>{if(t>.6){q+=(o.u[i]-c.u[i])**2;k++;}});notes.push(`The noise makes the motor command jitter by ${Math.round(Math.sqrt(q/k))}°/s.`);}
+    if(LAB.dist&&LAB.dkind!=='push'){}
+    else if(LAB.dist&&!LAB.ctl.includes('I'))notes.push('The load leaves an error that P and PD can\'t remove. Try PI or PID.');
     else if(LAB.dist)notes.push('The integral term pushes the error back to zero after the load.');
   }
   $('#labNote').textContent=notes.join(' ');
   $('#labTag').textContent=`${LAB.ctl} on the ${JNAME[LAB.joint]}`;
   $('#satTxt').textContent=`The ${JNAME[LAB.joint]} can't turn faster than ${Math.round(labUmax())}°/s (from Settings)`;
-  drawLab(o);drawPoles(ps);
+  drawLab(o);drawPoles(ps);loopUI();
 }
 function syncLabUI(){
   const set=(id,v,txt)=>{const r=$('#'+id);r.value=v;fillRange(r);$('#o'+id.slice(1)).textContent=txt;};
   set('lKp',LAB.kp,f1(LAB.kp));set('lKi',LAB.ki,f1(LAB.ki));set('lKd',LAB.kd,LAB.kd.toFixed(2));
-  set('lStep',LAB.step,LAB.step+'°');set('lTau',LAB.tau,LAB.tau+' ms');set('lDsz',LAB.dsz,LAB.dsz+'°/s');
+  set('lStep',LAB.step,LAB.step+'°');set('lTau',LAB.tau,LAB.tau+' ms');set('lDsz',LAB.dsz,LAB.dsz+'°/s');set('lDelay',LAB.delay,LAB.delay+' ms');set('lNoise',LAB.noise,LAB.noise.toFixed(1)+'°');$$('#lDkind button').forEach(b=>b.classList.toggle('on',b.dataset.v===LAB.dkind));
   $('#lSat').checked=LAB.sat;$('#lDist').checked=LAB.dist;$('#dszRow').classList.toggle('off',!LAB.dist);
   $('#rKi').classList.toggle('off',!LAB.ctl.includes('I'));$('#rKd').classList.toggle('off',!LAB.ctl.includes('D'));
   $$('#labCtl button').forEach(b=>b.classList.toggle('on',b.dataset.c===LAB.ctl));
   $$('#labJoint button').forEach(b=>b.classList.toggle('on',b.dataset.j===LAB.joint));
 }
 const labChange=()=>{saveLab();syncLabUI();labUpdate();};
-for(const [id,k] of [['lKp','kp'],['lKi','ki'],['lKd','kd'],['lStep','step'],['lTau','tau'],['lDsz','dsz']])
+for(const [id,k] of [['lKp','kp'],['lKi','ki'],['lKd','kd'],['lStep','step'],['lTau','tau'],['lDsz','dsz'],['lDelay','delay'],['lNoise','noise']])
   $('#'+id).addEventListener('input',e=>{LAB[k]=+e.target.value;labChange();});
 $('#lSat').addEventListener('change',e=>{LAB.sat=e.target.checked;labChange();});
 $('#lDist').addEventListener('change',e=>{LAB.dist=e.target.checked;labChange();});
 $('#labCtl').addEventListener('click',e=>{const b=e.target.closest('button[data-c]');if(b){LAB.ctl=b.dataset.c;labChange();}});
 $('#labJoint').addEventListener('click',e=>{const b=e.target.closest('button[data-j]');if(b){LAB.joint=b.dataset.j;labChange();}});
-const PRESETS={gentle:{ctl:'P',kp:4,dist:false},fast:{ctl:'PD',kp:14,kd:0.25,dist:false},shaky:{ctl:'P',kp:40,kd:0,dist:false},load:{ctl:'PID',kp:10,ki:25,kd:0.2,dist:true}};
+const PRESETS={gentle:{ctl:'P',kp:4,dist:false},fast:{ctl:'PD',kp:14,kd:0.25,dist:false},shaky:{ctl:'P',kp:40,kd:0,dist:false},load:{ctl:'PID',kp:10,ki:25,kd:0.2,dist:true,dkind:'push'}};
 $$('[data-preset]').forEach(b=>b.onclick=()=>{Object.assign(LAB,PRESETS[b.dataset.preset]);labChange();});
 function labTry(){
   if(st.estop){toast('Release the stop first');return;}
@@ -3447,6 +3607,336 @@ function labTry(){
   LAB.live={k,start:st.cur[k],dir:pick.dir,t:0,pts:[[0,0]],done:false};
 }
 $('#labTry').onclick=labTry;
+
+/* =========================================================================
+   Lab: the arm's own math (reach, DH, inverse, Jacobian, torque, moves),
+   the frequency response of the joint loop, and the PDF report.
+   The formulas are in arm-math.js.
+   ========================================================================= */
+const TT=s=>{try{return tr(s);}catch{return s;}};
+const labSub=()=>$('#p-lab').classList.contains('on')?$('.sub.on[data-group="lab"]')?.dataset.sub:'';
+const radOf=j=>[j.yaw*DEG,j.sh*DEG,j.el*DEG],degOf=q=>({yaw:q[0]/DEG,sh:q[1]/DEG,el:q[2]/DEG});
+const masses=()=>({m1:CFG.m1/1000,m2:CFG.m2/1000,mg:CFG.mg/1000,mL:CFG.load/1000});
+const num=(v,d=CFG.dec)=>{const s=(+v).toFixed(d);return +s===0?s.replace('-',''):s.replace('-','−');};
+const angTxt=rad=>CFG.ang==='rad'?num(rad,Math.max(2,CFG.dec))+' rad':num(rad/DEG,Math.max(0,CFG.dec-1))+'°';
+const tqUnit=()=>CFG.tq==='nm'?'N·m':'kg·cm';
+const tqNum=nm=>CFG.tq==='nm'?num(nm,Math.max(2,CFG.dec)):num(nm/MX.KGCM);
+const tqTxt=nm=>tqNum(nm)+' '+tqUnit();
+const UNIT_MM={mm:1,cm:10,in:25.4},lenNum=m=>num(m*1000/UNIT_MM[CFG.units],CFG.units==='mm'?0:CFG.dec),lenTxt=m=>lenNum(m)+' '+CFG.units;
+const stallNm=()=>CFG.stall*MX.KGCM,loadLvl=t=>Math.abs(t)>stallNm()?2:Math.abs(t)>stallNm()/CFG.sf?1:0;
+const LVL=[['OK',''],['Close to the limit',' warn'],['Too much',' err']];
+const setBadge=(el,[t,c])=>{if(el.textContent!==t&&el._t!==t){el._t=t;el.textContent=t;}el.className='badge'+c;};
+
+/* ---------- charts ---------- */
+function fitCanvas(c){const r=c.getBoundingClientRect(),dp=devicePixelRatio||1,w=Math.round(r.width*dp),h=Math.round(r.height*dp);if(!w)return null;if(c.width!==w||c.height!==h){c.width=w;c.height=h;}return{g:c.getContext('2d'),w,h,dp};}
+const niceStep=(span,n)=>{const p=10**Math.floor(Math.log10(span/n)),k=span/n/p;return p*(k<1.5?1:k<3.5?2:k<7.5?5:10);};
+// one chart: lines over x, with ticks in clear space; o:{x,series:[[ys,color,dash]],unit,log,lines:[[value,color]],marks:[[x,color]],xt,step}
+function plot({g,w,h,dp},o){
+  const all=o.series.flatMap(s=>s[0]).concat((o.lines||[]).map(l=>l[0])).filter(isFinite);let lo=o.lo??Math.min(...all),hi=o.hi??Math.max(...all);
+  if(hi-lo<1e-9){hi+=1;lo-=1;}if(o.lo==null){const m=(hi-lo)*.08;lo-=m;hi+=m;}
+  g.clearRect(0,0,w,h);g.font=`${12*dp}px IBM Plex Sans, IBM Plex Sans Arabic, sans-serif`;g.lineWidth=dp;g.textBaseline='middle';g.textAlign='right';
+  const st=o.step||niceStep(hi-lo,h/dp>150?5:3),ticks=[];for(let v=Math.ceil(lo/st)*st;v<=hi+1e-9;v+=st)ticks.push(Math.abs(v)<1e-9?0:v);
+  const dec=Math.max(0,-Math.floor(Math.log10(st)+1e-9)),lab=v=>v.toFixed(dec).replace('-','−');
+  const pl=Math.max(...ticks.map(v=>g.measureText(lab(v)).width),18*dp)+8*dp,pb=20*dp,pt=(o.unit?20:8)*dp,pr=8*dp;
+  const x0=o.x[0],x1=o.x[o.x.length-1],fx=o.log?Math.log10:v=>v,X=v=>pl+(w-pl-pr)*(fx(v)-fx(x0))/(fx(x1)-fx(x0)),Y=v=>h-pb-(h-pb-pt)*(v-lo)/(hi-lo);
+  for(const v of ticks){g.strokeStyle=v===0?TC.line2:TC.line;g.beginPath();g.moveTo(pl,Y(v));g.lineTo(w-pr,Y(v));g.stroke();g.fillStyle=TC.mute;g.fillText(lab(v),pl-6*dp,Y(v));}
+  g.textAlign='center';
+  const xs=[];if(o.log)for(let e=Math.ceil(fx(x0)-1e-9);e<=fx(x1)+1e-9;e++)xs.push(10**e);else{const s=niceStep(x1-x0,5);for(let v=x0;v<=x1+1e-9;v+=s)xs.push(v);}
+  for(const v of xs){g.strokeStyle=TC.line;g.beginPath();g.moveTo(X(v),pt);g.lineTo(X(v),h-pb);g.stroke();g.fillStyle=TC.mute;const t=(+v.toFixed(3))+(o.xu||'');g.fillText(t,clamp(X(v),pl+g.measureText(t).width/2-6*dp,w-g.measureText(t).width/2-2*dp),h-pb/2+2*dp);}
+  if(o.unit){g.textAlign='left';g.fillText(o.unit,2*dp,9*dp);}
+  if(o.xt){g.textAlign='right';g.fillText(o.xt,w-pr,9*dp);}
+  for(const [v,c] of o.lines||[]){if(v<lo||v>hi)continue;g.strokeStyle=c;g.setLineDash([5*dp,4*dp]);g.beginPath();g.moveTo(pl,Y(v));g.lineTo(w-pr,Y(v));g.stroke();g.setLineDash([]);}
+  for(const [v,c] of o.marks||[]){if(!(v>=x0&&v<=x1))continue;g.strokeStyle=c;g.setLineDash([3*dp,4*dp]);g.beginPath();g.moveTo(X(v),pt);g.lineTo(X(v),h-pb);g.stroke();g.setLineDash([]);}
+  g.save();g.beginPath();g.rect(pl,pt,w-pl-pr,h-pb-pt);g.clip();g.lineJoin='round';
+  for(const [ys,c,dash] of o.series){g.strokeStyle=c;g.lineWidth=2*dp;if(dash)g.setLineDash([6*dp,4*dp]);g.beginPath();ys.forEach((v,i)=>i?g.lineTo(X(o.x[i]),Y(v)):g.moveTo(X(o.x[i]),Y(v)));g.stroke();g.setLineDash([]);}
+  g.restore();
+}
+
+/* ---------- reach zone, seen from the side or from above ---------- */
+const RZ={view:'side',key:'',img:null},RZ_BOX={side:{x0:-.13,x1:.36,y0:-.02,y1:.40},top:{x0:-.05,x1:.36,y0:-.36,y1:.36}};
+const heat=(a,b)=>{const g=MX.gravity(a,b,masses());return Math.max(Math.abs(g[1]),Math.abs(g[2]));};
+const HEAT=()=>[TC.s3,TC.warn,TC.stop];
+function rzMap(w,h,view,torque){
+  const B=RZ_BOX[view],k=Math.min(w/(B.x1-B.x0),h/(B.y1-B.y0)),ox=(w-k*(B.x1-B.x0))/2,oy=(h-k*(B.y1-B.y0))/2;
+  return{k,X:v=>ox+(v-B.x0)*k,Y:v=>h-oy-(v-B.y0)*k,ux:p=>(p-ox)/k+B.x0,uy:p=>(h-oy-p)/k+B.y0};
+}
+function rzDraw({g,w,h,dp},view,torque,j){
+  const m=rzMap(w,h,view),t=MX.tool(...radOf(j)),zt=Math.round(t.z*200)/200;
+  const key=[w,h,view,torque,view==='top'?zt:0,TC.s3,TC.s2,torque?[CFG.m1,CFG.m2,CFG.mg,CFG.load,CFG.stall,CFG.sf]:''].join();
+  const cache=rzDraw.c||(rzDraw.c={}),slot=view+torque;let img=cache[slot];
+  if(!img||img.key!==key){
+    const c=document.createElement('canvas');c.width=w;c.height=h;const q=c.getContext('2d'),s=Math.max(1,Math.round(dp)),H=HEAT();q.globalAlpha=torque?.75:.22;
+    for(let y=0;y<h;y+=s)for(let x=0;x<w;x+=s){const a=m.ux(x+s/2),b=m.uy(y+s/2);let yaw=0,r=a,z=b;if(view==='top'){yaw=Math.atan2(b,a)/DEG;r=Math.hypot(a,b);z=zt;}
+      if(z<0||r<0)continue;const o=ik(yaw,r*10,z*10);if(!o)continue;q.fillStyle=torque?H[loadLvl(heat(o.sh*DEG,o.el*DEG))]:TC.s2;q.fillRect(x,y,s,s);}
+    img=cache[slot]={key,c};
+  }
+  g.clearRect(0,0,w,h);g.drawImage(img.c,0,0);g.lineCap='round';g.lineJoin='round';g.font=`${12*dp}px IBM Plex Sans, IBM Plex Sans Arabic, sans-serif`;g.textBaseline='middle';
+  const ticks=[0,.1,.2,.3];g.fillStyle=TC.mute;g.strokeStyle=TC.line2;g.lineWidth=dp;
+  if(view==='side'){
+    g.beginPath();g.moveTo(0,m.Y(0));g.lineTo(w,m.Y(0));g.stroke();
+    g.textAlign='center';for(const v of ticks)g.fillText(lenNum(v),m.X(v),m.Y(0)-8*dp);
+    g.textAlign='left';g.fillText(CFG.units,m.X(.3)+16*dp,m.Y(0)-8*dp);
+    const [,a,b]=radOf(j),G=MX.GEO,s=[0,G.H],e=[G.L1*Math.cos(a),G.H+G.L1*Math.sin(a)],k=[e[0]+G.L2*Math.cos(b),e[1]+G.L2*Math.sin(b)],p=[t.r,t.z];
+    const L=(pts,c,lw)=>{g.strokeStyle=c;g.lineWidth=lw*dp;g.beginPath();pts.forEach((v,i)=>i?g.lineTo(m.X(v[0]),m.Y(v[1])):g.moveTo(m.X(v[0]),m.Y(v[1])));g.stroke();};
+    L([[-.045,0],[.045,0],[.03,.05],[0,G.H]],TC.mute,2);L([s,e,k],TC.text,5);L([k,[p[0],k[1]],p],TC.text,2.5);
+    for(const v of [s,e,k]){g.fillStyle=TC.panel;g.strokeStyle=TC.text;g.lineWidth=2*dp;g.beginPath();g.arc(m.X(v[0]),m.Y(v[1]),4*dp,0,7);g.fill();g.stroke();}
+    g.fillStyle=TC.s1;g.beginPath();g.arc(m.X(p[0]),m.Y(p[1]),6*dp,0,7);g.fill();
+  }else{
+    g.beginPath();g.moveTo(m.X(0),0);g.lineTo(m.X(0),h);g.moveTo(m.X(0),m.Y(0));g.lineTo(w,m.Y(0));g.stroke();
+    g.textAlign='center';for(const v of ticks.slice(1))g.fillText(lenNum(v),m.X(v),m.Y(0)+10*dp);
+    g.strokeStyle=TC.text;g.lineWidth=5*dp;g.beginPath();g.moveTo(m.X(0),m.Y(0));g.lineTo(m.X(t.x),m.Y(t.y));g.stroke();
+    g.fillStyle=TC.panel;g.lineWidth=2*dp;g.beginPath();g.arc(m.X(0),m.Y(0),7*dp,0,7);g.fill();g.stroke();
+    g.fillStyle=TC.s1;g.beginPath();g.arc(m.X(t.x),m.Y(t.y),6*dp,0,7);g.fill();
+  }
+}
+function goTool(yaw,r,z){
+  if(st.estop){toast('Release the stop first');return;}
+  const j=ik(yaw,r*10,z*10);if(!j){toast('The arm can\'t reach that point');return;}
+  takeManual();if(setTarget({...j,grip:st.tgt.grip}))haptic(8);else toast('Too close to the table, the belt or a bin');
+}
+for(const [id,torque] of [['rzC',false],['tqC',true]])$('#'+id).addEventListener('click',e=>{
+  const c=e.currentTarget,b=c.getBoundingClientRect(),view=torque?'side':RZ.view,m=rzMap(b.width,b.height,view),x=m.ux(e.clientX-b.left),y=m.uy(e.clientY-b.top),t=MX.tool(...radOf(st.cur));
+  if(view==='side')goTool(st.tgt.yaw,x,y);else goTool(Math.atan2(y,x)/DEG,Math.hypot(x,y),t.z);});
+$('#rzSeg').addEventListener('click',e=>{const b=e.target.closest('button[data-v]');if(!b)return;RZ.view=b.dataset.v;$$('#rzSeg button').forEach(x=>x.classList.toggle('on',x===b));mathLive(true);});
+
+/* ---------- Arm: DH table, matrices, inverse solution, Jacobian ---------- */
+const AR={mat:'T',ik:null,edit:false};
+const TH=['θ₁','θ₂','θ₃','θ₄'];
+const matHtml=M=>`<div class="mtx" style="--n:${M[0].length}">${M.flat().map(v=>`<span>${v}</span>`).join('')}</div>`;
+const put=(el,h)=>{if(el._h!==h){el._h=h;el.innerHTML=h;}};
+const dhHtml=q=>`<table class="mt-t"><thead><tr><th>i</th><th>θ</th><th>d</th><th>a</th><th>α</th></tr></thead><tbody>${MX.dhRows(...q).map((r,i)=>`<tr><td>${i+1}</td><td>${angTxt(r.th)}</td><td>${lenNum(r.d)}</td><td>${lenNum(r.a)}</td><td>${angTxt(r.al)}</td></tr>`).join('')}</tbody></table>`;
+function matOf(which,q){
+  const M=which==='T'?MX.frames(...q)[4]:MX.dhMat(MX.dhRows(...q)[which-1]);
+  return M.map((r,i)=>r.map((v,j)=>i===3?String(Math.round(v)):j===3?lenNum(v):num(v,Math.max(2,CFG.dec))));
+}
+function solve(x,y,z){                             // metres
+  const s=MX.inverse(x,y,z);
+  s.list=(s.sols||[]).map(q=>{const j=degOf([q.yaw,q.a,q.b]);return{...j,ok:jointsOk(j)};});return s;
+}
+const solRows=s=>s.list.length?['Elbow up','Elbow down'].map((n,i)=>{const o=s.list[i];return `<tr><td>${n}</td><td>${angTxt(o.yaw*DEG)}</td><td>${angTxt(o.sh*DEG)}</td><td>${angTxt(o.el*DEG)}</td><td class="${o.ok?'good':'bad'}">${o.ok?'OK':'Past a limit'}</td></tr>`;}).join(''):'';
+const solTable=s=>`<table class="mt-t"><thead><tr><th></th><th>Base</th><th>Shoulder</th><th>Elbow</th><th></th></tr></thead><tbody>${solRows(s)}</tbody></table>`;
+function ikTex(s){
+  const L=v=>lenNum(v).replace('−','-'),A=v=>CFG.ang==='rad'?(+v).toFixed(3):(v/DEG).toFixed(1)+'^\\circ';
+  const o=[[ 'Base',String.raw`\theta_1=\operatorname{atan2}(y,x)=${A(s.yaw)}`],
+    ['Wrist',String.raw`D=\sqrt{(r-a_4)^2+(z+${L(-MX.GEO.GY)}-d_1)^2}=${L(s.D)}`]];
+  if(s.sols){o.push(['Shoulder',String.raw`\theta_2=\gamma\pm\beta,\quad \gamma=${A(s.ga)},\quad \cos\beta=\dfrac{a_2^2+D^2-a_3^2}{2\,a_2 D},\quad \beta=${A(s.be)}`],
+    ['Elbow',String.raw`\theta_2+\theta_3=\operatorname{atan2}(z_w-a_2\sin\theta_2,\;r_w-a_2\cos\theta_2)`]);}
+  return o;
+}
+function ikShow(){
+  const f=UNIT_MM[CFG.units]/1000,[x,y,z]=['ikX','ikY','ikZ'].map(i=>parseFloat($('#'+i).value)*f);
+  const bad=![x,y,z].every(isFinite),t0=AR.edit?null:MX.tool(...radOf(st.cur)),s=t0?solve(t0.x,t0.y,t0.z):bad?null:solve(x,y,z);AR.ik=s;
+  $('#ikGo').disabled=!s||!s.list.some((o,i)=>i===0&&o.ok);
+  $('#ikNote').textContent=bad?'Type three numbers':!s.sols?'Out of reach: the point is further than the two arms together, or too close to the shoulder':'';
+  put($('#ikSol'),s&&s.sols?solTable(s):'');
+  const rows=s?ikTex(s):[],k=JSON.stringify(rows)+!!window.katex;if($('#ikTex')._k!==k){$('#ikTex')._k=k;$('#ikTex').innerHTML=rows.map(r=>`<div class="texrow"><span>${r[0]}</span><div class="tex"></div></div>`).join('');rows.forEach((r,i)=>tex($$('#ikTex .tex')[i],r[1]));}
+}
+function ikFill(){const t=MX.tool(...radOf(st.cur));$('#ikX').value=lenNum(t.x).replace('−','-');$('#ikY').value=lenNum(t.y).replace('−','-');$('#ikZ').value=lenNum(t.z).replace('−','-');ikShow();}
+for(const i of ['ikX','ikY','ikZ'])$('#'+i).addEventListener('input',()=>{AR.edit=true;ikShow();});
+$('#ikNow').onclick=()=>{AR.edit=false;ikFill();};
+$('#ikGo').onclick=()=>{const o=AR.ik?.list[0];if(!o||!o.ok)return;if(st.estop){toast('Release the stop first');return;}takeManual();if(!setTarget({yaw:o.yaw,sh:o.sh,el:o.el,grip:st.tgt.grip}))toast('Too close to the table, the belt or a bin');};
+$('#matSeg').addEventListener('click',e=>{const b=e.target.closest('button[data-m]');if(!b)return;AR.mat=b.dataset.m;$$('#matSeg button').forEach(x=>x.classList.toggle('on',x===b));mathLive(true);});
+const nearSing=j=>MX.dexterity(j.sh*DEG,j.el*DEG)<.5||Math.abs(MX.tool(...radOf(j)).r)<.04;
+function jacNums(j){
+  const q=radOf(j),J=MX.jacobian(...q),sv=MX.singular(J),qd=[st.vel.yaw,st.vel.sh,st.vel.el].map(v=>v*DEG),v=J.map(r=>r.reduce((s,x,k)=>s+x*qd[k],0));
+  return{J,det:MX.det3(J),cond:sv[2]>1e-9?sv[0]/sv[2]:Infinity,dex:MX.dexterity(q[1],q[2]),speed:Math.hypot(...v)};
+}
+const jacHtml=J=>matHtml(J.map(r=>r.map(v=>num(v*1000,0))));
+function armUI(){
+  const j=st.cur,q=radOf(j),c=fitCanvas($('#rzC'));if(c)rzDraw(c,RZ.view,false,j);
+  $('#rzTag').textContent=RZ.view==='side'?lenTxt(MX.tool(...q).z)+' high':'at '+lenTxt(MX.tool(...q).z);
+  put($('#dhT'),dhHtml(q));put($('#dhM'),matHtml(matOf(AR.mat,q)));
+  const n=jacNums(j);put($('#jacM'),jacHtml(n.J));
+  $('#jDet').textContent=num(n.det*1e6,0);$('#jCond').textContent=isFinite(n.cond)?num(n.cond,1):'∞';$('#jDex').textContent=Math.round(n.dex*100)+'%';
+  $('#jSpd').textContent=Math.round(n.speed*1000);
+  setBadge($('#jBadge'),nearSing(j)?['Near singular',' warn']:['Good','']);
+  if(!AR.edit&&document.activeElement?.closest?.('#ikBox')==null&&(AR.last!==JSON.stringify(q)+CFG.units+CFG.ang+CFG.dec)){AR.last=JSON.stringify(q)+CFG.units+CFG.ang+CFG.dec;ikFill();}
+}
+
+/* ---------- Torque: what each servo has to hold ---------- */
+const JN3=['Base','Shoulder','Elbow'];
+function torqueUI(){
+  const j=st.cur,g=MX.gravity(j.sh*DEG,j.el*DEG,masses()),c=fitCanvas($('#tqC'));if(c)rzDraw(c,'side',true,j);
+  put($('#tqBars'),JN3.map((n,i)=>{const p=Math.min(100,Math.abs(g[i])/stallNm()*100),l=loadLvl(g[i]);return `<div class="tqr"><span>${n}</span><div class="tqb l${l}"><i style="width:${p.toFixed(0)}%"></i><u style="left:${(100/CFG.sf).toFixed(0)}%"></u></div><b>${tqNum(g[i])}</b></div>`;}).join(''));
+  $('#tqUnit').textContent=tqUnit();
+  setBadge($('#tqBadge'),LVL[Math.max(...g.map(loadLvl))]);
+  const ml=MX.maxLoad(j.sh*DEG,j.el*DEG,masses(),stallNm()/CFG.sf),mx=MX.maxLoad(j.sh*DEG,j.el*DEG,masses(),stallNm());
+  const gr=v=>v>5?'> 5 kg':Math.round(v*1000)+' g';$('#tqSafe').textContent=gr(ml);$('#tqMax').textContent=gr(mx);
+  $('#tqStall').textContent=tqTxt(stallNm());
+}
+
+/* ---------- Moves: trapezoid, cubic and quintic ---------- */
+const MVKEY='msarm.move.v1',MV={from:'home',to:'ready',prof:'quintic',path:'joint',T:1.5,show:'q',plan:null,key:'',from0:null,run:null};
+try{const s=JSON.parse(localStorage.getItem(MVKEY)||'null');if(s){for(const k of ['from','to'])if($(`#mvTo option[value="${s[k]}"]`)||s[k]==='now')MV[k]=s[k];if(MX.PROFILES[s.prof])MV.prof=s.prof;if(s.path==='line')MV.path='line';if(s.T>=.3&&s.T<=6)MV.T=+s.T;}}catch{}
+const saveMV=()=>{try{localStorage.setItem(MVKEY,JSON.stringify({from:MV.from,to:MV.to,prof:MV.prof,path:MV.path,T:MV.T}));}catch{}};
+const mvPose=n=>n==='now'?(MV.run?MV.from0:{...st.cur}):n==='home'?HOME:poseFor(n);
+const mvAllowed=q=>jointsOk(degOf(q));
+function mvPlan(T=MV.T){const a=mvPose(MV.from),b=mvPose(MV.to);if(!a||!b)return null;return MX.plan({from:radOf(a),to:radOf(b),T,prof:MV.prof,line:MV.path==='line',m:masses(),allowed:mvAllowed});}
+const VLIM=()=>[VMAX.yaw,VMAX.sh,VMAX.el].map(v=>v*DEG);
+function mvPeaks(p){const pk=(a,k)=>Math.max(...a.map(r=>Math.abs(r[k])));return[0,1,2].map(k=>({v:pk(p.v,k),w:pk(p.w,k),t:pk(p.tau,k),vl:VLIM()[k]}));}
+const mvFits=p=>p&&p.ok&&mvPeaks(p).every(o=>o.v<=o.vl*1.0001&&o.t<=stallNm()/CFG.sf);
+function mvShortest(){let lo=.1,hi=10;if(!mvFits(mvPlan(hi)))return null;for(let i=0;i<24;i++){const m=(lo+hi)/2;mvFits(mvPlan(m))?hi=m:lo=m;}return hi;}
+const MVS={q:['Angle',()=>CFG.ang==='rad'?1:1/DEG,()=>CFG.ang==='rad'?'rad':'°'],v:['Speed',()=>CFG.ang==='rad'?1:1/DEG,()=>CFG.ang==='rad'?'rad/s':'°/s'],w:['Acceleration',()=>CFG.ang==='rad'?1:1/DEG,()=>CFG.ang==='rad'?'rad/s²':'°/s²'],tau:['Torque',()=>CFG.tq==='nm'?1:1/MX.KGCM,tqUnit]};
+function mvChart(c,p,show){const [,k,u]=MVS[show],f=k(),lim=show==='tau'?[stallNm()/CFG.sf*f,-stallNm()/CFG.sf*f]:[];const top=Math.max(...p[show].flat().map(v=>Math.abs(v*f)));
+  plot(c,{x:p.t,series:[0,1,2].map(i=>[p[show].map(r=>r[i]*f),[TC.s1,TC.s2,TC.s3][i]]),unit:TT(MVS[show][0])+', '+u(),xu:'s',lines:lim.filter(v=>Math.abs(v)<top*1.6).map(v=>[v,TC.stop]),marks:MV.run?.t>=0&&c.live?[[MV.run.t,TC.mute]]:[]});}
+const mvTable=p=>`<table class="mt-t"><thead><tr><th></th><th>Top speed</th><th>Limit</th><th>Top torque</th></tr></thead><tbody>${mvPeaks(p).map((o,i)=>`<tr><td>${JN3[i]}</td><td class="${o.v>o.vl*1.0001?'bad':''}">${angTxt(o.v)}/s</td><td>${angTxt(o.vl)}/s</td><td class="${['','warn','bad'][loadLvl(o.t)]}">${tqTxt(o.t)}</td></tr>`).join('')}</tbody></table>`;
+function moveUI(force){
+  const a=mvPose(MV.from),b=mvPose(MV.to),key=JSON.stringify([a,b,MV.prof,MV.path,MV.T,MV.show,masses(),CFG.stall,CFG.sf,VLIM(),CFG.ang,CFG.dec,CFG.tq,TC.s1]);
+  if(force||key!==MV.key){MV.key=key;const p=MV.plan=mvPlan();
+    const fits=mvFits(p),slow=p&&p.ok&&mvPeaks(p).some(o=>o.v>o.vl*1.0001),same=a&&b&&ARMJ.every(k=>Math.abs(a[k]-b[k])<.05);
+    $('#mvNote').textContent=same?'Pick two different poses':!p||!p.ok?(MV.path==='line'?'The straight line leaves the reach zone. Use Joints, or pick another pose.':'This move goes past a joint limit'):slow?'Too fast for the servos. Give it more time.':!fits?'This move needs more torque than the safe limit':'';
+    setBadge($('#mvBadge'),same?['–',' off']:fits?['OK','']:['Too much',' err']);
+    $('#mvRun').disabled=!p||!p.ok||same||slow;put($('#mvPk'),p&&p.ok?mvTable(p):'');}
+  const c=fitCanvas($('#mvC'));if(c){c.live=true;if(MV.plan?.ok)mvChart(c,MV.plan,MV.show);else c.g.clearRect(0,0,c.w,c.h);}
+}
+function syncMV(){
+  $('#mvFrom').value=MV.from;$('#mvTo').value=MV.to;$('#mvT').value=MV.T;fillRange($('#mvT'));$('#oMvT').textContent=MV.T.toFixed(2)+' s';
+  for(const [id,k] of [['mvProf','prof'],['mvPath','path'],['mvShow','show']])$$('#'+id+' button').forEach(b=>b.classList.toggle('on',b.dataset.v===MV[k]));
+}
+const mvChange=()=>{saveMV();syncMV();moveUI(true);};
+for(const [id,k] of [['mvProf','prof'],['mvPath','path'],['mvShow','show']])$('#'+id).addEventListener('click',e=>{const b=e.target.closest('button[data-v]');if(b){MV[k]=b.dataset.v;mvChange();}});
+$('#mvFrom').addEventListener('change',e=>{MV.from=e.target.value;mvChange();});$('#mvTo').addEventListener('change',e=>{MV.to=e.target.value;mvChange();});
+$('#mvT').addEventListener('input',e=>{MV.T=+e.target.value;mvChange();});
+$('#mvFast').onclick=()=>{const T=mvShortest();if(!T){toast('No time is long enough for this move with this load');return;}MV.T=Math.min(6,Math.max(.3,Math.ceil(T*20)/20));mvChange();};
+// running it: first walk to the start pose, then follow the plan
+function mvStop(){if(!MV.run)return;MV.run=null;st.tgt={...(UNO.plan&&unoDrives()?UNO.plan.cur:st.cur),grip:st.tgt.grip};for(const k of ARMJ)st.vel[k]=0;$('#mvRun').textContent='Run it on the 3D arm';}
+$('#mvRun').onclick=()=>{
+  if(MV.run){mvStop();return;}
+  if(st.estop){toast('Release the stop first');return;}if(RM.role==='viewer'){toast('Only on the station');return;}
+  const p=mvPlan();if(!p||!p.ok)return;
+  if(p.q.slice(1).some(q=>!safe({...degOf(q),grip:st.tgt.grip}))){toast('This move would hit the table, the belt or a bin');return;}
+  takeManual();MV.from0={...st.cur};const a=degOf(p.q[0]);st.tgt={...a,grip:st.tgt.grip};MV.run={p,t:-1,w:0,tgt:st.tgt};$('#mvRun').textContent='Stop';
+};
+function mvServo(dt){                              // called instead of the normal joint motion; false: let the joints move as usual
+  const r=MV.run;if(!r)return false;
+  if(r.tgt!==st.tgt){MV.run=null;$('#mvRun').textContent='Run it on the 3D arm';return false;}
+  if(r.t<0){r.w+=dt;if(ARMJ.every(k=>Math.abs(st.cur[k]-st.tgt[k])<.15&&Math.abs(st.vel[k])<1)){r.w2=(r.w2||0)+dt;if(r.w2>.35)r.t=0;}else if(r.w>12)mvStop();return false;}
+  r.t+=dt;const q=degOf(r.p.at(Math.min(1,r.t/MV_T(r)))||r.p.q[r.p.q.length-1]);
+  for(const k of ARMJ){st.vel[k]=(q[k]-st.cur[k])/Math.max(dt,1e-3);st.cur[k]=q[k];}
+  if(r.t>=MV_T(r)){for(const k of ARMJ)st.vel[k]=0;st.tgt={...q,grip:st.tgt.grip};MV.run=null;$('#mvRun').textContent='Run it on the 3D arm';}
+  return true;
+}
+const MV_T=r=>r.p.t[r.p.t.length-1];
+
+/* ---------- Loop: poles and root locus, Bode, Nyquist ---------- */
+const loopP=()=>({...labGains(),td:LAB.delay/1000});
+function locus(){const g=labGains(),out=[];for(let i=0;i<=500;i++){const K=10**(-2+3.2*i/500);out.push(g.ki>0?polyRoots([g.tau,1+K*g.kd,K*g.kp,K*g.ki]):polyRoots([g.tau,1+K*g.kd,K*g.kp]));}return out;}
+function bodeDraw({g,w,h,dp},p,m){
+  const B=MX.bode(p,.1,1000,300),x=B.map(b=>b.w),mark=[];if(m.wc)mark.push([m.wc,TC.s4]);if(m.wg)mark.push([m.wg,TC.warn]);
+  const half=Math.round(h/2),c=document.createElement('canvas');c.width=w;c.height=half;const s={g:c.getContext('2d'),w,h:half,dp};g.clearRect(0,0,w,h);
+  plot(s,{x,log:true,series:[[B.map(b=>b.db),TC.s1]],unit:'dB',step:40,lo:-80,hi:80,lines:[[0,TC.mute]],marks:mark});g.drawImage(c,0,0);
+  const lo=Math.max(-360,Math.min(-200,Math.floor(Math.min(...B.map(b=>b.ph))/90)*90));
+  plot(s,{x,log:true,series:[[B.map(b=>b.ph),TC.s2]],unit:'°',step:90,lo,hi:0,lines:[[-180,TC.mute]],marks:mark,xt:'rad/s'});g.drawImage(c,0,half);
+}
+function nyqDraw({g,w,h,dp},p){
+  const B=MX.bode(p,.3,2000,900),k=h/3.4,X=v=>w*.62+v*k,Y=v=>h/2-v*k;g.clearRect(0,0,w,h);g.font=`${12*dp}px IBM Plex Sans, sans-serif`;g.textBaseline='middle';
+  g.lineWidth=dp;g.strokeStyle=TC.line2;g.beginPath();g.moveTo(0,Y(0));g.lineTo(w,Y(0));g.moveTo(X(0),0);g.lineTo(X(0),h);g.stroke();
+  g.setLineDash([3*dp,4*dp]);g.strokeStyle=TC.mute;g.beginPath();g.arc(X(0),Y(0),k,0,7);g.stroke();g.setLineDash([]);
+  for(const s of [1,-1]){g.strokeStyle=TC.s1;g.globalAlpha=s>0?1:.35;g.lineWidth=2*dp;g.beginPath();B.forEach((b,i)=>i?g.lineTo(X(b.re),Y(s*b.im)):g.moveTo(X(b.re),Y(s*b.im)));g.stroke();}g.globalAlpha=1;
+  g.fillStyle=TC.stop;g.beginPath();g.arc(X(-1),Y(0),5*dp,0,7);g.fill();g.fillText('−1',X(-1)-8*dp,Y(0)+16*dp);g.fillStyle=TC.mute;g.fillText('Re',w-20*dp,Y(0)-9*dp);g.fillText('Im',X(0)+5*dp,9*dp);
+}
+function loopUI(){
+  const p=loopP(),m=MX.margins(p),on=MX.stable(p);labLoop=m;
+  $('#lgGm').textContent=!on?'–':m.gm===Infinity?'∞':num(m.gm,1)+' dB';$('#lgPm').textContent=!on||m.pm==null?'–':num(m.pm,0)+'°';$('#lgWc').textContent=m.wc?num(m.wc,1):'–';
+  $('#lgDm').textContent=!on?'–':Math.round((m.dm-p.td)*1000)+' ms';$('#lgBw').textContent=on&&m.bw?num(m.bw,1):'–';$('#lgMs').textContent=on?num(m.ms,2):'–';
+  $('#poleChart').hidden=LAB.loop!=='poles';$('#bodeC').hidden=LAB.loop!=='bode';$('#nyqC').hidden=LAB.loop!=='nyq';
+  $$('#loopSeg button').forEach(b=>b.classList.toggle('on',b.dataset.v===LAB.loop));
+  if(LAB.loop==='bode'){const c=fitCanvas($('#bodeC'));if(c)bodeDraw(c,p,m);}else if(LAB.loop==='nyq'){const c=fitCanvas($('#nyqC'));if(c)nyqDraw(c,p);}
+}
+let labLoop=null;
+$('#loopSeg').addEventListener('click',e=>{const b=e.target.closest('button[data-v]');if(!b)return;LAB.loop=b.dataset.v;saveLab();loopUI();labSize();drawPoles(labPoles());});
+$('#lDkind').addEventListener('click',e=>{const b=e.target.closest('button[data-v]');if(!b)return;LAB.dkind=b.dataset.v;LAB.dist=true;labChange();});
+// fastest gains that stay calm: small overshoot and a healthy distance from trouble (Ms)
+$('#labAuto').onclick=()=>{
+  const keep={kp:LAB.kp,ki:LAB.ki,kd:LAB.kd},I=LAB.ctl.includes('I'),D=LAB.ctl.includes('D'),noise=LAB.noise,td=LAB.delay/1000,tau=LAB.tau/1000,c=[];LAB.noise=0;
+  for(const kp of [1,1.5,2,3,4,5,6,8,10,12,15,18,22,27,33,40,50,60])for(const ki of I?[2,5,10,15,20,30,45,60,80]:[0])for(const kd of D?[0,.1,.2,.35,.5,.75,1,1.25,1.5]:[0]){
+    const p={kp,ki,kd,tau,td};if(!MX.stableNoDelay(p))continue;Object.assign(LAB,{kp,ki,kd});const o=labSim(4);if(o.blow)continue;const m=labMetrics(o);if(m.ts==null||m.os>8)continue;c.push({kp,ki,kd,j:m.ts+m.os*.03+(LAB.dist?m.ess*.3:0),p});}
+  c.sort((a,b)=>a.j-b.j);const best=c.find(o=>MX.stable(o.p)&&MX.margins(o.p).ms<1.7);
+  Object.assign(LAB,best?{kp:best.kp,ki:I?best.ki:keep.ki,kd:D?best.kd:keep.kd}:keep,{noise});toast(best?'Gains tuned for this motor':'No calm setting found. Try another controller.');labChange();
+};
+
+/* ---------- the DH frames, drawn on the 3D arm ---------- */
+const axesG=new THREE.Group();axesG.visible=false;scene.add(axesG);
+{const rod=new THREE.CylinderGeometry(.014,.014,.42,8).translate(0,.21,0),tip=new THREE.ConeGeometry(.035,.09,12).translate(0,.45,0);
+const mats=[0xd92d20,0x16a34a,0x2563eb].map(c=>new THREE.MeshBasicMaterial({color:c,depthTest:false,transparent:true,toneMapped:false})),turn=[[0,0,-Math.PI/2],[0,0,0],[Math.PI/2,0,0]];
+for(let i=0;i<5;i++){const f=new THREE.Group();f.matrixAutoUpdate=false;mats.forEach((m,k)=>{for(const g of [rod,tip]){const b=new THREE.Mesh(g,m);b.rotation.set(...turn[k]);b.renderOrder=20;f.add(b);}});axesG.add(f);}}
+function axesPose(j){
+  axesG.visible=!!CFG.axes;if(!CFG.axes)return;
+  const F=MX.frames(...radOf(j)),I=[[1,0,0,0],[0,1,0,0],[0,0,1,0],[0,0,0,1]];
+  [I,F[0],F[1],F[2],F[4]].forEach((T,i)=>{const m=axesG.children[i].matrix;m.set(T[0][0],T[0][1],T[0][2],T[0][3]*10,T[2][0],T[2][1],T[2][2],T[2][3]*10,-T[1][0],-T[1][1],-T[1][2],-T[1][3]*10,0,0,0,1);axesG.children[i].matrixWorldNeedsUpdate=true;});
+}
+
+/* ---------- settings for the math ---------- */
+const MSET=[['setM1','m1',v=>v+' g'],['setM2','m2',v=>v+' g'],['setMg','mg',v=>v+' g'],['setStall','stall',v=>tqTxt(v*MX.KGCM)],['setSf','sf',v=>v+'×'],['tqLoad','load',v=>v+' g']];
+function syncMathSet(){
+  for(const [id,k,f] of MSET){const r=$('#'+id);r.value=CFG[k];fillRange(r);$('#o'+id[0].toUpperCase()+id.slice(1)).textContent=f(CFG[k]);}
+  for(const [id,k] of [['angSeg','ang'],['tqSeg','tq'],['decSeg','dec']])$$('#'+id+' button').forEach(b=>b.classList.toggle('on',b.dataset.v===String(CFG[k])));
+  $('#setSing').checked=CFG.sing;$('#setAxes').checked=$('#axesOn').checked=CFG.axes;
+}
+const mathSet=(k,v)=>{CFG[k]=v;saveCfg();syncMathSet();mathLive(true);};
+for(const [id,k] of MSET)$('#'+id).addEventListener('input',e=>mathSet(k,+e.target.value));
+for(const [id,k] of [['angSeg','ang'],['tqSeg','tq'],['decSeg','dec']])$('#'+id).addEventListener('click',e=>{const b=e.target.closest('button[data-v]');if(b)mathSet(k,k==='dec'?+b.dataset.v:b.dataset.v);});
+$('#setSing').addEventListener('change',e=>mathSet('sing',e.target.checked));
+for(const i of ['setAxes','axesOn'])$('#'+i).addEventListener('change',e=>mathSet('axes',e.target.checked));
+
+function mathLive(force){const s=labSub();if(s==='arm')armUI();else if(s==='torque')torqueUI();else if(s==='moves')moveUI(force);}
+syncMV();syncMathSet();
+
+/* ---------- report: a page to print or save as PDF ---------- */
+const RPKEY='msarm.report.v1',RPF=['rtTitle','rtName','rtSchool'];
+try{const s=JSON.parse(localStorage.getItem(RPKEY)||'null');if(s)for(const k of RPF)if(typeof s[k]==='string')$('#'+k).value=s[k];}catch{}
+for(const k of RPF)$('#'+k).addEventListener('input',()=>{try{localStorage.setItem(RPKEY,JSON.stringify(Object.fromEntries(RPF.map(i=>[i,$('#'+i).value]))));}catch{}});
+function rpImg(w,h,draw){const c=document.createElement('canvas'),dp=2;c.width=w*dp;c.height=h*dp;draw({g:c.getContext('2d'),w:c.width,h:c.height,dp,c});return `<img src="${c.toDataURL('image/png')}" width="${w}" height="${h}" alt="">`;}
+function rpHtml(){
+  const on=k=>$('#rp_'+k).checked,j={...st.cur},q=radOf(j),t=MX.tool(...q),o=[],T=s=>`<div class="rtex" data-t="${s.replace(/"/g,'&quot;')}"></div>`;
+  const fig=(img,cap)=>`<figure>${img}<figcaption>${cap}</figcaption></figure>`,kv=r=>`<table class="mt-t kvt"><tbody>${r.map(([a,b])=>`<tr><td>${a}</td><td>${b}</td></tr>`).join('')}</tbody></table>`;
+  const lg=`<p class="rlg"><i style="background:${TC.s1}"></i><span>Base</span> <i style="background:${TC.s2}"></i><span>Shoulder</span> <i style="background:${TC.s3}"></i><span>Elbow</span></p>`;
+  const sec=(k,h,b)=>{if(on(k))o.push(`<section><h2>${h}</h2>${b()}</section>`);};
+  const shot=rpPhoto();
+  sec('kin','Kinematics',()=>`<p>The arm has three joints. Parallel rods keep the gripper level, which gives the fourth row of the DH table.</p>${dhHtml(q)}<p class="cap">Lengths in ${CFG.units}</p>
+    ${T(String.raw`{}^{i-1}A_i=\begin{bmatrix}c\theta_i&-s\theta_i\,c\alpha_i&s\theta_i\,s\alpha_i&a_i\,c\theta_i\\s\theta_i&c\theta_i\,c\alpha_i&-c\theta_i\,s\alpha_i&a_i\,s\theta_i\\0&s\alpha_i&c\alpha_i&d_i\\0&0&0&1\end{bmatrix}`)}
+    <div class="nb">${T(String.raw`T=A_1A_2A_3A_4\,T_{tool}=`)}${matHtml(matOf('T',q))}</div>
+    ${kv([['Tool x',lenTxt(t.x)],['Tool y',lenTxt(t.y)],['Tool z',lenTxt(t.z)]])}<h3>Inverse solution for this point</h3>${(()=>{const s=solve(t.x,t.y,t.z);return ikTex(s).map(r=>T(r[1])).join('')+solTable(s);})()}`);
+  sec('jac','Jacobian and reach',()=>{const n=jacNums(j);return `${T(String.raw`\dot p=J\,\dot q,\quad q=(\theta_1,\ \theta_2,\ \theta_2+\theta_3)`)}${jacHtml(n.J)}<p class="cap">mm per radian</p>${T(String.raw`\det J= r\,a_2\,a_3\,\sin\theta_3`)}
+    <p>The arm is singular when the two arms line up, or when the tool is above the base.</p>${kv([['Dexterity',Math.round(n.dex*100)+'%'],['Condition number',isFinite(n.cond)?num(n.cond,1):'∞'],['State',nearSing(j)?'Near singular':'Good']])}
+    <div class="two">${fig(rpImg(330,280,c=>rzDraw(c,'side',false,j)),'Reach zone from the side')}${fig(rpImg(330,280,c=>rzDraw(c,'top',false,j)),'Reach zone from above, at the tool height')}</div>`;});
+  sec('dyn','Joint torques',()=>{const g=MX.gravity(q[1],q[2],masses());return `${T(String.raw`\tau=M(q)\,\ddot q+C(q,\dot q)\,\dot q+g(q)`)}${T(String.raw`g_2=g\,a_2\cos\theta_2\left(\tfrac{m_1}{2}+m_2+m_g+m_L\right),\quad g_3=g\,a_3\cos(\theta_2+\theta_3)\left(\tfrac{m_2}{2}+m_g+m_L\right)`)}
+    <table class="mt-t"><thead><tr><th></th><th>To hold still</th><th>Of the servo's torque</th><th></th></tr></thead><tbody>${JN3.map((n,i)=>`<tr><td>${n}</td><td>${tqTxt(g[i])}</td><td>${Math.round(Math.abs(g[i])/stallNm()*100)}%</td><td>${LVL[loadLvl(g[i])][0]}</td></tr>`).join('')}</tbody></table>
+    ${kv([['Upper arm',CFG.m1+' g'],['Forearm',CFG.m2+' g'],['Gripper',CFG.mg+' g'],['Load',CFG.load+' g'],['Servo torque',tqTxt(stallNm())],['Safety factor',CFG.sf+'×'],['Heaviest safe load here',Math.min(5000,Math.round(MX.maxLoad(q[1],q[2],masses(),stallNm()/CFG.sf)*1000))+' g']])}
+    ${fig(rpImg(460,340,c=>rzDraw(c,'side',true,j)),'Green: within the safe torque. Amber: close to the limit. Red: too much.')}<p class="cap">The masses are the ones set in Settings.</p>`;});
+  sec('traj','Planned move',()=>{const p=mvPlan();if(!p||!p.ok)return'<p>The chosen move leaves the reach zone.</p>';const poly={trap:String.raw`s(u)=\begin{cases}\tfrac{9}{4}u^2&u<\tfrac13\\ \tfrac14+\tfrac32\left(u-\tfrac13\right)&\tfrac13\le u\le\tfrac23\\1-\tfrac94(1-u)^2&u>\tfrac23\end{cases}`,cubic:'s(u)=3u^2-2u^3',quintic:'s(u)=10u^3-15u^4+6u^5'}[MV.prof];
+    const name=id=>$('#'+id).selectedOptions[0].textContent;
+    return `${kv([['From',name('mvFrom')],['To',name('mvTo')],['Profile',$(`#mvProf .on`).textContent],['Path',$('#mvPath .on').textContent],['Time',MV.T.toFixed(2)+' s']])}${T(poly+String.raw`,\quad u=t/T`)}<div class="two">${Object.keys(MVS).map(k=>fig(rpImg(330,190,c=>mvChart(c,p,k)),MVS[k][0])).join('')}</div>${lg}${mvTable(p)}`;});
+  sec('ctl','Joint control',()=>{const p=loopP(),m=MX.margins(p),ok=MX.stable(p),s=labSim(),k=labMetrics(s),I=LAB.ctl.includes('I'),D=LAB.ctl.includes('D'),keep=[labC,labG,poleC,poleG];
+    const im=(w,h,f)=>rpImg(w,h,f);let a,b;try{a=im(330,220,c=>{labC=c.c;labG=c.g;withDpr(c.dp,()=>drawLab(s));});b=im(330,220,c=>{poleC=c.c;poleG=c.g;withDpr(c.dp,()=>drawPoles(labPoles()));});}finally{[labC,labG,poleC,poleG]=keep;}
+    return `${kv([['Joint',JN[LAB.joint]],['Controller',LAB.ctl],['Kp',f1(LAB.kp)],...(I?[['Ki',f1(LAB.ki)]]:[]),...(D?[['Kd',LAB.kd.toFixed(2)]]:[]),['Motor lag',LAB.tau+' ms'],['Delay',LAB.delay+' ms']])}
+    ${T(String.raw`G(s)=\dfrac{1}{s(\tau s+1)},\quad L(s)=\left(K_p${I?String.raw`+\tfrac{K_i}{s}`:''}${D?'+K_d s':''}\right)G(s)${LAB.delay?'\\,e^{-sT_d}':''}`)}
+    <div class="two">${fig(a,'Step response')}${fig(b,'Poles and root locus')}${fig(im(330,300,c=>bodeDraw(c,p,m)),'Bode plot')}${fig(im(330,300,c=>nyqDraw(c,p)),'Nyquist plot')}</div>
+    ${kv([['Stable',ok?'Yes':'No'],...(ok&&!s.blow?[['Rise time',k.rise==null?'–':k.rise.toFixed(2)+' s'],['Overshoot',k.os.toFixed(1)+'%'],['Settling',k.ts==null?'–':k.ts.toFixed(2)+' s'],['Gain margin',m.gm===Infinity?'∞':num(m.gm,1)+' dB'],['Phase margin',m.pm==null?'–':num(m.pm,0)+'°'],['Delay margin',Math.round((m.dm-p.td)*1000)+' ms'],['Worst peak',num(m.ms,2)]]:[])])}`;});
+  const esc=s=>s.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])),who=['rtName','rtSchool'].map(i=>$('#'+i).value.trim()).filter(Boolean),ti=$('#rtTitle').value.trim();
+  return `<div class="rh"><h1${ti?' data-raw':''}>${ti?esc(ti):'Robot arm report'}</h1>${who.map(w=>`<p data-raw>${esc(w)}</p>`).join('')}<p data-raw>${new Date().toLocaleDateString(TR.lang==='ar'?'ar-DZ':TR.lang==='fr'?'fr-FR':'en-GB',{day:'numeric',month:'long',year:'numeric'})}</p></div>
+    <figure class="hero"><img src="${shot}" alt=""><figcaption>${JN3.map((n,i)=>`<span>${n}</span> ${angTxt(q[i])}`).join(' &nbsp; ')}</figcaption></figure>${o.join('')}`;
+}
+// the arm by itself in a fixed view, on the paper's light background
+function rpPhoto(){
+  const cam=new THREE.PerspectiveCamera(30,16/9,.1,60),bg=scene.background,ax=axesG.visible;cam.position.set(6.4,4.2,6.6);cam.lookAt(.75,1.1,-.1);cam.updateMatrixWorld();
+  renderer.setPixelRatio(1);renderer.setSize(1120,630,false);scene.background=new THREE.Color('#eceded');
+  let u='';try{renderer.render(scene,cam);u=renderer.domElement.toDataURL('image/jpeg',.9);}finally{scene.background=bg;axesG.visible=ax;applyGraphics();}
+  return u;
+}
+function withDpr(d,f){dprNow=d;try{f();}finally{dprNow=0;}}
+function openReport(){
+  if(!RPS.some(k=>$('#rp_'+k).checked)){toast('Pick at least one part');return;}
+  loadTex();const r=document.documentElement,th=r.dataset.theme;let h;
+  r.dataset.theme='light';readTheme();                                       // paper is always white
+  try{h=rpHtml();}finally{if(th)r.dataset.theme=th;else delete r.dataset.theme;readTheme();}
+  $('#repP').innerHTML=h;$('#rep').hidden=false;$('#rep').scrollTop=0;
+  const go=n=>{if(window.katex)$$('#repP .rtex').forEach(e=>katex.render(e.dataset.t,e,{throwOnError:false,displayMode:true}));else if(n)setTimeout(go,300,n-1);else $$('#repP .rtex').forEach(e=>e.textContent=e.dataset.t);};go(20);
+}
+const RPS=['kin','jac','dyn','traj','ctl'];
+$('#rpOpen').onclick=openReport;$('#repX').onclick=()=>{$('#rep').hidden=true;$('#repP').innerHTML='';};
+$('#repSave').onclick=()=>{const t=document.title;document.title=$('#rtTitle').value.trim()||'MS ARM report';let ran=false;addEventListener('beforeprint',()=>ran=true,{once:true});try{window.print();}catch{}setTimeout(()=>{document.title=t;if(!ran)toast('This browser can\'t print here. Open maded.studio/arm in Chrome or Safari.');},1500);};
+addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#rep').hidden){e.stopImmediatePropagation();$('#repX').click();}},true);
 
 /* =========================================================================
    Parts checklist
@@ -4151,7 +4641,7 @@ addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#guide').hidden)openGuid
 applyMotionCfg();applyGraphics();syncSettingsUI();syncLabUI();applyLook();renderParts();renderSteps();syncLinkUI();syncUI();setCam('iso');renderGut();scCheck();applyWiring();
 if(window.katex)texAll();
 $$('[data-tab="lab"]').forEach(b=>b.addEventListener('click',loadTex));
-addEventListener('resize',()=>{sizeChart();labSize();drawLab();});
+addEventListener('resize',()=>{sizeChart();labSize();drawLab();drawPoles(labPoles());loopUI();mathLive(true);});
 /* =========================================================================
    Live: hand tracking, phone VR headset, health monitor, remote access
    ========================================================================= */
@@ -4964,7 +5454,7 @@ appUI();
 
 setTimeout(loadTex,900);
 try{if(!localStorage.getItem('msarm.guide.seen')){localStorage.setItem('msarm.guide.seen','1');setTimeout(()=>openGuide(true),1200);}}catch{}
-window.__msarm={get W(){return W},PLUGS,SOCK,PLAB,plugTo,unplug,plugWhy,BS,applyWiring,wiringCheck,wiredPose,benchCh,BENCH_TAGS,openGuide,focusTag,NO3D,UNO,unoDrives,link,L,st,fk,ik,command,CFG,LAB,SC,parseScript,startScript,labSim,labMetrics,labPoles,polyRoots,stepsSketch,openTab,openSub,setSpeed,setMotion,labTry,P,PL,FD,SRT,FB,ctl,sorterSketch,A,tcpWorld,HAND,VR,RM,setFault,enterVR,exitVR};
+window.__msarm={MV,mvPlan,mvShortest,openReport,setTarget,get W(){return W},PLUGS,SOCK,PLAB,plugTo,unplug,plugWhy,BS,applyWiring,wiringCheck,wiredPose,benchCh,BENCH_TAGS,openGuide,focusTag,NO3D,UNO,unoDrives,link,L,st,fk,ik,command,CFG,LAB,SC,parseScript,startScript,labSim,labMetrics,labPoles,polyRoots,stepsSketch,openTab,openSub,setSpeed,setMotion,labTry,P,PL,FD,SRT,FB,ctl,sorterSketch,A,tcpWorld,HAND,VR,RM,setFault,enterVR,exitVR};
 </script>
 <script>
 // if the module never ran (no network to the 3D library), say so instead of spinning forever
