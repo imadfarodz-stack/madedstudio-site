@@ -57,6 +57,9 @@
     V1 800 2500 10 80  PID values for the shoulder, times 100: Kp 8, Ki 25, Kd 0.10,
                        then the most it may turn the servo, degrees per second
     P1 / P0            run the PID on all three joints / stop it (always off after power on)
+    P2 1 60            find the PID values of the shoulder: small swings at 60 degrees per second
+    P3 120 130 60 1200 one learning try: base, shoulder, elbow, in 1200 ms, then learn from the error
+    P4                 forget what was learned
     Y1 130 2500        test: a step of the shoulder to 130 with the PID, recorded for 2500 ms
     T1 130 0           test: move the shoulder to 130 at once, without the PID, and record it
     T1 130 1500        the same, eased over 1500 ms
@@ -358,7 +361,7 @@ void fixStep(unsigned long now) {
   lastFix = now;
   for (byte i = 0; i < 3; i++) {
     if (pidRuns(i)) continue;                  // the PID does more than this already
-    if (!fix.on || fix.a[i] == 0) { trim[i] = 0; continue; }
+    if (!fix.on || fix.a[i] == 0) { trim[i] = fabs(trim[i]) < 0.1 ? 0 : trim[i] * 0.7; continue; }
     unsigned int s = 0;
     for (byte n = 0; n < 16; n++) s += analogRead(POT[i]);
     bool bad = s < 25 * 16 || s > 1000U * 16;  // a loose wire must never move the arm
@@ -412,6 +415,10 @@ bool pidOn = false;
 char pidTest = -1;                             // the joint a step test runs on, or -1
 unsigned long lastPid = 0;
 void recStop();
+byte numbers(const char *l, int *v, byte most);
+extern byte recStage;
+bool tuning = false;                           // pidTest is finding its values (see Self tuning)
+float relay(byte i, float e, unsigned long now);
 
 bool pidRuns(byte i) { return pidOn || pidTest == i; }
 float readDeg(byte i, bool &ok) {              // the joint's angle from its wire, in servo degrees
@@ -496,8 +503,9 @@ void pidStep(unsigned long now) {
     if (pidTest == i) { moved = 0; c.want = c.ref; }   // a test is a pure step, as in the Lab
     else { vWant = (c.ref - c.want) / (SERVO_LAG + dt); c.want += vWant * dt; }
     float e = c.want - y;
-    if (fabs(vWant) < 2 && fabs(e) < DEAD) e = 0;   // closer than the servo can go: don't hunt
+    if (!tuning && fabs(vWant) < 2 && fabs(e) < DEAD) e = 0;   // closer than the servo can go: don't hunt
     float add = c.ki * e * dt, u = c.kp * e + c.sum + add - c.kd * (c.v - vWant);
+    if (tuning) { u = relay(i, e, now); add = 0; if (!tuning) return; }
     if (fabs(u) > c.most) u = u > 0 ? c.most : -c.most;   // at full speed the sum waits
     else c.sum += add;
     c.angle += u * dt + moved;
@@ -507,6 +515,7 @@ void pidStep(unsigned long now) {
     if (fabs(c.angle - y) < 12 || fabs(c.v) > 6) c.stuckT = now;
     else if (now - c.stuckT > 700) { pidStop(i, 2); return; }
     // it swings around the target and the swings don't get smaller: these values shake the arm
+    if (tuning) continue;                      // here the swings are wanted
     if (moved) { c.swings = 0; c.peak = c.lastPeak = 0; }
     c.peak = max(c.peak, (float)fabs(e));
     if (e != 0 && (e > 0) != c.up) {
@@ -516,6 +525,66 @@ void pidStep(unsigned long now) {
       if (c.swings >= 7) { pidStop(i, 3); return; }
     }
   }
+}
+
+/* ---------- self tuning ----------
+   Relay feedback (Astrom and Hagglund, 1984). Instead of the PID, the joint is
+   sent up at a fixed speed h while it is below its place and down while it is
+   above. It settles into a small steady swing of size a and period Tu, and
+       Ku = 4 h / (pi sqrt(a^2 - RELAY_GAP^2))
+   is the P value that would just make the loop swing for ever. The PID values
+   follow from Ku and Tu with the rule of Tyreus and Luyben (1992), made for loops
+   that add up a speed into an angle, like this one. */
+const float RELAY_GAP = 0.3;                   // degrees past its place before the direction turns
+const float SWING = 3;                         // the size of swing to aim for, degrees
+const byte SKIP = 3, COUNT = 6;                // swings to let pass, and swings to measure
+float tH, tHigh, tLow, tSize;                  // speed, the highest and lowest point, sum of the sizes
+bool tUp, tSaid;
+byte tSwings;
+unsigned long tStart, tFrom;
+
+void tuneStart(const char *l) {                // "P2 1 60"
+  int v[3] = {0, 0, 60};
+  numbers(l, v, 3);
+  byte i = v[1];
+  if (i > 2 || stage != OFF || recStage || frozen) { out.println(F("REC X")); return; }
+  if (pidOn) pidSwitch(false);
+  holdStill();
+  if (!pidStart(i)) return;
+  tH = constrain(v[2], 15, 120);
+  tUp = tSaid = false; tSwings = 0; tHigh = -99; tLow = 99;
+  pidTest = i; tuning = true;
+  lastPid = tStart = millis();
+}
+float relay(byte i, float e, unsigned long now) {
+  if (now - tStart > 15000 || fabs(e) > 15) { pidStop(i, 3); return 0; }
+  tHigh = max(tHigh, -e); tLow = min(tLow, -e);
+  if ((tSaid = !tSaid)) { out.print(F("TN ")); out.println((int)lround(-e * 10)); }   // for the chart
+  if (tUp && e < -RELAY_GAP) tUp = false;
+  else if (!tUp && e > RELAY_GAP) {            // one full swing is over
+    tUp = true;
+    float a = (tHigh - tLow) / 2;
+    tHigh = -99; tLow = 99;
+    tSwings++;
+    if (tSwings == 2) tH = constrain(tH * SWING / max(a, 0.5f), 15, 120);   // now the right size
+    if (tSwings == 2 + SKIP) { tFrom = now; tSize = 0; }
+    if (tSwings > 2 + SKIP) tSize += a;
+    if (tSwings == 2 + SKIP + COUNT) {
+      Pid &c = pid[i];
+      a = tSize / COUNT;
+      float tu = (now - tFrom) / 1000.0 / COUNT;
+      float ku = 4 * tH / (PI * sqrt(max(a * a - RELAY_GAP * RELAY_GAP, 0.01f)));
+      c.kp = min(ku / 2.2, 60.0); c.ki = min(c.kp / (2.2 * tu), 80.0); c.kd = min(c.kp * tu / 6.3, 1.5);
+      pidEnd(i);
+      tuning = false; pidTest = -1;
+      out.print(F("TUNE ")); out.print("BSE"[i]);
+      const float r[7] = {a, tu * 10, tH, ku, c.kp, c.ki, c.kd};   // times 100, the period in ms
+      for (byte k = 0; k < 7; k++) { out.print(' '); out.print(lround(r[k] * 100)); }
+      out.println();
+      return 0;
+    }
+  }
+  return tUp ? tH : -tH;
 }
 
 // tells one servo its angle, in steps finer than a degree
@@ -532,7 +601,7 @@ void drive(byte i) {
 const byte REC_N = 150;
 const unsigned int REC_WAIT = 100;             // ms recorded before the move starts
 unsigned int rec[REC_N];
-byte recAt = 0, recJoint = 0, recStage = 0;    // stage: 0 off, 1 recording, 2 sending
+byte recAt = 0, recJoint = 0, recStage = 0;    // stage: 0 off, 1 recording, 2 sending, 3 a learning try
 unsigned int recGap = 10, recMove = 0;
 int recTo = 0;
 bool recGo = false;
@@ -564,10 +633,101 @@ void recPid(const char *l) {                   // "Y1 130 2500": the same with t
   recT = millis() + 1200;                      // first let it settle where it is
 }
 void recStop() {
+  tuning = false;
   if (pidTest >= 0) { if (!pidOn) pidEnd(pidTest); pidTest = -1; }
   if (recStage) { recStage = 0; out.println(F("REC X")); }
 }
+
+/* ---------- learning from its own mistakes ----------
+   Iterative learning control. The arm makes the same move again and again. In
+   each try the three wires are read LN times, and the error at each moment goes
+   into what is added to the servos at that moment in the next try:
+       learned(t) = smooth( learned(t) + GAIN x error(t + AHEAD) )
+   AHEAD is the time a servo takes to answer, so each correction comes that much
+   earlier. The smoothing keeps out what the servo is too slow to follow. */
+const byte LN = REC_N / 3;
+const float GAIN = 0.7, AHEAD = 110;           // ms
+int8_t learned[3][LN];                         // tenths of a servo degree
+byte tries = 0;
+int learnTo[3];
+
+void learnStart(const char *l) {               // "P3 120 130 60 1200"
+  int v[5];
+  bool ok = numbers(l, v, 5) == 5 && stage == OFF && !recStage && !frozen;
+  for (byte i = 0; i < 3; i++) if (fix.a[i] == 0) ok = false;
+  if (!ok) { out.println(F("REC X")); return; }
+  if (pidOn) pidSwitch(false);
+  holdStill();
+  for (byte i = 0; i < 3; i++) { from[i] = current[i]; learnTo[i] = constrain(v[i + 1], cal.low[i], cal.high[i]); }
+  from[3] = current[3];
+  recMove = constrain(v[4], 300, 4000);
+  recGap = (REC_WAIT + recMove + 500) / LN + 1;
+  recAt = 0; recGo = false; recStage = 3;
+  recT = millis() + 1000;                      // first stand still with what was learned for the start
+}
+void learnForget() { memset(learned, 0, sizeof learned); tries = 0; out.println(F("LEARN 0")); }
+float learnedAt(byte i, float t) {             // t in ms since the recording began
+  float p = constrain(t / recGap, 0, LN - 1);
+  byte n = p, m = min(n + 1, LN - 1);
+  return (learned[i][n] + (learned[i][m] - learned[i][n]) * (p - n)) / 10;
+}
+float errorAt(byte i, float p) {               // where the joint should have been, less where it was
+  p = min(p, (float)(LN - 1));
+  byte n = p;
+  float e[2];
+  for (byte k = 0; k < 2; k++) {
+    byte m = min(n + k, LN - 1);
+    float u = constrain(((float)m * recGap - REC_WAIT) / recMove, 0, 1);
+    e[k] = from[i] + (learnTo[i] - from[i]) * u * u * (3 - 2 * u) - (fix.a[i] * rec[m * 3 + i] / 8 + fix.b[i]);
+  }
+  return e[0] + (e[1] - e[0]) * (p - n);
+}
+void learnStop(byte i, byte why) {             // 1 loose wire, 2 blocked or far off
+  recStage = 0;
+  holdStill();
+  out.print(F("LEARN X ")); out.print("BSE"[i]); out.print(' '); out.println(why);
+  sayPose();
+}
+void learnNow() {
+  for (byte i = 0; i < 3; i++) {
+    float a = 0, b = 0;                        // the two moments before this one, not smoothed yet
+    for (byte n = 0; n <= LN; n++) {
+      byte m = min(n, LN - 1);
+      float c = n == LN ? b : learned[i][m] + 10 * GAIN * errorAt(i, m + AHEAD / recGap);
+      if (n == 0) a = c;
+      else learned[i][n - 1] = constrain((int)lround((a + 2 * b + c) / 4), -120, 120);
+      if (n) a = b;
+      b = c;
+    }
+  }
+  tries++;
+}
+void learnStep() {
+  unsigned long t = millis() - recT;
+  if ((long)t < 0) {                           // before moving: is every wire there?
+    for (byte i = 0; i < 3; i++) { int s = analogRead(POT[i]); if (s < 25 || s > 1000) { learnStop(i, 1); return; } }
+    return;
+  }
+  if (!recGo && t >= REC_WAIT) {
+    recGo = true;
+    for (byte i = 0; i < 3; i++) target[i] = learnTo[i];
+    moveMs = recMove; moveT = recT + REC_WAIT; easing = true;
+  }
+  if (t < (unsigned long)recAt * recGap) return;
+  for (byte i = 0; i < 3; i++) {
+    unsigned int s = 0;
+    for (byte n = 0; n < 8; n++) s += analogRead(POT[i]);
+    rec[recAt * 3 + i] = s;
+    if (s < 25 * 8 || s > 1000 * 8) { learnStop(i, 1); return; }
+    if (fabs(errorAt(i, recAt)) > TOO_FAR) { learnStop(i, 2); return; }
+  }
+  if (++recAt < LN) return;
+  learnNow();
+  recStage = 2; recAt = 0;
+  out.print(F("LEARN ")); out.print(tries); out.print(' '); out.print(recGap); out.print(' '); out.println(REC_WAIT);
+}
 void recStep() {
+  if (recStage == 3) { learnStep(); return; }
   if (recStage == 1) {
     unsigned long t = millis() - recT;
     if ((long)t < 0) return;
@@ -684,7 +844,7 @@ void handle(char *l) {
   bool on = l[1] == '1';
   if (strchr("ABSEGNXD", c)) recStop();        // any move or stop ends a test
   if (!set.wires && strchr("FTZPY", c)) {      // without position wires there is nothing to read
-    if (on || c == 'T' || c == 'Y') out.println(F("NOWIRES"));
+    if (on || c == 'T' || c == 'Y' || l[1] > '1') out.println(F("NOWIRES"));
     return;
   }
   switch (c) {
@@ -707,7 +867,12 @@ void handle(char *l) {
     case 'Q': fixLine(l); break;
     case 'Z': fixOn(on); break;
     case 'V': pidLine(l); break;
-    case 'P': recStop(); if (!frozen || !on) pidSwitch(on); break;
+    case 'P': recStop();
+              if (l[1] == '2') tuneStart(l);
+              else if (l[1] == '3') learnStart(l);
+              else if (l[1] == '4') learnForget();
+              else if (!frozen || !on) pidSwitch(on);
+              break;
     case 'Y': recPid(l); break;
     case 'H': break;
     case '?': saySettings(); sayPose(); break;
@@ -785,6 +950,11 @@ void loop() {
       if (v != current[i] && i < 3) movedT[i] = now;
       if (easing) { at[i] = v; vel[i] = 0; }
       current[i] = v;
+      if (recStage == 3 && i < 3) {            // what was learned, and the part of a degree that v leaves out
+        float d = learnedAt(i, (long)(now - recT)) - v +
+                  (easing ? from[i] + (target[i] - from[i]) * t * t * (3 - 2 * t) : v);
+        trim[i] += recGo ? d - trim[i] : constrain(d - trim[i], -0.3, 0.3);
+      }
       drive(i);
     }
     if (easing && t >= 1) easing = false;
