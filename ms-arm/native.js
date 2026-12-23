@@ -18,6 +18,8 @@ if (N) {
 
   // app 2.1: the head's turn straight from the sensors, and how fast the screen is
   if (N.head) native.head = () => { const s = N.head(); return s ? s.split(',').map(Number) : null; };
+  // app 2.3: the bars in the color of the page, and a page that lies on its side
+  if (N.look) native.look = (a, b, dark) => N.look(a, b, dark); if (N.side) native.side = on => N.side(on);
   if (N.hz) { const ask = () => { native.hz = Math.round(N.hz()); }; ask(); setInterval(ask, 2000); }
 
   /* gamepad: asking Java takes time, so without one it is asked only twice a second */

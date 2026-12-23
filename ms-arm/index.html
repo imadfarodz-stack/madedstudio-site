@@ -3,7 +3,6 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="color-scheme" content="light">
 <meta name="theme-color" content="#f3f4f7">
 <meta name="robots" content="noindex">
 <title>MS ARM</title>
@@ -12,7 +11,8 @@
 <link rel="icon" href="/images/arm/icon-192.png">
 <link rel="apple-touch-icon" href="/images/arm/icon-192.png">
 <link rel="preload" href="/fonts/montserrat-latin-var.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/ms-arm/style.css?v=10">
+<script>try{const c=JSON.parse(localStorage.getItem("msarm.phone.v1"))||{};if(c.dark??matchMedia("(prefers-color-scheme:dark)").matches)document.documentElement.classList.add("night")}catch{}</script>
+<link rel="stylesheet" href="/ms-arm/style.css?v=11">
 <script type="importmap">{"imports":{"three":"/vendor/three/three.module.min.js","three/addons/":"/vendor/three/addons/"}}</script>
 </head>
 <body class="wait">
@@ -30,6 +30,7 @@
 
 <div id="app" hidden>
   <header>
+    <button type="button" id="bk"><svg class="ic" width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
     <div class="who"><span class="logo"><svg width="50" height="17" viewBox="0 0 292 100" fill="currentColor" role="img" aria-label="MS" style="flex:none"><path d="M26.4 0L133.6 0L160 26.4L160 100L138 100L138 35.6L124.4 22L35.6 22L22 35.6L22 100L0 100L0 26.4ZM205.6 39L271.6 39L292 59.4L292 79.6L271.6 100L176 100L198 78L262.4 78L270 70.4L270 68.6L262.4 61L196.4 61L176 40.6L176 20.4L196.4 0L292 0L270 22L205.6 22L198 29.6L198 31.4Z"/><path d="M69 36L91 36L91 78L69 100Z" fill="#f0560c"/></svg></span><p><b>MS ARM</b><small><i id="dot"></i><span id="linkTxt"></span></small></p></div>
     <button type="button" id="gear"><svg class="ic" width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="2.6"/><circle cx="8" cy="17" r="2.6"/></svg></button>
     <button type="button" id="stop"><i></i><span data-t="Stop"></span></button>
@@ -44,9 +45,9 @@
   </main>
 
   <main id="drive" class="pg" hidden>
-    <section class="card hero grow"><div class="face grey"><div class="view" data-view="drive"></div>
+    <section class="card hero grow"><div class="face grey"><div class="view" data-view="drive"><i id="tip" hidden></i></div>
       <div id="cam" hidden><video id="vid" playsinline muted></video><canvas id="camCv"></canvas><small id="camTxt"></small></div>
-      <div class="ways"><button type="button" id="bVR"><svg class="ic" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16a1.5 1.5 0 0 1 1.500 1.500v7a1.500 1.500 0 0 1-1.500 1.500h-4l-2.500-3h-3L8 17H4a1.500 1.500 0 0 1-1.500-1.500v-7A1.500 1.500 0 0 1 4 7z"/></svg><span data-t="VR"></span></button><button type="button" id="bHand" aria-pressed="false"><svg class="ic" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 13V5.500a1.500 1.500 0 0 1 3 0V11M11 11V4.500a1.500 1.500 0 0 1 3 0V11M14 11V6a1.500 1.500 0 0 1 3 0v8a7 7 0 0 1-7 7c-3 0-4.500-1.500-6-4.500l-1.300-2.700a1.500 1.500 0 0 1 2.600-1.500L8 15"/></svg><span data-t="Hand"></span></button><button type="button" id="bPad"><svg class="ic" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7.500 7h9a5 5 0 0 1 4.900 5.900l-.6 3.200a2.300 2.300 0 0 1-4 1.100L15 15H9l-1.800 2.200a2.300 2.300 0 0 1-4-1.100l-.6-3.200A5 5 0 0 1 7.500 7zM8 9.800v3M6.500 11.300h3M15.500 10.200v.01M17.500 12.200v.01"/></svg><span data-t="Gamepad"></span></button></div></div>
+      <div class="ways"><button type="button" id="bVR"><svg class="ic" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16a1.5 1.5 0 0 1 1.500 1.500v7a1.500 1.500 0 0 1-1.500 1.500h-4l-2.500-3h-3L8 17H4a1.500 1.500 0 0 1-1.500-1.500v-7A1.500 1.500 0 0 1 4 7z"/></svg><span data-t="VR"></span></button><button type="button" id="bHand" aria-pressed="false"><svg class="ic" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 13V5.500a1.500 1.500 0 0 1 3 0V11M11 11V4.500a1.500 1.500 0 0 1 3 0V11M14 11V6a1.500 1.500 0 0 1 3 0v8a7 7 0 0 1-7 7c-3 0-4.500-1.500-6-4.500l-1.300-2.700a1.500 1.500 0 0 1 2.600-1.500L8 15"/></svg><span data-t="Hand"></span></button><button type="button" id="bPad"><svg class="ic" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7.500 7h9a5 5 0 0 1 4.900 5.900l-.6 3.200a2.300 2.300 0 0 1-4 1.100L15 15H9l-1.800 2.200a2.300 2.300 0 0 1-4-1.100l-.6-3.200A5 5 0 0 1 7.500 7zM8 9.800v3M6.500 11.300h3M15.500 10.200v.01M17.500 12.200v.01"/></svg><span data-t="Gamepad"></span></button><button type="button" id="bSide"><svg class="ic" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="9" width="18" height="11" rx="2.500"/><path d="M8 5.500c2.500-2 6-2 8.500.3M16.800 2.800v3.200h-3.200"/></svg><span data-t="Sideways"></span></button></div></div>
       <div class="stats"><div><svg class="ic" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19.500 12a7.500 7.500 0 1 1-2.500-5.600M17.500 3v4h-4"/></svg><p><small data-t="Turn"></small><b data-v="turn">–</b></p></div><div><svg class="ic" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h16M16.500 8.500L20 12l-3.500 3.500M4 7v10"/></svg><p><small data-t="Reach"></small><b data-v="reach">–</b></p></div><div><svg class="ic" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v16M8.500 7.500L12 4l3.500 3.500M8.500 16.500L12 20l3.500-3.500"/></svg><p><small data-t="Height"></small><b data-v="height">–</b></p></div></div></section>
     <div id="rec" hidden><p id="recTxt"></p><button type="button" class="btn lite" id="recNo" data-t="Cancel"></button><button type="button" class="btn lite" id="recAdd"></button><button type="button" class="btn" id="recOk" data-t="Save"></button></div>
     <div class="pads" dir="ltr">
@@ -90,6 +91,7 @@
     <h1 data-t="Settings"></h1>
     <div class="card list">
       <div id="gfx"></div>
+      <label for="darkOn"><span data-t="Dark mode"></span><input type="checkbox" role="switch" class="tog" id="darkOn"></label>
       <label for="fpsOn"><span data-t="Show FPS"></span><input type="checkbox" role="switch" class="tog" id="fpsOn"></label>
       <label for="buzzOn"><span data-t="Vibration"></span><input type="checkbox" role="switch" class="tog" id="buzzOn"></label>
       <label for="spd"><span data-t="Speed"></span><input type="range" id="spd" min="20" max="100" step="5"><b id="spdO"></b></label>
@@ -101,7 +103,7 @@
     </div>
   </main>
 
-  <nav aria-label="MS ARM"><svg viewBox="0 0 390 112" preserveAspectRatio="none" aria-hidden="true"><path d="M0 26Q195-24 390 26V112H0z" fill="#fff"/></svg><div><a href="#home" data-go="home"><svg class="ic" width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10.5L12 4l8 6.500V18a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2zM10 15.500h4"/></svg><span data-t="Home"></span></a><a href="#moves" data-go="moves"><svg class="ic" width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="6" cy="18" r="2.200"/><circle cx="18" cy="6" r="2.200"/><path d="M8.200 18H15a3 3 0 0 0 0-6H9a3 3 0 0 1 0-6h6.800"/></svg><span data-t="Moves"></span></a><a href="#drive" data-go="drive" class="mid"><span><svg class="ic" width="33" height="33" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 20h9M9.500 20v-4M9.500 16L7 8.500l9-3"/><circle cx="7" cy="8.500" r="1.600"/><path d="M16 5.500l3.500-1M16 5.500l3 2.500"/></svg></span></a><a href="#sort" data-go="sort"><svg class="ic" width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.500" y="13" width="7" height="7" rx="1.500"/><rect x="13.500" y="13" width="7" height="7" rx="1.500"/><rect x="8.500" y="4" width="7" height="7" rx="1.500"/></svg><span data-t="Sort"></span></a><a href="#connect" data-go="connect"><svg class="ic" width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 8l10 8-5 4V4l5 4-10 8"/></svg><span data-t="Connect"></span></a></div></nav>
+  <nav aria-label="MS ARM"><svg viewBox="0 0 390 112" preserveAspectRatio="none" aria-hidden="true"><path d="M0 26Q195-24 390 26V112H0z" class="nb"/></svg><div><a href="#home" data-go="home"><svg class="ic" width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10.5L12 4l8 6.500V18a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2zM10 15.500h4"/></svg><span data-t="Home"></span></a><a href="#moves" data-go="moves"><svg class="ic" width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="6" cy="18" r="2.200"/><circle cx="18" cy="6" r="2.200"/><path d="M8.200 18H15a3 3 0 0 0 0-6H9a3 3 0 0 1 0-6h6.800"/></svg><span data-t="Moves"></span></a><a href="#drive" data-go="drive" class="mid"><span><svg class="ic" width="33" height="33" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 20h9M9.500 20v-4M9.500 16L7 8.500l9-3"/><circle cx="7" cy="8.500" r="1.600"/><path d="M16 5.500l3.500-1M16 5.500l3 2.500"/></svg></span></a><a href="#sort" data-go="sort"><svg class="ic" width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.500" y="13" width="7" height="7" rx="1.500"/><rect x="13.500" y="13" width="7" height="7" rx="1.500"/><rect x="8.500" y="4" width="7" height="7" rx="1.500"/></svg><span data-t="Sort"></span></a><a href="#connect" data-go="connect"><svg class="ic" width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 8l10 8-5 4V4l5 4-10 8"/></svg><span data-t="Connect"></span></a></div></nav>
 </div>
 
 <output id="fps" hidden></output>
@@ -117,6 +119,6 @@
 </div>
 <dialog id="dlg"><form method="dialog"><h2 id="dT"></h2><div id="dB"></div><div class="dr"><button class="btn lite" value="no" id="dNo"></button><button class="btn" value="ok" id="dOk"></button></div></form></dialog>
 <div id="toast" role="status"></div>
-<script type="module" src="/ms-arm/app.js?v=14"></script>
+<script type="module" src="/ms-arm/app.js?v=15"></script>
 </body>
 </html>

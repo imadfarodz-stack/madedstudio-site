@@ -5,12 +5,12 @@ import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 import { buildArm, buildCell, beltTex, mesh, BINS, BELT, CUBE, COLORS, DEG, fk, ik, jointsOk, surfaceAt, clamp, lerp } from '/arm-studio-model.js?v=6';
-import { WORDS } from './words.js?v=8';
+import { WORDS } from './words.js?v=9';
 import { lighten } from './light.js?v=1';
 import { bake } from './bake.js?v=1';
 import { HandState } from '/arm-hand.js?v=1';
 import * as login from './login.js?v=1';
-import { native, hear } from './native.js?v=2';
+import { native, hear } from './native.js?v=3';
 import { calm, SOFT, POP, run, done, rect, clip, enter, swap, digits, resize, glide, island, openFrom, closeTo } from './anim.js?v=2';
 
 const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
@@ -38,7 +38,7 @@ function words() {
   $('nav .mid').setAttribute('aria-label', t('Drive the arm'));
   $('#stick').setAttribute('aria-label', t('Turn and reach'));
   $('#lift').setAttribute('aria-label', t('Height'));
-  $('#gear').setAttribute('aria-label', t('Settings')); $('#code').setAttribute('aria-label', t('Studio code'));
+  $('#gear').setAttribute('aria-label', t('Settings')); $('#code').setAttribute('aria-label', t('Studio code')); $('#bk').setAttribute('aria-label', t('Back'));
 }
 // the black markers under the menu and behind the language
 const marks = () => { const a = $('nav a[aria-current]'); if (a) glide($('nav>div'), a, a.className ? [64] : [22]); $('nav').classList.toggle('m', !!a?.className); glide($('#lang'), $('#lang [aria-pressed=true]')); };
@@ -73,6 +73,16 @@ const speed = () => CFG.speed / 100;
 const LINK = {kind: 'sim'};                                   // sim, ble or studio
 const sim = () => LINK.kind === 'sim';
 
+/* ---------- light and dark ---------- */
+const night = () => document.documentElement.classList.contains('night'), cssVar = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+function bars() {                                             // the phone's own bars take the color of the page
+  const fly = page === 'drive', a = cssVar(fly ? '--sky1' : '--bg'), b = cssVar(fly ? '--sky2' : page === 'settings' ? '--bg' : '--card'); $('meta[name=theme-color]').content = a; native?.look?.(a, b, night());
+}
+function setNight(on) {
+  document.documentElement.classList.toggle('night', on); bars(); if (!gl) return; if (SOFT3) SOFT3.back.material.uniforms.c.value.set(...GLOW[+on]); G.table.opacity = tableDark(); wake = 1;
+}
+const GLOW = [[.137, .149, .18, 1], [.62, .3, .16, .5]], tableDark = () => view === 'home' ? 0 : night() ? .5 : .16;     // behind the arm: a soft shadow by day, a soft light by night
+
 /* ---------- 3D ---------- */
 const scene = new THREE.Scene();
 let READY = null, gl, A, controls, cell, view = '', wake = 2;
@@ -80,7 +90,7 @@ const camera = new THREE.PerspectiveCamera(26, 1, .05, 80);
 // where each page looks from: direction, what it looks at, and how much must fit (half height, half width)
 const CAMS = {
   home: {d: [4.2, 2.1, 7.6], t: [.86, 1.38, 0], h: 1.7, w: 1.8}, moves: {d: [5.4, 2.1, 6.6], t: [.86, 1.62, 0], h: 1.85, w: 2},
-  drive: {d: [4.9, 3.6, 6.6], t: [1.2, .72, 0], h: 2.05, w: 2.35}, sort: {d: [4.6, 4.1, 6.4], t: [1.25, 1.05, 0], h: 1.95, w: 2.45}
+  drive: {d: [4.9, 3.6, 6.6], t: [1.2, .95, 0], h: 1.75, w: 2.05}, sort: {d: [4.6, 4.1, 6.4], t: [1.25, 1.05, 0], h: 1.95, w: 2.45}
 };
 const cubeGeo = new RoundedBoxGeometry(CUBE, CUBE, CUBE, 3, .03);
 const floor = new THREE.Mesh(new THREE.CircleGeometry(16, 48), new THREE.MeshStandardMaterial({color: 0xd9dce1, roughness: .95}));
@@ -93,7 +103,7 @@ function make3D() {
   const key = new THREE.DirectionalLight(0xffffff, 2.4); key.position.set(3, 7, 4); key.castShadow = true; key.shadow.mapSize.set(1024, 1024);
   Object.assign(key.shadow.camera, {left: -4.5, right: 4.5, top: 4.5, bottom: -4.5, near: 1, far: 18}); key.shadow.normalBias = .02; key.shadow.radius = 5; scene.add(key);
   const g = new THREE.Mesh(new THREE.PlaneGeometry(40, 40), G.table = new THREE.ShadowMaterial({opacity: .16})); g.rotation.x = -Math.PI / 2; g.receiveShadow = true; G.sheet = g; G.key = key; scene.add(g, floor);
-  A = buildArm('#f0560c', '/files/ms-parts.bin?v=2'); scene.add(A.arm); A.arm.visible = false; READY = A.ready.then(() => { A.arm.visible = true; return warm(); }).catch(() => toast('Could not load the arm. Check the connection.'));
+  A = buildArm('#f0560c', '/files/ms-parts.bin?v=2'); scene.add(A.arm); A.arm.visible = false; READY = A.ready.then(() => { A.arm.visible = true; return warm(); }).then(() => { READY.done = true; }).catch(() => toast('Could not load the arm. Check the connection.'));
   cell = buildCell(); scene.add(cell.cell);
   controls = new OrbitControls(camera, gl.domElement);
   Object.assign(controls, {enablePan: false, minPolarAngle: .15, maxPolarAngle: 1.5, minDistance: 3, maxDistance: 22, enableDamping: false});
@@ -102,7 +112,14 @@ function make3D() {
 const usesCell = () => !(LINK.kind === 'ble' && st.mode !== 'sort' && view !== 'sort') && (view === 'drive' || view === 'sort' || VR.on || (view === 'moves' && st.mode === 'play' && MV[sel]?.cube));
 // the one picture moves to the page that is open, and the camera glides there from where it was
 const G = {on: false, t: 0, ms: 0, a: null, b: null, x: 0, y: 0, cell: 0};
-const eye = r => { const d = camera.position.clone().sub(controls.target), n = d.length(); return {d: d.divideScalar(n), t: controls.target.clone(), s: r.height / (2 * n * Math.tan(camera.fov * DEG / 2)), r}; };
+const eye = r => { const d = camera.position.clone().sub(controls.target), n = d.length(); return {d: d.divideScalar(n), t: controls.target.clone(), s: r.height / (2 * n * Math.tan(camera.fov * DEG / 2)), r, off: OFF}; };
+// on the drive page the arm sits in the middle of what the buttons leave free: OFF is how far that is above the middle of the picture
+let OFF = 0, FREE = 1;
+const aside = (x, y) => x || y ? camera.setViewOffset(fitW, fitH, x, y, fitW, fitH) : camera.clearViewOffset();
+function free(h) {
+  OFF = 0; FREE = 1; if (view !== 'drive') return; const flat = innerWidth > innerHeight && innerHeight <= 520, a = $(flat || REC.on ? '#drive .stats' : '.ways').getBoundingClientRect().bottom, b = flat ? h - 26 : $('.pads').getBoundingClientRect().top; if (b - a < 80) return;
+  OFF = (h - a - b) / 2; FREE = (b - a) / h;
+}
 function show(name, ms = 340) {
   const slot = $(`[data-view="${name}"]`), was = view && !VR.on && gl && gl.domElement.offsetWidth ? eye(gl.domElement.getBoundingClientRect()) : null; view = slot ? name : ''; land();
   if (!slot || !gl) return;
@@ -111,19 +128,19 @@ function show(name, ms = 340) {
   controls.enabled = name === 'drive' || name === 'sort';
   gl.domElement.style.touchAction = controls.enabled ? 'none' : 'auto';
   fit(true);
-  if (was && !calm && ms) { const b = eye(slot.getBoundingClientRect()), a = was.r, r = b.r; Object.assign(G, {on: true, t: 0, ms, a: was, b, x: a.left + a.width / 2 - r.left - r.width / 2, y: a.top + a.height / 2 - r.top - r.height / 2}); }
+  if (was && !calm && ms) { const b = eye(slot.getBoundingClientRect()), a = was.r, r = b.r; Object.assign(G, {on: true, t: 0, ms, a: was, b, x: a.left + a.width / 2 - r.left - r.width / 2, y: a.top + a.height / 2 - was.off - r.top - r.height / 2 + b.off}); }
   render();                                                   // at once, so the picture is never empty
 }
 // a still of the arm for the page that is left, while the live picture is already on the next one
 function photo() {
   if (!gl || !view) return null; const c = el('canvas'), g = gl.domElement; c.width = g.width; c.height = g.height; c.style.cssText = 'width:100%;height:100%'; render(); c.getContext('2d').drawImage(g, 0, 0); return c;
 }
-const land = () => { if (G.on) { G.on = false; G.t = G.ms; place(1); camera.clearViewOffset(); } };
+const land = () => { if (G.on) { G.on = false; G.t = G.ms; place(1); aside(0, OFF); } };
 // position, target and size share one eased time, so the arm never wobbles
 function place(k) {
   const {a, b} = G, s = lerp(a.s, b.s, k), d = a.d.clone().lerp(b.d, k).normalize(); controls.target.copy(a.t).lerp(b.t, k);
   camera.position.copy(d).multiplyScalar(b.r.height / (2 * s * Math.tan(camera.fov * DEG / 2))).add(controls.target); camera.lookAt(controls.target);
-  camera.setViewOffset(fitW, fitH, -G.x * (1 - k), -G.y * (1 - k), fitW, fitH);
+  aside(-G.x * (1 - k), OFF - G.y * (1 - k));
 }
 function glideCam(dt) {
   if (G.on) { G.t += dt * 1000; const x = 7.5 * G.t / G.ms; if (x >= 7.5) land(); else place(1 - Math.exp(-x) * (1 + x)); wake = Math.max(wake, .2); }
@@ -168,15 +185,15 @@ function pace(ms) {                                           // time between tw
   if (G.on) { Q.n = Q.sum = 0; return; } Q.sum += Math.min(ms, 60); if (++Q.n < 24) return; const mean = Q.sum / Q.n; Q.n = Q.sum = 0;
   if (mean > 19 && Q.i < AUTO.length - 1) { Q.i++; Q.skip = 14; save('msarm.phone.auto', {i: Q.i, day: Date.now()}); paint(); fit(true); }
 }
-let fitW = 0, fitH = 0, fitR = 0;
+let fitW = 0, fitH = 0, fitR = 0; const ROOMY = {smooth: 4.5e5, medium: 1.1e6, best: 2.3e6};   // so many points at most, now that the arm fills the screen
 let sized = true; const watchSize = new ResizeObserver(() => sized = true); $$('.view').concat($('#vr')).forEach(e => watchSize.observe(e));   // asking for the size in every picture is slow
 function fit(force) {
   const box = VR.on ? $('#vr') : gl.domElement.parentElement; if (!box) return;
   if (!force && !sized) return; sized = false; const w = box.clientWidth, h = box.clientHeight; if (!w || !h || (!force && w === fitW && h === fitH)) return;
-  if (!force) land(); const ratio = Math.min(devicePixelRatio, VR.on ? vstep()[0] : GFX[CFG.gfx]?.[0] ?? AUTO[Q.i][0]); if (w !== fitW || h !== fitH || ratio !== fitR) { fitW = w; fitH = h; fitR = ratio; gl.setPixelRatio(ratio); gl.setSize(w, h); } wake = 1;
+  if (!force) land(); const ratio = Math.min(devicePixelRatio, VR.on ? vstep()[0] : Math.min(GFX[CFG.gfx]?.[0] ?? AUTO[Q.i][0], Math.sqrt((ROOMY[CFG.gfx] || 1.1e6) / (w * h)))); if (w !== fitW || h !== fitH || ratio !== fitR) { fitW = w; fitH = h; fitR = ratio; gl.setPixelRatio(ratio); gl.setSize(w, h); } wake = 1;
   if (VR.on || !CAMS[view]) return;
   camera.aspect = w / h; camera.updateProjectionMatrix();
-  const c = CAMS[view], tan = Math.tan(camera.fov * DEG / 2), dist = Math.max(c.h / tan, c.w / (tan * camera.aspect));
+  const c = CAMS[view], tan = Math.tan(camera.fov * DEG / 2), dist = (free(h), aside(0, OFF), Math.max(c.h / tan / FREE, c.w / (tan * camera.aspect)));
   camera.position.sub(controls.target).setLength(dist).add(controls.target); controls.update();
 }
 
@@ -634,7 +651,7 @@ function stop(on = !st.stop, guest = null) {
   if (on) toast('Stopped. Press Release to go on.'); wake = 1; draw();
 }
 $('#stop').onclick = () => stop();
-document.addEventListener('visibilitychange', () => { if (document.hidden) { sticks.forEach(s => s.off()); if (st.mode) endMode(); hold(); if (HAND.on) stopHand(); } else { awake(); if (CTL.on) navigator.wakeLock?.request('screen').then(l => CTL.lock = l, () => {}); } wake = 1; });
+document.addEventListener('visibilitychange', () => { if (document.hidden) { sticks.forEach(s => s.off()); dragOff(); if (st.mode) endMode(); hold(); if (HAND.on) stopHand(); } else { awake(); if (CTL.on) navigator.wakeLock?.request('screen').then(l => CTL.lock = l, () => {}); } wake = 1; });
 
 /* ---------- touch controls ---------- */
 const sticks = [stick($('#stick'), 1), stick($('#lift'), 0), stick($('#cStick'), 1), stick($('#cLift'), 0)];
@@ -656,6 +673,87 @@ function stick(b, both) {
 }
 function toggleGrip() { if (!may()) return; byHand(); setGrip(st.tgt.grip < .5); draw(); }
 $('#grip').onclick = toggleGrip;
+
+/* ---------- touch the arm: the gripper follows the finger, as if it lay on a pane of glass that faces you ---------- */
+const DRAG = {on: false, id: 0, p: new THREE.Vector3(), off: new THREE.Vector3(), n: new THREE.Vector3(), pane: new THREE.Plane(), ray: new THREE.Raycaster(), v: new THREE.Vector2(), tap: 0, used: read('msarm.phone.drag', false)}, TIP = $('#tip');
+const canDrag = () => page === 'drive' && !VR.on && !CTL.on && !st.stop && !HAND.on && !(LINK.kind === 'studio' && !RM.drive) && !(LINK.kind === 'ble' && !BLE.ready);
+const spotTool = () => { const p = tcp().project(camera); return [(p.x + 1) / 2 * fitW, (1 - p.y) / 2 * fitH]; };
+function reachOf(e) { const r = gl.domElement.getBoundingClientRect(); DRAG.v.set((e.clientX - r.left) / r.width * 2 - 1, 1 - (e.clientY - r.top) / r.height * 2); DRAG.ray.setFromCamera(DRAG.v, camera); return DRAG.ray.ray.intersectPlane(DRAG.pane, DRAG.n); }
+function dragOff() { if (!DRAG.on) return; DRAG.on = false; TIP.classList.remove('on'); if (!DRAG.used) save('msarm.phone.drag', DRAG.used = true); wake = 1; tip(); }
+{
+  const box = $('[data-view=drive]');
+  box.addEventListener('pointerdown', e => {                  // before the camera's own fingers get it
+    if (!gl || page !== 'drive') return; if (DRAG.on) { e.stopPropagation(); return; } land(); const r = gl.domElement.getBoundingClientRect(), [x, y] = spotTool(), n = performance.now();
+    if (Math.hypot(e.clientX - r.left - x, e.clientY - r.top - y) > 52) { if (n - DRAG.tap < 300) { DRAG.tap = 0; e.stopPropagation(); show('drive'); } else DRAG.tap = n; return; }      // two taps beside it: the first view again
+    e.stopPropagation(); if (!canDrag()) { may(); return; } byHand(); const f = fk(st.tgt), d = camera.getWorldDirection(new THREE.Vector3()); d.y = 0; d.normalize(); DRAG.p.set(f.x, f.y, f.z); DRAG.pane.setFromNormalAndCoplanarPoint(d, DRAG.p);
+    const q = reachOf(e); if (!q) return; DRAG.off.copy(DRAG.p).sub(q); DRAG.on = true; DRAG.id = e.pointerId; box.setPointerCapture(e.pointerId); TIP.classList.add('on'); buzz(8); wake = 1;
+  }, true);
+  box.addEventListener('pointermove', e => { if (!DRAG.on || e.pointerId !== DRAG.id) return; const q = reachOf(e); if (q) DRAG.p.copy(q).add(DRAG.off); });
+  for (const n of ['pointerup', 'pointercancel', 'lostpointercapture']) box.addEventListener(n, e => { if (e.pointerId === DRAG.id) dragOff(); });
+}
+// moves the arm's goal towards a point in the room, no faster than the arm can follow
+function towards(p, a, dt) {
+  const f = fk(st.tgt), m = 2.4 * dt, dYaw = clamp((clamp(Math.atan2(-p.z, p.x) / DEG, ...LIM.yaw) - st.tgt.yaw) * a, -120 * dt, 120 * dt), dR = clamp((clamp(Math.hypot(p.x, p.z), .7, 2.95) - f.r) * a, -m, m), dY = clamp((clamp(p.y, .12, 3.1) - f.y) * a, -m, m);
+  if (Math.abs(dYaw) > .03 || Math.abs(dR) > .001 || Math.abs(dY) > .001) jog(dYaw, dR, dY);
+}
+function stepDrag(dt) { if (!DRAG.on) return; if (!canDrag()) { dragOff(); return; } if (st.mode) byHand(); ROOM.mine = st.time; towards(DRAG.p, 1 - Math.exp(-dt * 14), dt); }
+function tip() {                                              // the ring on the gripper: there until it was used once, then only under the finger
+  const on = page === 'drive' && view === 'drive' && !G.on && !VR.on && (DRAG.on || (!DRAG.used && canDrag())); if (TIP.hidden === on) TIP.hidden = !on; if (on) { const [x, y] = spotTool(); TIP.style.transform = `translate(${x.toFixed(1)}px,${y.toFixed(1)}px)`; }
+}
+
+/* ---------- the first page lives: now and then the arm on the screen does something small ----------
+   Only a picture. st.cur and st.tgt never change, so nothing is ever sent to a real arm or to a room, and it runs only in the simulation. */
+const LIFE = {on: false, pose: {...HOME}, a: null, b: null, t: 0, list: null, i: 0, n: 0, idle: 0, hold: false, cube: null, side: 0};
+const shown = () => LIFE.on ? LIFE.pose : st.cur, K4 = ['yaw', 'sh', 'el', 'grip'];
+const ACTS = [
+  () => [[.9, {yaw: -20, sh: 112, el: 26}], [.35, {grip: .15}], [.3, {grip: 1}], [.35, {grip: .15}], [.3, {grip: 1}], [1, null]],
+  () => { const at = s => ({yaw: s ? 38 : 6, r: 2.42}), a = at(LIFE.side), b = at(1 - LIFE.side), y = CUBE / 2 + .01, l = [[a, .55, 1], [a, 0, 1], [a, 0, .2], [a, .7, .2], [b, .7, .2], [b, 0, .2], [b, 0, 1], [b, .6, 1]].map(([p, up, grip]) => { const j = ik(p.yaw, p.r, y + up); return j && {...j, grip}; }); if (l.includes(null)) return null;
+    lifeCube(a, y); LIFE.side = 1 - LIFE.side; return [[1, l[0]], [.6, l[1]], [.35, l[2], true], [.6, l[3]], [1.2, l[4]], [.6, l[5]], [.3, l[6], false], [.6, l[7]], [1, null]]; },
+  () => [[1, {yaw: 34, sh: 96, el: 12}], [.5, {el: 22}], [1.5, {yaw: -34, el: 6}], [.5, {el: 20}], [1.1, null]],
+  () => [[.8, {sh: 82, el: -26}], [.7, {sh: 118, el: 8}], [.8, null]]
+];
+function lifeCube(a, y) {
+  let c = LIFE.cube; if (!c) { c = LIFE.cube = mesh(cubeGeo, new THREE.MeshStandardMaterial({color: COLORS[1], roughness: .42})); scene.add(c); LIFE.n && c.material.color.set(COLORS[LIFE.n % 3]); c.scale.setScalar(.001); }
+  c.position.set(Math.cos(a.yaw * DEG) * a.r, y, -Math.sin(a.yaw * DEG) * a.r); c.rotation.y = a.yaw * DEG; c.visible = true;
+}
+const lifeOk = () => page === 'home' && view === 'home' && sim() && !calm && !st.mode && !st.belt && !st.held && !st.stop && !ROOM.code && !RM.peer && !CTL.on && !VR.on && !$('#dlg').open && !document.hidden && there(.05);
+for (const n of ['pointerdown', 'keydown']) addEventListener(n, () => { LIFE.idle = 0; LIFE.list = null; }, true); $('#home').addEventListener('scroll', () => { LIFE.idle = 0; LIFE.list = null; }, {passive: true});
+function stepLife(dt) {
+  const ok = lifeOk(), c = LIFE.cube; if (!ok) { LIFE.idle = 0; LIFE.list = null; } else LIFE.idle += dt;
+  if (LIFE.list) {
+    LIFE.t += dt; const s = LIFE.list[LIFE.i], x = Math.min(1, LIFE.t / s[0]), k = x * x * (3 - 2 * x); for (const j of K4) LIFE.pose[j] = lerp(LIFE.a[j], LIFE.b[j], k);
+    if (x === 1) { if (s[2] != null) LIFE.hold = s[2]; if (++LIFE.i < LIFE.list.length) lifeGo(); else { LIFE.list = null; LIFE.on = false; LIFE.idle = 0; } }
+  } else if (LIFE.on) {                                       // touched: back to the real pose at once
+    const k = 1 - Math.exp(-dt * 14); LIFE.hold = false; let far = 0; for (const j of K4) { LIFE.pose[j] = lerp(LIFE.pose[j], st.cur[j], k); far = Math.max(far, Math.abs(LIFE.pose[j] - st.cur[j]) * (j === 'grip' ? 40 : 1)); } if (far < .3) LIFE.on = false; wake = Math.max(wake, .1);
+  } else if (ok && READY.done && LIFE.idle > (LIFE.n === 0 ? 2.5 : LIFE.n < 6 ? 5 : 20)) {      // after a while it rests longer, for the battery
+    const l = ACTS[LIFE.n++ % ACTS.length](); LIFE.idle = 0; if (l) { Object.assign(LIFE.pose, st.cur); LIFE.list = l; LIFE.i = 0; LIFE.on = true; lifeGo(); }
+  }
+  if (LIFE.on) wake = Math.max(wake, .1);
+  if (c?.visible) { const want = LIFE.list && LIFE.list.length > 8 && LIFE.i < LIFE.list.length - 1 ? 1 : 0, k = lerp(c.scale.x, want, 1 - Math.exp(-dt * 12)); if (!want && k < .02) c.visible = false; c.scale.setScalar(Math.max(k, .001)); wake = Math.max(wake, .1); }
+}
+function lifeGo() { LIFE.t = 0; LIFE.a = {...LIFE.pose}; LIFE.b = {...LIFE.pose, ...(LIFE.list[LIFE.i][1] || st.cur)}; }
+
+/* ---------- small moving pictures of the saved moves ----------
+   Each move is drawn once, 24 pictures in a row, one with every picture of the screen while the page rests. After that the phone only shifts the strip. */
+const REEL = {done: new Map(), todo: [], cam: null, n: 24, w: 128, h: 112, t: 0};
+function reelLine(m) {                                        // when the arm is where, from the speed of its joints
+  const S = m.steps, L = []; let t = 0; S.forEach((s, i) => { const a = S[(i || S.length) - 1]; t += Math.max(.12, ...J3.map(k => Math.abs(s[k] - a[k]) / VMAX[k]), Math.abs(s.grip - a.grip) / 3); L.push([t, s]); t += Math.min(s.wait || 0, .6); L.push([t, s]); }); return {L, t, last: S[S.length - 1]};
+}
+function reelPose(l, t) { let a = [0, l.last]; for (const b of l.L) { if (t <= b[0]) { const x = clamp((t - a[0]) / (b[0] - a[0] || 1), 0, 1), k = x * x * (3 - 2 * x), o = {}; for (const j of K4) o[j] = lerp(+a[1][j], +b[1][j], k); return o; } a = b; } return {...l.last}; }
+function reel(m) {
+  const box = el('i', {className: 'reel'}), key = packMove({...m, name: '', loop: false}), it = REEL.done.get(key); box.setAttribute('aria-hidden', 'true');
+  if (it && !it.used) { it.used = true; box.append(it.c); } else if (it) { const c = it.c.cloneNode(); c.getContext('2d').drawImage(it.c, 0, 0); box.append(c); } else REEL.todo.push({m, key, box, i: 0}); return box;
+}
+function reelStep(dt) {
+  const j = REEL.todo[0]; if (!j || view !== 'moves' || page !== 'moves' || G.on || st.mode || VR.on || CTL.on || !READY.done || !there(.05)) { REEL.t = 0; return; } if ((REEL.t += dt) < .45) return;       // not while something moves
+  const {w, h, n} = REEL, dom = gl.domElement; if (dom.width < w || dom.height < h) return;
+  if (!j.c) { j.c = el('canvas', {width: w * n, height: h}); j.g = j.c.getContext('2d'); j.l = reelLine(j.m); j.c.style.setProperty('--t', clamp(j.l.t * .8, 1.8, 5).toFixed(2) + 's'); }
+  if (!REEL.cam) { const c = REEL.cam = new THREE.PerspectiveCamera(26, w / h, .1, 60); c.position.set(5.4, 2.1, 6.6).setLength(7.6).add(new THREE.Vector3(.95, 1.36, 0)); c.lookAt(.95, 1.36, 0); }
+  A.applyPose(reelPose(j.l, j.l.t * j.i / n), false); A.arm.updateMatrixWorld(true); const hid = [cell.cell, G.sheet, ...st.cubes.map(c => c.m), ...(SOFT3 ? [SOFT3.back] : [])].map(o => [o, o.visible]); hid.forEach(([o]) => o.visible = false);
+  gl.setViewport(0, 0, w / fitR, h / fitR); gl.setScissor(0, 0, w / fitR, h / fitR); gl.setScissorTest(true); gl.render(scene, REEL.cam); j.g.drawImage(dom, 0, dom.height - h, w, h, j.i * w, 0, w, h);
+  gl.setScissorTest(false); gl.setViewport(0, 0, fitW, fitH); hid.forEach(([o, v]) => o.visible = v); A.applyPose(st.cur, !!st.held); A.arm.updateMatrixWorld(true); render(); Q.skip = 8;
+  if (++j.i < n) return; REEL.todo.shift(); REEL.done.set(j.key, {c: j.c, used: true}); if (REEL.done.size > 40) REEL.done.delete(REEL.done.keys().next().value); j.box.append(j.c); run(j.c, [{opacity: 0}, {opacity: 1}], 220, 'ease-out');
+}
 
 /* ---------- gamepad: same buttons as in the studio ---------- */
 const PAD = {was: [], name: ''};
@@ -791,7 +889,7 @@ function duskMake() {
   const q = new THREE.Mesh(tri, blur), one = new THREE.Scene(); q.frustumCulled = false; one.add(q);
   // light falls on a flat floor the same everywhere, so its color is worked out once here
   const c = floor.material.color.clone().multiplyScalar((L.y / L.length() * G.key.intensity + 2.6) / Math.PI), ground = new THREE.MeshBasicMaterial({color: c}); ground.userData.dusk = {tex: {value: b.texture}, at: flat.uniforms.at, dark: {value: .22}};
-  const cam = new THREE.OrthographicCamera(-60, 60, 60, -60, .1, 200); cam.position.set(0, 100, 0); cam.lookAt(0, 0, 0); cam.layers.set(2); cam.updateMatrixWorld(); return DUSK = {a, b, flat, one, ground, cam, none: new THREE.Camera()};
+  const cam = new THREE.OrthographicCamera(-60, 60, 60, -60, .1, 200); cam.position.set(0, 100, 0); cam.lookAt(0, 0, 0); cam.layers.set(2); cam.updateMatrixWorld(); return DUSK = {day: c.clone(), a, b, flat, one, ground, cam, none: new THREE.Camera()};
 }
 function duskDraw(back) {
   const {a, b, flat, one, cam, none} = DUSK, bg = scene.background; DRESS.list.forEach(d => d[0].geometry.instanceCount = 1); scene.background = null; scene.overrideMaterial = flat; gl.setRenderTarget(a); gl.render(scene, cam);
@@ -891,7 +989,7 @@ $('#bVR').onclick = async () => {
   try { await document.documentElement.requestFullscreen?.({navigationUI: 'hide'}); } catch {}
   try { await screen.orientation?.lock?.('landscape'); } catch {}
   try { VR.lock = await navigator.wakeLock?.request('screen'); } catch {}
-  land(); VR.on = true; VR.q = VR.look = VR.now = null; VR.turn.set(0, 0, 0); startPace(); lookSet(); lookCubes(); Object.assign(LOOK, {t: 0, on: null, rest: 1.5, add: 0}); paint(); dress(true); $('#app').style.visibility = 'hidden'; $('#vr').hidden = false; $('#vr').append(gl.domElement); controls.enabled = false; scene.background = new THREE.Color(0xe9ebef); floor.visible = true; fit(true);
+  upright(); land(); VR.on = true; VR.q = VR.look = VR.now = null; VR.turn.set(0, 0, 0); startPace(); lookSet(); lookCubes(); Object.assign(LOOK, {t: 0, on: null, rest: 1.5, add: 0}); paint(); dress(true); $('#app').style.visibility = 'hidden'; $('#vr').hidden = false; $('#vr').append(gl.domElement); controls.enabled = false; scene.background = new THREE.Color(night() ? 0x0b0c0e : 0xe9ebef); DUSK.ground.color.copy(DUSK.day).multiplyScalar(night() ? .07 : 1); LOOK.dot.material.color.set(night() ? 0xffffff : 0x0c0d0f); LOOK.back.material.color.set(night() ? 0xffffff : 0x0c0d0f); floor.visible = true; fit(true);
   $('#vrTxt').classList.remove('off'); setTimeout(() => $('#vrTxt').classList.add('off'), 5000); if (HAND.on) stopHand(); if (CFG.hand) startHand('environment');
 };
 // simpler paint: nearly the same look for about half the work of the graphics chip
@@ -924,14 +1022,14 @@ function open(p) {
   clean(); sticks.forEach(s => s.off()); const from = page, a = from && $('#' + from), b = $('#' + p), face = v => $(`[data-view=${v}]`)?.closest('.hero,.now');
   const grow = tile && from === 'home' ? tile : null, back = p === 'home' && came[from]; tile = null; came[p] = grow; if (from !== 'home') came[from] = null;
   const r0 = a && {page: rect(a), top: a.offsetTop, h: a.offsetHeight, hero: face(from) && rect(face(from)), tile: grow && rect(grow)};
-  page = p; PAGES.forEach(x => $('#' + x).hidden = x !== p); $$('nav a').forEach(x => x.dataset.go === p ? x.setAttribute('aria-current', 'page') : x.removeAttribute('aria-current')); $('nav').classList.toggle('none', p === 'settings'); $('#gear').setAttribute('aria-pressed', p === 'settings'); marks();
+  page = p; document.body.classList.toggle('fly', p === 'drive'); if (p !== 'drive') upright(); bars(); PAGES.forEach(x => $('#' + x).hidden = x !== p); $$('nav a').forEach(x => x.dataset.go === p ? x.setAttribute('aria-current', 'page') : x.removeAttribute('aria-current')); $('nav').classList.toggle('none', p === 'settings'); $('#gear').setAttribute('aria-pressed', p === 'settings'); marks();
   const pic = a && a !== b && !calm && grow && photo(); draw(); show(p, from && !grow ? 340 : 0); if (!a || a === b || calm) return;
   // the old page stays a moment under the new one; taps already go to the new one
   a.hidden = false; a.inert = true; a.classList.add('out'); Object.assign(a.style, {top: r0.top + 'px', height: r0.h + 'px'}); b.classList.add('in'); const extra = []; if (pic) { $(`[data-view=${from}]`).append(pic); extra.push(pic); }
   clean = () => { clean = () => {}; a.classList.remove('out'); a.style.top = a.style.height = ''; a.inert = false; a.hidden = page !== a.id; b.classList.remove('in'); extra.forEach(e => e.remove()); };
   const fin = clean, end = () => { if (clean === fin) clean(); }, hero = face(p), rest = [...b.children].filter(e => e !== hero && !e.hidden).flatMap(e => e.className === 'tiles' || e.className === 'boxes' ? [...e.children] : e);
   const sheet = (t, r, out) => {                              // a tile grows into the whole page, or the page shrinks into its tile
-    const P = r0.page, m = el('div', {className: 'morph'}), c = t.cloneNode(true), full = `inset(0px 0px 0px 0px round 0px)`, small = clip(r, P), ink = getComputedStyle(t).backgroundColor, bg = '#f3f4f7';
+    const P = r0.page, m = el('div', {className: 'morph'}), c = t.cloneNode(true), full = `inset(0px 0px 0px 0px round 0px)`, small = clip(r, P), ink = getComputedStyle(t).backgroundColor, bg = cssVar('--bg');
     Object.assign(m.style, {left: 0, top: r0.top + 'px', width: P.width + 'px', height: P.height + 'px', background: out ? ink : bg}); Object.assign(c.style, {left: r.left - P.left + 'px', top: r.top - P.top + 'px', width: r.width + 'px', height: r.height + 'px'}); c.inert = true; m.append(c); $('#app').append(m); extra.push(m);
     run(m, out ? [{backgroundColor: bg}, {backgroundColor: ink}] : [{backgroundColor: ink}, {backgroundColor: ink, offset: .4}, {backgroundColor: bg}], out ? 140 : 200, 'ease-out', {fill: 'both'});
     run(c, out ? [{opacity: 0}, {opacity: 1}] : [{opacity: 1}, {opacity: 0}], out ? 140 : 110, 'ease-out', {fill: 'both', delay: out ? 90 : 0});
@@ -950,6 +1048,18 @@ function open(p) {
 const go = p => { if (page !== p) open(p); if (location.hash.slice(1) !== p) location.hash = p; };
 // the menu answers when the finger lands, not when it leaves
 $$('nav a').forEach(a => a.addEventListener('pointerdown', e => { if (e.button) return; tile = null; go(a.dataset.go); }));
+$('#bk').onclick = () => go('home');
+// Sideways: lies the page on its side without the phone's bars, for a phone whose turning is locked
+const SIDE = {on: false};
+async function sideways() {
+  if (SIDE.on) { upright(); return; } SIDE.on = true; $('#bSide').setAttribute('aria-pressed', true); if (native?.side) { native.side(true); return; }
+  try { await document.documentElement.requestFullscreen?.({navigationUI: 'hide'}); } catch {} try { await screen.orientation.lock('landscape'); } catch { if (!SIDE.on) return; upright(); toast('Turn your phone sideways'); }
+}
+function upright() {
+  if (!SIDE.on) return; SIDE.on = false; $('#bSide').setAttribute('aria-pressed', false); if (native?.side) { native.side(false); return; }
+  if (VR.on) return; if (document.fullscreenElement) document.exitFullscreen?.().catch(() => {}); try { screen.orientation?.unlock?.(); } catch {}
+}
+$('#bSide').onclick = sideways; document.addEventListener('fullscreenchange', () => { if (!document.fullscreenElement && !native && SIDE.on && !VR.on) upright(); });
 let before = 'home'; $('#gear').onclick = () => { if (page === 'settings') go(before); else { before = page; go('settings'); } };
 addEventListener('hashchange', () => { const p = location.hash.slice(1); if (p !== page) open(p); });
 function goHome() { if (!may()) return; endMode(); if (LINK.kind === 'studio') { RM.send({t: 'home'}); ctlT = -9; } else aim(HOME, true); if (st.held) st.tgt.grip = 0; }
@@ -1011,6 +1121,7 @@ function gfxPick() {
 }
 const gfxRow = () => $('#gfx').replaceChildren(gfxPick());
 $('#buzzOn').checked = CFG.buzz; $('#buzzOn').onchange = e => { CFG.buzz = e.target.checked; keep(); buzz(TOOK); };
+$('#darkOn').checked = night(); $('#darkOn').onchange = e => { CFG.dark = e.target.checked; keep(); setNight(CFG.dark); };
 function showFps() { $('#fpsOn').checked = CFG.fps; $('#fps').hidden = !CFG.fps; } $('#fpsOn').onchange = e => { CFG.fps = e.target.checked; keep(); showFps(); }; showFps();
 const FPS = {n: 0, t: 0};
 function countFps(gap) {
@@ -1035,9 +1146,9 @@ function melt(b, on, stopWord, word) {
 /* ---------- what the pages say ---------- */
 let listKey = '';
 function drawList() {
-  const box = $('#list'); listKey = '';
+  const box = $('#list'); listKey = ''; REEL.todo = []; REEL.done.forEach(x => x.used = false);
   box.replaceChildren(...MV.map((m, i) => {
-    if (i === sel) return null; const a = el('button', {type: 'button'}, el('b', {textContent: mvName(m)}), el('small', {textContent: many(m)})), p = el('button', {type: 'button', ariaLabel: t('Play') + ' ' + mvName(m)});
+    if (i === sel) return null; const a = el('button', {type: 'button'}, reel(m), el('p', {}, el('b', {textContent: mvName(m)}), el('small', {textContent: many(m)}))), p = el('button', {type: 'button', ariaLabel: t('Play') + ' ' + mvName(m)});
     p.innerHTML = '<svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" aria-hidden="true"><path d="M8 5.500v13l10.500-6.500z"/></svg>';
     a.onclick = () => { if (st.mode === 'play') endMode(); sel = i; draw(); $('#moves').scrollTop = 0; }; p.onclick = () => { play(i); $('#moves').scrollTop = 0; }; return el('div', {className: 'card mv'}, a, p);
   }).filter(Boolean));
@@ -1049,7 +1160,7 @@ function draw() {
   const s = $('#stop'); s.classList.toggle('on', st.stop); $('#app').classList.toggle('halt', st.stop); s.setAttribute('aria-pressed', st.stop); put(s.lastElementChild, t(st.stop ? 'Release' : 'Stop'));
   swap($('#hT'), t(st.stop ? 'Nothing moves' : sorting() ? 'Sorting' : move ? 'Moving' : 'Ready to move'));
   swap($('#hS'), t(st.stop ? 'Press Release to go on' : k === 'ble' ? 'Connected by Bluetooth' : watch ? 'You can only watch for now' : k === 'studio' ? 'In a room' : 'No real arm connected'));
-  const f = fk(st.cur), V = {turn: Math.round(st.cur.yaw).toString().replace('-', '−').replace(/^−0$/, '0') + '°', reach: Math.round(f.r * 10) + ' cm', height: Math.round(f.y * 10) + ' cm', grip: t(st.tgt.grip > .5 ? 'Open' : 'Closed')};
+  const f = fk(shown()), V = {turn: Math.round(shown().yaw).toString().replace('-', '−').replace(/^−0$/, '0') + '°', reach: Math.round(f.r * 10) + ' cm', height: Math.round(f.y * 10) + ' cm', grip: t((LIFE.on ? LIFE.pose : st.tgt).grip > .5 ? 'Open' : 'Closed')};
   $$('[data-v]').forEach(e => put(e, V[e.dataset.v])); swap($('#grip').lastElementChild, t(st.tgt.grip > .5 ? 'Close it' : 'Open it'));
   const c = $('[data-act=cube]'); put(c.querySelector('b'), t(sim() ? 'Pick up a cube' : 'Gripper')); put(c.querySelector('small'), t(sim() ? 'From the belt' : 'Open or close')); put($('[data-act=play] small'), MV[sel] ? mvName(MV[sel]) : t('Record a new move'));
   // sorting
@@ -1074,11 +1185,11 @@ let last = 0, uiT = 0, drew = false;
 function step(dt) {
   st.time += dt; const pad = gamepad(); const s = sticks; let x = s[0].x || s[2].x, y = s[0].y || s[2].y, h = s[1].y || s[3].y;
   if (pad && (pad[0] || pad[1] || pad[2]) && !st.stop && !(LINK.kind === 'studio' && !RM.drive) && !(LINK.kind === 'ble' && !BLE.ready)) { byHand(); x += pad[0]; y += pad[1]; h += pad[2]; }
-  if ((x || y || h) && !st.stop) jog(-x * 70 * speed() * dt, -y * 1.6 * speed() * dt, -h * 1.6 * speed() * dt); else if (!HAND.on) atEdge = false;
-  stepHand(dt);
+  if ((x || y || h) && !st.stop) jog(-x * 70 * speed() * dt, -y * 1.6 * speed() * dt, -h * 1.6 * speed() * dt); else if (!HAND.on && !DRAG.on) atEdge = false;
+  stepHand(dt); stepDrag(dt); stepLife(dt);
   if (!st.stop) { if (st.mode === 'sort' && sim()) stepSort(dt); else if (st.mode === 'play') stepPlay(dt); else if (st.mode === 'pick') stepPick(dt); }
   stepLook(dt); if (LINK.kind === 'studio') stepStudio(dt); else if (!(LINK.kind === 'ble' && (st.mode === 'sort' || BLE.sync > 0))) servo(dt);
-  A.applyPose(st.cur, !!st.held); A.arm.updateMatrixWorld(true);
+  A.applyPose(shown(), !!st.held || LIFE.hold); A.arm.updateMatrixWorld(true); if (LIFE.hold) { LIFE.cube.position.copy(tcp()); LIFE.cube.rotation.y = LIFE.pose.yaw * DEG; }
   if (sim()) moveCubes(dt); stepBle(dt); stepRoom(dt);
 }
 let shade = '';
@@ -1105,7 +1216,7 @@ function soften() {
       vec4 soft(vec2 c, float r) { vec4 s = vec4(0.); float w = 0.; for (int i = -9; i <= 9; i++) { float f = float(i) / 9., k = exp(-2.6 * f * f); s += k * texture2D(t, c + vec2(${go}) * f * r * px); w += k; } return s / w; }
       ` + (go === '1., 0.' ? 'void main() { gl_FragColor = vec4(soft(u, 44.).a, soft(u, 19.).a, 0., 1.); }'
         : 'void main() { float w = .46 * soft(u + vec2(-2., 27.) * px, 44.).r, n = .2 * soft(u + vec2(0., 11.) * px, 19.).g; gl_FragColor = vec4(0., 0., 0., (n + w * (1. - n)) * smoothstep(0., .13, u.y)); }')});
-    const lay = new THREE.ShaderMaterial({...o, uniforms: {t: {value: b.texture}}, fragmentShader: 'varying vec2 u; uniform sampler2D t; void main() { float a = texture2D(t, u).a; gl_FragColor = vec4(vec3(.137, .149, .18) * a, a); }'});
+    const lay = new THREE.ShaderMaterial({...o, uniforms: {t: {value: b.texture}, c: {value: new THREE.Vector4(...GLOW[+night()])}}, fragmentShader: 'varying vec2 u; uniform sampler2D t; uniform vec4 c; void main() { float a = texture2D(t, u).a * c.a; gl_FragColor = vec4(c.rgb * a, a); }'});
     const mesh2 = m => { const q = new THREE.Mesh(tri, m); q.frustumCulled = false; q.renderOrder = -10; return q; }, one = new THREE.Scene(), q = mesh2(null), h = blur('1., 0.'), v = blur('0., 1.'); h.uniforms.t.value = a.texture; v.uniforms.t.value = c.texture; one.add(q); SOFT3 = {a, b, c, h, v, q, one, back: mesh2(lay), black: new THREE.MeshBasicMaterial({color: 0})}; scene.add(SOFT3.back);
   }
   const s = SOFT3, need = gl.shadowMap.needsUpdate, tone = gl.toneMapping; gl.shadowMap.needsUpdate = false; s.back.visible = false; for (const m of [s.h, s.v]) m.uniforms.px.value.set(1 / fitW, 1 / fitH);
@@ -1113,19 +1224,20 @@ function soften() {
   scene.overrideMaterial = null; camera.layers.set(0); s.q.material = s.h; gl.setRenderTarget(s.c); gl.render(s.one, camera); s.q.material = s.v; gl.setRenderTarget(s.b); gl.render(s.one, camera); gl.setRenderTarget(null); gl.toneMapping = tone; gl.shadowMap.needsUpdate = need; s.back.visible = true;
 }
 function shadows() {                                          // the shadow is drawn again only when the arm or a cube moved
-  const c = st.cur, k = [c.yaw.toFixed(2), c.sh.toFixed(2), c.el.toFixed(2), c.grip.toFixed(2), G.cell.toFixed(2), st.cubes.length, ...st.cubes.concat(RM.cubes.map(m => ({m}))).map(({m}) => (m.position.x + m.position.y * 7 + m.position.z * 49).toFixed(2)), VR.on || view === 'drive' || view === 'sort'].join();
+  const c = shown(), k = [c.yaw.toFixed(2), c.sh.toFixed(2), c.el.toFixed(2), c.grip.toFixed(2), G.cell.toFixed(2), st.cubes.length, ...st.cubes.concat(RM.cubes.map(m => ({m}))).map(({m}) => (m.position.x + m.position.y * 7 + m.position.z * 49).toFixed(2)), VR.on || view === 'drive' || view === 'sort'].join();
   if (k !== shade) { shade = k; if (!VR.on) gl.shadowMap.needsUpdate = true; }
   return k;
 }
 function render() {
   if (VR.on) { fit(); cell.cell.visible = true; cell.cell.scale.y = G.cell = 1; st.cubes.forEach(c => c.m.visible = true); RM.cubes.forEach(m => m.visible = true); if (SOFT3) SOFT3.back.visible = false; drawVR(); return; }
-  if (!view) return; fit(); cell.cell.visible = G.cell > .01; cell.cell.scale.y = Math.max(G.cell, .001); const all = G.cell > .96 && usesCell(); st.cubes.forEach(c => c.m.visible = all || c === st.held); RM.cubes.forEach(m => m.visible = all); G.table.opacity = view === 'home' ? 0 : .16; shadows(); leaning(() => { if (view === 'home') soften(); else if (SOFT3) SOFT3.back.visible = false; gl.render(scene, camera); });
+  if (!view) return; fit(); cell.cell.visible = G.cell > .01; cell.cell.scale.y = Math.max(G.cell, .001); const all = G.cell > .96 && usesCell(); st.cubes.forEach(c => c.m.visible = all || c === st.held); RM.cubes.forEach(m => m.visible = all); G.table.opacity = tableDark(); shadows(); leaning(() => { if (view === 'home') soften(); else if (SOFT3) SOFT3.back.visible = false; gl.render(scene, camera); });
 }
 function frame(now) {
   requestAnimationFrame(frame); const gap = now - last, dt = Math.min(.05, gap / 1000 || 0); last = VR.t = now; if (!VR.on || VR.fresh) FPS.n++; countFps(gap); step(dt); glideCam(dt); lean(dt);
-  if (st.mode || st.belt || sticks.some(s => s.on) || !there(.02) || st.cubes.some(c => c.state === 'fall')) wake = Math.max(wake, .4);
+  if (st.mode || st.belt || sticks.some(s => s.on) || DRAG.on || !there(.02) || st.cubes.some(c => c.state === 'fall')) wake = Math.max(wake, .4);
   if (CTL.on) { uiT += dt; if (uiT > .12) { uiT = 0; draw(); } return; }                 // the controller needs no picture of the arm
   if (VR.on || wake > 0) { wake -= dt; render(); if (drew) pace(gap); drew = true; } else if (view) { drew = false; fit(); if (wake > 0) render(); }    // nothing moves: save the battery
+  if (!VR.on) { tip(); reelStep(dt); }
   uiT += dt; if (uiT > .12 && !VR.on) { uiT = 0; draw(); }
 }
 
@@ -1154,7 +1266,7 @@ function opening(to, was) {
 words();
 if (native) {                                                 // the Android app fetches a new version itself and waits for a tap
   hear('update', what => what === 'app' ? toast('A new Android app is ready', 'Get it', () => native.web(APK)) : toast('A new version is ready', 'Open it', () => native.update()));
-  window.__back = () => { if (VR.on) { leaveVR(); return true; } if (CTL.on) { leaveCtl(); return true; } const d = $('#dlg'); if (d.open) { closeTo(d); d.close(); return true; } if (!$('#app').hidden && page !== 'home') { go('home'); return true; } return false; };
+  window.__back = () => { if (VR.on) { leaveVR(); return true; } if (CTL.on) { leaveCtl(); return true; } const d = $('#dlg'); if (d.open) { closeTo(d); d.close(); return true; } if (SIDE.on) { upright(); return true; } if (!$('#app').hidden && page !== 'home') { go('home'); return true; } return false; };
 } else if ('serviceWorker' in navigator) {                           // a new version loads by itself and waits for a tap
   const had = navigator.serviceWorker.controller; navigator.serviceWorker.register('/ms-arm/sw.js').catch(() => {});
   if (had) navigator.serviceWorker.addEventListener('controllerchange', () => toast('A new version is ready', 'Open it', () => location.reload()), {once: true});
@@ -1169,4 +1281,4 @@ login.known().catch(() => false).then(ok => {
     b.disabled = false;
   };
 });
-if (location.hostname === 'localhost') window.__ms = {ROOM, CTL, openCtl, leaveCtl, join, openRoom, closeRoom, allow, st, S, P, REC, BLE, RM, LINK, HAND, VR, VQ, MV, step, render, draw, heard, stop, play, startSort, endSort, pickOne, goHome, go, start, jog, fk, G, gl: () => gl, glideCam, TILT, camera, Q, scene, drawVR, paceVR, LOOK, stepLook, pickPath, boxPath, packMove, unpackMove, gotMove, HOLD, vstep, ST, startPace, get WARP() { return WARP; }};
+if (location.hostname === 'localhost') window.__ms = {ROOM, CTL, openCtl, leaveCtl, join, openRoom, closeRoom, allow, st, S, P, REC, BLE, RM, LINK, HAND, VR, VQ, MV, step, render, draw, heard, stop, play, startSort, endSort, pickOne, goHome, go, start, jog, fk, G, gl: () => gl, glideCam, TILT, camera, Q, scene, drawVR, paceVR, LOOK, stepLook, pickPath, boxPath, packMove, unpackMove, gotMove, HOLD, vstep, ST, startPace, LIFE, DRAG, REEL, setNight, spotTool, tip, sideways, get OFF() { return OFF; }, get WARP() { return WARP; }};
