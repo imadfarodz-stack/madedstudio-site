@@ -1,8 +1,8 @@
 // Keeps MS ARM Studio working without internet. The network always comes first,
 // so a new release shows up on the next load; the saved copy is the fallback.
-const CACHE = 'arm-37';
+const CACHE = 'arm-38';
 const FILES = [
-  '/arm-studio', '/arm.enc', '/arm-talk.enc', '/arm-studio-model.js', '/images/arm/in-lab-d.webp', '/images/arm/app-drive.webp', '/arm-login.txt', '/images/arm/hero.webp', '/images/arm/film.webp', '/arm-go.js', '/arm-math.js', '/arm-valid.js', '/arm-build.js', '/arm-anim.js', '/arm-fx.js', '/arm-hand.js', '/arm-hand-worker.js', '/files/ms-parts.bin', '/arm.webmanifest', '/images/arm/icon-192.png',
+  '/arm-studio', '/arm-mini.html', '/arm.enc', '/arm-talk.enc', '/arm-studio-model.js', '/images/arm/in-lab-d.webp', '/images/arm/app-drive.webp', '/arm-login.txt', '/images/arm/hero.webp', '/images/arm/film.webp', '/arm-go.js', '/arm-math.js', '/arm-valid.js', '/arm-build.js', '/arm-anim.js', '/arm-fx.js', '/arm-hand.js', '/arm-hand-worker.js', '/files/ms-parts.bin', '/arm.webmanifest', '/images/arm/icon-192.png',
   '/images/arm/ui/sort.webp', '/images/arm/ui/hand.webp', '/images/arm/ui/build.webp', '/fonts/montserrat-latin-var.woff2',
   '/vendor/three/three.module.min.js',
   '/vendor/three/addons/controls/OrbitControls.js',
