@@ -165,7 +165,7 @@ function fromPassword(pw,t){
 function unlock(key,url){return load(url).then(function(b){return dec(key,b,4,b.byteLength)}).then(function(z){
   return new Response(new Blob([z]).stream().pipeThrough(new DecompressionStream('gzip')))})}
 
-var STUDIO=/[?&]old\b/.test(location.search)?'/arm-old.enc':'/arm.enc';
+var STUDIO=/[?&]old\b/.test(location.search)?'/arm-old.enc':/[?&]talk\b/.test(location.search)?'/arm-talk.enc':'/arm.enc';
 function enter(key){
   return Promise.all([unlock(key,STUDIO).then(function(r){return r.text()}),window.armGo]).then(function(a){var html=a[0];
     theKey=key;boxes={};film.stop();
@@ -194,7 +194,7 @@ $('f').addEventListener('submit',function(e){
   }).catch(function(x){var c=x&&x.gate||'net';say(c,c==='wrong'?'p':null)});
 });
 
-// /arm-studio?old opens the studio from before the December 2026 redesign, kept as a way back
+// /arm-studio?old opens the studio from before the December 2026 redesign, kept as a way back; ?talk opens the jury presentation
 var ok=!!(window.crypto&&crypto.subtle&&window.DecompressionStream&&window.indexedDB);
 var want=settings().lang||(navigator.language||'en').slice(0,2);lang=T[want]?want:'en';paint();
 var user=get(UK);

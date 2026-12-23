@@ -24,6 +24,7 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 // every file behind the login: [readable copy, locked copy]
 const FILES = [
   ['private/arm.html', 'arm.enc'],
+  ['private/talk.html', 'arm-talk.enc'],
   ['private/MS_arm_files.zip', 'files/ms-arm-files.enc'],
 ];
 const ROUNDS = 600000;
