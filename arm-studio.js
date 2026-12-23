@@ -99,10 +99,11 @@ function sorting(p,box,clip){
 const APART=[['012 019 hw-base',0,-.95,0],['servoB 010 hw-gear1',-.75,-.5,0],['013 hw-track',0,-.5,0],['011',0,-.2,0],['001 hw-turret',0,.05,0],
   ['servoS',-.1,.05,1.0],['servoE',.8,.05,-.6],['002 hw-upper',-.05,.55,.1],['003 hw-lever',-.5,.3,-.6],['004 hw-link4',-.95,.35,-.5],['005 hw-link5',-.9,.45,.5],
   ['007 hw-tri',-.3,1.1,.45],['006 hw-fore',.12,1.0,0],['008 hw-link8',.2,1.4,.4],['009 hw-wrist',.5,.75,0],['014 hw-claw',.85,.55,0],['servoG',.85,1.0,0],['016 018 hw-gearD hw-fingL',.85,.2,0],['015 hw-fingR',1.15,.3,.12],['017',1.15,.3,-.12]];
+const apart=e=>{for(const [ks,x,y,z] of APART)for(const k of ks.split(' '))G.A.shift(k,x*e,y*e,z*e);};
 const tags=[...$('tags').children],lines=[...$('lead').children];
 function explode(p,box,clip){
   const e=ease(seg(p,.06,.42))*(1-ease(seg(p,.93,1))*.0),j={yaw:lerp(-30,-8,ease(p)),sh:104,el:-12,grip:lerp(.2,.9,e)};
-  pose(j,false);for(const [ks,x,y,z] of APART)for(const k of ks.split(' '))G.A.shift(k,x*e,y*e,z*e);
+  pose(j,false);apart(e);
   G.scene.updateMatrixWorld(true);G.cubes.forEach(c=>c.visible=false);G.ring.visible=false;
   const d=small?27:16.8,view={fov:25,p:V(2.2,3.1,d),t:V(.55,1.55,0),dx:small?0:.06,dy:small?.02:.02};
   draw(box,clip,view,'none');
@@ -194,6 +195,128 @@ function vrScene(p,box,clip){
   c.position.set(0,lerp(.35,0,turn),d);c.lookAt(0,0,0);c.updateProjectionMatrix();
   const y1=Math.max(0,clip.top),y2=Math.min(G.ch,clip.bottom);if(y2<=y1)return;
   G.r.setViewport(box.left,G.ch-box.top-box.height,box.width,box.height);G.r.setScissor(0,G.ch-y2,G.cw,y2-y1);G.r.render(VB.s,c);
+}
+
+/* ---------- hand control: the hand plays a short loop, the arm copies it a moment later ---------- */
+const hdH=$('hdH'),hdA=$('hdA'),hdL=[...$('hdL').children],HN={t:0,dir:1};let hdNow=0;
+// time, side, height, pinch, fist. The next loop goes the other way, so the cube comes back
+const HK=[[0,1,1,0,0],[.7,1,1,0,0],[1.6,1,0,0,0],[2,1,0,1,0],[2.2,1,0,1,0],[3.1,1,1,1,0],[4.5,-1,1,1,0],[5.4,-1,0,1,0],[5.8,-1,0,0,0],[6.6,-1,1,0,0],[7,-1,1,0,1],[7.7,-.25,.85,0,1],[8.4,-1,1,0,1],[8.8,-1,1,0,0],[9.6,-1,1,0,0]],HT=9.6;
+function handAt(t){t=clamp(t,0,HT);let i=0;while(i<HK.length-2&&t>=HK[i+1][0])i++;const a=HK[i],b=HK[i+1],k=ease(seg(t,a[0],b[0]));return a.map((v,n)=>lerp(v,b[n],k));}
+async function loadHand(){
+  const b=await (await fetch('files/ms-hand.bin')).arrayBuffer(),n=1360,g=new THREE.BufferGeometry();let o=0;const take=(T,k)=>{const a=new T(b.slice(o,o+k*T.BYTES_PER_ELEMENT));o+=k*T.BYTES_PER_ELEMENT;return a;};
+  const mats=take(Float32Array,400);g.setAttribute('position',new THREE.BufferAttribute(take(Float32Array,n*3),3));g.setAttribute('normal',new THREE.BufferAttribute(take(Int8Array,n*3),3,true));
+  const J=take(Uint8Array,n*4),Wt=take(Uint8Array,n*4);g.setAttribute('skinIndex',new THREE.BufferAttribute(J,4));g.setAttribute('skinWeight',new THREE.BufferAttribute(Wt,4,true));g.setIndex(new THREE.BufferAttribute(take(Uint16Array,6942),1));
+  // thumb and index finger wear the color: these two close the gripper
+  const col=new Float32Array(n*3),A=new THREE.Color(0x27272b),B=new THREE.Color(OR),c=new THREE.Color();for(let i=0;i<n;i++){let w=0;for(let k=0;k<4;k++)if([3,4,8,9].includes(J[i*4+k]))w+=Wt[i*4+k]/255;c.copy(A).lerp(B,ease(seg(w,.35,.65))).toArray(col,i*3);}
+  g.setAttribute('color',new THREE.BufferAttribute(col,3));
+  const world=[...Array(25)].map((_,i)=>new THREE.Matrix4().fromArray(mats,i*16)),bones=world.map(()=>new THREE.Bone()),up=i=>i===0?-1:[1,5,10,15,20].includes(i)?0:i-1;
+  world.forEach((m,i)=>{const l=i?world[up(i)].clone().invert().multiply(m):m.clone();l.decompose(bones[i].position,bones[i].quaternion,bones[i].scale);if(i)bones[up(i)].add(bones[i]);});
+  const skin=new THREE.SkinnedMesh(g,new THREE.MeshStandardMaterial({vertexColors:true,roughness:.5}));skin.frustumCulled=false;skin.add(bones[0]);skin.bind(new THREE.Skeleton(bones,world.map(m=>m.clone().invert())),new THREE.Matrix4());
+  const s=new THREE.Scene(),turn=new THREE.Group(),hand=new THREE.Group();s.environment=G.scene.environment;s.environmentIntensity=.8;const k=new THREE.DirectionalLight(0xfffaf2,2.6);k.position.set(3,5,4);s.add(k);const r=new THREE.DirectionalLight(0xffffff,2);r.position.set(-4,3,-3);s.add(r);
+  skin.rotation.z=Math.PI;skin.scale.setScalar(10);turn.add(skin);hand.add(turn);s.add(hand);   // fingers up, 1 unit is 10 cm
+  Object.assign(HN,{sc:s,hand,turn,bones,base:bones.map(b=>b.quaternion.clone()),cam:new THREE.PerspectiveCamera(26,1,.1,40)});if(G)G.dirty=true;kick();
+}
+const EU=new THREE.Euler(),QU=new THREE.Quaternion(),bend=(i,x,y=0,z=0)=>HN.bones[i].quaternion.copy(HN.base[i]).multiply(QU.setFromEuler(EU.set(x*DEG,y*DEG,z*DEG)));
+function fingers(pinch,fist){
+  const m=(a,b,c)=>lerp(lerp(a,b,pinch),c,fist);
+  bend(6,-m(6,43,78),m(0,-7,0));bend(7,-m(8,72,95));bend(8,-m(5,23,60));
+  bend(1,-m(0,22,30),0,m(0,-15,-22));bend(2,-m(0,37,38));bend(3,-m(0,1,48));
+  [[11,12,13,20],[16,17,18,26],[21,22,23,32]].forEach(([a,b,c,k],i)=>{bend(a,-m(8+i*2,k,80));bend(b,-m(10,k+6,96));bend(c,-m(6,16,58));});
+}
+function handScene(dt){
+  if(!calm){HN.t+=dt;busy=true;if(HN.t>HT){HN.t-=HT;HN.dir=-HN.dir;}}else HN.t=3.4;
+  const dir=HN.dir,h=handAt(HN.t),t2=HN.t-.16,a=handAt(t2),fist=a[4]>.5,held=t2>1.95&&t2<5.5;
+  // while the hand is a fist, the arm stays where it was
+  const side=(t2>6.6?-1:a[1])*dir,high=t2>6.6?1:a[2],j=at(side*24,2.4,lerp(CUBE/2+.01,1.5,high),1-a[3]);pose(j,held);
+  G.ring.visible=false;G.cubes.forEach((c,i)=>c.visible=i===0);const c=G.cubes[0];c.material.color.set(0xf04800);
+  if(held){c.position.copy(heldPos());c.rotation.y=j.yaw*DEG;}else{const y=24*(t2<3?dir:-dir)*DEG;c.position.set(Math.cos(y)*2.4,CUBE/2,-Math.sin(y)*2.4);c.rotation.y=y;}
+  const b=hdA.getBoundingClientRect();draw(b,b,{fov:24,p:V(9.6,3.4,3.1),t:V(.95,1.3,0),dy:.03},'light');
+  const k=h[4]>.5?2:h[3]>.5?1:0;if(k!==hdNow){hdNow=k;hdL.forEach((l,i)=>l.classList.toggle('on',i===k));}
+  if(!HN.sc)return;
+  fingers(h[3],h[4]);const r=hdH.getBoundingClientRect(),x=h[1]*dir;HN.hand.position.set(x*.45,lerp(-.5,-.04,h[2]),0);HN.turn.rotation.set(0,(-46-x*10)*DEG,-x*7*DEG);
+  const cm=HN.cam;cm.aspect=r.width/r.height;cm.position.set(0,.1,small?5.4:5.6);cm.lookAt(0,.1,0);cm.updateProjectionMatrix();
+  const y2=Math.min(G.ch,r.bottom),y1=Math.max(0,r.top);if(y2<=y1)return;
+  G.r.setViewport(r.left,G.ch-r.bottom,r.width,r.height);G.r.setScissor(0,G.ch-y2,G.cw,y2-y1);G.r.clearDepth();G.r.render(HN.sc,cm);
+}
+new IntersectionObserver((e,o)=>{if(!e.some(x=>x.isIntersecting))return;o.disconnect();const go=()=>G?loadHand().catch(()=>{}):setTimeout(go,300);go();},{rootMargin:'150% 0px'}).observe($('hands'));
+
+/* ---------- a game controller and a phone take turns ---------- */
+const pdL=[...$('pdL').children],pdE=[$('pdP'),$('pdA'),$('pdF')],PD={t:0,who:0,on:[1,0]},PT=7.6;
+const PK=[[0,1,1,0],[.5,1,1,0],[1.4,1,0,0],[1.8,1,0,1],[2.1,1,0,1],[3,1,1,1],[4.5,-1,1,1],[5.4,-1,0,1],[5.8,-1,0,0],[6.7,-1,1,0],[PT,-1,1,0]];
+function padAt(t){t=clamp(t,0,PT);let i=0;while(i<PK.length-2&&t>=PK[i+1][0])i++;const a=PK[i],b=PK[i+1],k=ease(seg(t,a[0],b[0]));return a.map((v,n)=>lerp(v,b[n],k));}
+async function loadPads(){
+  const b=await (await fetch('files/ms-pad.bin')).arrayBuffer(),[n,m]=new Uint32Array(b,0,2),g=new THREE.BufferGeometry(),raw=new Int16Array(b,8,n*3),pos=new Float32Array(n*3);for(let i=0;i<n*3;i++)pos[i]=raw[i]/16000;
+  g.setAttribute('position',new THREE.BufferAttribute(pos,3));g.setAttribute('normal',new THREE.BufferAttribute(new Int8Array(b,8+n*6,n*3),3,true));g.setIndex(new THREE.BufferAttribute(new Uint16Array(b.slice(8+n*9+(4-n*9%4)%4)),1));
+  const s=new THREE.Scene();s.environment=G.scene.environment;s.environmentIntensity=.85;const k=new THREE.DirectionalLight(0xfffaf2,2.6);k.position.set(2.5,6,4);s.add(k);const r=new THREE.DirectionalLight(0xffffff,1.6);r.position.set(-4,3,-3);s.add(r);
+  const M=(c,ro=.5)=>new THREE.MeshStandardMaterial({color:c,roughness:ro}),body=M(0x232327,.55),dark=M(0x0d0d0f,.6),mid=M(0x37373d,.45),orange=M(0xff5a14,.4);
+  const pad=new THREE.Group(),put=(p,geo,mat,x,y,z)=>{const o=new THREE.Mesh(geo,mat);o.position.set(x,y,z);p.add(o);return o;},cyl=(a,b2,h)=>{const q=new THREE.CylinderGeometry(a,b2,h,40);q.rotateX(Math.PI/2);return q;};
+  put(pad,g,body,0,0,0);
+  const stick=(x,y,z)=>{put(pad,cyl(.14,.165,.07),dark,x,y,z);const q=new THREE.Group();q.position.set(x,y,z);pad.add(q);put(q,cyl(.05,.06,.12),dark,0,0,.05);put(q,cyl(.1,.092,.035),mid,0,0,.12);put(q,new THREE.TorusGeometry(.088,.014,10,40),mid,0,0,.138);return q;};
+  PD.sl=stick(-.5,.2,.17);PD.sr=stick(.25,-.1,.155);
+  put(pad,cyl(.135,.15,.06),dark,-.25,-.1,.145);const bar=(w,h2)=>new RoundedBoxGeometry(w,h2,.045,3,.015);put(pad,bar(.2,.068),mid,-.25,-.1,.18);put(pad,bar(.068,.2),mid,-.25,-.1,.18);
+  const letter=(t,c)=>{const v=D.createElement('canvas');v.width=v.height=64;const x=v.getContext('2d');x.fillStyle=c;x.font='700 46px "Inter Tight",sans-serif';x.textAlign='center';x.textBaseline='middle';x.fillText(t,32,35);const q=new THREE.CanvasTexture(v);q.colorSpace=THREE.SRGBColorSpace;return new THREE.MeshBasicMaterial({map:q,transparent:true});};
+  PD.btn={};for(const [t,x,y,c] of [['Y',.5,.32,'#ffc83d'],['X',.39,.21,'#4c8dff'],['B',.61,.21,'#ff5148'],['A',.5,.1,'#3fc46f']]){const q=new THREE.Group();q.position.set(x,y,.172);pad.add(q);put(q,cyl(.05,.054,.05),t==='A'?M(0x18181b,.35):M(0x18181b,.35),0,0,.01);put(q,new THREE.PlaneGeometry(.075,.075),letter(t,c),0,0,.0365);PD.btn[t]=q;}
+  for(const x of [-.11,.11])put(pad,cyl(.028,.028,.03),mid,x,.2,.15);
+  const mk=new THREE.Shape();mk.moveTo(-.055,-.05);mk.lineTo(.005,-.05);mk.absarc(.005,0,.05,-Math.PI/2,Math.PI/2);mk.lineTo(-.055,.05);put(pad,new THREE.ExtrudeGeometry(mk,{depth:.012,bevelEnabled:false,curveSegments:20}),orange,0,.3,.15);
+  for(const e of [-1,1]){const q=put(pad,new RoundedBoxGeometry(.34,.09,.13,4,.04),mid,e*.44,.385,.03);q.rotation.z=-e*.17;const t=put(pad,new RoundedBoxGeometry(.24,.16,.16,4,.06),dark,e*.47,.36,-.12);t.rotation.z=-e*.17;}
+  const ph=new THREE.Group();put(ph,new RoundedBoxGeometry(1.62,.78,.085,6,.04),M(0x141417,.3),0,0,0);const rim2=new THREE.Mesh(new RoundedBoxGeometry(1.64,.8,.05,6,.025),M(0xb9b9bf,.3));ph.add(rim2);rim2.material.metalness=.9;
+  const cv=PD.cv=D.createElement('canvas');cv.width=1024;cv.height=480;PD.tx=new THREE.CanvasTexture(cv);PD.tx.colorSpace=THREE.SRGBColorSpace;PD.tx.anisotropy=8;put(ph,new THREE.PlaneGeometry(1.53,.717),new THREE.MeshBasicMaterial({map:PD.tx,color:new THREE.Color(1.22,1.22,1.22),transparent:true}),0,0,.0435);
+  const hp=new THREE.Group(),hf=new THREE.Group();hp.add(pad);hf.add(ph);s.add(hp,hf);Object.assign(PD,{hp,hf,cam:new THREE.PerspectiveCamera(24,1,.1,40)});PD.sc=s;if(G)G.dirty=true;kick();
+}
+function phoneScreen(lx,ly,ry,grip){
+  const x=PD.cv.getContext('2d'),W2=1024,H2=480;x.clearRect(0,0,W2,H2);x.fillStyle='#f4f4f6';x.beginPath();x.roundRect(0,0,W2,H2,44);x.fill();
+  const disc=(cx,cy,r,c)=>{x.fillStyle=c;x.beginPath();x.arc(cx,cy,r,0,7);x.fill();};
+  disc(200,250,150,'#fff');disc(200,250,112,'#ececf0');disc(200+lx*66,250-ly*66,66,OR);
+  disc(824,250,150,'#fff');x.fillStyle='#ececf0';x.beginPath();x.roundRect(774,138,100,224,50);x.fill();disc(824,250-ry*66,60,'#0b0b0d');
+  x.fillStyle=grip?OR:'#0b0b0d';x.beginPath();x.roundRect(412,304,200,84,42);x.fill();x.fillStyle='#fff';x.font='700 34px "Inter Tight",sans-serif';x.textAlign='center';x.textBaseline='middle';x.fillText(grip?'Open':'Grip',512,348);
+  x.fillStyle='#0b0b0d';x.font='700 62px "Inter Tight",sans-serif';x.fillText('MS',512,150);x.font='600 26px Inter,sans-serif';x.fillStyle='#4d4d54';x.fillText('Controller',512,206);PD.tx.needsUpdate=true;
+}
+function padScene(dt){
+  if(!calm){PD.t+=dt;busy=true;if(PD.t>PT){PD.t-=PT;PD.who^=1;}}else PD.t=2.6;
+  const t=PD.t,w=PD.who,dir=w?-1:1,a=padAt(t-.1),held=t>1.8&&t<5.55,j=at(a[1]*dir*24,2.4,lerp(CUBE/2+.01,1.5,a[2]),1-a[3]);pose(j,held);
+  G.ring.visible=false;G.cubes.forEach((c,i)=>c.visible=i===0);const c=G.cubes[0];c.material.color.set(0xf04800);
+  if(held){c.position.copy(heldPos());c.rotation.y=j.yaw*DEG;}else{const y=24*(t<3?dir:-dir)*DEG;c.position.set(Math.cos(y)*2.4,CUBE/2,-Math.sin(y)*2.4);c.rotation.y=y;}
+  const bA=pdE[1].getBoundingClientRect();draw(bA,bA,{fov:24,p:V(11.4,3.6,1.2),t:V(1,1.3,0),dy:.03},'light');
+  if(PD.shown!==w){PD.shown=w;pdL.forEach((l,i)=>l.classList.toggle('on',i===w));}
+  if(!PD.sc)return;
+  const p1=padAt(t+.06),p0=padAt(t-.06),sx=clamp((p1[1]-p0[1])/.12/2,-1,1)*dir,sy=clamp((p1[2]-p0[2])/.12/1.6,-1,1),gr=p1[3]!==p0[3],kk=calm?1:1-Math.exp(-dt*7);
+  for(const i of [0,1])PD.on[i]=lerp(PD.on[i],i===w?1:0,kk);const [A,B]=PD.on,bob=calm?0:Math.sin(now*1.1)*.025;
+  PD.sl.rotation.set(0,sx*.42*(w?0:1),0);PD.sr.rotation.set(-sy*.42*(w?0:1),0,0);PD.btn.A.position.z=.172-(gr&&!w?.03:0);phoneScreen(w?sx:0,0,w?sy:0,w?a[3]>.5:false);
+  const cm=PD.cam;cm.position.set(0,.1,5.4);cm.lookAt(0,0,0);
+  [[PD.hp,pdE[0],A,.3,sx*(w?0:1)],[PD.hf,pdE[2],B,-.3,sx*(w?1:0)]].forEach(([g,el,o,ry,tilt],i)=>{
+    PD.hp.visible=i===0;PD.hf.visible=i===1;g.position.y=lerp(-.16,.04,o)+bob*(i?1:-1);g.rotation.set(lerp(-.95,-.6,o),ry+tilt*.1,-tilt*.12);g.scale.setScalar(lerp(.86,1,o));
+    const r=el.getBoundingClientRect(),y2=Math.min(G.ch,r.bottom),y1=Math.max(0,r.top);if(y2<=y1)return;cm.aspect=r.width/r.height;const need=2.05/cm.aspect;cm.fov=2*Math.atan(Math.max(need,small?1.3:1.5)/2/5.4)/DEG;cm.updateProjectionMatrix();
+    G.r.setViewport(r.left,G.ch-r.bottom,r.width,r.height);G.r.setScissor(Math.max(0,r.left),G.ch-y2,r.width,y2-y1);G.r.clearDepth();G.r.render(PD.sc,cm);});
+}
+new IntersectionObserver((e,o)=>{if(!e.some(x=>x.isIntersecting))return;o.disconnect();const go=()=>G?loadPads().catch(()=>{}):setTimeout(go,300);go();},{rootMargin:'150% 0px'}).observe($('pads'));
+
+/* ---------- what else it can do ---------- */
+const moreS=$('more'),moL=[...$('moL').children],moP=$('moP'),MO={now:0};
+const MOT=['See all 19 printed parts, and put it back together.','Move it, save each pose, press play. A saved move also goes to a friend as a code.','It finds its own P, I and D. In simulation, eight tries took the error from 12.5 mm to 0.8 mm.','One button shows the arm, sorting, PID and VR, step by step.'];
+moL.forEach((l,i)=>{l.classList.toggle('on',!i);l.firstElementChild.onclick=()=>{const r=moreS.getBoundingClientRect();scrollTo({top:scrollY+r.top+(r.height-H)*(i+.5)/4,behavior:calm?'instant':'smooth'});};});
+const HOME=at(0,2.35,1.75,.6),cyl=(yaw,y,r=2.35)=>V(Math.cos(yaw*DEG)*r,y,-Math.sin(yaw*DEG)*r);
+const TRY=4,wob=(a,k)=>{const e=[.34,.17,.07,0][k];return[19*Math.cos(a)+e*30*(Math.sin(2*a+1)*.6+.35),1.4+.6*Math.sin(a)+e*(Math.cos(3*a)*.7-.4*Math.sin(2*a))];};
+const SAVE=[[-26,.75,1],[-14,2.1,1],[14,1.95,0],[27,.8,0]];
+function makeMore(){
+  const tube=(pts,r,c)=>{const m=new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts),140,r,8),new THREE.MeshBasicMaterial({color:c}));m.visible=false;G.scene.add(m);return m;},turnOf=k=>[...Array(73)].map((_,i)=>cyl(...wob(i/72*2*Math.PI+Math.PI/2,k)));
+  MO.goal=tube(turnOf(3),.009,0xffffff);MO.tries=[0,1,2,3].map(k=>tube(turnOf(k),.017,OR));MO.path=tube([...Array(61)].map((_,i)=>{const j=savedAt(i/60*3);return cyl(j[0],j[1]);}),.01,0x8a8a92);
+  MO.dots=SAVE.map(([y,h])=>{const m=new THREE.Mesh(new THREE.SphereGeometry(.07,24,16),new THREE.MeshBasicMaterial({color:OR}));m.position.copy(cyl(y,h));m.visible=false;G.scene.add(m);return m;});
+}
+function savedAt(x){const i=Math.min(2,Math.floor(x)),k=ease(x-i);return SAVE[i].map((v,n)=>lerp(v,SAVE[i+1][n],k));}
+const mixJ=(a,b,k)=>{const o={};for(const n in a)o[n]=lerp(a[n],b[n],k);return o;};
+function more(p,box,clip){
+  if(!MO.goal)makeMore();const x=clamp(p,0,.9999)*4,i=Math.floor(x),q=x-i;if(i!==MO.now){MO.now=i;moL.forEach((l,k)=>l.classList.toggle('on',k===i));moP.textContent=MOT[i];}
+  G.cubes.forEach(c=>c.visible=false);G.ring.visible=false;let j=HOME,e=0,a=0;const io=ease(seg(q,.02,.14))*(1-ease(seg(q,.88,1)));
+  if(i===0)e=ease(seg(q,.08,.42))*(1-ease(seg(q,.68,.96)));
+  if(i===1){const s=q<.55?seg(q,.14,.5)*3:seg(q,.62,.88)*3,[y,h,g]=savedAt(s);j=mixJ(HOME,at(y,2.35,h,g),q<.55?io:q<.62?1:io);if(q>=.55&&q<.62){const b=savedAt(lerp(3,0,ease(seg(q,.55,.62))));j=at(b[0],2.35,b[1],b[2]);}
+    MO.dots.forEach((d,k)=>{d.visible=q<.55?s>=k-.02&&q>.13:io>.02;d.scale.setScalar(q>.62&&Math.abs(s-k)<.12?1.7:1);});MO.path.visible=q>.6&&io>.02;MO.path.geometry.setDrawRange(0,Math.floor(140*s/3)*48);}
+  if(i===2){const s=seg(q,.12,.9)*TRY,k=Math.min(TRY-1,Math.floor(s)),u=s-k,[y,h]=wob(u*2*Math.PI+Math.PI/2,k);const on=q>.06;j=mixJ(HOME,at(y,2.35,h,.1),ease(seg(q,.02,.12))*(1-ease(seg(q,.92,1))));MO.goal.visible=on;
+    MO.tries.forEach((m,n)=>{m.visible=on&&n<=k&&s>0;m.material.color.set(n===k?OR:['#5a5a62','#85858d','#b9b9c0','#fff'][n]);m.geometry.setDrawRange(0,n===k?Math.floor(140*u)*48:Infinity);});}
+  if(i===3){a=ease(seg(q,.05,.95))*150;const b=Math.sin(Math.PI*seg(q,.1,.6));j=mixJ(HOME,at(0,2.45,.9,.1),b);}
+  if(i===1||i===2)a=io*52;
+  pose(j,false);if(e)apart(e);G.scene.updateMatrixWorld(true);
+  const A=(80-a)*DEG,d=small?22:15.5,back=lerp(1,1.14,e);draw(box,clip,{fov:25,p:V(.7+Math.cos(A)*d*back,3.1,Math.sin(A)*d*back),t:V(lerp(.85,.55,e),1.5,0),dx:small?0:.2,dy:small?.19:.02},'none');
+  if(e)G.A.reset();for(const m of [MO.goal,MO.path,...MO.tries,...MO.dots])m.visible=false;
 }
 
 /* one arm on two screens: you move it on the phone, the one far away follows a moment later, like over the internet */
@@ -315,7 +438,7 @@ for(const r of [tnP,tnK])r.addEventListener('input',()=>{TN.p=1;TN.used=true;tun
 tuneSim();
 
 /* ---------- one loop for everything that follows the scroll ---------- */
-const S={stage:$('stage'),try:$('try'),sort:$('sort'),vr:$('vr'),build:$('build'),foot:$('foot'),ft:$('ftA'),duo,phone:$('phS'),tune:$('tune')},w1=D.querySelector('[data-w1]'),w2=D.querySelector('[data-w2]'),mq=$('mq'),mqP=[...mq.children],heroB=$('heroB'),bfoot=$('bfoot');
+const S={stage:$('stage'),try:$('try'),sort:$('sort'),vr:$('vr'),hd:$('hd'),pd:$('pd'),more:moreS,build:$('build'),foot:$('foot'),ft:$('ftA'),duo,phone:$('phS'),tune:$('tune')},w1=D.querySelector('[data-w1]'),w2=D.querySelector('[data-w2]'),mq=$('mq'),mqP=[...mq.children],heroB=$('heroB'),bfoot=$('bfoot');
 const phones=[...$('phS').children];let mqW=[1,1],lastY=0,raf=0,lastT=performance.now();const sm={};
 const soft=(k,v)=>{if(sm[k]==null||calm||Math.abs(v-sm[k])>.5)sm[k]=v;else sm[k]+=(v-sm[k])*.16;if(Math.abs(v-sm[k])<.0004)sm[k]=v;else busy=true;return sm[k];};
 let busy=false;
@@ -332,6 +455,9 @@ function frame(){
   if(seen(r.try)){let m=false;for(let k=dt;k>0;k-=.02)m=stepTry(Math.min(k,.02))||m;if(m)busy=true;if(G){const b=playBox();jobs.push(()=>tryScene(b,b));}}
   if(seen(r.sort)){const p=soft('s',prog(r.sort));if(G)jobs.push(()=>sorting(p,pinBox(r.sort),r.sort));}
   if(seen(r.vr)){const p=soft('v',prog(r.vr)),a=H>W?0:seg(p,.24,.36);vrT.style.opacity=1-a;vrT.style.visibility=a===1?'hidden':'';if(!calm&&p<.6)busy=true;if(G)jobs.push(()=>vrScene(p,pinBox(r.vr),r.vr));}
+  if(seen(r.hd)&&G)jobs.push(()=>handScene(dt));
+  if(seen(r.pd)&&G)jobs.push(()=>padScene(dt));
+  if(seen(r.more)&&G){const p=soft('m',prog(r.more));jobs.push(()=>more(p,pinBox(r.more),r.more));}
   if(seen(r.build)){const p=soft('b',prog(r.build));bfoot.style.opacity=small?1:seg(p,.45,.58);if(G)jobs.push(()=>explode(p,pinBox(r.build),r.build));}
   if(seen(r.duo)&&G)jobs.push(()=>rooms(dt));
   if(seen(r.phone)&&!calm){const p=soft('p',clamp((H-r.phone.top)/(H+r.phone.height),0,1));phones.forEach((m,i)=>{m.style.transform=`translate3d(0,${((i===1?-1:1)*(p-.5)*-70+(i===1?-14:14)).toFixed(1)}px,0)`;});}
@@ -354,7 +480,7 @@ addEventListener('scroll',kick,{passive:true});D.addEventListener('visibilitycha
 size();D.fonts?.ready.then(size);
 function start(){t0=performance.now();try{init();}catch(e){G=null;console.warn(e);}kick();}
 if(D.readyState==='complete')setTimeout(start,30);else addEventListener('load',()=>setTimeout(start,30));
-if(/^(localhost|127)/.test(location.hostname))window.__land={T,get G(){return G},sm,kick};
+if(/^(localhost|127)/.test(location.hostname))window.__land={T,HN,PD,get G(){return G},sm,kick};
 
 /* ---------- the Android app: the link downloads the file by itself, this panel says so and shows how to install it ---------- */
 {const dl=D.querySelector('#dl'),qr=dl.querySelector('canvas');let drawn=false;

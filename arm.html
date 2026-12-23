@@ -18,9 +18,9 @@
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='5' fill='%23000'/%3E%3Cpath d='M5 19h9M8 19v-3L6.5 9.500l8-3 3 2.300M14.500 6.500l3-1.500' fill='none' stroke='%23ff5a14' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
 <link rel="preload" href="fonts/inter-tight-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="site.css?v=2612210925">
-<link rel="stylesheet" href="arm-studio.css?v=7">
+<link rel="stylesheet" href="arm-studio.css?v=8">
 <script type="importmap">{"imports":{"three":"/vendor/three/three.module.min.js","three/addons/":"/vendor/three/addons/"}}</script>
-<script type="module" src="arm-studio.js?v=11"></script>
+<script type="module" src="arm-studio.js?v=12"></script>
 <script src="site.js?v=2612212030" defer></script>
 </head>
 <body>
@@ -35,7 +35,7 @@
   </div>
 </header>
 <nav class="x-menu" id="menu" aria-label="Main" inert>
-  <a href="#try">Try it</a><a href="#drive">Five ways</a><a href="#sort">Sorting</a><a href="#vr">VR</a><a href="#inside">Look inside</a><a href="#rooms">Far away</a><a href="#phone">Phone app</a><a href="#build">Build it</a><a href="#tune">Tuning</a><a href="#faq">Questions</a>
+  <a href="#try">Try it</a><a href="#drive">Five ways</a><a href="#hands">Hands</a><a href="#sort">Sorting</a><a href="#vr">VR</a><a href="#inside">Look inside</a><a href="#rooms">Far away</a><a href="#phone">Phone app</a><a href="#build">Build it</a><a href="#tune">Tuning</a><a href="#faq">Questions</a>
 </nav>
 
 <main id="main">
@@ -90,6 +90,23 @@
   </div>
   <p class="note"><span id="handN" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span></p>
 </div></section>
+
+<!-- Hand control: a hand moves by itself and the arm copies it -->
+<section class="lite hands" id="hands"><i class="bg"></i>
+  <div class="over">
+    <h2>Move your hand.<br><span>The arm follows.</span></h2>
+    <p class="say">All it needs is your camera.</p>
+  </div>
+  <div class="hd" id="hd" role="img" aria-label="A hand moves, closes thumb and finger and makes a fist. The robot arm beside it follows, picks up a cube and waits."><i id="hdH"></i><i id="hdA"></i></div>
+  <ul class="over hd-l" id="hdL"><li class="on"><b>Move</b><span>The arm goes with you.</span></li><li><b>Pinch</b><span>The gripper closes.</span></li><li><b>Fist</b><span>The arm waits.</span></li></ul>
+</section>
+
+<!-- A game controller and a phone take turns driving -->
+<section class="lite pads" id="pads"><i class="bg"></i>
+  <div class="over"><h2>Take the controls.<br><span>Xbox or phone.</span></h2></div>
+  <div class="pd" id="pd" role="img" aria-label="A game controller and a phone with two sticks take turns driving the robot arm between them."><i id="pdP"></i><i id="pdA"></i><i id="pdF"></i></div>
+  <ul class="over hd-l pd-l" id="pdL"><li class="on"><b>Xbox controller</b><span>Sticks move it. A grips.</span></li><li><b>Phone</b><span>Two sticks under your thumbs.</span></li></ul>
+</section>
 <canvas class="flip dark" aria-hidden="true"></canvas>
 
 <!-- 4. Sorting -->
@@ -166,7 +183,7 @@
 <section class="tune" id="tune">
   <div class="tn-t">
     <h2>Tune it here.<span>Run it there.</span></h2>
-    <p>The studio puts one program on the Arduino over USB, with nothing to install. The P, I and D you choose in the Lab then run on the real joints. Or let the arm find them by itself and learn from its mistakes.</p>
+    <p>The studio puts one program on the Arduino over USB, with nothing to install. The P, I and D you choose in the Lab then run on the real joints.</p>
     <a class="x-btn x-btn-l" href="/arm-studio?open=tune">Open the Lab</a>
   </div>
   <div class="tn-g">
@@ -176,6 +193,15 @@
     <label for="tnK"><span><b>D</b> how much it brakes</span><input type="range" id="tnK" min="0" max="300" value="0"></label>
   </div>
 </section>
+
+<!-- What else it can do: four words, the arm shows each one -->
+<section class="more" id="more"><div class="pin">
+  <div class="mo-t">
+    <h2 class="vh">More it can do</h2>
+    <ul id="moL"><li><button type="button">It opens up.</button></li><li><button type="button">It remembers.</button></li><li><button type="button">It learns.</button></li><li><button type="button">It presents.</button></li></ul>
+    <p id="moP">See all 19 printed parts, and put it back together.</p>
+  </div>
+</div></section>
 <canvas class="flip" aria-hidden="true"></canvas>
 
 <!-- 11. Questions -->
@@ -199,7 +225,7 @@
   <div class="ft-frame" aria-hidden="true"><div class="ft-in"><i class="notch"></i></div></div>
   <div class="ft-c">
     <h2>What will you pick up?</h2>
-    <nav class="ft-l" aria-label="Arm"><a href="#try">Try it</a><a href="#drive">Five ways</a><a href="#sort">Sorting</a><a href="#vr">VR</a><a href="#inside">Look inside</a><a href="#rooms">Far away</a><a href="#phone">Phone app</a><a href="#build">Build it</a><a href="#tune">Tuning</a><a href="#faq">Questions</a></nav>
+    <nav class="ft-l" aria-label="Arm"><a href="#try">Try it</a><a href="#drive">Five ways</a><a href="#hands">Hands</a><a href="#sort">Sorting</a><a href="#vr">VR</a><a href="#inside">Look inside</a><a href="#rooms">Far away</a><a href="#phone">Phone app</a><a href="#build">Build it</a><a href="#tune">Tuning</a><a href="#faq">Questions</a></nav>
     <div class="ft-m" id="ftA"></div>
     <nav class="ft-r" aria-label="Studio"><a href="/">Studio</a><a href="/#work">Work</a><a href="/outreach">Outreach AI</a><a href="/#pricing">Pricing</a><a href="/quote">Instant estimate</a><a href="mailto:help@maded.studio">Email us</a></nav>
     <a class="x-btn x-btn-l ft-cta" href="/arm-studio">Open the studio</a>
