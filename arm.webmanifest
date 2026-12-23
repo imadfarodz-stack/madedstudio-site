@@ -3,7 +3,7 @@
   "name": "MS ARM Studio",
   "short_name": "MS ARM",
   "description": "Drive a 3D robot arm, then build the real one and plug it in.",
-  "start_url": "/arm",
+  "start_url": "/arm-studio",
   "scope": "/arm",
   "display": "standalone",
   "background_color": "#ffffff",

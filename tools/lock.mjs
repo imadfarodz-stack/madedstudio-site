@@ -34,7 +34,7 @@ const KEYFILE = at > 0 ? args[at + 1] : process.env.MSARM_KEY ||
   (existsSync(join(ROOT, 'private/studio.key')) ? join(ROOT, 'private/studio.key') : '/mnt/project-files/arm-access/studio.key');
 const die = m => { console.error(m); process.exit(1); };
 const abs = p => join(ROOT, p);
-const clean = s => s.normalize('NFC').trim().toLowerCase();   // capitals don't matter; arm.html does the same
+const clean = s => s.normalize('NFC').trim().toLowerCase();   // capitals don't matter; arm-studio.html does the same
 
 const seal = (key, data) => {
   const iv = randomBytes(12), c = createCipheriv('aes-256-gcm', key, iv);

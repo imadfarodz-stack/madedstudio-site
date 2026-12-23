@@ -1,6 +1,6 @@
 // Makes ms-arm/arm-light.bin, the short triangle list the phone app draws the arm with. Needed again only when arm-build.js
 // or files/ms-parts.bin change; until then an outdated list is ignored by the app, which then draws the full arm.
-// Use: serve the site on localhost, open /arm-studio, and in the console:
+// Use: serve the site on localhost, open /arm, and in the console:
 //   const {bake} = await import('/tools/arm-light.js'); await bake();   then save the download as ms-arm/arm-light.bin
 import { buildArm } from '/arm-studio-model.js?v=6';
 export async function make(S, error = .25) {                  // error: how far a surface may move, in millimeters
