@@ -123,16 +123,147 @@ function footer(p,box,clip){
   draw(box,clip,{fov:24,p:V(3,3,small?10.5:9.4),t:V(1.05,1.3,0)},'none');
 }
 
-/* one arm on two screens: the second one follows a moment later, like over the internet */
+/* ---------- the VR box ---------- */
+const vrT=$('vrT'),vrC=$('vrC'),VB={},EYE=.32;                       // half the distance between the eyes: 1 unit is about 10 cm
+const slabShape=(w,h,r,s=new THREE.Shape())=>{const x=w/2,y=h/2;s.moveTo(-x+r,-y);s.lineTo(x-r,-y);s.absarc(x-r,-y+r,r,-Math.PI/2,0);s.lineTo(x,y-r);s.absarc(x-r,y-r,r,0,Math.PI/2);s.lineTo(-x+r,y);s.absarc(-x+r,y-r,r,Math.PI/2,Math.PI);s.lineTo(-x,-y+r);s.absarc(-x+r,-y+r,r,Math.PI,Math.PI*1.5);return s;};
+function makeBox(){
+  const s=new THREE.Scene(),g=new THREE.Group();s.environment=G.scene.environment;s.add(g);
+  const key=new THREE.DirectionalLight(0xfffaf2,2);key.position.set(3,6,6);s.add(key);const rim=new THREE.DirectionalLight(0xffffff,2.2);rim.position.set(-5,4,-6);s.add(rim);
+  const M=(c,r=.5,m=0)=>new THREE.MeshStandardMaterial({color:c,roughness:r,metalness:m}),white=M(0xf3f3f1,.42),dark=M(0x141416,.6),soft=M(0x1b1b1e,.95),orange=M(0xff5a14,.42);
+  const add=(geo,m,x=0,y=0,z=0)=>{const o=new THREE.Mesh(geo,m);o.position.set(x,y,z);g.add(o);return o;};
+  const slab=(w,h,r,d,b,hole)=>{const p=slabShape(w-2*b,h-2*b,r-b);if(hole)p.holes.push(hole);const q=new THREE.ExtrudeGeometry(p,{depth:d-2*b,bevelThickness:b,bevelSize:b,bevelSegments:5,curveSegments:20});q.translate(0,0,b);return q;};
+  // from front to back: the tray that holds the phone, the body, the soft edge for the face
+  add(slab(1.86,.98,.24,.2,.05),white,0,0,.34);add(slab(1.8,.92,.22,.06,.01),dark,0,0,.3);
+  const face=add(slab(1.3,.5,.12,.03,.012),dark,0,0,.53);face.material=M(0x0b0b0d,.18);
+  const mk=new THREE.Shape();mk.moveTo(-.13,-.12);mk.lineTo(.01,-.12);mk.absarc(.01,0,.12,-Math.PI/2,Math.PI/2);mk.lineTo(-.13,.12);add(new THREE.ExtrudeGeometry(mk,{depth:.012,bevelEnabled:false,curveSegments:24}),orange,0,0,.558);
+  const inner=slabShape(1.58,.72,.2);add(slab(1.86,.98,.26,.72,.06,inner),white,0,0,-.4);
+  // the nose goes in from below
+  const pad=slabShape(1.84,.96,.27);const nose=new THREE.Path();const hole=slabShape(1.5,.66,.2,nose);pad.holes.push(hole);
+  add(new THREE.ExtrudeGeometry(pad,{depth:.1,bevelThickness:.05,bevelSize:.03,bevelSegments:6,curveSegments:20}),soft,0,0,-.54);
+  add(new THREE.PlaneGeometry(1.7,.84),M(0x101012,.9),0,0,-.412).rotation.y=Math.PI;
+  const rt=VB.rt=new THREE.WebGLRenderTarget(small?1024:1536,small?512:768,{type:THREE.HalfFloatType,samples:4});
+  const c=D.createElement('canvas');c.width=c.height=256;const x=c.getContext('2d'),gr=x.createRadialGradient(128,128,106,128,128,128);gr.addColorStop(0,'rgba(0,0,0,0)');gr.addColorStop(1,'rgba(0,0,0,.85)');x.fillStyle=gr;x.fillRect(0,0,256,256);const edge=new THREE.CanvasTexture(c);
+  for(const e of [0,1]){                                      // e 0 is the left eye: it sits at +x, because we look at the box from behind
+    const X=e?-.38:.38,geo=new THREE.CircleGeometry(.3,64),uv=geo.attributes.uv;for(let i=0;i<uv.count;i++)uv.setX(i,(uv.getX(i)+e)/2);
+    const l=add(geo,new THREE.MeshBasicMaterial({map:rt.texture,color:new THREE.Color(1.17,1.17,1.17)}),X,0,-.44);l.rotation.y=Math.PI;
+    const v=add(new THREE.CircleGeometry(.3,64),new THREE.MeshBasicMaterial({map:edge,transparent:true}),X,0,-.442);v.rotation.y=Math.PI;
+    const ring=add(new THREE.CylinderGeometry(.335,.335,.2,64,1,true),M(0x232327,.5),X,0,-.35);ring.rotation.x=Math.PI/2;
+    const lip=add(new THREE.TorusGeometry(.318,.02,16,72),M(0x2b2b30,.35),X,0,-.45);lip.castShadow=false;
+  }
+  for(const e of [-1,1]){const k=add(new THREE.CylinderGeometry(.11,.11,.07,40),orange,e*.95,0,.02);k.rotation.z=Math.PI/2;}
+  // straps, they fade when you come close to the lenses
+  const sm=VB.strap=new THREE.MeshStandardMaterial({color:0x232327,roughness:.95,side:THREE.DoubleSide,transparent:true});
+  const band=(pts,w,up)=>{const cv=new THREE.CatmullRomCurve3(pts),N=60,pos=[],idx=[];for(let i=0;i<=N;i++){const p=cv.getPoint(i/N);pos.push(p.x-up.x*w/2,p.y-up.y*w/2,p.z,p.x+up.x*w/2,p.y+up.y*w/2,p.z);if(i<N){const a=i*2;idx.push(a,a+1,a+2,a+1,a+3,a+2);}}const q=new THREE.BufferGeometry();q.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));q.setIndex(idx);q.computeVertexNormals();add(q,sm);};
+  band([V(-.93,0,-.2),V(-1.0,.02,-.7),V(-.82,.05,-1.4),V(-.3,.08,-1.85),V(.3,.08,-1.85),V(.82,.05,-1.4),V(1.0,.02,-.7),V(.93,0,-.2)],.26,V(0,1,0));
+  band([V(0,.48,-.2),V(0,.74,-.6),V(0,.8,-1.1),V(0,.55,-1.6),V(0,.18,-1.86)],.26,V(1,0,0));
+  Object.assign(VB,{s,g,cam:new THREE.PerspectiveCamera(26,1,.05,40)});
+}
+/* what both eyes see: the arm on a light floor. half(e) says where each eye is drawn */
+const SKY=new THREE.Color(0xe9ebef);let gaze=null;
+function gazeRing(){const m=(c,o)=>new THREE.MeshBasicMaterial({color:c,opacity:o,transparent:true,depthTest:false,depthWrite:false,side:THREE.DoubleSide}),a=(g,c,o,n)=>{const q=new THREE.Mesh(g,m(c,o));q.renderOrder=n;q.visible=false;q.frustumCulled=false;G.scene.add(q);return q;};
+  const grid=new THREE.GridHelper(24,24,0xc4c8cf,0xd3d6dc);grid.position.y=.002;grid.visible=false;G.scene.add(grid);
+  gaze={grid,back:a(new THREE.RingGeometry(.027,.036,40),0x0c0d0f,.28,20),fill:a(new THREE.RingGeometry(.027,.036,60,1,Math.PI/2,-Math.PI*2),0xf0560c,1,21),dot:a(new THREE.CircleGeometry(.006,16),0x0c0d0f,.75,22)};}
+function eyes(c,full,far,half){
+  if(!gaze)gazeRing();const d=c.getWorldDirection(tmp).clone(),p=c.position.clone(),right=V(1,0,0).applyQuaternion(c.quaternion);
+  G.ground.visible=gaze.grid.visible=true;G.C.cell.visible=G.slab.visible=false;G.rim.intensity=0;G.key.intensity=2.1;G.scene.background=SKY;
+  gaze.dot.visible=true;gaze.back.visible=gaze.fill.visible=full>0;gaze.fill.geometry.setDrawRange(0,Math.round(full*60)*6);
+  for(const q of [gaze.dot,gaze.back,gaze.fill]){q.position.copy(p).addScaledVector(d,far);q.quaternion.copy(c.quaternion);q.scale.setScalar(far);}
+  const auto=G.r.shadowMap.autoUpdate;for(const e of [0,1]){c.position.copy(p).addScaledVector(right,e?EYE:-EYE);c.updateMatrixWorld();half(e);G.r.render(G.scene,c);G.r.shadowMap.autoUpdate=false;}
+  G.r.shadowMap.autoUpdate=auto;c.position.copy(p);G.scene.background=null;gaze.grid.visible=gaze.dot.visible=gaze.back.visible=gaze.fill.visible=false;
+}
+const VPOS=V(5.6,2.05,3),VSEE=V(1.35,1.15,0),vCube=V(2.36,CUBE/2,.62),VY=polarOf(vCube),vCam=new THREE.PerspectiveCamera(66,1,.05,60);
+function polarOf(v){return{r:Math.hypot(v.x,v.z),yaw:Math.atan2(-v.z,v.x)/DEG};}
+const vrK=[[0,at(18,2.3,1.6,1)],[.66,at(18,2.3,1.6,1)],[.75,at(VY.yaw,VY.r,.95,1)],[.81,at(VY.yaw,VY.r,CUBE/2,1)],[.84,at(VY.yaw,VY.r,CUBE/2,0)],[.96,at(24,2.45,1.7,0)],[1,at(24,2.45,1.7,0)]];
+let vx=0,vy=0;
+function vrScene(p,box,clip){
+  if(!VB.s)makeBox();
+  const turn=ease(seg(p,.1,.42)),zoom=ease(seg(p,.4,.62)),held=p>=.835,j=along(vrK,p);vx=lerp(vx,calm||touch?0:px,.08);vy=lerp(vy,calm||touch?0:py,.08);if(Math.abs(vx-px)+Math.abs(vy-py)>.01&&!calm&&!touch)busy=true;
+  if(turn>.25){                                               // the picture inside the lenses
+    pose(j,held);G.ring.visible=false;const spots=[vCube,V(2.9,CUBE/2,-.1),V(2.1,CUBE/2,-1.4)];G.cubes.forEach((c,i)=>{c.visible=true;c.material.color.set(COLORS[ORDER[i]]);if(i===0&&held){c.position.copy(heldPos());c.rotation.y=j.yaw*DEG;}else{c.position.copy(spots[i]);c.rotation.y=0;}});
+    const look=V(0,0,0).lerpVectors(VSEE,vCube,ease(seg(p,.44,.54))*(1-ease(seg(p,.86,.98))*.7));look.x+=0;look.y-=vy*.5;look.z-=vx*.9;
+    vCam.aspect=1;vCam.fov=66;vCam.position.copy(VPOS);vCam.lookAt(look);vCam.updateProjectionMatrix();vCam.updateMatrixWorld();
+    G.r.setRenderTarget(VB.rt);const w=VB.rt.width/2,h=VB.rt.height;
+    eyes(vCam,p<.7?seg(p,.55,.67):0,VPOS.distanceTo(vCube)-.3,e=>{VB.rt.viewport.set(e*w,0,w,h);VB.rt.scissor.set(e*w,0,w,h);VB.rt.scissorTest=true;G.r.setRenderTarget(VB.rt);});
+    G.r.setRenderTarget(null);
+  }
+  const f=calm?0:Math.sin(now*.9)*.03*(1-zoom),c=VB.cam,asp=box.width/box.height;
+  VB.g.rotation.set(lerp(.14,0,turn)+vy*.06*(1-zoom),lerp(-.62,Math.PI,turn)+vx*.14*(1-zoom),lerp(-.05,0,turn));VB.g.position.y=f;VB.strap.opacity=1-seg(p,.36,.46);VB.strap.visible=VB.strap.opacity>0;
+  // close enough that both lenses fill the width
+  const near=.44+(small?1.44:1.56)/2/(Math.tan(13*DEG)*Math.min(asp,1.62)),d=lerp(small?6.7/Math.min(1,asp*1.42):6.6,near,zoom);
+  c.aspect=asp;c.clearViewOffset();const tall=box.height>box.width,low=tall&&box.height<700?.045:0,dx=tall?0:lerp(.19,0,ease(seg(p,.3,.6))),dy=tall?lerp(.05,.06,zoom)+low:lerp(.02,-.02,zoom);c.setViewOffset(box.width,box.height,-dx*box.width,-dy*box.height,box.width,box.height);
+  c.position.set(0,lerp(.35,0,turn),d);c.lookAt(0,0,0);c.updateProjectionMatrix();
+  const y1=Math.max(0,clip.top),y2=Math.min(G.ch,clip.bottom);if(y2<=y1)return;
+  G.r.setViewport(box.left,G.ch-box.top-box.height,box.width,box.height);G.r.setScissor(0,G.ch-y2,G.cw,y2-y1);G.r.render(VB.s,c);
+}
+
+/* the same on your own phone: two pictures on the screen, the gyroscope turns your head, looking picks and puts down */
+const VX={on:false,ori:null,q:null,look:null,t:0,key:'',spot:V(0,0,0),rest:0,full:0,far:5,lock:null,y:0,cam:new THREE.PerspectiveCamera(80,1,.03,80)},vrX=$('vrX'),HOLD=1.6;
+addEventListener('deviceorientation',e=>{if(e.alpha!=null)VX.ori=e;});
+const angle=()=>((screen.orientation?.angle??window.orientation)||0)*DEG,HALF=new THREE.Quaternion(-Math.SQRT1_2,0,0,Math.SQRT1_2);
+function headTurn(q){const o=VX.ori;if(!o)return false;q.setFromEuler(new THREE.Euler(o.beta*DEG,o.alpha*DEG,-o.gamma*DEG,'YXZ')).multiply(HALF).multiply(new THREE.Quaternion().setFromAxisAngle(V(0,0,1),-angle()));return true;}
+function center(){                                            // where you look now becomes straight at the cubes
+  const d=VSEE.clone().sub(VPOS),yaw=Math.atan2(-d.x,-d.z),pitch=Math.atan2(d.y,Math.hypot(d.x,d.z)),h=new THREE.Quaternion();VX.look=[pitch,yaw];if(!headTurn(h))return;
+  const f=V(0,0,-1).applyQuaternion(h);VX.q=new THREE.Quaternion().setFromAxisAngle(V(Math.cos(yaw),0,-Math.sin(yaw)),pitch-Math.asin(clamp(f.y,-1,1))).multiply(new THREE.Quaternion().setFromAxisAngle(V(0,1,0),yaw-Math.atan2(-f.x,-f.z)));
+}
+const buzz=n=>{try{navigator.vibrate?.(n);}catch{}};
+function stepGaze(dt){
+  const c=VX.cam,d=c.getWorldDirection(V(0,0,0)),v=V(0,0,0);let key='',far=5,x=0,z=0,cube=-1;VX.rest=Math.max(0,VX.rest-dt);
+  if(!T.q.length&&!VX.rest){
+    let best=1;T.cubes.forEach((s,i)=>{if(i===T.held)return;v.set(s.x,s.y,s.z).sub(c.position);const n=v.length(),a=v.divideScalar(n).angleTo(d)/(Math.atan(CUBE*.6/n)+.022+(VX.key==='c'+i?.02:0));if(a<best){best=a;cube=i;far=n;}});
+    if(cube>=0){key='c'+cube;x=T.cubes[cube].x;z=T.cubes[cube].z;if(T.held<0&&stackY(x,z,cube)>T.cubes[cube].y+.01)key='';}
+    else if(T.held>=0&&d.y<-.05){const k=-c.position.y/d.y;x=c.position.x+d.x*k;z=c.position.z+d.z*k;const {r,yaw}=polar(x,z);if(r>1.5&&r<3.2&&Math.abs(yaw)<48){key='f';far=k;if(VX.key==='f'&&Math.hypot(x-VX.spot.x,z-VX.spot.z)>.22)VX.key='';}}
+  }
+  if(key!==VX.key){VX.key=key;VX.t=0;VX.spot.set(x,0,z);if(key)buzz(8);}
+  VX.far=lerp(VX.far,Math.max(1,far-.3),1-Math.exp(-dt*10));if(!key){VX.t=0;VX.full=0;return;}
+  VX.t+=dt;VX.full=clamp(VX.t/HOLD,.02,1);if(VX.t<HOLD)return;
+  buzz(18);VX.key='';VX.t=VX.full=0;VX.rest=.8;if(T.held<0)pickUp(cube);else putDown(cube>=0?x:VX.spot.x,cube>=0?z:VX.spot.z);
+}
+function vrFrame(dt){
+  const c=VX.cam,w=G.cw,h=G.ch;for(let k=dt;k>0;k-=.02)stepTry(Math.min(k,.02));
+  c.position.copy(VPOS);if(headTurn(c.quaternion)){if(!VX.q)center();c.quaternion.premultiply(VX.q);}else{if(!VX.look)center();c.rotation.set(VX.look[0],VX.look[1],0,'YXZ');}c.updateMatrixWorld();stepGaze(dt);
+  pose(T.cur,T.held>=0);G.ring.visible=T.held>=0&&VX.key==='f';if(G.ring.visible)G.ring.position.set(VX.spot.x,.01,VX.spot.z);
+  G.cubes.forEach((m,i)=>{const s=T.cubes[i];m.visible=true;m.material.color.set(COLORS[ORDER[i]]);if(i===T.held){const p=heldPos();s.x=p.x;s.y=p.y;s.z=p.z;s.rest=null;m.rotation.y=T.cur.yaw*DEG;}m.position.set(s.x,s.y,s.z);});
+  // the lenses are about 62 mm apart and a phone shows about 160 CSS pixels an inch
+  const off=Math.min(w/4,31/(25.4/160)),t=Math.tan(40*DEG)/(h/2);c.fov=80;c.aspect=w/2/h;c.updateProjectionMatrix();const P=c.projectionMatrix.elements;P[0]=2/(w/2*t);
+  G.r.setScissor(0,0,w,h);G.r.setViewport(0,0,w,h);G.r.clear();
+  eyes(c,VX.full,VX.far,e=>{P[8]=(e?1:-1)*(w/4-off)/(w/4);c.projectionMatrixInverse.copy(c.projectionMatrix).invert();G.r.clearDepth();G.r.setViewport(e*w/2,0,w/2,h);G.r.setScissor(e*w/2,0,w/2,h);});
+}
+async function enterVR(){
+  if(!G||VX.on)return;VX.y=scrollY;
+  try{await window.DeviceOrientationEvent?.requestPermission?.();}catch{}
+  try{await R.requestFullscreen?.({navigationUI:'hide'});}catch{}
+  try{await screen.orientation?.lock?.('landscape');}catch{}
+  try{VX.lock=await navigator.wakeLock?.request('screen');}catch{}
+  Object.assign(VX,{on:true,q:null,look:null,key:'',t:0,full:0,rest:1.5});R.classList.add('vr-on');vrX.hidden=false;$('vrOut').focus({preventScroll:true});
+  const m=vrX.firstElementChild;m.classList.remove('off');for(const p of m.children)p.textContent='Look at a cube, then where it goes.';setTimeout(()=>m.classList.add('off'),6000);sizeGL();kick();
+}
+function leaveVR(){
+  if(!VX.on)return;VX.on=false;R.classList.remove('vr-on');vrX.hidden=true;if(D.fullscreenElement)D.exitFullscreen?.().catch(()=>{});try{screen.orientation?.unlock?.();}catch{}try{VX.lock?.release();}catch{}VX.lock=null;
+  tell(T.held>=0?'Now tap where it goes.':'Tap a cube.');const back=()=>{size();scrollTo({top:VX.y,behavior:'instant'});};back();setTimeout(back,350);
+}
+$('vrGo').onclick=enterVR;$('vrOut').onclick=leaveVR;D.addEventListener('fullscreenchange',()=>{if(!D.fullscreenElement)leaveVR();else if(VX.on)setTimeout(()=>{sizeGL();kick();},60);});addEventListener('keydown',e=>{if(e.key==='Escape')leaveVR();});
+// a tap makes this straight ahead; without a gyroscope, dragging looks around
+let vd=null;vrX.addEventListener('pointerdown',e=>{if(e.target.id==='vrOut')return;if(VX.ori)center();else if(VX.look)vd=[e.clientX,e.clientY,...VX.look];});vrX.addEventListener('pointermove',e=>{if(vd)VX.look=[clamp(vd[2]+(e.clientY-vd[1])*.004,-1.4,1.4),vd[3]+(e.clientX-vd[0])*.004];});for(const n of ['pointerup','pointercancel'])vrX.addEventListener(n,()=>{vd=null;});
+const qrInto=(cv,url)=>import('/vendor/qrcode/qrcode.js').then(({default:qrcode})=>{const q=qrcode(0,'M');q.addData(url);q.make();const n=q.getModuleCount(),g=cv.getContext('2d');cv.width=cv.height=n*8;for(let y=0;y<n;y++)for(let x=0;x<n;x++)if(q.isDark(y,x))g.fillRect(x*8,y*8,8,8);}).catch(()=>{cv.closest('figure').hidden=true;});
+new IntersectionObserver((e,o)=>{if(!e.some(x=>x.isIntersecting))return;o.disconnect();const cv=$('vrQ').querySelector('canvas');if(cv.checkVisibility())qrInto(cv,'https://maded.studio/arm#vr');},{rootMargin:'100% 0px'}).observe($('vr'));
+
+/* one arm on two screens: you move it on the phone, the one far away follows a moment later, like over the internet */
 const duo=$('duo'),dvL=$('dvL'),dvP=$('dvP'),DU={x:0,y:.5,on:false,cur:at(-14,2.3,1.5,.9),far:at(-14,2.3,1.5,.9)};
-$('duoSay').textContent=touch?'Slide your finger across the screens.':'Move across the screens.';
+$('duoSay').textContent=touch?'Slide your finger here. The arm follows.':'Move across here. The arm follows.';
 duo.addEventListener('pointermove',e=>{const b=duo.getBoundingClientRect();DU.x=clamp((e.clientX-b.left)/b.width*2-1,-1,1);DU.y=clamp((e.clientY-b.top)/b.height,0,1);DU.on=true;kick();});
 for(const n of ['pointerleave','pointercancel'])duo.addEventListener(n,()=>{DU.on=false;kick();});
+const sig=[...$('sig').children],SG={t:0,w:0,on:0};
+function signal(dt){                                          // your moves travel from the phone to the arm
+  const b=duo.getBoundingClientRect(),l=dvL.parentElement.getBoundingClientRect(),p=dvP.parentElement.getBoundingClientRect();
+  if(b.width!==SG.w){SG.w=b.width;const x1=p.left+p.width/2-b.left,x2=l.left+l.width/2-b.left,y1=p.top-b.top-8,y2=l.top-b.top-8,up=Math.min(y1,y2)-(small?62:128);sig[0].setAttribute('d',`M${x1} ${y1}C${x1} ${up} ${x2} ${up} ${x2} ${y2}`);SG.n=sig[0].getTotalLength();}
+  SG.t+=dt*.42;SG.on=clamp(SG.on+(dt?dt*4:-.05),0,1);const s=small?5:7;
+  sig.slice(1).forEach((m,i)=>{const k=calm&&!DU.on?(i+.5)/5:(SG.t+i/5)%1,o=sig[0].getPointAtLength(k*SG.n);m.setAttribute('d',`M${-s} ${-s*.86}H0A${s*.86} ${s*.86} 0 0 1 0 ${s*.86}H${-s}Z`);m.setAttribute('transform',`translate(${o.x.toFixed(1)} ${o.y.toFixed(1)}) rotate(180)`);m.style.opacity=Math.min(1,k*8,(1-k)*8)*(calm?1:.25+.75*SG.on);});
+}
 function rooms(dt){
   const auto=!DU.on&&!calm,x=auto?Math.sin(now*.7):DU.x,y=auto?.5+.4*Math.sin(now*.47+1):DU.y,g=at(clamp(-x*42,-44,44),2.25+.25*Math.cos(x*1.4),lerp(2.2,.55,y),auto?(Math.sin(now*.9)>0?1:.1):.9);
   const a=1-Math.exp(-dt*6),b=1-Math.exp(-dt*4);let m=auto?1:0;for(const k in DU.cur){if(!isFinite(g[k]))continue;DU.cur[k]+=(g[k]-DU.cur[k])*a;DU.far[k]+=(DU.cur[k]-DU.far[k])*b;m+=Math.abs(g[k]-DU.far[k])>.05?1:0;}
-  if(m)busy=true;G.cubes.forEach(c=>c.visible=false);G.ring.visible=false;
-  for(const [el,j,v] of [[dvL,DU.cur,{fov:24,p:V(5.4,3.1,small?8.6:7.1),t:V(small?.8:.75,1.2,0),dy:.05}],[dvP,DU.far,{fov:31,p:V(8.6,4.6,13),t:V(.92,1.3,0),dy:.02}]]){pose(j,false);const r=el.getBoundingClientRect();draw(r,r,v,'light');}
+  if(m)busy=true;G.cubes.forEach(c=>c.visible=false);G.ring.visible=false;signal(m?dt:0);
+  for(const [el,j,v] of [[dvL,DU.far,{fov:24,p:V(5.4,3.1,small?8.6:7.1),t:V(small?.8:.75,1.2,0),dy:.05}],[dvP,DU.cur,{fov:31,p:V(8.6,4.6,13),t:V(.92,1.3,0),dy:.02}]]){pose(j,false);const r=el.getBoundingClientRect();draw(r,r,v,'light');}
 }
 
 /* ---------- the arm you can use ---------- */
@@ -211,7 +342,7 @@ function drawFlip(f,p){const x=f.x;p=Math.round(p*200)/200;if(p===f.last)return;
     x.fillStyle=close<.3&&rnd(k+77)>.93?OR:f.k;x.beginPath();x.roundRect(i*c+(c-s)/2,r*c+(c-h)/2,s,h,[0,R,R,0]);x.fill();}}
 
 /* ---------- look inside ---------- */
-const TXT={home:['The arm in front, five sections beside it.',"The studio's first screen: the arm in 3D and five sections"],drive:['Every joint, live. Drag the arm itself or use the sliders.','The Drive section: the arm with its joint angles and sliders'],sort:['One black button starts it. The counts follow every cube.','The Sort section: the arm sorting colored cubes from the belt'],lab:['Tune how each joint moves, and see why.','The Lab section with a step response chart'],build:['Every wire, where it really goes. Get one wrong and it tells you.','The Build section: the Arduino, breadboard and wires in 3D']};
+const TXT={home:['The arm in front, five sections beside it.',"The studio's first screen: the arm in 3D and five sections"],drive:['Every joint, live. Drag the arm itself or use the sliders.','The Drive section: the arm with its joint angles and sliders'],sort:['One black button starts it. The counts follow every cube.','The Sort section: the arm sorting colored cubes from the belt'],lab:['Tune how each joint moves, and see why.','The Lab section with a step response chart'],present:['One button turns it into a presentation, step by step.','The presentation: the arm full screen with one line of text'],build:['Every wire, where it really goes. Get one wrong and it tells you.','The Build section: the Arduino, breadboard and wires in 3D']};
 const tabs=$$('.ap-t button'),apM=$('apM'),apV=$('apV');let tabI=0;
 function mark(){const b=tabs[tabI];apM.style.width=b.offsetWidth+'px';apM.style.transform=`translateX(${b.offsetLeft}px)`;}
 async function showTab(n,focus){
@@ -235,7 +366,7 @@ for(const r of [tnP,tnK])r.addEventListener('input',()=>{TN.p=1;TN.used=true;tun
 tuneSim();
 
 /* ---------- one loop for everything that follows the scroll ---------- */
-const S={stage:$('stage'),try:$('try'),sort:$('sort'),build:$('build'),foot:$('foot'),ft:$('ftA'),duo,phone:$('phS'),tune:$('tune')},w1=D.querySelector('[data-w1]'),w2=D.querySelector('[data-w2]'),mq=$('mq'),mqP=[...mq.children],heroB=$('heroB'),bfoot=$('bfoot');
+const S={stage:$('stage'),try:$('try'),sort:$('sort'),vr:$('vr'),build:$('build'),foot:$('foot'),ft:$('ftA'),duo,phone:$('phS'),tune:$('tune')},w1=D.querySelector('[data-w1]'),w2=D.querySelector('[data-w2]'),mq=$('mq'),mqP=[...mq.children],heroB=$('heroB'),bfoot=$('bfoot');
 const phones=[...$('phS').children];let mqW=[1,1],lastY=0,raf=0,lastT=performance.now();const sm={};
 const soft=(k,v)=>{if(sm[k]==null||calm||Math.abs(v-sm[k])>.5)sm[k]=v;else sm[k]+=(v-sm[k])*.16;if(Math.abs(v-sm[k])<.0004)sm[k]=v;else busy=true;return sm[k];};
 let busy=false;
@@ -243,6 +374,7 @@ const seen=r=>r.top<H+2&&r.bottom>-2,prog=r=>clamp(-r.top/Math.max(1,r.height-H)
 const pinBox=r=>({left:0,top:r.top>0?r.top:Math.min(0,r.bottom-H),width:W,height:H});
 function frame(){
   raf=0;busy=false;const n=performance.now(),dt=clamp((n-lastT)/1000,0,.3);lastT=n;now=(n-t0)/1000;
+  if(VX.on){vrFrame(Math.min(dt,.1));kick();return;}
   const r={};for(const k in S)r[k]=S[k].getBoundingClientRect();const jobs=[];
   if(seen(r.stage)){const p=soft('h',prog(r.stage)),a=ease(seg(p,.24,.5)),far=small?1.15:.62;
     w1.style.transform=`translate3d(${(-a*W*far).toFixed(1)}px,0,0)`;w2.style.transform=`translate3d(${(a*W*far).toFixed(1)}px,0,0)`;
@@ -251,6 +383,7 @@ function frame(){
     if(!calm)busy=true;if(G)jobs.push(()=>hero(p,pinBox(r.stage),r.stage));}
   if(seen(r.try)){let m=false;for(let k=dt;k>0;k-=.02)m=stepTry(Math.min(k,.02))||m;if(m)busy=true;if(G){const b=playBox();jobs.push(()=>tryScene(b,b));}}
   if(seen(r.sort)){const p=soft('s',prog(r.sort));if(G)jobs.push(()=>sorting(p,pinBox(r.sort),r.sort));}
+  if(seen(r.vr)){const p=soft('v',prog(r.vr)),a=H>W?0:seg(p,.24,.36);vrT.style.opacity=1-a;vrT.style.visibility=a===1?'hidden':'';vrC.style.opacity=seg(p,.52,.6)*(1-seg(p,.97,1)*.0);if(!calm&&p<.6)busy=true;if(G)jobs.push(()=>vrScene(p,pinBox(r.vr),r.vr));}
   if(seen(r.build)){const p=soft('b',prog(r.build));bfoot.style.opacity=small?1:seg(p,.45,.58);if(G)jobs.push(()=>explode(p,pinBox(r.build),r.build));}
   if(seen(r.duo)&&G)jobs.push(()=>rooms(dt));
   if(seen(r.phone)&&!calm){const p=soft('p',clamp((H-r.phone.top)/(H+r.phone.height),0,1));phones.forEach((m,i)=>{m.style.transform=`translate3d(0,${((i===1?-1:1)*(p-.5)*-70+(i===1?-14:14)).toFixed(1)}px,0)`;});}
@@ -268,12 +401,12 @@ function frame(){
 }
 function kick(){if(!raf)raf=requestAnimationFrame(frame);}
 function size(){W=R.clientWidth;H=S.stage.querySelector('.pin').offsetHeight;small=W<=900;sizeFlip();sizeGL();mqW=mqP.map(p=>p.firstElementChild.offsetWidth);mark();kick();}
-let lw=innerWidth;addEventListener('resize',()=>{if(touch&&innerWidth===lw)return;lw=innerWidth;size();});
+let lw=innerWidth;addEventListener('resize',()=>{if(VX.on){sizeGL();kick();return;}if(touch&&innerWidth===lw)return;lw=innerWidth;size();});
 addEventListener('scroll',kick,{passive:true});D.addEventListener('visibilitychange',()=>{lastT=performance.now();kick();});
 size();D.fonts?.ready.then(size);
 function start(){t0=performance.now();try{init();}catch(e){G=null;console.warn(e);}kick();}
 if(D.readyState==='complete')setTimeout(start,30);else addEventListener('load',()=>setTimeout(start,30));
-if(/^(localhost|127)/.test(location.hostname))window.__land={T,get G(){return G},sm,kick};
+if(/^(localhost|127)/.test(location.hostname))window.__land={T,VX,enterVR,leaveVR,get G(){return G},sm,kick};
 
 /* ---------- the Android app: the link downloads the file by itself, this panel says so and shows how to install it ---------- */
 {const dl=D.querySelector('#dl'),qr=dl.querySelector('canvas');let drawn=false;
@@ -281,8 +414,7 @@ if(/^(localhost|127)/.test(location.hostname))window.__land={T,get G(){return G}
    dl.showModal();dl.scrollTop=0;D.querySelector('#dlH').focus({preventScroll:true});
    fetch('/files/MS_ARM.apk',{method:'HEAD'}).then(r=>{const n=+r.headers.get('content-length');if(r.ok&&n>1e6)D.querySelector('#dlS').textContent=(n/1e6).toFixed(1)+' MB';}).catch(()=>{});
    if(drawn||!qr.checkVisibility())return;drawn=true;
-   import('/vendor/qrcode/qrcode.js').then(({default:qrcode})=>{const q=qrcode(0,'M');q.addData('https://maded.studio/files/MS_ARM.apk');q.make();
-     const n=q.getModuleCount(),g=qr.getContext('2d');qr.width=qr.height=n*8;for(let y=0;y<n;y++)for(let x=0;x<n;x++)if(q.isDark(y,x))g.fillRect(x*8,y*8,8,8);}).catch(()=>{D.querySelector('#dlQ').hidden=true;});
+   qrInto(qr,'https://maded.studio/files/MS_ARM.apk');
  });
  D.querySelector('#dlX').addEventListener('click',()=>dl.close());
  dl.addEventListener('click',e=>{if(e.target===dl)dl.close();});}

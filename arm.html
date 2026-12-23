@@ -18,9 +18,9 @@
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='5' fill='%23000'/%3E%3Cpath d='M5 19h9M8 19v-3L6.5 9.500l8-3 3 2.300M14.500 6.500l3-1.500' fill='none' stroke='%23ff5a14' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
 <link rel="preload" href="fonts/inter-tight-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="site.css?v=2612210925">
-<link rel="stylesheet" href="arm-studio.css?v=4">
+<link rel="stylesheet" href="arm-studio.css?v=5">
 <script type="importmap">{"imports":{"three":"/vendor/three/three.module.min.js","three/addons/":"/vendor/three/addons/"}}</script>
-<script type="module" src="arm-studio.js?v=8"></script>
+<script type="module" src="arm-studio.js?v=9"></script>
 <script src="site.js?v=2612212030" defer></script>
 </head>
 <body>
@@ -35,7 +35,7 @@
   </div>
 </header>
 <nav class="x-menu" id="menu" aria-label="Main" inert>
-  <a href="#try">Try it</a><a href="#drive">Five ways</a><a href="#sort">Sorting</a><a href="#inside">Look inside</a><a href="#rooms">Rooms</a><a href="#phone">Phone app</a><a href="#build">Build it</a><a href="#tune">Tuning</a><a href="#faq">Questions</a>
+  <a href="#try">Try it</a><a href="#drive">Five ways</a><a href="#sort">Sorting</a><a href="#vr">VR</a><a href="#inside">Look inside</a><a href="#rooms">Far away</a><a href="#phone">Phone app</a><a href="#build">Build it</a><a href="#tune">Tuning</a><a href="#faq">Questions</a>
 </nav>
 
 <main id="main">
@@ -88,43 +88,57 @@
   </div>
   <div class="count" id="count"><p><b>0</b><span>Red</span></p><p><b>0</b><span>Blue</span></p><p><b>0</b><span>Green</span></p></div>
 </div></section>
+
+<!-- 5. The VR box: it turns round, you look through its lenses, and a phone can try it for real -->
+<section class="vr" id="vr"><div class="pin">
+  <div class="vr-t" id="vrT">
+    <h2>Put it on.<span>You're there.</span></h2>
+    <p>Your phone and a simple VR box. Look at a cube and the arm picks it up.</p>
+  </div>
+  <p class="vr-c" id="vrC">Look until the ring fills.</p>
+  <div class="vr-b" id="vrB">
+    <button type="button" class="x-btn x-btn-l" id="vrGo">Try it in VR</button>
+    <figure id="vrQ"><canvas width="1" height="1" role="img" aria-label="Code to scan with your phone"></canvas><figcaption><b>Scan it with your phone</b>Then press Try it in VR. No password, nothing to install.</figcaption></figure>
+  </div>
+</div></section>
 <canvas class="flip" aria-hidden="true"></canvas>
 
-<!-- 5. The studio itself -->
+<!-- 6. The studio itself -->
 <section class="lite solid inside" id="inside">
   <h2>Look inside</h2>
   <div class="ap">
-    <div class="ap-t" role="tablist" aria-label="Screens"><i class="ap-m" id="apM"></i><button type="button" role="tab" aria-selected="true" aria-controls="apV" data-s="home">Home</button><button type="button" role="tab" aria-selected="false" aria-controls="apV" data-s="drive">Drive</button><button type="button" role="tab" aria-selected="false" aria-controls="apV" data-s="sort">Sort</button><button type="button" role="tab" aria-selected="false" aria-controls="apV" data-s="lab">Lab</button><button type="button" role="tab" aria-selected="false" aria-controls="apV" data-s="build">Build</button></div>
+    <div class="ap-t" role="tablist" aria-label="Screens"><i class="ap-m" id="apM"></i><button type="button" role="tab" aria-selected="true" aria-controls="apV" data-s="home">Home</button><button type="button" role="tab" aria-selected="false" aria-controls="apV" data-s="drive">Drive</button><button type="button" role="tab" aria-selected="false" aria-controls="apV" data-s="sort">Sort</button><button type="button" role="tab" aria-selected="false" aria-controls="apV" data-s="lab">Lab</button><button type="button" role="tab" aria-selected="false" aria-controls="apV" data-s="build">Build</button><button type="button" role="tab" aria-selected="false" aria-controls="apV" data-s="present">Present</button></div>
     <a class="ap-v" id="apV" role="tabpanel" href="/arm-studio" aria-label="Open the studio"><picture><source media="(max-width:700px)" srcset="images/arm/in-home-p.webp"><img src="images/arm/in-home-d.webp" width="1700" height="1062" alt="The studio's first screen: the arm in 3D and five sections" loading="lazy"></picture></a>
     <p id="apP">The arm in front, five sections beside it.</p>
   </div>
 </section>
 
-<!-- 6. Rooms: one arm on two screens, drawn live -->
+<!-- 7. Far away: one arm on two screens, drawn live -->
 <section class="lite rooms" id="rooms"><i class="bg"></i>
   <div class="over">
-    <h2>One arm.<br><span>Everyone in the room.</span></h2>
+    <h2>Be anywhere.<br><span>Still drive it.</span></h2>
     <p class="say" id="duoSay">Move across the screens.</p>
   </div>
   <div class="duo" id="duo" aria-hidden="true">
-    <div class="dv dv-l"><p><b>Room K7M2</b></p><i id="dvL"></i></div>
-    <div class="dv dv-p"><p><b>K7M2</b></p><i id="dvP"></i></div>
+    <svg class="sig" id="sig"><path/><path/><path/><path/><path/><path/></svg>
+    <div class="dv dv-l"><p><b>At the arm</b></p><i id="dvL"></i></div>
+    <div class="dv dv-p"><p><b>You</b></p><i id="dvP"></i></div>
   </div>
-  <ol class="over how"><li><b>Create a room</b>On the computer with the arm.</li><li><b>Send the code</b>Four letters. Up to six people join, in the studio or the phone app.</li><li><b>Decide who drives</b>They watch until you allow it. Anyone can press Stop.</li></ol>
+  <ol class="over how"><li><b>Create a room</b>On the computer the arm is plugged into. It stays on.</li><li><b>Send the code</b>Four letters. Up to six people join over the internet, in the studio or the phone app.</li><li><b>Decide who drives</b>They watch until you allow it. Anyone can press Stop. In VR, the others see what you see.</li></ol>
 </section>
 
-<!-- 7. The phone app -->
+<!-- 8. The phone app -->
 <section class="lite solid phone" id="phone">
   <div class="ph-t">
     <h2>In your pocket.</h2>
-    <p>Sticks, sorting, saved moves, VR and hand control, made for one screen in your hand. Next to the real arm it connects by Bluetooth. Far away, it joins your room. Next to your computer, it's the joystick.</p>
+    <p>Sticks, sorting, saved moves, VR and hand control, made for one screen in your hand. Next to the real arm it connects by Bluetooth. Far away, it joins your room. Next to your computer, it's the joystick. A move you saved goes to a friend as a code.</p>
     <div class="ph-b"><a class="x-btn x-btn-l x-btn-ink" href="/ms-arm/">Open the phone app</a><a class="x-btn x-btn-l" id="apk" href="/files/MS_ARM.apk" download>Get the Android app</a></div>
   </div>
   <div class="ph-s" id="phS"><img src="images/arm/app-moves.webp" width="585" height="1200" alt="Saved moves in the phone app" loading="lazy"><img src="images/arm/app-drive.webp" width="585" height="1200" alt="Driving the arm with two sticks in the phone app" loading="lazy"><img src="images/arm/app-sort.webp" width="585" height="1200" alt="Sorting cubes in the phone app" loading="lazy"></div>
 </section>
 <canvas class="flip dark" aria-hidden="true"></canvas>
 
-<!-- 8. The real arm comes apart -->
+<!-- 9. The real arm comes apart -->
 <section class="build" id="build"><div class="pin">
   <h2>Four servos.<span>One Arduino.</span></h2>
   <svg class="lead" id="lead" aria-hidden="true"><path/><path/><path/><path/><path/></svg>
@@ -132,7 +146,7 @@
   <div class="bfoot" id="bfoot"><p>Print it, wire it, plug it in. The studio shows where every wire goes and tells you when one is wrong.</p><a class="x-btn x-btn-l" href="/arm-studio?open=parts">See the parts list</a></div>
 </div></section>
 
-<!-- 9. PID: a small version of the Lab -->
+<!-- 10. PID: a small version of the Lab -->
 <section class="tune" id="tune">
   <div class="tn-t">
     <h2>Tune it here.<span>Run it there.</span></h2>
@@ -148,13 +162,15 @@
 </section>
 <canvas class="flip" aria-hidden="true"></canvas>
 
-<!-- 10. Questions -->
+<!-- 11. Questions -->
 <section class="lite solid ask" id="faq">
   <h2>Questions</h2>
   <div class="qa-l">
     <details><summary>Do I need the real arm?</summary><p>No. The 3D arm works on its own, with sorting, saved poses, VR and hand control. There is even a virtual Arduino that runs the real program.</p></details>
     <details><summary>Why does it ask for a password?</summary><p>The studio is in early access. It costs nothing and there is no account, only one password. Write to <a href="mailto:help@maded.studio">help@maded.studio</a> to ask for it. The arm on this page works without it.</p></details>
     <details><summary>Which arm is it?</summary><p>The MS arm: printed at home, with an Arduino Uno and four hobby servos. It is based on the open design EEZYbotARM MK2 by daGHIZmo (CC BY-NC). If you build one, you buy the parts yourself.</p></details>
+    <details><summary>What do I need for VR?</summary><p>A phone and any simple VR box, the kind that holds the phone in front of two lenses. Turn your head to look around. Here on this page you pick up cubes by looking at them. In the phone app you can also use a gamepad or your hand.</p></details>
+    <details><summary>Can I drive the real arm from another place?</summary><p>That is what a room is for. The computer next to the arm keeps it connected and passes on your moves over the internet. So far we have tested this with the 3D arm only.</p></details>
     <details><summary>How does it connect to the real one?</summary><p>By USB from Chrome or Edge on a computer, or by Bluetooth from Chrome on Android with an HM-10 module. The first upload goes over USB. iPhone browsers don't allow Bluetooth from a web page.</p></details>
     <details><summary>What does the real PID need?</summary><p>One thin wire from inside each of the three big servos, so the Arduino can read where the joint really is, and one calibration. Without those wires the arm still moves, sorts and plays your steps.</p></details>
     <details><summary>Does it work without internet?</summary><p>Yes, once you have opened it one time. The 3D arm, sorting, the Lab, USB and Bluetooth keep working. Rooms and the hand camera need a connection.</p></details>
@@ -167,13 +183,19 @@
   <div class="ft-frame" aria-hidden="true"><div class="ft-in"><i class="notch"></i></div></div>
   <div class="ft-c">
     <h2>What will you pick up?</h2>
-    <nav class="ft-l" aria-label="Arm"><a href="#try">Try it</a><a href="#drive">Five ways</a><a href="#sort">Sorting</a><a href="#inside">Look inside</a><a href="#rooms">Rooms</a><a href="#phone">Phone app</a><a href="#build">Build it</a><a href="#tune">Tuning</a><a href="#faq">Questions</a></nav>
+    <nav class="ft-l" aria-label="Arm"><a href="#try">Try it</a><a href="#drive">Five ways</a><a href="#sort">Sorting</a><a href="#vr">VR</a><a href="#inside">Look inside</a><a href="#rooms">Far away</a><a href="#phone">Phone app</a><a href="#build">Build it</a><a href="#tune">Tuning</a><a href="#faq">Questions</a></nav>
     <div class="ft-m" id="ftA"></div>
     <nav class="ft-r" aria-label="Studio"><a href="/">Studio</a><a href="/#work">Work</a><a href="/outreach">Outreach AI</a><a href="/#pricing">Pricing</a><a href="/quote">Instant estimate</a><a href="mailto:help@maded.studio">Email us</a></nav>
     <a class="x-btn x-btn-l ft-cta" href="/arm-studio">Open the studio</a>
   </div>
   <p class="legal"><span>&copy; 2026 madedstudio</span><span><a href="/privacy">Privacy</a><a href="/terms">Terms</a><button type="button" data-cookie-settings>Cookies</button></span></p>
 </footer>
+
+<div class="vrx" id="vrX" hidden>
+  <div class="vrx-m" aria-hidden="true"><p></p><p></p></div>
+  <p class="vrx-r">Turn your phone sideways.</p>
+  <button type="button" id="vrOut">Close</button>
+</div>
 
 <dialog class="dl" id="dl" aria-labelledby="dlH">
   <div class="dl-t">
