@@ -6,7 +6,7 @@ if(/\.$/.test(location.hostname))location.replace(location.href.replace(location
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="light">
-<meta name="theme-color" content="#ffffff">
+<meta name="theme-color" content="#000000">
 <title>madedstudio – Motion &amp; Sound Studio</title>
 <meta name="description" content="madedstudio makes launch films, SaaS explainers and 3D motion graphics with original sound design.">
 <link rel="canonical" href="https://maded.studio/">
@@ -26,17 +26,17 @@ if(/\.$/.test(location.hostname))location.replace(location.href.replace(location
 <meta name="twitter:image" content="https://maded.studio/images/og-cover.png?v=3">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"Organization","name":"madedstudio","url":"https://maded.studio/","email":"help@maded.studio","logo":"https://maded.studio/images/maded.studio.png","slogan":"Motion that converts.","sameAs":["https://www.linkedin.com/in/imadeddine-mesrati","https://www.youtube.com/@madedstudio"]}</script>
 <link rel="preload" href="fonts/inter-tight-latin-600-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="videos/loops/binance.webp" as="image" fetchpriority="high">
+<link rel="preload" href="videos/loops/project4.webp" as="image" fetchpriority="high">
 <link rel="stylesheet" href="home-3d-base.css?v=1">
-<link rel="stylesheet" href="home-v2.css?v=1">
+<link rel="stylesheet" href="home.css?v=1">
 <script src="home-3d-base.js?v=1" defer></script>
-<script src="home-v2.js?v=3" defer></script>
+<script src="home.js?v=1" defer></script>
 <script src="site.js" defer></script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
 
-<header class="top" id="top">
+<header class="top dark" id="top">
   <a class="brand" href="#main" aria-label="madedstudio, back to top"><span class="mk"></span><span class="wm"><span>maded</span><span>studio</span></span></a>
   <nav class="links" aria-label="Main"><a href="#work">Work</a><a href="#services">Services</a><a href="#pricing">Pricing</a><a href="#book">Book a call</a><a href="outreach">Outreach</a></nav>
   <div class="top-r">
@@ -52,14 +52,11 @@ if(/\.$/.test(location.hostname))location.replace(location.href.replace(location
 <!-- 1. The opening, then the films -->
 <section class="stage" id="stage">
   <div class="pin">
-    <h1 id="h1" aria-label="We make products move."><span class="l" aria-hidden="true">We make</span><span class="l" aria-hidden="true">products</span></h1>
-    <div class="ghosts" id="ghosts" aria-hidden="true"></div>
-    <div class="night" id="night"></div>
+    <canvas class="glow" id="glow" width="32" height="18" aria-hidden="true"></canvas>
     <div class="room" id="room"></div>
-    <span class="move" id="mv" aria-hidden="true">move.<span class="sel"><i></i><i></i><i></i><i></i></span><svg viewBox="0 0 70 104"><path d="M3 3v84l20-18 14 32 17-8-14-30 27-2z" fill="#000" stroke="#fff" stroke-width="6" stroke-linejoin="round"/></svg></span>
-    <div class="hero-b" id="heroB">
-      <p>Launch films, product demos, explainers and video ads for SaaS, AI and crypto. Animation and original sound from one studio.</p>
-      <div class="ctas"><a class="btn btn-mark" href="#brief">Start a project</a><a class="btn btn-line" href="#book">Book a free call</a></div>
+    <div class="hero" id="hero">
+      <h1 id="h1" aria-label="Made to be watched."><span class="l" aria-hidden="true"><i>Made to be</i></span><span class="l" aria-hidden="true"><i>watched.</i></span></h1>
+      <a class="btn" href="#brief">Start a project</a>
     </div>
     <h2 class="vh" id="work">Selected work</h2>
     <div class="wk" id="wk"></div>

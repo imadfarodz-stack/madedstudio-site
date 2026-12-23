@@ -15,10 +15,10 @@ var W=innerWidth,H=innerHeight,small=W<=900,dpr=1;
 
 /* the films */
 var P=[
+ {full:"Web3 AI platform launch",k:"Launch film",f:"project4",yt:"https://youtu.be/DqqNMYOyTHQ"},
  {full:"Binance product launch",k:"Product launch film",f:"binance",yt:"https://www.youtube.com/watch?v=siYGsG7hyM8"},
  {full:"Gemini AI integration",k:"SaaS motion design",f:"gemini",yt:"https://www.youtube.com/watch?v=TGOlhSHScu0"},
  {full:"addx studio launch campaign",k:"Launch campaign",f:"addx",yt:""},
- {full:"Web3 AI platform launch",k:"Launch film",f:"project4",yt:"https://youtu.be/DqqNMYOyTHQ"},
  {full:"Claude AI product launch",k:"SaaS launch film",f:"project5",yt:"https://youtu.be/6P8sesXsebE"}
 ];
 P.forEach(function(p){p.vid="videos/"+p.f+".mp4"});
@@ -43,36 +43,37 @@ menu.addEventListener("click",function(e){if(e.target.closest("a"))setMenu(false
 addEventListener("keydown",function(e){if(e.key==="Escape"&&menu.classList.contains("open")){setMenu(false);burger.focus()}});
 
 /* ---------- scroll helpers ---------- */
-var sm={},busy=false,raf=0,lastY=0,mx=0,my=0,sx=0,sy=0;
+var sm={},busy=false,raf=0,lastY=0;
 function prog(el){var r=el.getBoundingClientRect();return{r:r,p:cl(-r.top/(r.height-H)),on:r.top<H&&r.bottom>0}}
 function soft(k,v){if(touch||calm||sm[k]==null){sm[k]=v;return v}var d=v-sm[k];if(Math.abs(d)<.0003)sm[k]=v;else{sm[k]+=d*.15;busy=true}return sm[k]}
-addEventListener("pointermove",function(e){if(e.pointerType==="mouse"){mx=e.clientX/W-.5;my=e.clientY/H-.5;kick()}},{passive:true});
 
 /* ---------- 1. the opening ---------- */
-var lines=[].slice.call($("h1").querySelectorAll("i")),slot=$("slot"),heroB=$("heroB"),night=$("night"),t0=0,act=-1,SL={x:0,y:0,w:1};
-function layout(){var a=stage.firstElementChild.getBoundingClientRect(),r=slot.getBoundingClientRect(),w=cardW();SL={x:r.left+r.width/2,y:r.top-a.top+r.height/2,w:r.width};
-  scr.forEach(function(s){s.style.width=w+"px";s.style.height=w*9/16+"px"})}
+var lines=[].slice.call($("h1").querySelectorAll("i")),hero=$("hero"),glow=$("glow"),gx=glow.getContext("2d"),gT=0,wait=0,t0=0,act=-1,FROM=.17;
+function layout(){var w=cardW();scr.forEach(function(s){s.style.width=w+"px";s.style.height=w*9/16+"px"})}
 function cardW(){return small?W*.88:Math.min(W*.62,H*.66*16/9)}
+/* the film's own colours, tiny and stretched, light the rest of the opening screen */
+function light(t){if(t-gT<.08)return;gT=t;var v=scr[0]._v,i=scr[0].firstChild,src=v&&v.readyState>1?v:i.complete&&i.naturalWidth?i:null;if(src){gx.globalAlpha=.35;gx.drawImage(src,0,0,32,18)}}
+/* on a tall phone the top and bottom of the film fade into the screen */
+function edge(s,e){var m=e>.05?"linear-gradient(transparent,#000 "+e.toFixed(1)+"%,#000 "+(100-e).toFixed(1)+"%,transparent)":"";if(s._e!==m){s._e=m;s.style.webkitMaskImage=m;s.style.maskImage=m}}
 function put(s,x,y,k,rx,ry,rz,z,r){var w=s.offsetWidth,h=w*9/16;s.style.transform="translate3d("+(x-w/2).toFixed(1)+"px,"+(y-h/2).toFixed(1)+"px,"+z.toFixed(1)+"px) rotateZ("+rz.toFixed(2)+"deg) rotateX("+rx.toFixed(2)+"deg) rotateY("+ry.toFixed(2)+"deg) scale("+k.toFixed(4)+")";s.style.borderRadius=(r/k).toFixed(1)+"px"}
-function sceneStage(S,t){var p=soft("s",S.p),w=cardW(),grow=ease(seg(p,.03,.15)),shrink=ease(seg(p,.19,.29)),f=seg(p,.29,.97)*(P.length-1),fl=Math.floor(f),pos=fl+ease(seg(f-fl,.24,.76)),i,q;
+function sceneStage(S,t){var p=soft("s",S.p),w=cardW(),shrink=ease(seg(p,.015,.14)),f=seg(p,FROM,.97)*(P.length-1),fl=Math.floor(f),pos=fl+ease(seg(f-fl,.24,.76));
   if(!t0)t0=t;
-  /* the words rise into place one line after another, then leave as the film grows */
-  lines.forEach(function(l,i){var a=calm?1:outc(seg(t,t0+.1+i*.11,t0+.95+i*.11));l.style.transform="translate3d(0,"+((1-a)*112).toFixed(1)+"%,0)";l.parentNode.style.transform="translate3d("+(-grow*(small?110:60)).toFixed(2)+"vw,0,0)"});if(!calm&&t<t0+1.5)busy=true;
-  heroB.style.opacity=1-seg(p,.02,.07);heroB.style.visibility=p>.07?"hidden":"";
-  night.style.opacity=seg(p,.13,.15);
-  sx=lerp(sx,small?0:mx,.09);sy=lerp(sy,small?0:my,.09);if(!small&&(Math.abs(sx-mx)>.002||Math.abs(sy-my)>.002))busy=true;
-  /* the first film: tips up flat in the opening, fills the page, then takes its place in the row */
-  var hx=SL.x,hy=SL.y,hk=SL.w/w,full=Math.max(W/w,H/(w*9/16))*1.01,cy=small?H*.37:H*.42,inn=calm?1:outc(seg(t,t0+.25,t0+1.5));
-  if(inn<1)busy=true;
+  /* the words rise into place one line after another, then leave as you scroll */
+  lines.forEach(function(l,i){var a=calm?1:outc(seg(t,t0+.1+i*.12,t0+1+i*.12));l.style.transform="translate3d(0,"+((1-a)*112).toFixed(1)+"%,0)"});if(!calm&&t<t0+1.5)busy=true;
+  var out=seg(p,.01,.07);hero.style.opacity=1-out;hero.style.visibility=out<1?"":"hidden";
+  glow.style.opacity=(.75*(1-seg(p,.03,.13))).toFixed(3);
+  if(p<.13){light(t);if(!calm&&!wait)wait=setTimeout(function(){wait=0;kick()},90)}
+  /* the first film fills the opening screen, then becomes the first card in the row */
+  var tall=small&&H>W,h=w*9/16,cy=small?H*.37:H*.42,hy=tall?H*.13+W/2:H/2,hk=tall?W/h:Math.max(W/w,H/h)*1.005;
   scr.forEach(function(s,i){var u=i-pos;
-    if(i===0&&shrink<1){var x=lerp(hx,W/2,grow),y=lerp(hy+(1-inn)*H*.3,H/2,grow),k=lerp(hk*lerp(.9,1,inn),full,grow);x=lerp(x,W/2,shrink);y=lerp(y,cy,shrink);k=lerp(k,1,shrink);
-      put(s,x,y,k,(1-inn)*38-sy*7*(1-grow),sx*9*(1-grow),0,0,lerp(lerp(18,0,grow),18,shrink));s.style.opacity=inn;s.style.visibility="";s.style.zIndex=20;s.style.setProperty("--sh",0);return}
+    if(i===0&&shrink<1){put(s,W/2,lerp(hy,cy,shrink),lerp(hk,1,shrink),0,0,0,0,18*shrink);s.style.opacity=1;s.style.visibility="";s.style.zIndex=20;s.style.setProperty("--sh",0);edge(s,tall?18*(1-shrink):0);return}
+    if(i===0)edge(s,0);
     var a=Math.abs(u);if(a>1.7||shrink<.02){s.style.visibility="hidden";return}s.style.visibility="";s.style.opacity=1;s.style.zIndex=10-Math.round(a*2);
-    put(s,W/2+u*w*(small?1.02:.93)+(1-shrink)*W*.5*(u>0?1:0),cy,1,0,-cl(u,-1,1)*42+sx*6*(1-Math.min(1,a)),0,-Math.min(1,a)*w*.22,18);s.style.setProperty("--sh",(Math.min(1,a)*.45).toFixed(3))});
+    put(s,W/2+u*w*(small?1.02:.93)+(1-shrink)*W*.5*(u>0?1:0),cy,1,0,-cl(u,-1,1)*42,0,-Math.min(1,a)*w*.22,18);s.style.setProperty("--sh",(Math.min(1,a)*.45).toFixed(3))});
   var n=shrink>.7?Math.round(pos):-1;if(n!==act){act=n;wkA.forEach(function(a,i){a.classList.toggle("on",i===act)})}
   /* every film on screen keeps playing while you scroll; the next one starts before it comes into view */
-  scr.forEach(function(s,i){useFilm(i,p<.04?i===0:Math.abs(i-pos)<2.1)})}
-function goFilm(i,now){i=cl(i,0,P.length-1);var r=stage.getBoundingClientRect();scrollTo({top:scrollY+r.top+(.29+.68*i/(P.length-1))*(r.height-H),behavior:calm||now?"auto":"smooth"})}
+  scr.forEach(function(s,i){useFilm(i,p<.01?i===0:Math.abs(i-pos)<2.1)})}
+function goFilm(i,now){i=cl(i,0,P.length-1);var r=stage.getBoundingClientRect();scrollTo({top:scrollY+r.top+(FROM+(.97-FROM)*i/(P.length-1))*(r.height-H),behavior:calm||now?"auto":"smooth"})}
 D.addEventListener("click",function(e){var a=e.target.closest('a[href="#work"]');if(a){e.preventDefault();goFilm(0)}});
 wkA.forEach(function(a,i){a.addEventListener("focus",function(){if(i!==act&&a.matches(":focus-visible"))goFilm(i)})});
 
@@ -175,7 +176,7 @@ function frame(now){raf=0;busy=false;var t=now/1000,S=prog(stage),M=prog(make_),
   if(S.on)sceneStage(S,t);else scr.forEach(function(s,i){useFilm(i,false)});
   if(M.on)sceneMake(M,t);if(so)sceneSound(So,t);else if(!au.paused)au.pause();if(V.on)sceneSvc(V,t);
   function at(r){return r.top<40&&r.bottom>40}
-  var blue=at(So);top.classList.toggle("onblue",blue);top.classList.toggle("dark",menu.classList.contains("open")||blue||at(F)||(at(S.r)&&(sm.s||0)>.085));
+  var blue=at(So);top.classList.toggle("onblue",blue);top.classList.toggle("dark",menu.classList.contains("open")||blue||at(F)||at(S.r));
   R.classList.toggle("at-hero",S.on&&S.p<.05);R.classList.toggle("in-pin",S.on||M.on||V.on||so);
   var y=scrollY;if(Math.abs(y-lastY)>6||y<H){top.classList.toggle("away",y>lastY&&y>H*.9);lastY=y}
   if(busy&&!D.hidden&&!R.classList.contains("modal-on"))kick()}
