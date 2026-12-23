@@ -15,8 +15,8 @@ var W=innerWidth,H=innerHeight,small=W<=900,dpr=1;
 
 /* the films */
 var P=[
- {full:"Web3 AI platform launch",k:"Launch film",f:"project4",yt:"https://youtu.be/DqqNMYOyTHQ"},
  {full:"Binance product launch",k:"Product launch film",f:"binance",yt:"https://www.youtube.com/watch?v=siYGsG7hyM8"},
+ {full:"Web3 AI platform launch",k:"Launch film",f:"project4",yt:"https://youtu.be/DqqNMYOyTHQ"},
  {full:"Gemini AI integration",k:"SaaS motion design",f:"gemini",yt:"https://www.youtube.com/watch?v=TGOlhSHScu0"},
  {full:"addx studio launch campaign",k:"Launch campaign",f:"addx",yt:""},
  {full:"Claude AI product launch",k:"SaaS launch film",f:"project5",yt:"https://youtu.be/6P8sesXsebE"}
