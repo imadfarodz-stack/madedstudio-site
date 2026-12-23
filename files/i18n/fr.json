@@ -2074,5 +2074,7 @@
 "Turns the whole arm left and right.": "Tourne tout le bras à gauche et à droite.",
 "Moves the upper arm.": "Fait bouger le bras supérieur.",
 "Moves the forearm through the drive lever.": "Fait bouger l'avant-bras par le levier d'entraînement.",
-"Opens and closes the fingers.": "Ouvre et ferme les doigts."
+"Opens and closes the fingers.": "Ouvre et ferme les doigts.",
+"The arm did not confirm Stop. Switch off its supply.": "Le bras n'a pas confirmé l'arrêt. Coupez son alimentation.",
+"The arm does not answer. Check the cable or the Bluetooth module.": "Le bras ne répond pas. Vérifiez le câble ou le module Bluetooth."
 }

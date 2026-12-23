@@ -28,6 +28,14 @@
     N                  go to the home pose
     X / R              stop everything and ignore moves / release
     ?                  what is set, and the position
+   Checked lines, so a lost or damaged character can't move the arm to a wrong place
+    B90 S100*12345     any line may end with * and a checksum (CRC-16) of everything before
+                       the number. If it doesn't fit, the line is dropped and answered with BAD.
+    A1#12345           with # $ % & or = instead of *, the arm answers GOT 12345. The page sends
+                       the line again until it hears that, and the arm runs it only once.
+                       After the first checked line, lines without a checksum are dropped,
+                       until a plain ? comes, as from a page that doesn't know checksums.
+                       X stops the arm the moment the letter arrives, with or without all this.
    Sorting
     A1 / A0            start sorting / stop everything and hold still
     M1 / M0            belt on / off
@@ -68,6 +76,7 @@
 #include <Servo.h>
 #include <SoftwareSerial.h>
 #include <EEPROM.h>
+#include <util/crc16.h>
 
 const byte PINS[4] = {3, 5, 6, 9};             // base, shoulder, elbow, gripper
 const byte BT_RX = 10, BT_TX = 11;
@@ -125,8 +134,13 @@ struct Step { byte deg[4], wait; };            // wait in tenths of a second
 Servo servo[4];
 SoftwareSerial bt(BT_RX, BT_TX);
 int target[4], current[4];
-char usbBuf[40], btBuf[40];
-byte usbLen = 0, btLen = 0;
+struct Port {                                  // what has arrived over USB and over Bluetooth
+  char buf[40];
+  byte len;                                    // 40: the line was too long
+  bool strict;                                 // the page sends checksums, so every line needs one
+  unsigned int last;                           // checksum of the last line answered with GOT
+} usb, ble;
+unsigned long lastBt = 0;                      // when the last Bluetooth character came
 bool belt = false, sendPos = false, fromPage = false, frozen = false;
 float topSpeed = 0, accel = 240, at[4], vel[4];   // the L line: moves smoothed here instead of by the page
 unsigned long lastStep = 0, lastHeard = 0, lastSee = 0, lastPose = 0, lastPot = 0;
@@ -144,6 +158,7 @@ bool servoGap() {
   return end >= 39000 && end > now && end - now > 2600;
 }
 void pumpBt() {
+  if (ble.len && millis() - lastBt < 30) return;   // sending now would damage the line that is arriving
   if (qHead != qTail && servoGap()) { bt.write(q[qTail]); qTail = (qTail + 1) % sizeof(q); }
 }
 class Both : public Print {
@@ -780,8 +795,8 @@ byte numbers(const char *l, int *v, byte most) {
   for (l++; n < most; n++) { v[n] = strtol(l, &end, 10); if (end == l) break; l = end; }
   return n;
 }
-void saySettings() {                           // "MS ARM 3 U0 O0 I7": version, wires, after power on, steps
-  out.print(F("MS ARM 3 U")); out.print(set.wires);
+void saySettings() {                           // "MS ARM 4 U0 O0 I7": version (4 knows checked lines), wires, after power on, steps
+  out.print(F("MS ARM 4 U")); out.print(set.wires);
   out.print(F(" O")); out.print(set.atStart);
   out.print(F(" I")); out.println(set.steps);
 }
@@ -860,7 +875,7 @@ void handle(char *l) {
               topSpeed = constrain(v[0], 0, 300); accel = constrain(v[1], 10, 3000);
               for (byte i = 0; i < 4; i++) { at[i] = current[i]; vel[i] = 0; } } break;
     case 'N': if (stage == OFF && !frozen) { easing = false; for (byte i = 0; i < 4; i++) target[i] = cal.start[i]; } break;
-    case 'X': frozen = true; stopSort(); break;
+    case 'X': sayPose(); break;                // readFrom has stopped the arm already
     case 'R': frozen = false; break;
     case 'F': sendPos = on; break;
     case 'T': recStart(l); break;
@@ -879,12 +894,46 @@ void handle(char *l) {
     default:  if (stage == OFF && !frozen) moveLine(l);
   }
 }
-void readFrom(Stream &in, char *buf, byte &len) {
+// one whole line: is it complete, and has it been here before?
+void take(Port &p) {
+  char *l = p.buf, *mark = 0;
+  bool ok = p.len < 40;
+  unsigned int crc = 0;
+  lastHeard = millis();                        // even a damaged line shows that the page is there
+  if (ok) {
+    l[p.len] = 0;
+    mark = l + p.len - 1;                      // back over the number to its mark
+    while (mark > l && isdigit(*mark)) mark--;
+    if (!strchr("*#$%&=", *mark)) mark = 0;
+    if (mark) {
+      for (char *c = l; c <= mark; c++) crc = _crc_xmodem_update(crc, *c);
+      ok = mark[1] && strtol(mark + 1, 0, 10) == (long)crc;
+    } else ok = !p.strict || !strcmp(l, "?");
+  } else l[39] = 0;
+  if (!ok) {                                   // BAD X: Stop was in it, so the pages show that the arm has stopped
+    out.println(strpbrk(l, "Xx") ? F("BAD X") : F("BAD"));
+    return;
+  }
+  if (mark) {
+    bool again = p.strict && crc == p.last;
+    p.strict = true;
+    if (*mark != '*') {
+      out.print(F("GOT ")); out.println(crc);
+      if (again) return;                       // done already, only the answer got lost
+      p.last = crc;
+    }
+    *mark = 0;
+  } else { p.strict = false; p.last = 0; }
+  if (*l) handle(l);
+}
+void readFrom(Stream &in, Port &p) {
   while (in.available()) {
     char c = in.read();
-    if (c == '\n' || c == '\r') { if (len) { buf[len] = 0; handle(buf); len = 0; } }
-    else if (len < 39) buf[len++] = c;
-    else len = 0;                              // line too long, drop it
+    if (&p == &ble) lastBt = millis();
+    if ((c == 'X' || c == 'x') && !frozen) { recStop(); frozen = true; stopSort(); }   // Stop never waits for the rest
+    if (c == '\n' || c == '\r') { if (p.len) take(p); p.len = 0; }
+    else if (p.len < 39) p.buf[p.len++] = c;
+    else { p.len = 40; if (c == 'X' || c == 'x') p.buf[0] = c; }
   }
 }
 
@@ -928,8 +977,8 @@ void setup() {
 }
 
 void loop() {
-  readFrom(Serial, usbBuf, usbLen);
-  readFrom(bt, btBuf, btLen);
+  readFrom(Serial, usb);
+  readFrom(bt, ble);
   pumpBt();
   sortStep();
   if (set.wires) {

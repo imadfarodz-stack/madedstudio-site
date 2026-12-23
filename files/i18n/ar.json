@@ -2074,5 +2074,7 @@
 "Turns the whole arm left and right.": "يدير الذراع كلها يمينًا ويسارًا.",
 "Moves the upper arm.": "يحرك العضد.",
 "Moves the forearm through the drive lever.": "يحرك الساعد عبر ذراع الدفع.",
-"Opens and closes the fingers.": "يفتح الإصبعين ويغلقهما."
+"Opens and closes the fingers.": "يفتح الإصبعين ويغلقهما.",
+"The arm did not confirm Stop. Switch off its supply.": "لم تؤكد الذراع التوقف. اقطع عنها التغذية.",
+"The arm does not answer. Check the cable or the Bluetooth module.": "الذراع لا ترد. تحقق من الكابل أو وحدة البلوتوث."
 }

@@ -5,7 +5,7 @@ import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 import { buildArm, buildCell, beltTex, mesh, BINS, BELT, CUBE, COLORS, DEG, fk, ik, jointsOk, surfaceAt, clamp, lerp } from '/arm-studio-model.js?v=6';
-import { WORDS } from './words.js?v=9';
+import { WORDS } from './words.js?v=10';
 import { lighten } from './light.js?v=1';
 import { bake } from './bake.js?v=1';
 import { HandPilot, HandEye, chase } from '/arm-hand.js?v=2';
@@ -404,24 +404,52 @@ async function askName(v) {
 /* ---------- the real arm over Bluetooth (HM-10 or a Nordic UART) ----------
    Same lines as the studio, see files/ms_arm.ino. The phone moves nothing until the arm has said where it is. */
 const HM10 = '0000ffe0-0000-1000-8000-00805f9b34fb', NUS = '6e400001-b5a3-f393-e0a9-e50e24dcca9e';
-const BLE = {dev: null, chr: null, ready: false, q: [], next: '', last: '', busy: false, t: 0, hT: 0, sync: 0, slow: false};
+const BLE = {dev: null, chr: null, ready: false, q: [], next: '', last: '', busy: false, t: 0, hT: 0, sync: 0, slow: false, sum: false, tag: 0, wait: null, restT: 0, sure: true};
 const LK = read('msarm.link.v1', {}), CAL = {B: {off: 90, dir: 1, min: 0, max: 180}, S: {off: 0, dir: 1, min: 15, max: 165}, E: {off: 90, dir: 1, min: 10, max: 170}};
 for (const k in CAL) Object.assign(CAL[k], LK.cal?.[k]);     // the studio's servo calibration, when it was set in this browser
 const GEAR = {B: 2, S: 1, E: 1}; let G0 = LK.gClosed ?? 80, G1 = LK.gOpen ?? 30;
 const deg = (k, v) => Math.round(clamp(CAL[k].off + CAL[k].dir * GEAR[k] * v, CAL[k].min, CAL[k].max));
 const joint = (k, d) => (d - CAL[k].off) / ((CAL[k].dir || 1) * GEAR[k]);
 const pose = j => `B${deg('B', j.yaw)} S${deg('S', j.sh)} E${deg('E', j.el)} G${Math.round(lerp(G0, G1, clamp(j.grip, 0, 1)))}`;
-function ble(line) { if (line === 'X') { BLE.q.length = 0; BLE.next = ''; } BLE.q.push(line); pump(); }
+// Checked lines, as in the studio: a CRC-16 at the end, and with one of TAGS the arm answers GOT. Only from MS ARM 4 on.
+const TAGS = '#$%&=', crc16 = t => { let c = 0; for (const ch of new TextEncoder().encode(t)) { c ^= ch << 8; for (let i = 0; i < 8; i++) c = (c & 0x8000 ? c << 1 ^ 0x1021 : c << 1) & 0xFFFF; } return c; };
+const sealed = (l, tag) => BLE.sum ? l + tag + crc16(l + tag) : l;
+function unwait() { clearTimeout(BLE.wait?.to); BLE.wait = null; }
+function ble(line) { if (line === 'X') { BLE.q.length = 0; BLE.next = ''; unwait(); } BLE.q.push(line); pump(); }
 async function pump() {
   if (BLE.busy || !BLE.chr) return; BLE.busy = true;
   try {
-    while (BLE.chr && (BLE.q.length || BLE.next)) {
-      let l = BLE.q.shift(); if (l == null) { l = BLE.next; BLE.next = ''; }
-      const d = new TextEncoder().encode(l + '\n');
+    while (BLE.chr && (BLE.wait?.again || (BLE.wait ? BLE.wait.move && BLE.next : BLE.q.length || BLE.next))) {
+      let w = BLE.wait, out;
+      if (w?.again) { w.again = false; out = w.out; }
+      else {
+        unwait(); w = null; let l = BLE.q.shift(); const sure = l != null && l !== 'H'; if (l == null) { l = BLE.next; BLE.next = ''; }
+        if (sure && BLE.sum) { const tag = TAGS[BLE.tag = (BLE.tag + 1) % TAGS.length]; out = sealed(l, tag); w = BLE.wait = {line: l, out, key: 'GOT ' + crc16(l + tag), n: 0, move: l === BLE.last}; }
+        else out = sealed(l, '*');
+      }
+      const d = new TextEncoder().encode(out + '\n');
       for (let i = 0; i < d.length && BLE.chr; i += 20) { const c = BLE.chr, p = d.slice(i, i + 20); c.properties?.writeWithoutResponse || !c.writeValue ? await c.writeValueWithoutResponse(p) : await c.writeValue(p); }
+      if (w && BLE.wait === w) { clearTimeout(w.to); w.to = setTimeout(sendAgain, 600, w); }
     }
-  } catch { BLE.fail = (BLE.fail || 0) + 1; if (BLE.fail > 3) unlink(true); }
+  } catch { BLE.fail = (BLE.fail || 0) + 1; if (BLE.fail > 3) unlink(true); else if (BLE.wait) { clearTimeout(BLE.wait.to); BLE.wait.to = setTimeout(sendAgain, 600, BLE.wait); } }
   BLE.busy = false; if (BLE.chr && BLE.q.length) setTimeout(pump, 30);
+}
+// no answer, or the line arrived damaged: the same line once more. The arm runs it only once
+function sendAgain(w) {
+  clearTimeout(w.to); if (BLE.wait !== w) return;
+  if (++w.n === 6) toast(w.line === 'X' ? 'The arm did not confirm Stop. Switch off its supply.' : 'The arm does not answer');
+  if (w.n >= 6 && !(w.line === 'X' && st.stop)) unwait(); else w.again = true;
+  pump();
+}
+// what the arm says about the lines it got; true when it was that
+function gotRx(l) {
+  if (BLE.wait && l === BLE.wait.key) { unwait(); pump(); return true; }
+  if (/^GOT \d+$/.test(l)) return true;
+  if (l !== 'BAD' && l !== 'BAD X') return false;
+  if (l === 'BAD X' && !st.stop) stop(true);                 // the arm has stopped, so the app stops too
+  else if (BLE.wait) sendAgain(BLE.wait);
+  else BLE.last = '';                                        // the pose goes out again
+  return true;
 }
 // "CAL" and 18 numbers: least, most and home angle of the four servos, then offset and direction of three
 function takeCal(l) {
@@ -433,7 +461,8 @@ function takeCal(l) {
 }
 function greet() { clearTimeout(BLE.calT); BLE.calT = 0; if (BLE.told || !BLE.chr) return; BLE.told = true; ble(st.stop ? 'X' : 'R'); ble('L0'); ble('A0'); ble('?'); }
 function heard(l) {
-  let m; BLE.fail = 0;
+  let m; BLE.fail = 0; if (gotRx(l)) return;
+  if (l === 'READY') { unwait(); BLE.sum = false; } else if ((m = /^MS ARM (\d+) U/.exec(l))) BLE.sum = +m[1] >= 4;
   if ((m = /^P B(\d+) S(\d+) E(\d+) G(\d+)$/.exec(l))) {
     if (BLE.ready && st.mode !== 'sort' && !(BLE.sync > 0)) return;
     if (!BLE.told) return;
@@ -459,7 +488,7 @@ async function findBle() {
   let dev;
   try { dev = await navigator.bluetooth.requestDevice({filters: [{services: [HM10]}, {services: [NUS]}, {namePrefix: 'HM'}, {namePrefix: 'BT'}, {namePrefix: 'MLT'}, {namePrefix: 'MS'}], optionalServices: [HM10, NUS]}); }
   catch (e) { if (e.name !== 'NotFoundError') toast(native ? 'Allow Bluetooth for MS ARM and try again' : 'Could not connect. Try again next to the arm.'); return; }
-  leaveStudio(); endMode(); clearTimeout(BLE.calT); Object.assign(BLE, {dev, calT: 0, ready: false, told: false, q: [], next: '', last: '', sync: 0, fail: 0}); draw();
+  leaveStudio(); endMode(); clearTimeout(BLE.calT); Object.assign(BLE, {dev, calT: 0, ready: false, told: false, q: [], next: '', last: '', sync: 0, fail: 0, sum: false, sure: true}); unwait(); draw();
   try {
     const g = await dev.gatt.connect(); let tx, rx;
     try { rx = tx = await (await g.getPrimaryService(HM10)).getCharacteristic('0000ffe1-0000-1000-8000-00805f9b34fb'); }
@@ -476,7 +505,7 @@ async function findBle() {
 async function unlink(lost) {
   const d = BLE.dev, was = BLE.ready, sorting = st.mode === 'sort'; if (!d) return;
   if (!lost && was && sorting) { ble('A0'); await new Promise(k => setTimeout(k, 150)); }
-  Object.assign(BLE, {dev: null, chr: null, ready: false, q: [], next: ''}); st.mode = ''; st.belt = false; if (LINK.kind === 'ble') LINK.kind = 'sim';
+  Object.assign(BLE, {dev: null, chr: null, ready: false, q: [], next: ''}); unwait(); st.mode = ''; st.belt = false; if (LINK.kind === 'ble') LINK.kind = 'sim';
   hold(); try { d.gatt.disconnect(); } catch {}
   if (was) toast('The link closed'); draw();
 }
@@ -485,7 +514,8 @@ function stepBle(dt) {
   if (BLE.sync > 0) { BLE.sync -= dt; return; }
   if (st.mode === 'sort') { BLE.hT += dt; if (BLE.hT > 1) { BLE.hT = 0; ble('H'); } return; }   // the arm stops sorting by itself when these stop
   BLE.t += dt; if (st.stop || BLE.t < .07) return; BLE.t = 0;
-  const l = pose(st.cur); if (l !== BLE.last) { BLE.last = BLE.next = l; pump(); }
+  const l = pose(st.cur); if (l !== BLE.last) { BLE.last = BLE.next = l; BLE.restT = performance.now(); BLE.sure = false; pump(); }
+  else if (!BLE.sure && performance.now() - BLE.restT > 200) { BLE.sure = true; if (BLE.sum) ble(l); else { BLE.next = l; pump(); } }   // the arm rests here: make sure this one arrived
 }
 
 /* ---------- the studio's arm over the internet (PeerJS, same messages as the studio's own remote) ---------- */
