@@ -128,24 +128,24 @@ function show(name, ms = 340) {
   controls.enabled = name === 'drive' || name === 'sort';
   gl.domElement.style.touchAction = controls.enabled ? 'none' : 'auto';
   fit(true);
-  if (was && !calm && ms) { const b = eye(slot.getBoundingClientRect()), a = was.r, r = b.r; Object.assign(G, {on: true, t: 0, ms, a: was, b, x: a.left + a.width / 2 - r.left - r.width / 2, y: a.top + a.height / 2 - was.off - r.top - r.height / 2 + b.off}); }
-  render();                                                   // at once, so the picture is never empty
+  if (was && !calm && ms > 0) { const b = eye(slot.getBoundingClientRect()), a = was.r, r = b.r; Object.assign(G, {on: true, t: 0, ms, a: was, b, H: r.height, o0: [r.left + r.width / 2 - a.left - a.width / 2, r.top + r.height / 2 - a.top - a.height / 2 + was.off], o1: [0, OFF]}); }
+  if (ms >= 0) render();                                       // at once, so the picture is never empty
 }
 // a still of the arm for the page that is left, while the live picture is already on the next one
 function photo() {
   if (!gl || !view) return null; const c = el('canvas'), g = gl.domElement; c.width = g.width; c.height = g.height; c.style.cssText = 'width:100%;height:100%'; render(); c.getContext('2d').drawImage(g, 0, 0); return c;
 }
-const land = () => { if (G.on) { G.on = false; G.t = G.ms; place(1); aside(0, OFF); } };
+const land = () => { if (G.on) { G.on = false; G.t = G.ms; place(1); if (MO.on) MO.done(); } };
 // position, target and size share one eased time, so the arm never wobbles
 function place(k) {
-  const {a, b} = G, s = lerp(a.s, b.s, k), d = a.d.clone().lerp(b.d, k).normalize(); controls.target.copy(a.t).lerp(b.t, k);
-  camera.position.copy(d).multiplyScalar(b.r.height / (2 * s * Math.tan(camera.fov * DEG / 2))).add(controls.target); camera.lookAt(controls.target);
-  aside(-G.x * (1 - k), OFF - G.y * (1 - k));
+  const {a, b, H, o0, o1} = G, s = lerp(a.s, b.s, k), d = a.d.clone().lerp(b.d, k).normalize(); controls.target.copy(a.t).lerp(b.t, k);
+  camera.position.copy(d).multiplyScalar(H / (2 * s * Math.tan(camera.fov * DEG / 2))).add(controls.target); camera.lookAt(controls.target);
+  aside(lerp(o0[0], o1[0], k), lerp(o0[1], o1[1], k)); if (MO.on) MO.set(k);
 }
 function glideCam(dt) {
   if (G.on) { G.t += dt * 1000; const x = 7.5 * G.t / G.ms; if (x >= 7.5) land(); else place(1 - Math.exp(-x) * (1 + x)); wake = Math.max(wake, .2); }
   const want = usesCell() ? 1 : 0; if (G.cell === want) return;             // the belt and boxes rise from the table
-  G.cell = calm || VR.on || Math.abs(want - G.cell) < .004 ? want : lerp(G.cell, want, 1 - Math.exp(-dt * (want ? 9 : 16))); wake = Math.max(wake, .2);
+  G.cell = calm || VR.on || Math.abs(want - G.cell) < .004 ? want : lerp(G.cell, want, 1 - Math.exp(-dt * (want ? 9 : MO.on ? 24 : 16))); wake = Math.max(wake, .2);
 }
 // everything that will ever be drawn is prepared before the page opens, so nothing stops later: the pieces are joined, every paint is made ready
 async function warm() {
@@ -1017,12 +1017,67 @@ addEventListener('keydown', e => { if (e.key === 'Escape') leaveVR(); });
 
 /* ---------- pages ---------- */
 const PAGES = ['home', 'drive', 'sort', 'moves', 'connect', 'settings']; let page = '', tile = null, clean = () => {}; const came = {};
+function turnTo(p) {
+  page = p; document.body.classList.toggle('fly', p === 'drive'); if (p !== 'drive') upright(); bars(); PAGES.forEach(x => $('#' + x).hidden = x !== p); $$('nav a').forEach(x => x.dataset.go === p ? x.setAttribute('aria-current', 'page') : x.removeAttribute('aria-current')); $('nav').classList.toggle('none', p === 'settings'); $('#gear').setAttribute('aria-pressed', p === 'settings'); marks();
+}
+/* Home and Drive are one thing in two sizes. The card on Home grows into the whole screen while the arm glides to its place in it;
+   the Drive button becomes the gripper button, the round button of the menu becomes the knob of the stick. Back is the same way round.
+   One clock moves all of it: place() draws the arm and sets the edges in the same picture, so nothing can drift apart.
+   The live picture stays in the full screen page the whole time, and a tap in the middle turns it around from where it is. */
+const MO = {
+  on: false, to: '', k: 0, ms: 580, now: null, a: null, b: null, bits: [],
+  drive: () => MO.to === 'drive' ? MO.k : 1 - MO.k,
+  set(k) {
+    MO.k = k; const n = MO.now = MO.a.map((r, i) => r.map((v, j) => lerp(v, MO.b[i][j], k))), [c, g, s] = n, d = MO.drive(), {face, wash, skin, grip, knob} = MO, R = MO.R;
+    face.style.clipPath = `inset(${c[1].toFixed(1)}px ${(R.width - c[0] - c[2]).toFixed(1)}px ${(R.height - c[1] - c[3]).toFixed(1)}px ${c[0].toFixed(1)}px round ${Math.max(0, c[4]).toFixed(1)}px)`;
+    for (const [e, q] of [[grip, g], [knob, s]]) { e.style.transform = `translate(${q[0].toFixed(1)}px,${q[1].toFixed(1)}px)`; e.style.width = q[2].toFixed(1) + 'px'; e.style.height = q[3].toFixed(1) + 'px'; e.style.borderRadius = q[4].toFixed(1) + 'px'; }
+    wash.style.opacity = clamp(1 - d * 1.5, 0, 1); skin.style.opacity = clamp(1 - d * 3.2, 0, 1); skin.style.transform = `translate(${(c[0] - MO.home[0]).toFixed(1)}px,${(c[1] + c[3] - MO.home[1] - MO.home[3]).toFixed(1)}px)`;
+    grip.firstChild.style.opacity = clamp(1 - d * 3, 0, 1); grip.lastChild.style.opacity = knob.lastChild.style.opacity = clamp(d * 2.5 - 1.5, 0, 1); knob.firstChild.style.opacity = clamp(1 - d * 3, 0, 1);
+  },
+  strip() { MO.on = false; MO.bits.forEach(f => f()); MO.bits = []; },
+  done() { const home = MO.to === 'home'; MO.strip(); if (home) { $('#drive').hidden = page !== 'drive'; show('home', 0); } clean(); }
+};
+function morph(p) {
+  const fwd = p === 'drive', H = $('#home'), D = $('#drive'), hero = $('#home .hero'), face = $('#drive .face'), app = $('#app'), nav = $('nav'), mid = $('nav .mid span'), logo = rect($('.who p')), live = MO.on ? {n: MO.now, g: G, k: MO.k} : null, homeR = fwd && !live ? {top: H.offsetTop, h: H.offsetHeight} : MO.homeR;
+  // where the camera is now, with the little turn that follows the phone
+  const seen = live ? null : eye(gl.domElement.getBoundingClientRect()), lean = d => { const s = new THREE.Spherical().setFromVector3(d); s.theta -= TILT.y; s.phi = clamp(s.phi - TILT.x, .7, 1.5); return new THREE.Vector3().setFromSpherical(s); };
+  let start = null; if (live) { const {a, b, o0, o1} = live.g, k = live.k; start = {d: a.d.clone().lerp(b.d, k).normalize(), t: a.t.clone().lerp(b.t, k), s: lerp(a.s, b.s, k), o: [lerp(o0[0], o1[0], k), lerp(o0[1], o1[1], k)]}; G.on = false; MO.strip(); }
+  clean(); sticks.forEach(s => s.off()); if (HAND.on) stopHand(); tile = null; came.drive = null; LIFE.list = null;
+  turnTo(p); H.hidden = D.hidden = false; const old = fwd ? H : D; old.inert = true; if (fwd) { H.classList.add('out'); Object.assign(H.style, {top: homeR.top + 'px', height: homeR.h + 'px'}); MO.homeR = homeR; } else MO.homeR = {top: H.offsetTop, h: H.offsetHeight};
+  clean = () => { clean = () => {}; if (MO.on) MO.strip(); H.classList.remove('out'); H.style.top = H.style.height = ''; old.inert = false; H.hidden = page !== 'home'; D.hidden = page !== 'drive'; }; draw();
+  // both pages are laid out now: measure once, then only move
+  const A0 = rect(app), rel = (q, rad) => [q.left - A0.left, q.top - A0.top, q.width, q.height, rad ?? q.rad], Dr = rect(D), slot = rect($('[data-view=home]')), btn = $('#home .hero .btn'), knobI = $('#stick i'), off = [0, 0];
+  for (let e = mid; e && e !== app; e = e.offsetParent) { off[0] += e.offsetLeft; off[1] += e.offsetTop; }
+  const homeSet = [rel(rect(hero)), rel(rect(btn)), [off[0], off[1], mid.offsetWidth, mid.offsetHeight, mid.offsetWidth / 2]], kr = rect(knobI), gr = rect($('#grip')), driveSet = [[0, 0, Dr.width, Dr.height, 0], rel(gr), rel(kr, kr.width / 2)];
+  // the camera of both ends, in the full screen picture
+  if (fwd) show('drive', -1); else { view = 'home'; controls.enabled = false; gl.domElement.style.touchAction = 'auto'; }
+  const Rv = gl.domElement.getBoundingClientRect(), tan = Math.tan(camera.fov * DEG / 2), c = CAMS.home, dist = Math.max(c.h / tan, c.w / (tan * slot.width / slot.height)), center = [Rv.left + Rv.width / 2 - slot.left - slot.width / 2, Rv.top + Rv.height / 2 - slot.top - slot.height / 2];
+  const atHome = {d: lean(new THREE.Vector3(...c.d).normalize()), t: new THREE.Vector3(...c.t), s: slot.height / (2 * dist * tan), o: center}, atDrive = fwd ? {...eye(Rv), o: [0, OFF]} : null;
+  const a = start || (fwd ? atHome : {...seen, o: [0, OFF]}), b = fwd ? atDrive : atHome;
+  Object.assign(G, {on: true, t: 0, ms: MO.ms, a, b, H: Rv.height, o0: a.o, o1: b.o});
+  // the pieces that travel
+  const bare = e => { e.removeAttribute('id'); e.querySelectorAll('[id]').forEach(x => x.removeAttribute('id')); e.inert = true; e.setAttribute('aria-hidden', 'true'); return e; };
+  const wash = el('div', {className: 'wash'}), mark = $('#home .mark').cloneNode(true), h = homeSet[0]; Object.assign(wash.style, {background: 'var(--card)'}); mark.getAnimations?.().forEach(x => x.cancel()); Object.assign(mark.style, {left: h[0] + 'px', right: 'auto', width: h[2] + 'px', top: h[1] + 2 + 'px'}); wash.append(mark); face.prepend(wash);
+  const skin = bare(hero.cloneNode(true)); skin.classList.add('skin'); skin.querySelector('.mark').remove(); skin.querySelector('.view').replaceChildren(); skin.querySelector('.btn').style.visibility = 'hidden'; Object.assign(skin.style, {left: h[0] + 'px', top: h[1] + 'px', width: h[2] + 'px', height: h[3] + 'px'});
+  const ghost = (x, y) => el('div', {className: 'ghost'}, x, y), side = e => { const q = el('span'); q.append(...[...e.childNodes].map(x => x.cloneNode(true))); return bare(q); }, inG = side($('#grip')), grip = ghost(side(btn), inG), knob = ghost(side(mid), el('span')); inG.className = 'col'; app.append(skin, grip, knob);
+  const hide = [hero, $('#grip'), knobI, mid], shown0 = hide.map(e => e.style.opacity); hide.forEach(e => { e.style.transition = 'none'; e.style.opacity = 0; });
+  MO.bits = [() => { wash.remove(); skin.remove(); grip.remove(); knob.remove(); face.style.clipPath = ''; hide.forEach((e, i) => { e.style.opacity = shown0[i]; e.style.transition = ''; }); }];
+  Object.assign(MO, {on: true, to: p, R: Dr, home: h, face, wash, skin, grip, knob, a: live ? live.n : fwd ? homeSet : driveSet, b: fwd ? driveSet : homeSet}); place(0); render();
+  // what only comes or goes: moves and fades, run by the phone's graphics chip
+  const fade = (e, on, from, ms, delay = 0, to = 'none') => { if (!e) return; const x = [{opacity: 0, transform: from}, {transform: to}], q = run(e, on ? x : x.reverse(), ms, on ? SOFT : 'cubic-bezier(.4,0,1,1)', {fill: 'both', delay}); MO.bits.push(() => q.cancel?.()); };
+  if (live) H.getAnimations().forEach(x => x.cancel()); H.style.transformOrigin = `50% ${h[1] + h[3] / 2 - (homeR?.top || 0)}px`;
+  fade(H, !fwd, 'scale(.93)', fwd ? 220 : 420, fwd ? 0 : 60); const sm = [$('#drive .stats'), ...$$('.ways button')];
+  sm.forEach((e, i) => fade(e, fwd, i ? 'translateY(-16px) scale(.86)' : 'translate(-50%,-14px) scale(.9)', fwd ? 380 : 130, fwd ? 110 + i * 22 : 0, i ? 'none' : 'translate(-50%,0)'));
+  [$('#stick'), $('#lift')].forEach((e, i) => fade(e, fwd, 'translateY(46px) scale(.6)', fwd ? 440 : 170, fwd ? 60 + i * 35 : 0)); $$('.pads small').forEach(e => fade(e, fwd, 'none', fwd ? 260 : 100, fwd ? 240 : 0));
+  const w = rect($('.who p')), dx = logo.left - w.left; run($('.who p'), [{transform: `translateX(${dx}px)`}, {transform: 'none'}], 420); if (fwd) run($('#bk'), [{opacity: 0, transform: 'scale(.4)'}, {opacity: 1, transform: 'none'}], 380); else run($('.logo'), [{opacity: 0, transform: 'scale(.7)'}, {opacity: 1, transform: 'none'}], 320);
+}
 function open(p) {
   if (!PAGES.includes(p)) p = 'home'; if (page === 'drive' && p !== 'drive' && HAND.on) stopHand();
+  if (page !== p && ((page === 'home' && p === 'drive') || (page === 'drive' && p === 'home')) && !calm && gl && gl.domElement.offsetWidth && !VR.on && !CTL.on) { morph(p); return; }
   clean(); sticks.forEach(s => s.off()); const from = page, a = from && $('#' + from), b = $('#' + p), face = v => $(`[data-view=${v}]`)?.closest('.hero,.now');
   const grow = tile && from === 'home' ? tile : null, back = p === 'home' && came[from]; tile = null; came[p] = grow; if (from !== 'home') came[from] = null;
   const r0 = a && {page: rect(a), top: a.offsetTop, h: a.offsetHeight, hero: face(from) && rect(face(from)), tile: grow && rect(grow)};
-  page = p; document.body.classList.toggle('fly', p === 'drive'); if (p !== 'drive') upright(); bars(); PAGES.forEach(x => $('#' + x).hidden = x !== p); $$('nav a').forEach(x => x.dataset.go === p ? x.setAttribute('aria-current', 'page') : x.removeAttribute('aria-current')); $('nav').classList.toggle('none', p === 'settings'); $('#gear').setAttribute('aria-pressed', p === 'settings'); marks();
+  turnTo(p);
   const pic = a && a !== b && !calm && grow && photo(); draw(); show(p, from && !grow ? 340 : 0); if (!a || a === b || calm) return;
   // the old page stays a moment under the new one; taps already go to the new one
   a.hidden = false; a.inert = true; a.classList.add('out'); Object.assign(a.style, {top: r0.top + 'px', height: r0.h + 'px'}); b.classList.add('in'); const extra = []; if (pic) { $(`[data-view=${from}]`).append(pic); extra.push(pic); }
@@ -1208,7 +1263,7 @@ function leaning(draw) {                                      // draws with the 
 // The wide soft shadow behind the arm on the first page: its own outline, drawn tiny, blurred once and laid behind it.
 // All on the graphics chip, so nothing has to be copied back and forth.
 let SOFT3 = null;
-function soften() {
+function soften(glow = 1) {
   if (!SOFT3) {
     const rt = () => new THREE.WebGLRenderTarget(112, 92, {depthBuffer: false}), a = rt(), b = rt(), c = rt(), tri = new THREE.BufferGeometry(); tri.setAttribute('position', new THREE.Float32BufferAttribute([-1, -1, 0, 3, -1, 0, -1, 3, 0], 3));
     const vert = 'varying vec2 u; void main() { u = position.xy * .5 + .5; gl_Position = vec4(position.xy, 0., 1.); }', o = {vertexShader: vert, depthTest: false, depthWrite: false, blending: THREE.NoBlending};
@@ -1221,7 +1276,7 @@ function soften() {
   }
   const s = SOFT3, need = gl.shadowMap.needsUpdate, tone = gl.toneMapping; gl.shadowMap.needsUpdate = false; s.back.visible = false; for (const m of [s.h, s.v]) m.uniforms.px.value.set(1 / fitW, 1 / fitH);
   A.arm.traverse(o => o.layers.enable(1)); camera.layers.set(1); scene.overrideMaterial = s.black; gl.toneMapping = THREE.NoToneMapping; gl.setRenderTarget(s.a); gl.render(scene, camera);
-  scene.overrideMaterial = null; camera.layers.set(0); s.q.material = s.h; gl.setRenderTarget(s.c); gl.render(s.one, camera); s.q.material = s.v; gl.setRenderTarget(s.b); gl.render(s.one, camera); gl.setRenderTarget(null); gl.toneMapping = tone; gl.shadowMap.needsUpdate = need; s.back.visible = true;
+  scene.overrideMaterial = null; camera.layers.set(0); s.q.material = s.h; gl.setRenderTarget(s.c); gl.render(s.one, camera); s.q.material = s.v; gl.setRenderTarget(s.b); gl.render(s.one, camera); gl.setRenderTarget(null); gl.toneMapping = tone; gl.shadowMap.needsUpdate = need; s.back.visible = true; s.back.material.uniforms.c.value.w = GLOW[+night()][3] * glow;
 }
 function shadows() {                                          // the shadow is drawn again only when the arm or a cube moved
   const c = shown(), k = [c.yaw.toFixed(2), c.sh.toFixed(2), c.el.toFixed(2), c.grip.toFixed(2), G.cell.toFixed(2), st.cubes.length, ...st.cubes.concat(RM.cubes.map(m => ({m}))).map(({m}) => (m.position.x + m.position.y * 7 + m.position.z * 49).toFixed(2)), VR.on || view === 'drive' || view === 'sort'].join();
@@ -1230,7 +1285,7 @@ function shadows() {                                          // the shadow is d
 }
 function render() {
   if (VR.on) { fit(); cell.cell.visible = true; cell.cell.scale.y = G.cell = 1; st.cubes.forEach(c => c.m.visible = true); RM.cubes.forEach(m => m.visible = true); if (SOFT3) SOFT3.back.visible = false; drawVR(); return; }
-  if (!view) return; fit(); cell.cell.visible = G.cell > .01; cell.cell.scale.y = Math.max(G.cell, .001); const all = G.cell > .96 && usesCell(); st.cubes.forEach(c => c.m.visible = all || c === st.held); RM.cubes.forEach(m => m.visible = all); G.table.opacity = tableDark(); shadows(); leaning(() => { if (view === 'home') soften(); else if (SOFT3) SOFT3.back.visible = false; gl.render(scene, camera); });
+  if (!view) return; fit(); cell.cell.visible = G.cell > .04; cell.cell.scale.y = Math.max(G.cell, .001); const all = G.cell > .96 && usesCell(); st.cubes.forEach(c => c.m.visible = all || c === st.held); RM.cubes.forEach(m => m.visible = all); G.table.opacity = MO.on ? (night() ? .5 : .16) * MO.drive() : tableDark(); const glow = MO.on ? 1 - MO.drive() : view === 'home' ? 1 : 0; shadows(); leaning(() => { if (glow > .02) soften(glow); else if (SOFT3) SOFT3.back.visible = false; gl.render(scene, camera); });
 }
 function frame(now) {
   requestAnimationFrame(frame); const gap = now - last, dt = Math.min(.05, gap / 1000 || 0); last = VR.t = now; if (!VR.on || VR.fresh) FPS.n++; countFps(gap); step(dt); glideCam(dt); lean(dt);
@@ -1281,4 +1336,4 @@ login.known().catch(() => false).then(ok => {
     b.disabled = false;
   };
 });
-if (location.hostname === 'localhost') window.__ms = {ROOM, CTL, openCtl, leaveCtl, join, openRoom, closeRoom, allow, st, S, P, REC, BLE, RM, LINK, HAND, VR, VQ, MV, step, render, draw, heard, stop, play, startSort, endSort, pickOne, goHome, go, start, jog, fk, G, gl: () => gl, glideCam, TILT, camera, Q, scene, drawVR, paceVR, LOOK, stepLook, pickPath, boxPath, packMove, unpackMove, gotMove, HOLD, vstep, ST, startPace, LIFE, DRAG, REEL, setNight, spotTool, tip, sideways, get OFF() { return OFF; }, get WARP() { return WARP; }};
+if (location.hostname === 'localhost') window.__ms = {ROOM, CTL, openCtl, leaveCtl, join, openRoom, closeRoom, allow, st, S, P, REC, BLE, RM, LINK, HAND, VR, VQ, MV, step, render, draw, heard, stop, play, startSort, endSort, pickOne, goHome, go, start, jog, fk, G, gl: () => gl, glideCam, TILT, camera, Q, scene, drawVR, paceVR, LOOK, stepLook, pickPath, boxPath, packMove, unpackMove, gotMove, HOLD, vstep, ST, startPace, MO, LIFE, DRAG, REEL, setNight, spotTool, tip, sideways, get OFF() { return OFF; }, get WARP() { return WARP; }};

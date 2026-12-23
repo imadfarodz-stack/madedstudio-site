@@ -68,6 +68,7 @@ To update the site, change the files and push to `main`. GitHub publishes it wit
 - Opening: the logo waits until `warm()` has everything ready, then the page opens with the arm in place. On Home the arm turns with the phone (`TILT`).
 - Look: `:root` in `style.css` names every color, `.night` on `<html>` changes the names (dark mode, switch in Settings, `setNight`). The head script in `index.html` sets it before the first paint. `bars` gives the phone's own bars the same color (app 2.3).
 - Drive fills the screen (`body.fly`): sticks float over the picture, `free()` keeps the arm in the part without buttons. On its side it is a gamepad layout; `sideways` turns the page by itself. `ROOMY` limits how many points are drawn.
+- Home and Drive morph into each other (`morph`, `MO`): the live picture stays in the full screen page, `place()` moves the camera and `MO.set` the edges, the Drive button and the stick's knob in the same picture. It can turn round in the middle.
 - Touch the arm (`DRAG`): the gripper follows the finger on a plane that faces you. Two taps beside it bring the first view back.
 - Living first page (`LIFE`, `ACTS`): only a picture (`shown()`), `st.cur` and `st.tgt` never change, so nothing goes to a real arm or a room. Simulation only.
 - Small arms in Moves (`REEL`): 24 pictures a move, drawn once while the page rests, then a CSS strip.
