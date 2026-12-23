@@ -11,9 +11,13 @@ function pace(eye) {                                           // ms for one pic
 onmessage = async ({data: d}) => {
   if (d.load) {
     try {
-      const V = await import(d.load + '/vision_bundle.mjs'), fs = await V.FilesetResolver.forVisionTasks(d.load);
-      const make = delegate => V.HandLandmarker.createFromOptions(fs, {...d.options, baseOptions: {...d.options.baseOptions, delegate}});
-      lm = await make('CPU'); let on = 'CPU'; const ms = pace(lm);
+      let make; const from = async (load, wasm, model) => {
+        const V = await import(load + '/vision_bundle.mjs'), fs = await V.FilesetResolver.forVisionTasks(load + wasm);
+        make = delegate => V.HandLandmarker.createFromOptions(fs, {...d.options, baseOptions: {modelAssetPath: model, delegate}});
+        lm = await make('CPU');
+      };
+      try { await from(d.load, '', d.options.baseOptions.modelAssetPath); } catch (e) { if (!d.spare) throw e; await from(d.spare.load, d.spare.wasm, d.spare.model); }   // no internet: the copy inside the Android app
+      let on = 'CPU'; const ms = pace(lm);
       if (ms > d.slow) try {
         const g = await make('GPU'); if (pace(g) < ms * .8) { lm.close(); lm = g; on = 'GPU'; } else g.close();
       } catch {}

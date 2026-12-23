@@ -8,7 +8,7 @@ import { buildArm, buildCell, beltTex, mesh, BINS, BELT, CUBE, COLORS, DEG, fk, 
 import { WORDS } from './words.js?v=10';
 import { lighten } from './light.js?v=1';
 import { bake } from './bake.js?v=1';
-import { HandPilot, HandEye, chase } from '/arm-hand.js?v=2';
+import { HandPilot, HandEye, chase } from '/arm-hand.js?v=3';
 import * as login from './login.js?v=1';
 import { native, hear } from './native.js?v=3';
 import { calm, SOFT, POP, run, done, rect, enter, swap, digits, resize, glide, island, openFrom, closeTo } from './anim.js?v=3';
@@ -555,7 +555,7 @@ function fromStudio(m) {
   else if (m.t === 'perm') { RM.drive = !!m.drive; CTL.tries = 0; if (m.pad && m.drive) openCtl(); toast(RM.drive ? 'You can drive the arm now' : 'You can only watch for now'); draw(); }
   else if (m.t === 's' && Array.isArray(m.cur) && Array.isArray(m.tgt) && m.cur.every(isFinite) && m.tgt.every(isFinite)) {
     RM.last = m; RM.drive = !!m.dr; st.belt = !!m.b; if (!!m.e !== st.stop && st.time - (RM.stopT || -9) > .8) { st.stop = !!m.e; if (st.stop) st.mode = ''; draw(); }
-    if (st.time - ctlT > .6) st.tgt = unpack(m.tgt);
+    if (st.time - ctlT > .6) { st.tgt = unpack(m.tgt); RM.sent = ''; }      // forget what was sent, so the same place can be asked for again
     RM.auto = !!m.a; if (Array.isArray(m.n)) st.sorted = m.n.slice(0, 3).map(Number);
     const cs = Array.isArray(m.c) ? m.c.slice(0, 40) : [];
     while (RM.cubes.length > cs.length) { const x = RM.cubes.pop(); scene.remove(x); x.material.dispose(); }
@@ -807,7 +807,7 @@ async function startHand(face) {
   try {
     const stream = await navigator.mediaDevices.getUserMedia({video: {facingMode: {ideal: face}, width: {ideal: 640}, height: {ideal: 480}, frameRate: {ideal: 60}}, audio: false});
     HAND.stream = stream; const v = $('#vid'); v.srcObject = stream; await v.play();
-    if (!HAND.eye) HAND.eye = await HandEye.open({slow: 40, worker: '/ms-arm/hand-worker.js?v=2'});   // the graphics chip is for the arm: use it only when the processor is slow
+    if (!HAND.eye) HAND.eye = await HandEye.open({slow: 40, worker: '/ms-arm/hand-worker.js?v=3', app: !!native});   // the graphics chip is for the arm: use it only when the processor is slow
     HAND.eye.see = sawHand;
     if (HAND.ask !== want) { HAND.busy = false; stopHand(); return; }
     Object.assign(HAND, {on: true, face, vt: -1}); HP.reset();

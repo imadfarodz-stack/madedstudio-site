@@ -116,20 +116,22 @@ export const chase = (err, vmax, amax) => Math.sign(err) * Math.min(vmax, Math.a
 // Finds hands in the camera picture, beside the page, so the 3D picture and the arm never wait for it. The files are on this
 // site and no picture leaves the device. see(landmarks[], worldLandmarks[]) is called for every picture that was searched.
 const FILES = '/vendor/hand';
+// The Android app holds these itself and answers for these addresses, so there the hand works without internet too.
+const INSIDE = {load: 'https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14', wasm: '/wasm', model: 'https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task'};
 export class HandEye {
   // fetches the files ahead of time; the page's offline worker keeps them, so the hand also works without internet
   static async keep() { for (const f of ['vision_bundle.mjs', 'vision_wasm_internal.js', 'vision_wasm_internal.wasm', 'hand_landmarker.task']) try { await (await fetch(FILES + '/' + f)).arrayBuffer(); } catch { return; } }
-  static async open({hands = 1, slow = 22, worker = '/arm-hand-worker.js?v=1'} = {}) {
+  static async open({hands = 1, slow = 22, worker = '/arm-hand-worker.js?v=2', app = false} = {}) {
     const e = new HandEye(); e.see = () => {}; e.busy = false; e.hands = hands; e.ms = 0;
     const options = {baseOptions: {modelAssetPath: FILES + '/hand_landmarker.task'}, runningMode: 'VIDEO', numHands: hands, minHandDetectionConfidence: .5, minHandPresenceConfidence: .5, minTrackingConfidence: .5};
-    try { await e.beside(worker, options, slow); } catch {     // an old browser: in the page
+    try { await e.beside(worker, options, slow, app); } catch {     // an old browser: in the page
       const V = await import(FILES + '/vision_bundle.mjs'), fs = await V.FilesetResolver.forVisionTasks(FILES);
       const make = delegate => V.HandLandmarker.createFromOptions(fs, {...options, baseOptions: {...options.baseOptions, delegate}});
       try { e.lm = await make('GPU'); } catch { e.lm = await make('CPU'); }
     }
     return e;
   }
-  beside(url, options, slow) {
+  beside(url, options, slow, app) {
     return new Promise((ok, no) => {
       if (!window.createImageBitmap) return no();
       const w = new Worker(url), fail = () => { clearTimeout(end); w.terminate(); no(); }, end = setTimeout(fail, 120000);
@@ -139,7 +141,7 @@ export class HandEye {
         else if (d.fail) fail();
         else { this.busy = false; this.ms += ((d.ms || 0) - this.ms) * .1; if (!d.bad) this.see(d.L, d.W); }
       };
-      w.postMessage({load: new URL(FILES, location.href).href, options: {...options, baseOptions: {modelAssetPath: new URL(options.baseOptions.modelAssetPath, location.href).href}}, slow});
+      w.postMessage({load: new URL(FILES, location.href).href, options: {...options, baseOptions: {modelAssetPath: new URL(options.baseOptions.modelAssetPath, location.href).href}}, slow, spare: app ? INSIDE : null});
     });
   }
   count(n) { if (n === this.hands) return; this.hands = n; if (this.worker) this.worker.postMessage({hands: n}); else this.lm.setOptions({numHands: n}); }

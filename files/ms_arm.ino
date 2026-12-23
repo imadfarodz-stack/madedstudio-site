@@ -4,7 +4,7 @@
   Moves the arm from the studio over USB or Bluetooth, sorts cubes by color,
   plays the steps you taught it, and controls the joints with a PID when the
   servo position wires are soldered. Your settings are sent by the studio
-  (maded.studio/arm) and kept in the Arduino's memory, so this file is the same for everyone
+  (maded.studio/arm-studio) and kept in the Arduino's memory, so this file is the same for everyone
   and you never have to change it. After power on it does nothing by itself,
   unless you choose that in the studio.
 
