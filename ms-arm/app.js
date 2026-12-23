@@ -5,7 +5,7 @@ import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 import { buildArm, buildCell, beltTex, mesh, BINS, BELT, CUBE, COLORS, DEG, fk, ik, jointsOk, surfaceAt, clamp, lerp } from '/arm-studio-model.js?v=6';
-import { WORDS } from './words.js?v=10';
+import { WORDS } from './words.js?v=11';
 import { lighten } from './light.js?v=1';
 import { bake } from './bake.js?v=1';
 import { HandPilot, HandEye, chase } from '/arm-hand.js?v=3';
@@ -77,7 +77,7 @@ const sim = () => LINK.kind === 'sim';
 /* ---------- light and dark ---------- */
 const night = () => document.documentElement.classList.contains('night'), cssVar = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
 function bars() {                                             // the phone's own bars take the color of the page
-  const fly = page === 'drive', a = cssVar(fly ? '--sky1' : '--bg'), b = cssVar(fly ? '--sky2' : page === 'settings' ? '--bg' : '--card'); $('meta[name=theme-color]').content = a; native?.look?.(a, b, night());
+  if (CTL.on) { const c = night() ? '#0a0b0d' : '#dfe3e9'; native?.look?.(c, c, night()); return; } const fly = page === 'drive', a = cssVar(fly ? '--sky1' : '--bg'), b = cssVar(fly ? '--sky2' : page === 'settings' ? '--bg' : '--card'); $('meta[name=theme-color]').content = a; native?.look?.(a, b, night());
 }
 function setNight(on) {
   document.documentElement.classList.toggle('night', on); bars(); if (!gl) return; if (SOFT3) SOFT3.back.material.uniforms.c.value.set(...GLOW[+on]); G.table.opacity = tableDark(); wake = 1;
@@ -526,7 +526,7 @@ async function join(code) {
   code = code.trim().toUpperCase(); if (!/^[A-Z0-9]{4}$/.test(code)) { toast('Type the 4 letters of the room'); return; } CTL.code = code;
   closeRoom(); leaveStudio(); await unlink(); endMode(); RM.busy = true; draw();
   try { await loadPeer(); } catch { RM.busy = false; draw(); toast('Check the connection and try again'); return; }
-  const p = RM.peer = new window.Peer(), fail = m => { if (RM.peer !== p) return; leaveStudio(); toast(m); if (m === 'No room is open with this code') { CTL.tries = 0; draw(); } else again(); };
+  const p = RM.peer = new window.Peer(), fail = m => { if (RM.peer !== p) return; leaveStudio(); toast(m); if (m === 'No room is open with this code') { CTL.tries = 0; CTL.ask = CTL.on; draw(); } else again(); };
   const late = setTimeout(() => { if (!RM.conn?.open) fail('Check the connection and try again'); }, 15000);
   p.on('error', e => { clearTimeout(late); fail(e.type === 'peer-unavailable' ? 'No room is open with this code' : 'Check the connection and try again'); });
   p.on('open', () => {
@@ -640,33 +640,43 @@ addEventListener('pagehide', closeRoom);
 
 /* ---------- the phone as a controller: only sticks and buttons, the arm is on the computer (or in front of you) ---------- */
 const ME = read('msarm.phone.id') || (() => { const n = [...crypto.getRandomValues(new Uint32Array(2))].map(x => x.toString(36)).join(''); save('msarm.phone.id', n); return n; })();       // so the computer knows this phone when the link comes back
-const CTL = {on: false, code: '', tries: 0, wait: false, lock: null, full: false};
+const SKINS = ['white', 'black', 'orange'], CTL = {skin: read('msarm.phone.pad', ''), ask: false, on: false, code: '', tries: 0, wait: false, lock: null, full: false};
 const reach = () => LINK.kind !== 'sim' || !!ROOM.code;      // is there an arm to drive somewhere else than on this screen?
-function again() { if (!CTL.on || !CTL.code || CTL.tries >= 2) return; CTL.tries++; CTL.wait = true; setTimeout(() => { CTL.wait = false; if (CTL.on && !reach() && !RM.peer) join(CTL.code); }, 900); }
+function again() { if (!CTL.on || !CTL.code || CTL.tries >= 2) { CTL.ask = CTL.on && !!CTL.code; return; } CTL.tries++; CTL.wait = true; setTimeout(() => { CTL.wait = false; if (CTL.on && !reach() && !RM.peer) join(CTL.code); }, 900); }
 async function wide() {                                       // a browser allows this only after a tap
+  if (native?.side) { native.side(true); return; }
   try { await document.documentElement.requestFullscreen?.({navigationUI: 'hide'}); CTL.full = !!document.fullscreenElement; } catch {}
   try { await screen.orientation?.lock?.('landscape'); } catch {}
 }
-async function openCtl() {
-  if (CTL.on) return; if (VR.on) leaveVR(); if (HAND.on) stopHand(); if ($('#dlg').open) $('#dlg').close(); sticks.forEach(s => s.off());
-  CTL.on = true; CTL.tries = 0; document.body.classList.add('ctl'); $('#ctl').hidden = false; const cover = () => { if (CTL.on) $('#app').style.visibility = 'hidden'; }; if (calm) cover(); $('#cCode').value = CTL.code; draw(); if (!calm) { const q = page === 'connect' && $('#wCtl').offsetWidth ? rect($('#wCtl')) : null; done(run($('#ctl'), q ? [{clipPath: `inset(${q.top}px ${innerWidth - q.left - q.width}px ${innerHeight - q.top - q.height}px ${q.left}px round 24px)`}, {clipPath: 'inset(0px 0px 0px 0px round 0px)'}] : [{opacity: 0}, {opacity: 1}], q ? 420 : 180, q ? SOFT : 'ease-out'), cover); $$('#ctl .ch>*,#cJoin>*,.cb>*').forEach((e, i) => run(e, [{opacity: 0, transform: 'translateY(24px) scale(.9)'}, {transform: 'none'}], 420, SOFT, {delay: 50 + i * 30})); }
-  wide(); try { const l = await navigator.wakeLock?.request('screen'); if (CTL.on) CTL.lock = l; else l?.release(); } catch {}
+async function openCtl(ask = false) {
+  if (CTL.on) return; upright(); CTL.ask = ask === true && !reach(); if (VR.on) leaveVR(); if (HAND.on) stopHand(); if ($('#dlg').open) $('#dlg').close(); sticks.forEach(s => s.off());
+  CTL.on = true; CTL.tries = 0; document.body.classList.add('ctl'); $('#ctl').hidden = false; const cover = () => { if (CTL.on) $('#app').style.visibility = 'hidden'; }; if (calm) cover(); $('#cCode').value = CTL.code; draw(); if (!calm) { const from = $(page === 'connect' ? '#wCtl' : '#bPad'), q = from.offsetWidth ? rect(from) : null; done(run($('#ctl'), q ? [{clipPath: `inset(${q.top}px ${innerWidth - q.left - q.width}px ${innerHeight - q.top - q.height}px ${q.left}px round 24px)`}, {clipPath: 'inset(0px 0px 0px 0px round 0px)'}] : [{opacity: 0}, {opacity: 1}], q ? 420 : 180, q ? SOFT : 'ease-out'), cover); run($('.gp'), [{transform: 'translateY(38%) scale(.9)'}, {transform: 'none'}], 620, SOFT); $$('.gp .k,#cMS').forEach((e, i) => run(e, [{scale: .4, opacity: 0}, {scale: 1}], 420, POP, {delay: 130 + i * 22})); }
+  bars(); wide(); try { const l = await navigator.wakeLock?.request('screen'); if (CTL.on) CTL.lock = l; else l?.release(); } catch {}
 }
 function leaveCtl() {
   if (!CTL.on) return; CTL.on = CTL.full = false; sticks.forEach(s => s.off()); if (LINK.kind === 'studio') RM.sent = ''; document.body.classList.remove('ctl'); $('#ctl').hidden = true; $('#app').style.visibility = ''; if (!calm) run($('#app'), [{opacity: 0, transform: 'scale(.94)'}, {transform: 'none'}], 380);
-  if (document.fullscreenElement) document.exitFullscreen?.().catch(() => {}); try { screen.orientation?.unlock?.(); } catch {} try { CTL.lock?.release(); } catch {} CTL.lock = null; sized = true; wake = 1; draw();
+  bars(); if (native?.side) native.side(false); else { if (document.fullscreenElement) document.exitFullscreen?.().catch(() => {}); try { screen.orientation?.unlock?.(); } catch {} } try { CTL.lock?.release(); } catch {} CTL.lock = null; sized = true; wake = 1; lies(); draw();
 }
 function drawCtl() {
   const k = LINK.kind, busy = RM.busy || (!!RM.peer && k !== 'studio') || (CTL.tries > 0 && CTL.tries < 3 && CTL.wait && !!CTL.code && !reach()), watch = k === 'studio' && !RM.drive, s = $('#cState');
-  $('#cJoin').hidden = reach(); $('.cb').hidden = !reach(); $('.cb').classList.toggle('off', watch || st.stop); $('#cStop').style.visibility = reach() ? '' : 'hidden';
-  put(s.lastElementChild, t(st.stop ? 'Stopped' : busy ? 'Looking…' : !reach() ? 'Controller' : watch ? 'Allow this phone on the computer' : k === 'ble' ? 'Bluetooth' : 'Room {c}', {c: ROOM.code || CTL.code}) + (k === 'studio' && !watch && !st.stop && RM.ms != null ? ' · ' + Math.round(RM.ms) + ' ms' : ''));
-  s.className = st.stop ? 'bad' : reach() && !watch ? 'on' : ''; s.firstElementChild.hidden = !reach() && !busy;
+  if (reach()) CTL.ask = false; $('#cJoin').hidden = !CTL.ask; $('.gp').classList.toggle('off', watch || st.stop); $('#ctl').dataset.skin = CTL.skin || (night() ? 'black' : 'white');
+  put(s.lastElementChild, t(st.stop ? 'Stopped' : busy ? 'Looking…' : !reach() ? 'Simulation' : watch ? 'Allow this phone on the computer' : k === 'ble' ? 'Bluetooth' : 'Room {c}', {c: ROOM.code || CTL.code}) + (k === 'studio' && !watch && !st.stop && RM.ms != null ? ' · ' + Math.round(RM.ms) + ' ms' : ''));
+  s.className = st.stop ? 'bad' : reach() && !watch ? 'on' : ''; $('#cMS').style.setProperty('--lit', st.stop ? '#ff3b26' : reach() && !watch ? '#3ddc84' : '#ff6a1f');
   const b = $('#cStop'); b.classList.toggle('on', st.stop); b.setAttribute('aria-pressed', st.stop); put(b.lastElementChild, t(st.stop ? 'Release' : 'Stop'));
-  put($('#cGrip span'), t(st.tgt.grip > .5 ? 'Close the gripper' : 'Open the gripper')); put($('#cSort'), t(sorting() ? 'Finish' : 'Sort')); $('#cOut').setAttribute('aria-label', t('Leave'));
-  put($('#cJoin label'), t('Type the code from the computer')); put($('#cJoin small'), t('On the computer: Drive, Room, Use a phone as controller')); put($('#cGo'), t(busy ? 'Looking…' : 'Join'));
+  put($('#cGrip small'), t(st.tgt.grip > .5 ? 'Close it' : 'Open it')); put($('#cSort small'), t(sorting() ? 'Finish' : 'Sort')); put($('#cPlay small'), t(st.mode === 'play' ? 'Pause' : 'Play')); put($('#cSpd'), t('Speed') + ' ' + CFG.speed + '%');
+  put($('#cJoin label'), t('Type the code from the computer')); put($('#cJoin small'), t('On the computer: Drive, Room, Use a phone as controller')); put($('#cGo'), t(busy ? 'Looking…' : 'Join')); $('#cNo').setAttribute('aria-label', t('Close'));
 }
-$('#wCtl').onclick = openCtl; $('#cOut').onclick = leaveCtl; $('#cStop').onclick = () => stop(); $('#cHome').onclick = () => { buzz(8); goHome(); }; $('#cSort').onclick = () => { buzz(8); sorting() ? endSort() : startSort(); };
-$('#cGrip').addEventListener('pointerdown', e => { if (!e.button) toggleGrip(); }); $('#cGrip').onclick = e => { if (!e.detail) toggleGrip(); };      // at once under the thumb; a keyboard still works
+const faster = n => { CFG.speed = clamp(Math.round(CFG.speed / 10) * 10 + n, 20, 100); $('#spd').value = CFG.speed; keep(); draw(); };
+const grips = open => { if ((st.tgt.grip > .5) !== open) toggleGrip(); };
+// what each button does, with its number on a real gamepad: the one on the screen and a real one do the same
+const KEYS = [['#cGrip', 0, () => toggleGrip()], ['#cHome', 1, () => goHome()], ['#cSort', 2, () => sorting() ? endSort() : startSort()], ['#cPlay', 3, () => st.mode === 'play' ? endMode() : play(sel)],
+  ['#cLB', 4, () => faster(-10)], ['#cRB', 5, () => faster(10)], ['#cLT', 6, () => grips(true)], ['#cRT', 7, () => grips(false)],
+  ['#cSkin', 8, () => { save('msarm.phone.pad', CTL.skin = SKINS[(SKINS.indexOf($('#ctl').dataset.skin) + 1) % 3]); draw(); if (!calm) run($('.shell'), [{opacity: .2}, {opacity: 1}], 320, 'ease-out'); }], ['#cMS', 16, () => { if (!reach()) { CTL.ask = !CTL.ask; draw(); if (CTL.ask && !calm) run($('#cJoin'), [{opacity: 0, transform: 'translateY(-60%) scale(.92)'}, {transform: 'none'}], 380, SOFT); } }]];
+for (const [q, , act] of KEYS) {                              // at once under the thumb; a keyboard still works
+  const b = $(q), off = () => b.classList.remove('on'); b.addEventListener('pointerdown', e => { if (e.button) return; b.classList.add('on'); buzz(8); act(); draw(); }); for (const n of ['pointerup', 'pointercancel', 'pointerleave']) b.addEventListener(n, off);
+  b.onclick = e => { if (!e.detail) act(); }; b.addEventListener('contextmenu', e => e.preventDefault());
+}
+$('#wCtl').onclick = () => openCtl(true); $('#bPad').onclick = () => openCtl(); $('#cState').onclick = () => { if (!reach()) { CTL.ask = true; draw(); } }; $('#cOut').onclick = $('#cOut2').onclick = leaveCtl; $('#cStop').onclick = () => stop(); $('#cNo').onclick = () => { CTL.ask = false; draw(); };
 $('#cJoin').onsubmit = e => { e.preventDefault(); CTL.tries = 0; $('#cCode').blur(); join($('#cCode').value); };
 $('#ctl').addEventListener('click', () => { if (!native && !document.fullscreenElement && !CTL.full) wide(); });
 document.addEventListener('fullscreenchange', () => { if (!document.fullscreenElement && CTL.on && CTL.full) leaveCtl(); });
@@ -683,11 +693,11 @@ $('#stop').onclick = () => stop();
 document.addEventListener('visibilitychange', () => { if (document.hidden) { sticks.forEach(s => s.off()); dragOff(); if (st.mode) endMode(); hold(); if (HAND.on) stopHand(); } else { awake(); if (CTL.on) navigator.wakeLock?.request('screen').then(l => CTL.lock = l, () => {}); } wake = 1; });
 
 /* ---------- touch controls ---------- */
-const sticks = [stick($('#stick'), 1), stick($('#lift'), 0), stick($('#cStick'), 1), stick($('#cLift'), 0)];
+const sticks = [stick($('#stick'), 1), stick($('#lift'), 0), stick($('#cStick'), 1), stick($('#cLift'), 1), cross($('#cPad'))];
 function stick(b, both) {
-  const k = b.firstElementChild, s = {x: 0, y: 0, on: false, off() { s.x = s.y = 0; s.on = false; b.classList.remove('on'); k.style.setProperty('--x', '0px'); k.style.setProperty('--y', '0px'); }};
+  const far = +b.dataset.far || 1, k = b.firstElementChild, s = {x: 0, y: 0, on: false, off() { s.x = s.y = 0; s.on = false; b.classList.remove('on'); k.style.setProperty('--x', '0px'); k.style.setProperty('--y', '0px'); }};
   const move = e => {
-    const r = b.getBoundingClientRect(), R = (r.height - k.offsetHeight) / 2 - 6; let x = both ? e.clientX - r.left - r.width / 2 : 0, y = e.clientY - r.top - r.height / 2;
+    const r = b.getBoundingClientRect(), R = far > 1 ? r.height * .17 : (r.height - k.offsetHeight) / 2 - 6; let x = both ? (e.clientX - r.left - r.width / 2) / far : 0, y = (e.clientY - r.top - r.height / 2) / far;      // a cap that only leans: the thumb goes further than it does
     const d = Math.hypot(x, y); if (d > R) { x *= R / d; y *= R / d; }
     k.style.setProperty('--x', x + 'px'); k.style.setProperty('--y', y + 'px');
     const n = v => Math.abs(v) < .1 ? 0 : Math.sign(v) * ((Math.abs(v) - .1) / .9) ** 1.5; s.x = n(x / R); s.y = n(y / R);
@@ -698,6 +708,15 @@ function stick(b, both) {
   b.addEventListener('contextmenu', e => e.preventDefault());
   b.addEventListener('keydown', e => { const d = {ArrowUp: [0, -1], ArrowDown: [0, 1], ArrowLeft: [-1, 0], ArrowRight: [1, 0]}[e.key]; if (d && (both || d[1]) && may()) { e.preventDefault(); byHand(); s.on = true; [s.x, s.y] = d; } });
   b.addEventListener('keyup', s.off); b.addEventListener('blur', s.off);
+  return s;
+}
+// the arrows on the controller screen: slow and exact, held down as long as the thumb stays
+function cross(b) {
+  const k = b.firstElementChild, s = {x: 0, y: 0, on: false, off() { s.x = s.y = 0; s.on = false; k.style.setProperty('--x', 0); k.style.setProperty('--y', 0); }};
+  const move = e => { const r = b.getBoundingClientRect(), x = e.clientX - r.left - r.width / 2, y = e.clientY - r.top - r.height / 2, d = Math.hypot(x, y), far = d > r.width * .1, nx = far ? Math.round(x / d * .9) : 0, ny = far ? Math.round(y / d * .9) : 0; if ((nx || ny) && (nx !== s.x || ny !== s.y)) buzz(8); s.x = nx; s.y = ny; k.style.setProperty('--x', nx); k.style.setProperty('--y', -ny); };
+  b.addEventListener('pointerdown', e => { if (!may()) return; byHand(); b.setPointerCapture(e.pointerId); s.on = true; move(e); }); b.addEventListener('pointermove', e => { if (s.on) move(e); });
+  for (const n of ['pointerup', 'pointercancel', 'lostpointercapture', 'blur', 'keyup']) b.addEventListener(n, s.off); b.addEventListener('contextmenu', e => e.preventDefault());
+  b.addEventListener('keydown', e => { const d = {ArrowUp: [0, -1], ArrowDown: [0, 1], ArrowLeft: [-1, 0], ArrowRight: [1, 0]}[e.key]; if (d && may()) { e.preventDefault(); byHand(); s.on = true; [s.x, s.y] = d; } });
   return s;
 }
 function toggleGrip() { if (!may()) return; byHand(); setGrip(st.tgt.grip < .5); draw(); }
@@ -784,20 +803,27 @@ function reelStep(dt) {
   if (++j.i < n) return; REEL.todo.shift(); REEL.done.set(j.key, {c: j.c, used: true}); if (REEL.done.size > 40) REEL.done.delete(REEL.done.keys().next().value); j.box.append(j.c); run(j.c, [{opacity: 0}, {opacity: 1}], 220, 'ease-out');
 }
 
-/* ---------- gamepad: same buttons as in the studio ---------- */
-const PAD = {was: [], name: ''};
-const PADMAP = [['Left stick', 'Turn and reach'], ['Right stick', 'Height'], ['A', 'Gripper'], ['B', 'Go home'], ['Start', 'Sort colors'], ['R3', 'Stop']];
-function gamepad() {
-  const g = [...(navigator.getGamepads?.() || [])].find(Boolean); if (!g) { PAD.name = ''; PAD.was = []; return null; }
-  PAD.name = g.id; const b = g.buttons.map(x => x.pressed), hit = i => b[i] && !PAD.was[i]; const first = !PAD.was.length;
-  if (!first) { if (hit(11)) stop(); if (hit(0)) toggleGrip(); if (hit(1)) goHome(); if (hit(9)) sorting() ? endSort() : startSort(); }
-  PAD.was = b; const z = v => Math.abs(v || 0) < .15 ? 0 : v; return [z(g.axes[0]), z(g.axes[1]), z(g.axes[3])];
+/* ---------- gamepad: same buttons as in the studio. On the controller screen it has all the buttons of that screen, and they light up there ---------- */
+const PAD = {was: [], name: '', id: ''}, DP = {x: 0, y: 0, h: 0, back: false};
+// of several gamepads, the one that was touched last
+function thePad() {
+  const all = [...(navigator.getGamepads?.() || [])].filter(Boolean), busy = all.find(g => g.buttons.some(b => b.pressed)); if (busy) PAD.id = busy.id + busy.index;
+  return all.find(g => g.id + g.index === PAD.id) || all.find(g => g.mapping === 'standard') || all[0];
 }
-$('#bPad').onclick = () => {
-  const dl = el('dl'); for (const [a, b] of PADMAP) dl.append(el('dt', {textContent: t(a)}), el('dd', {textContent: t(b)}));
-  const p = el('p'), name = () => put(p, PAD.name ? PAD.name.replace(/\s*\(.*$/, '').slice(0, 40) : t('No gamepad found. Pair it, then press a button on it.')), tick = () => { name(); if ($('#dlg').open) setTimeout(tick, 400); };
-  name(); dialog(t('Gamepad'), [p, dl], t('Close')); tick();
-};
+function gamepad() {
+  const g = thePad(); DP.x = DP.y = DP.h = 0; if (!g) { PAD.name = ''; if (PAD.was.length && CTL.on) mirror([], []); PAD.was = []; return null; }
+  PAD.name = g.id; const b = g.buttons.map(x => x.pressed || x.value > .5), hit = i => b[i] && !PAD.was[i], first = !PAD.was.length, a = g.axes;
+  // some phones report the arrows as axes: 6 and 7, or eight directions on axis 9
+  if (g.mapping !== 'standard' && a.length > 7) { const h = a.length > 9 && a[9] && Math.abs(a[9]) < 1.02 ? Math.round((a[9] + 1) * 3.5) : -1; b[12] ||= a[7] < -.5 || [7, 0, 1].includes(h); b[13] ||= a[7] > .5 || [3, 4, 5].includes(h); b[14] ||= a[6] < -.5 || [5, 6, 7].includes(h); b[15] ||= a[6] > .5 || [1, 2, 3].includes(h); }
+  DP.x = !!b[15] - !!b[14]; DP.y = !!b[12] - !!b[13]; DP.h = !!b[5] - !!b[4];
+  if (!first) { if (hit(11)) stop(); if (hit(9)) sorting() ? endSort() : startSort(); if (CTL.on) { for (const [, n, act] of KEYS) if (n !== 8 && hit(n)) act(); } else { if (hit(0)) toggleGrip(); if (hit(1)) goHome(); } if (VR.on && hit(8)) VR.to = true; }
+  const z = v => Math.abs(v || 0) < .15 ? 0 : v, r = [z(a[0]), z(a[1]), z(a[3])]; if (CTL.on) { mirror(b, [r[0], r[1], z(a[2]), r[2]]); r[0] += DP.x * .35; r[1] -= DP.y * .35; } PAD.was = b; return r;
+}
+function mirror(b, a) {
+  for (const [q, n] of KEYS) if (!!b[n] !== !!PAD.was[n]) $(q).classList.toggle('on', !!b[n]);
+  [['#cStick', 2, 0], ['#cLift', 3, 2]].forEach(([q, i, j]) => { if (sticks[i].on) return; const k = $(q).firstElementChild, R = $(q).offsetHeight * .17; k.style.setProperty('--x', (a[j] || 0) * R + 'px'); k.style.setProperty('--y', (a[j + 1] || 0) * R + 'px'); });
+  if (!sticks[4].on) { const k = $('#cPad').firstElementChild; k.style.setProperty('--x', DP.x); k.style.setProperty('--y', DP.y); }
+}
 
 /* ---------- the hand in front of the camera (MediaPipe, runs on the phone) ---------- */
 const HP = new HandPilot(), HAND = {on: false, busy: false, eye: null, stream: null, face: 'user', vt: -1, at: 0};
@@ -864,6 +890,16 @@ function head(q) {                                             // null on a devi
 function read3(q) {
   const o = VR.ori, a = ((screen.orientation?.angle ?? window.orientation) || 0) * DEG;
   return q.setFromEuler(new THREE.Euler(o.beta * DEG, o.alpha * DEG, -o.gamma * DEG, 'YXZ')).multiply(new THREE.Quaternion(-Math.SQRT1_2, 0, 0, Math.SQRT1_2)).multiply(new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 0, 1), -a));
+}
+// The arrows of a gamepad move you: forward and back where you look, sideways, LB and RB down and up; Back takes you to the start.
+// In a room the gamepad on the computer does it too. Same speed and limits as in the studio.
+VR.go = new THREE.Vector3(); VR.vel = new THREE.Vector3(); VR.to = false; const WALK = {want: new THREE.Vector3(), side: new THREE.Vector3(), back: false};
+function stepWalk(dt) {
+  if (!VR.on) return; const far = LINK.kind === 'studio' ? RM.last?.dp : null, x = DP.x || far?.[0] || 0, y = DP.y || far?.[1] || 0, h = DP.h || far?.[2] || 0, {want, side} = WALK, p = VR.go;
+  if (far && !!far[3] !== WALK.back) { WALK.back = !!far[3]; if (WALK.back) VR.to = true; } if (VR.to) { VR.to = false; p.set(0, 0, 0); VR.vel.set(0, 0, 0); center(); return; }
+  VR.cam.getWorldDirection(want); side.set(-want.z, 0, want.x); if (side.lengthSq() > 1e-6) side.normalize(); want.multiplyScalar(y).addScaledVector(side, x); want.y += h; if (want.lengthSq() > 1) want.normalize();
+  VR.vel.lerp(want.multiplyScalar(2.4), 1 - Math.exp(-dt * 9)); if (VR.vel.lengthSq() < 1e-4) { VR.vel.set(0, 0, 0); return; }
+  p.addScaledVector(VR.vel, dt).add(VPOS); p.y = clamp(p.y, .15, 7); const d = Math.hypot(p.x, p.z); if (d > 10) { p.x *= 10 / d; p.z *= 10 / d; } p.sub(VPOS);
 }
 function center() {
   const d = VLOOK.clone().sub(VPOS), yaw = Math.atan2(-d.x, -d.z), pitch = Math.atan2(d.y, Math.hypot(d.x, d.z)); HP.ref = null;
@@ -933,14 +969,14 @@ function look(L, wide) {                                       // draws the arm 
   ST.A.value = L.a * k; ST.O.value = L.o * k; const e = c.projectionMatrix.elements; e[0] = L.all * k; e[5] = L.y * k; e[8] = e[9] = 0; c.projectionMatrixInverse.copy(c.projectionMatrix).invert(); gl.render(scene, c);
 }
 function drawVR() {
-  const c = VR.cam, w = fitW, h = fitH; c.position.copy(VPOS);
+  const c = VR.cam, w = fitW, h = fitH; c.position.copy(VPOS).add(VR.go);
   if (head(c.quaternion)) { if (!VR.q) center(); c.quaternion.premultiply(VR.q); } else { if (!VR.look) center(); c.rotation.set(VR.look[0], VR.look[1], 0, 'YXZ'); }
   c.updateMatrixWorld(); showLook(c);
   // the lenses are 62 mm apart, about 160 CSS pixels an inch; each eye's picture reaches from the middle to the very edge of the screen
   const off = Math.min(w / 4, 31 / (25.4 / 160)), tan = Math.tan(c.fov * DEG / 2) / (h / 2), a = 4 / (w * tan), meet = .005, L = {a, o: 1 - 4 * off / w - a * meet, y: 2 / (h * tan), all: .95 / (Math.max(off, w / 2 - off) * tan + .02)};
   const every = vstep()[1]; VR.fresh = true; if (every === 1) { look(L); return; }
   const W = warp(), tw = Math.round(w * fitR * WIDE), th = Math.round(h * fitR * WIDE), size = tw + 'x' + th; if (size !== W.size) { W.size = size; W.t.setSize(tw, th); W.n = 9; }
-  if (++W.n >= every || 2 * Math.acos(Math.min(1, Math.abs(W.q.dot(c.quaternion)))) / DEG > 4.3) { W.n = 0; W.q.copy(c.quaternion); gl.setRenderTarget(W.t); look(L, true); gl.setRenderTarget(null); } else VR.fresh = false;
+  if (++W.n >= every || VR.vel.lengthSq() > 1e-4 || 2 * Math.acos(Math.min(1, Math.abs(W.q.dot(c.quaternion)))) / DEG > 4.3) { W.n = 0; W.q.copy(c.quaternion); gl.setRenderTarget(W.t); look(L, true); gl.setRenderTarget(null); } else VR.fresh = false;
   // a point on the screen, to its direction now, to its direction in the picture, to its place there
   NEAR.b.setFromMatrix4(NEAR.a.makeRotationFromQuaternion(NEAR.q.copy(W.q).invert().multiply(c.quaternion))); gl.setScissorTest(true); W.m.uniforms.t.value = W.t.texture;
   for (const i of [0, 1]) {
@@ -981,13 +1017,13 @@ function showLook(c) {
   if (can) LOOK.ring.geometry.setDrawRange(0, Math.round(full * 60) * 6);
 }
 $('#bVR').onclick = async () => {
-  const c = el('input', {type: 'checkbox', checked: CFG.hand}), f = el('input', {type: 'checkbox', checked: CFG.fps}), k = el('input', {type: 'checkbox', checked: CFG.look}), ok = dialog(t('VR'), [el('p', {textContent: t('Put the phone in a VR box. The gamepad drives, or your hand.')}), el('label', {className: 'ck'}, k, t('Look at a cube to pick it up')), el('label', {className: 'ck'}, c, t('Use my hand in VR')), el('label', {className: 'ck'}, f, t('Show FPS')), gfxPick()], t('Start VR'), t('Cancel'));
+  const c = el('input', {type: 'checkbox', checked: CFG.hand}), f = el('input', {type: 'checkbox', checked: CFG.fps}), k = el('input', {type: 'checkbox', checked: CFG.look}), ok = dialog(t('VR'), [el('p', {textContent: t('Put the phone in a VR box. The gamepad drives, or your hand.') + ' ' + t('The arrows of a gamepad move you around.')}), el('label', {className: 'ck'}, k, t('Look at a cube to pick it up')), el('label', {className: 'ck'}, c, t('Use my hand in VR')), el('label', {className: 'ck'}, f, t('Show FPS')), gfxPick()], t('Start VR'), t('Cancel'));
   if (!await ok) return; CFG.hand = c.checked; CFG.fps = f.checked; CFG.look = k.checked; keep(); showFps();
   try { await DeviceOrientationEvent?.requestPermission?.(); } catch {}
   try { await document.documentElement.requestFullscreen?.({navigationUI: 'hide'}); } catch {}
   try { await screen.orientation?.lock?.('landscape'); } catch {}
   try { VR.lock = await navigator.wakeLock?.request('screen'); } catch {}
-  upright(); land(); VR.on = true; VR.q = VR.look = VR.now = null; VR.turn.set(0, 0, 0); startPace(); lookSet(); lookCubes(); Object.assign(LOOK, {t: 0, on: null, rest: 1.5, add: 0}); paint(); dress(true); $('#app').style.visibility = 'hidden'; $('#vr').hidden = false; $('#vr').append(gl.domElement); controls.enabled = false; scene.background = new THREE.Color(night() ? 0x0b0c0e : 0xe9ebef); DUSK.ground.color.copy(DUSK.day).multiplyScalar(night() ? .07 : 1); LOOK.dot.material.color.set(night() ? 0xffffff : 0x0c0d0f); LOOK.back.material.color.set(night() ? 0xffffff : 0x0c0d0f); floor.visible = true; fit(true);
+  upright(); land(); VR.on = true; VR.q = VR.look = VR.now = null; VR.turn.set(0, 0, 0); VR.go.set(0, 0, 0); VR.vel.set(0, 0, 0); VR.to = false; startPace(); lookSet(); lookCubes(); Object.assign(LOOK, {t: 0, on: null, rest: 1.5, add: 0}); paint(); dress(true); $('#app').style.visibility = 'hidden'; $('#vr').hidden = false; $('#vr').append(gl.domElement); controls.enabled = false; scene.background = new THREE.Color(night() ? 0x0b0c0e : 0xe9ebef); DUSK.ground.color.copy(DUSK.day).multiplyScalar(night() ? .07 : 1); LOOK.dot.material.color.set(night() ? 0xffffff : 0x0c0d0f); LOOK.back.material.color.set(night() ? 0xffffff : 0x0c0d0f); floor.visible = true; fit(true);
   $('#vrTxt').classList.remove('off'); setTimeout(() => $('#vrTxt').classList.add('off'), 5000); if (HAND.on) stopHand(); if (CFG.hand) startHand('environment');
 };
 // simpler paint: nearly the same look for about half the work of the graphics chip
@@ -996,7 +1032,7 @@ function paint() {
   if (!A || !gl || !PAINT.ready) return; const auto = !GFX[CFG.gfx], on = CFG.gfx === 'smooth' || VR.on || !!(auto && AUTO[Q.i][1]), dark = CFG.gfx === 'smooth' || (auto && !VR.on && !AUTO[Q.i][2]);
   dusk = ''; G.key.castShadow = !dark; G.sheet.visible = !VR.on && !dark; shade = ''; if (on === PAINT.on) return; PAINT.on = on;
   if (!PAINT.list) {
-    PAINT.list = []; const made = new Map(), plain = m => { if (!made.has(m)) made.set(m, new THREE.MeshLambertMaterial({map: m.map, vertexColors: m.vertexColors, side: m.side, transparent: m.transparent, opacity: m.opacity})); return made.get(m); };
+    PAINT.list = []; const made = new Map(), plain = m => { if (!made.has(m)) made.set(m, new THREE.MeshLambertMaterial({polygonOffset: m.polygonOffset, polygonOffsetFactor: m.polygonOffsetFactor, polygonOffsetUnits: m.polygonOffsetUnits, map: m.map, vertexColors: m.vertexColors, side: m.side, transparent: m.transparent, opacity: m.opacity})); return made.get(m); };
     for (const root of [A.arm, cell.cell, floor]) root.traverse(o => { const m = o.material; if (o.isMesh && m.isMeshStandardMaterial && !m.emissive.getHex() && m !== cell.led?.material) PAINT.list.push([o, m, plain(m), o.receiveShadow, root !== A.arm && o.receiveShadow]); });
     PAINT.sky = new THREE.HemisphereLight(0xffffff, 0xf2f3f5, 2.6);
   }
@@ -1084,7 +1120,7 @@ function morph(p) {
   const dx = whoWas.left - rect($('.who p')).left; if (Math.abs(dx) > 1) run($('.who p'), [{transform: `translateX(${dx}px)`}, {transform: 'none'}], 420); if (p === 'drive') run($('#bk'), [{opacity: 0, transform: 'scale(.4)'}, {opacity: 1, transform: 'none'}], 380); else if (flew) run($('.logo'), [{opacity: 0, transform: 'scale(.7)'}, {opacity: 1, transform: 'none'}], 320);
 }
 function turnTo(p) {
-  page = p; document.body.classList.toggle('fly', p === 'drive'); if (p !== 'drive') upright(); bars(); PAGES.forEach(x => $('#' + x).hidden = x !== p); $$('nav a').forEach(x => x.dataset.go === p ? x.setAttribute('aria-current', 'page') : x.removeAttribute('aria-current')); $('nav').classList.toggle('none', p === 'settings'); $('#gear').setAttribute('aria-pressed', p === 'settings'); marks();
+  page = p; lies(); document.body.classList.toggle('fly', p === 'drive'); if (p !== 'drive') upright(); bars(); PAGES.forEach(x => $('#' + x).hidden = x !== p); $$('nav a').forEach(x => x.dataset.go === p ? x.setAttribute('aria-current', 'page') : x.removeAttribute('aria-current')); $('nav').classList.toggle('none', p === 'settings'); $('#gear').setAttribute('aria-pressed', p === 'settings'); marks();
 }
 // a round window that opens from a button, or closes into it
 const round = (e, b, ms = 460, o) => { const r = rect(e), q = rect(b), x = q.left + q.width / 2 - r.left, y = q.top + q.height / 2 - r.top, R = Math.hypot(Math.max(x, r.width - x), Math.max(y, r.height - y)), at = ` at ${x.toFixed(1)}px ${y.toFixed(1)}px)`, k = [{clipPath: `circle(${(q.width / 2).toFixed(1)}px${at}`}, {clipPath: `circle(${R.toFixed(1)}px${at}`}]; return run(e, o ? k.reverse() : k, ms, o ? 'cubic-bezier(.5,0,.3,1)' : 'cubic-bezier(.3,.1,.2,1)', {fill: 'both'}); };
@@ -1113,6 +1149,9 @@ function upright() {
   if (VR.on) return; if (document.fullscreenElement) document.exitFullscreen?.().catch(() => {}); try { screen.orientation?.unlock?.(); } catch {}
 }
 $('#bSide').onclick = sideways; document.addEventListener('fullscreenchange', () => { if (!document.fullscreenElement && !native && SIDE.on && !VR.on) upright(); });
+// the pages are made for a phone held upright. The app and an installed page can't turn; in a browser a note asks to turn it back. Drive and the controller also work on their side.
+const lies = () => document.body.classList.toggle('lying', page !== 'drive' && !VR.on && !CTL.on && matchMedia('(pointer:coarse)').matches && innerHeight <= 520 && (screen.orientation?.type || (innerWidth > innerHeight ? 'landscape' : '')).startsWith('landscape'));
+addEventListener('resize', lies); screen.orientation?.addEventListener?.('change', lies); setTimeout(lies);
 let before = 'home'; $('#gear').onclick = () => { if (page === 'settings') go(before); else { before = page; go('settings'); } };
 addEventListener('hashchange', () => { const p = location.hash.slice(1); if (p !== page) open(p); });
 function goHome() { if (!may()) return; endMode(); if (LINK.kind === 'studio') { RM.send({t: 'home'}); ctlT = -9; } else aim(HOME, true); if (st.held) st.tgt.grip = 0; }
@@ -1246,12 +1285,12 @@ function draw() {
 /* ---------- the loop ---------- */
 let last = 0, uiT = 0, drew = false;
 function step(dt) {
-  st.time += dt; const pad = gamepad(); const s = sticks; let x = s[0].x || s[2].x, y = s[0].y || s[2].y, h = s[1].y || s[3].y;
+  st.time += dt; const pad = gamepad(); const s = sticks; let x = s[0].x || s[2].x || s[4].x * .35, y = s[0].y || s[2].y || s[4].y * .35, h = s[1].y || s[3].y;
   if (pad && (pad[0] || pad[1] || pad[2]) && !st.stop && !(LINK.kind === 'studio' && !RM.drive) && !(LINK.kind === 'ble' && !BLE.ready)) { byHand(); x += pad[0]; y += pad[1]; h += pad[2]; }
   if ((x || y || h) && !st.stop) jog(-x * 70 * speed() * dt, -y * 1.6 * speed() * dt, -h * 1.6 * speed() * dt); else if (!HAND.on && !DRAG.on) atEdge = false;
   stepHand(dt); stepDrag(dt); stepLife(dt);
   if (!st.stop) { if (st.mode === 'sort' && sim()) stepSort(dt); else if (st.mode === 'play') stepPlay(dt); else if (st.mode === 'pick') stepPick(dt); }
-  stepLook(dt); if (LINK.kind === 'studio') stepStudio(dt); else if (!(LINK.kind === 'ble' && (st.mode === 'sort' || BLE.sync > 0))) servo(dt);
+  stepWalk(dt); stepLook(dt); if (LINK.kind === 'studio') stepStudio(dt); else if (!(LINK.kind === 'ble' && (st.mode === 'sort' || BLE.sync > 0))) servo(dt);
   A.applyPose(shown(), !!st.held || LIFE.hold); A.arm.updateMatrixWorld(true); if (LIFE.hold) { LIFE.cube.position.copy(tcp()); LIFE.cube.rotation.y = LIFE.pose.yaw * DEG; }
   if (sim()) moveCubes(dt); stepBle(dt); stepRoom(dt);
 }
@@ -1345,4 +1384,4 @@ login.known().catch(() => false).then(ok => {
     b.disabled = false;
   };
 });
-if (location.hostname === 'localhost') window.__ms = {ROOM, CTL, openCtl, leaveCtl, join, openRoom, closeRoom, allow, st, S, P, REC, BLE, RM, LINK, HAND, VR, VQ, MV, step, render, draw, heard, stop, play, startSort, endSort, pickOne, goHome, go, start, jog, fk, G, gl: () => gl, glideCam, TILT, camera, Q, scene, drawVR, paceVR, LOOK, stepLook, pickPath, boxPath, packMove, unpackMove, gotMove, HOLD, vstep, ST, startPace, MO, LIFE, DRAG, REEL, setNight, spotTool, tip, sideways, get OFF() { return OFF; }, get WARP() { return WARP; }};
+if (location.hostname === 'localhost') window.__ms = {ROOM, CTL, openCtl, leaveCtl, join, openRoom, closeRoom, allow, st, S, P, REC, BLE, RM, LINK, HAND, VR, VQ, MV, step, render, draw, heard, stop, play, startSort, endSort, pickOne, goHome, go, start, jog, fk, G, gl: () => gl, glideCam, TILT, camera, Q, scene, drawVR, paceVR, LOOK, stepLook, pickPath, boxPath, packMove, unpackMove, gotMove, HOLD, vstep, ST, startPace, MO, LIFE, DRAG, REEL, DP, stepWalk, VPOS, setNight, spotTool, tip, sideways, get OFF() { return OFF; }, get WARP() { return WARP; }};

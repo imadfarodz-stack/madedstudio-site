@@ -10,6 +10,8 @@ export const WORDS = {
   'This code holds no move for this arm': ['Ce code ne contient pas de geste pour ce bras', 'لا يحتوي هذا الرمز على حركة لهذه الذراع'],
   'You already have this move': ['Vous avez déjà ce geste', 'لديك هذه الحركة بالفعل'],
   'A move for you': ['Un geste pour vous', 'حركة لك'], 'Save it': ['Enregistrer', 'احفظها'],
+  'Turn your phone upright': ['Redressez le téléphone', 'أمسك هاتفك عموديًا'], 'Slower': ['Plus lent', 'أبطأ'], 'Faster': ['Plus rapide', 'أسرع'], 'Color': ['Couleur', 'اللون'], 'Fine moves': ['Précis', 'حركة دقيقة'],
+  'The arrows of a gamepad move you around.': ['Les flèches de la manette vous déplacent.', 'أسهم يد التحكم تحرّكك في المشهد.'],
   'Turn your phone sideways': ['Tournez le téléphone sur le côté', 'أدر هاتفك بالعرض'],
   'Dark mode': ['Mode sombre', 'الوضع الداكن'], 'Sideways': ['Paysage', 'بالعرض'], 'Back': ['Retour', 'رجوع'],
   'Controller': ['Manette', 'وحدة تحكم'],
