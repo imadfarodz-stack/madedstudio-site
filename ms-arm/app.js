@@ -391,7 +391,7 @@ const HM10 = '0000ffe0-0000-1000-8000-00805f9b34fb', NUS = '6e400001-b5a3-f393-e
 const BLE = {dev: null, chr: null, ready: false, q: [], next: '', last: '', busy: false, t: 0, hT: 0, sync: 0, slow: false};
 const LK = read('msarm.link.v1', {}), CAL = {B: {off: 90, dir: 1, min: 0, max: 180}, S: {off: 0, dir: 1, min: 15, max: 165}, E: {off: 90, dir: 1, min: 10, max: 170}};
 for (const k in CAL) Object.assign(CAL[k], LK.cal?.[k]);     // the studio's servo calibration, when it was set in this browser
-const GEAR = {B: 2, S: 1, E: 1}, G0 = LK.gClosed ?? 80, G1 = LK.gOpen ?? 30;
+const GEAR = {B: 2, S: 1, E: 1}; let G0 = LK.gClosed ?? 80, G1 = LK.gOpen ?? 30;
 const deg = (k, v) => Math.round(clamp(CAL[k].off + CAL[k].dir * GEAR[k] * v, CAL[k].min, CAL[k].max));
 const joint = (k, d) => (d - CAL[k].off) / ((CAL[k].dir || 1) * GEAR[k]);
 const pose = j => `B${deg('B', j.yaw)} S${deg('S', j.sh)} E${deg('E', j.el)} G${Math.round(lerp(G0, G1, clamp(j.grip, 0, 1)))}`;
@@ -407,6 +407,15 @@ async function pump() {
   } catch { BLE.fail = (BLE.fail || 0) + 1; if (BLE.fail > 3) unlink(true); }
   BLE.busy = false; if (BLE.chr && BLE.q.length) setTimeout(pump, 30);
 }
+// "CAL" and 18 numbers: least, most and home angle of the four servos, then offset and direction of three
+function takeCal(l) {
+  const n = l.split(' ').slice(1).map(Number), abc = ['B', 'S', 'E'];
+  if (n.length !== 18 || !n.every(Number.isFinite) || n.slice(0, 12).some(v => v < 0 || v > 180) || n.slice(12, 15).some(v => Math.abs(v) > 360) || n.slice(15).some(v => Math.abs(v) !== 1) || [0, 1, 2, 3].some(i => n[i] >= n[4 + i])) return;
+  if (n.join(' ') === '0 15 10 20 180 165 170 100 90 100 80 30 90 0 90 1 1 1') return;     // never set on this arm
+  abc.forEach((k, i) => { CAL[k] = {off: n[12 + i], dir: n[15 + i], min: n[i], max: n[4 + i]}; });
+  G1 = n[11]; G0 = Math.abs(n[3] - G1) > Math.abs(n[7] - G1) ? n[3] : n[7];
+}
+function greet() { clearTimeout(BLE.calT); BLE.calT = 0; if (BLE.told || !BLE.chr) return; BLE.told = true; ble(st.stop ? 'X' : 'R'); ble('L0'); ble('A0'); ble('?'); }
 function heard(l) {
   let m; BLE.fail = 0;
   if ((m = /^P B(\d+) S(\d+) E(\d+) G(\d+)$/.exec(l))) {
@@ -415,7 +424,8 @@ function heard(l) {
     st.cur = {yaw: joint('B', +m[1]), sh: joint('S', +m[2]), el: joint('E', +m[3]), grip: G0 === G1 ? 1 : clamp((m[4] - G0) / (G1 - G0), 0, 1)}; hold(); BLE.last = pose(st.cur); wake = 1;
     if (st.mode !== 'sort') BLE.sync = 0;
     if (!BLE.ready) { BLE.ready = true; LINK.kind = 'ble'; clearCubes(); toast('Connected'); buzz(20); draw(); }
-  } else if (/^MS ARM \d+ U/.test(l)) { if (!BLE.told) { BLE.told = true; ble(st.stop ? 'X' : 'R'); ble('L0'); ble('A0'); } }
+  } else if (/^MS ARM \d+ U/.test(l)) { if (!BLE.told && !BLE.calT) { BLE.calT = setTimeout(greet, 1500); setTimeout(() => BLE.chr && ble('J12'), 250); } }   // first the calibration the arm keeps
+  else if (BLE.calT && (l === 'BUSY' || l.startsWith('CAL '))) { takeCal(l); greet(); }
   else if ((m = /^SEE ([RGB])$/.exec(l))) st.see = 'RGB'.indexOf(m[1]);
   else if ((m = /^SORTED ([RGB])$/.exec(l))) { st.sorted['RGB'.indexOf(m[1])]++; st.see = -1; buzz(8); }
   else if ((m = /^BELT ([01])$/.exec(l))) st.belt = m[1] === '1';
@@ -433,7 +443,7 @@ async function findBle() {
   let dev;
   try { dev = await navigator.bluetooth.requestDevice({filters: [{services: [HM10]}, {services: [NUS]}, {namePrefix: 'HM'}, {namePrefix: 'BT'}, {namePrefix: 'MLT'}, {namePrefix: 'MS'}], optionalServices: [HM10, NUS]}); }
   catch (e) { if (e.name !== 'NotFoundError') toast(native ? 'Allow Bluetooth for MS ARM and try again' : 'Could not connect. Try again next to the arm.'); return; }
-  leaveStudio(); endMode(); Object.assign(BLE, {dev, ready: false, told: false, q: [], next: '', last: '', sync: 0, fail: 0}); draw();
+  leaveStudio(); endMode(); clearTimeout(BLE.calT); Object.assign(BLE, {dev, calT: 0, ready: false, told: false, q: [], next: '', last: '', sync: 0, fail: 0}); draw();
   try {
     const g = await dev.gatt.connect(); let tx, rx;
     try { rx = tx = await (await g.getPrimaryService(HM10)).getCharacteristic('0000ffe1-0000-1000-8000-00805f9b34fb'); }

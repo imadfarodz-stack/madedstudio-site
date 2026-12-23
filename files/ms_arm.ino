@@ -36,6 +36,12 @@
     K                  read the color once
     J0 90 74 65        a sorting pose: 0 wait, 1 above, 2 pick, 3 lift, 4 5 6 the boxes (saved)
     J7 30 80           gripper open and closed (saved)
+   Your calibration, set in the studio's First start (all saved)
+    J8 0 15 10 20      the least each servo may turn: base, shoulder, elbow, gripper
+    J9 180 165 170 100 the most each servo may turn
+    J10 90 100 80 30   where each servo stands in the home pose, also right after power on
+    J11 90 0 90 1 1 1  offset of base, shoulder, elbow, then 1 or -1 for the way each one turns
+    J12                send the calibration, so every phone and computer uses the same
     H                  still here: a page that started a sort sends this
    Your steps
     I0 7 1 80          7 steps follow, 1 = repeat, 80 degrees per second (saved)
@@ -67,10 +73,18 @@ const byte POT[3] = {A4, A5, A0};              // position wires, when there are
 const byte TCS_S0 = 12, TCS_S0_OLD = A0;       // S0 is on A0 until the elbow's position wire needs that pin
 const byte TCS_S1 = A1, TCS_S2 = A2, TCS_S3 = A3, TCS_OUT = 4;
 
-// safe range for each servo, so a bad line can't push the arm into itself
-const int MIN_DEG[4] = {0, 15, 10, 20};
-const int MAX_DEG[4] = {180, 165, 170, 100};
-const int START_DEG[4] = {90, 100, 80, 30};    // the studio's Home pose
+// safe range for each servo, so a bad line can't push the arm into itself.
+// First start in the studio makes it narrower for your arm, never wider.
+const int LEAST_DEG[4] = {0, 15, 10, 20};
+const int MOST_DEG[4] = {180, 165, 170, 100};
+struct Calib {
+  unsigned int magic;
+  byte low[4], high[4], start[4];              // servo degrees; start is the studio's Home pose
+  int off[3]; signed char dir[3];              // only kept for the pages: servo = off + dir x joint angle
+} cal;
+const unsigned int CAL_MAGIC = 0x4341;
+const Calib CAL_DEFAULTS = { CAL_MAGIC, {0, 15, 10, 20}, {180, 165, 170, 100}, {90, 100, 80, 30}, {90, 0, 90}, {1, 1, 1} };
+const int CAL_AT = 172;                        // its place in the EEPROM, between the settings and your steps
 
 const float SORT_SPEED = 80;                   // degrees per second while sorting
 const int STEP_DEG = 3;                        // most degrees per 15 ms for moves sent by the page
@@ -221,7 +235,7 @@ void glide(const byte *p, int grip, float speed = SORT_SPEED) {
   float most = 0;
   for (byte i = 0; i < 4; i++) {
     from[i] = current[i];
-    target[i] = constrain(i < 3 ? p[i] : grip, MIN_DEG[i], MAX_DEG[i]);
+    target[i] = constrain(i < 3 ? (int)p[i] : grip, (int)cal.low[i], (int)cal.high[i]);
     most = max(most, (float)abs(target[i] - from[i]));
   }
   moveMs = most / speed * 1500 + 1;       // 1.5 = peak over average speed of the eased move
@@ -413,7 +427,7 @@ void pidStop(byte i, byte why) {
     holdStill();
     for (byte k = 0; k < 3; k++) if (pidRuns(k)) {
       float hold = why == 1 && k == i ? pid[k].angle : pid[k].y;
-      target[k] = current[k] = at[k] = constrain((int)lround(hold), MIN_DEG[k], MAX_DEG[k]);
+      target[k] = current[k] = at[k] = constrain((int)lround(hold), cal.low[k], cal.high[k]);
     }
   }
   pidOn = false; pidTest = -1;
@@ -487,7 +501,7 @@ void pidStep(unsigned long now) {
     if (fabs(u) > c.most) u = u > 0 ? c.most : -c.most;   // at full speed the sum waits
     else c.sum += add;
     c.angle += u * dt + moved;
-    c.angle = constrain(c.angle, max(y - LEAD, (float)MIN_DEG[i]), min(y + LEAD, (float)MAX_DEG[i]));
+    c.angle = constrain(c.angle, max(y - LEAD, (float)cal.low[i]), min(y + LEAD, (float)cal.high[i]));
 
     // the servo is told to go much further and the joint doesn't move: blocked
     if (fabs(c.angle - y) < 12 || fabs(c.v) > 6) c.stuckT = now;
@@ -508,7 +522,7 @@ void pidStep(unsigned long now) {
 void drive(byte i) {
   float d = current[i] + (i < 3 ? trim[i] : 0);
   if (i < 3 && pidRuns(i)) d = pid[i].angle;
-  int us = 544 + (int)(constrain(d, MIN_DEG[i], MAX_DEG[i]) * 1856 / 180);
+  int us = 544 + (int)(constrain(d, cal.low[i], cal.high[i]) * 1856 / 180);
   if (us != sentUs[i]) { sentUs[i] = us; servo[i].writeMicroseconds(us); }
 }
 
@@ -529,7 +543,7 @@ void recStart(const char *l) {                 // "T1 130 1500"
   if (i > 2 || stage != OFF || frozen) { out.println(F("REC X")); return; }
   char *end;
   recJoint = i;
-  recTo = constrain((int)strtol(l + 2, &end, 10), MIN_DEG[recJoint], MAX_DEG[recJoint]);
+  recTo = constrain((int)strtol(l + 2, &end, 10), cal.low[recJoint], cal.high[recJoint]);
   recMove = constrain(atoi(end), 0, 4000);
   recGap = max(10, (REC_WAIT + recMove + 900) / REC_N + 1);
   holdStill();
@@ -540,7 +554,7 @@ void recPid(const char *l) {                   // "Y1 130 2500": the same with t
   if (i > 2 || stage != OFF || recStage || frozen) { out.println(F("REC X")); return; }
   char *end;
   recJoint = i;
-  recTo = constrain((int)strtol(l + 2, &end, 10), MIN_DEG[i], MAX_DEG[i]);
+  recTo = constrain((int)strtol(l + 2, &end, 10), cal.low[i], cal.high[i]);
   recMove = 0;
   recGap = max(10, (REC_WAIT + constrain(atoi(end), 500, 10000)) / REC_N + 1);
   holdStill();
@@ -595,7 +609,7 @@ void moveLine(char *line) {
     long v = strtol(p + 1, &end, 10);
     if (end == p + 1) continue;                // no number after the letter
     if (!any) { any = true; easing = false; }
-    target[i] = constrain((int)v, MIN_DEG[i], MAX_DEG[i]);
+    target[i] = constrain((int)v, cal.low[i], cal.high[i]);
     p = end - 1;
   }
 }
@@ -612,20 +626,44 @@ void saySettings() {                           // "MS ARM 3 U0 O0 I7": version, 
   out.print(F(" I")); out.println(set.steps);
 }
 void save() { EEPROM.put(SET_AT, set); }
+void calLine(const int *v) {                   // J8 to J11
+  for (byte k = 0; k < 4; k++) {
+    int d = v[k + 1];
+    if (v[0] == 8) cal.low[k] = constrain(d, LEAST_DEG[k], MOST_DEG[k]);
+    else if (v[0] == 9) cal.high[k] = constrain(d, LEAST_DEG[k], MOST_DEG[k]);
+    else if (v[0] == 10) cal.start[k] = constrain(d, LEAST_DEG[k], MOST_DEG[k]);
+    else if (k < 3) { cal.off[k] = constrain(d, -360, 360); cal.dir[k] = v[k + 4] < 0 ? -1 : 1; }
+    if (cal.low[k] > cal.high[k]) {            // a wrong pair must not lock the joint
+      if (v[0] == 8) cal.high[k] = MOST_DEG[k]; else cal.low[k] = LEAST_DEG[k];
+    }
+  }
+  EEPROM.put(CAL_AT, cal);
+}
+void sayCal() {                                // "CAL 0 15 10 20 180 165 170 100 90 100 80 30 90 0 90 1 1 1"
+  out.print(F("CAL"));
+  const byte *b = cal.low;                     // low, high and start follow each other
+  for (byte k = 0; k < 12; k++) { out.print(' '); out.print(b[k]); }
+  for (byte k = 0; k < 3; k++) { out.print(' '); out.print(cal.off[k]); }
+  for (byte k = 0; k < 3; k++) { out.print(' '); out.print((int)cal.dir[k]); }
+  out.println();
+}
 void settingLine(const char *l) {              // J, I, U and O; each answers, so the page can send the next
-  int v[6];
-  byte n = numbers(l, v, 6);
+  int v[7];
+  byte n = numbers(l, v, 7);
   char c = toupper(l[0]);
+  if (c == 'J' && n && v[0] == 12) { sayCal(); return; }
   if (!n || stage != OFF) { out.println(F("BUSY")); return; }
   if (c == 'J' && v[0] >= 0 && v[0] < 7 && n >= 4) {
-    for (byte k = 0; k < 3; k++) set.pose[v[0]][k] = constrain(v[k + 1], MIN_DEG[k], MAX_DEG[k]);
+    for (byte k = 0; k < 3; k++) set.pose[v[0]][k] = constrain(v[k + 1], cal.low[k], cal.high[k]);
   } else if (c == 'J' && v[0] == 7 && n >= 3) {
-    set.gripOpen = constrain(v[1], MIN_DEG[3], MAX_DEG[3]); set.gripClosed = constrain(v[2], MIN_DEG[3], MAX_DEG[3]);
+    set.gripOpen = constrain(v[1], cal.low[3], cal.high[3]); set.gripClosed = constrain(v[2], cal.low[3], cal.high[3]);
+  } else if (c == 'J' && v[0] >= 8 && v[0] <= 11 && n >= (v[0] == 11 ? 7 : 5)) {
+    calLine(v);
   } else if (c == 'I' && v[0] == 0 && n >= 4) {
     set.steps = constrain(v[1], 0, MOST_STEPS); set.repeat = v[2] == 1; set.speed = constrain(v[3], 5, 200);
   } else if (c == 'I' && v[0] > 0 && v[0] <= MOST_STEPS && n >= 6) {
     Step q;
-    for (byte k = 0; k < 4; k++) q.deg[k] = constrain(v[k + 1], MIN_DEG[k], MAX_DEG[k]);
+    for (byte k = 0; k < 4; k++) q.deg[k] = constrain(v[k + 1], cal.low[k], cal.high[k]);
     q.wait = constrain(v[5], 0, 250);
     EEPROM.put(STEPS_AT + (v[0] - 1) * (int)sizeof(Step), q);
   } else if (c == 'U') {
@@ -661,7 +699,7 @@ void handle(char *l) {
     case 'L': { int v[2] = {0, 240}; numbers(l, v, 2);
               topSpeed = constrain(v[0], 0, 300); accel = constrain(v[1], 10, 3000);
               for (byte i = 0; i < 4; i++) { at[i] = current[i]; vel[i] = 0; } } break;
-    case 'N': if (stage == OFF && !frozen) { easing = false; for (byte i = 0; i < 4; i++) target[i] = START_DEG[i]; } break;
+    case 'N': if (stage == OFF && !frozen) { easing = false; for (byte i = 0; i < 4; i++) target[i] = cal.start[i]; } break;
     case 'X': frozen = true; stopSort(); break;
     case 'R': frozen = false; break;
     case 'F': sendPos = on; break;
@@ -707,8 +745,10 @@ void setup() {
   if (cfg.magic != MAGIC) cfg = DEFAULTS;
   EEPROM.get(SET_AT, set);
   if (set.magic != SET_MAGIC) set = SET_DEFAULTS;
+  EEPROM.get(CAL_AT, cal);
+  if (cal.magic != CAL_MAGIC) cal = CAL_DEFAULTS;
   for (byte i = 0; i < 4; i++) {
-    target[i] = current[i] = at[i] = START_DEG[i];
+    target[i] = current[i] = at[i] = cal.start[i];
     servo[i].attach(PINS[i]);
     drive(i);
   }
