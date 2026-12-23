@@ -124,7 +124,7 @@ function footer(p,box,clip){
 }
 
 /* ---------- the VR box ---------- */
-const vrT=$('vrT'),vrC=$('vrC'),VB={},EYE=.32;                       // half the distance between the eyes: 1 unit is about 10 cm
+const vrT=$('vrT'),VB={},EYE=.32;                       // half the distance between the eyes: 1 unit is about 10 cm
 const slabShape=(w,h,r,s=new THREE.Shape())=>{const x=w/2,y=h/2;s.moveTo(-x+r,-y);s.lineTo(x-r,-y);s.absarc(x-r,-y+r,r,-Math.PI/2,0);s.lineTo(x,y-r);s.absarc(x-r,y-r,r,0,Math.PI/2);s.lineTo(-x+r,y);s.absarc(-x+r,y-r,r,Math.PI/2,Math.PI);s.lineTo(-x,-y+r);s.absarc(-x+r,-y+r,r,Math.PI,Math.PI*1.5);return s;};
 function makeBox(){
   const s=new THREE.Scene(),g=new THREE.Group();s.environment=G.scene.environment;s.add(g);
@@ -190,62 +190,11 @@ function vrScene(p,box,clip){
   VB.g.rotation.set(lerp(.14,0,turn)+vy*.06*(1-zoom),lerp(-.62,Math.PI,turn)+vx*.14*(1-zoom),lerp(-.05,0,turn));VB.g.position.y=f;VB.strap.opacity=1-seg(p,.36,.46);VB.strap.visible=VB.strap.opacity>0;
   // close enough that both lenses fill the width
   const near=.44+(small?1.44:1.56)/2/(Math.tan(13*DEG)*Math.min(asp,1.62)),d=lerp(small?6.7/Math.min(1,asp*1.42):6.6,near,zoom);
-  c.aspect=asp;c.clearViewOffset();const tall=box.height>box.width,low=tall&&box.height<700?.045:0,dx=tall?0:lerp(.19,0,ease(seg(p,.3,.6))),dy=tall?lerp(.05,.06,zoom)+low:lerp(.02,-.02,zoom);c.setViewOffset(box.width,box.height,-dx*box.width,-dy*box.height,box.width,box.height);
+  c.aspect=asp;c.clearViewOffset();const tall=box.height>box.width,low=tall&&box.height<700?.045:0,dx=tall?0:lerp(.19,0,ease(seg(p,.3,.6))),dy=tall?.09+low:lerp(.02,-.02,zoom);c.setViewOffset(box.width,box.height,-dx*box.width,-dy*box.height,box.width,box.height);
   c.position.set(0,lerp(.35,0,turn),d);c.lookAt(0,0,0);c.updateProjectionMatrix();
   const y1=Math.max(0,clip.top),y2=Math.min(G.ch,clip.bottom);if(y2<=y1)return;
   G.r.setViewport(box.left,G.ch-box.top-box.height,box.width,box.height);G.r.setScissor(0,G.ch-y2,G.cw,y2-y1);G.r.render(VB.s,c);
 }
-
-/* the same on your own phone: two pictures on the screen, the gyroscope turns your head, looking picks and puts down */
-const VX={on:false,ori:null,q:null,look:null,t:0,key:'',spot:V(0,0,0),rest:0,full:0,far:5,lock:null,y:0,cam:new THREE.PerspectiveCamera(80,1,.03,80)},vrX=$('vrX'),HOLD=1.6;
-addEventListener('deviceorientation',e=>{if(e.alpha!=null)VX.ori=e;});
-const angle=()=>((screen.orientation?.angle??window.orientation)||0)*DEG,HALF=new THREE.Quaternion(-Math.SQRT1_2,0,0,Math.SQRT1_2);
-function headTurn(q){const o=VX.ori;if(!o)return false;q.setFromEuler(new THREE.Euler(o.beta*DEG,o.alpha*DEG,-o.gamma*DEG,'YXZ')).multiply(HALF).multiply(new THREE.Quaternion().setFromAxisAngle(V(0,0,1),-angle()));return true;}
-function center(){                                            // where you look now becomes straight at the cubes
-  const d=VSEE.clone().sub(VPOS),yaw=Math.atan2(-d.x,-d.z),pitch=Math.atan2(d.y,Math.hypot(d.x,d.z)),h=new THREE.Quaternion();VX.look=[pitch,yaw];if(!headTurn(h))return;
-  const f=V(0,0,-1).applyQuaternion(h);VX.q=new THREE.Quaternion().setFromAxisAngle(V(Math.cos(yaw),0,-Math.sin(yaw)),pitch-Math.asin(clamp(f.y,-1,1))).multiply(new THREE.Quaternion().setFromAxisAngle(V(0,1,0),yaw-Math.atan2(-f.x,-f.z)));
-}
-const buzz=n=>{try{navigator.vibrate?.(n);}catch{}};
-function stepGaze(dt){
-  const c=VX.cam,d=c.getWorldDirection(V(0,0,0)),v=V(0,0,0);let key='',far=5,x=0,z=0,cube=-1;VX.rest=Math.max(0,VX.rest-dt);
-  if(!T.q.length&&!VX.rest){
-    let best=1;T.cubes.forEach((s,i)=>{if(i===T.held)return;v.set(s.x,s.y,s.z).sub(c.position);const n=v.length(),a=v.divideScalar(n).angleTo(d)/(Math.atan(CUBE*.6/n)+.022+(VX.key==='c'+i?.02:0));if(a<best){best=a;cube=i;far=n;}});
-    if(cube>=0){key='c'+cube;x=T.cubes[cube].x;z=T.cubes[cube].z;if(T.held<0&&stackY(x,z,cube)>T.cubes[cube].y+.01)key='';}
-    else if(T.held>=0&&d.y<-.05){const k=-c.position.y/d.y;x=c.position.x+d.x*k;z=c.position.z+d.z*k;const {r,yaw}=polar(x,z);if(r>1.5&&r<3.2&&Math.abs(yaw)<48){key='f';far=k;if(VX.key==='f'&&Math.hypot(x-VX.spot.x,z-VX.spot.z)>.22)VX.key='';}}
-  }
-  if(key!==VX.key){VX.key=key;VX.t=0;VX.spot.set(x,0,z);if(key)buzz(8);}
-  VX.far=lerp(VX.far,Math.max(1,far-.3),1-Math.exp(-dt*10));if(!key){VX.t=0;VX.full=0;return;}
-  VX.t+=dt;VX.full=clamp(VX.t/HOLD,.02,1);if(VX.t<HOLD)return;
-  buzz(18);VX.key='';VX.t=VX.full=0;VX.rest=.8;if(T.held<0)pickUp(cube);else putDown(cube>=0?x:VX.spot.x,cube>=0?z:VX.spot.z);
-}
-function vrFrame(dt){
-  const c=VX.cam,w=G.cw,h=G.ch;for(let k=dt;k>0;k-=.02)stepTry(Math.min(k,.02));
-  c.position.copy(VPOS);if(headTurn(c.quaternion)){if(!VX.q)center();c.quaternion.premultiply(VX.q);}else{if(!VX.look)center();c.rotation.set(VX.look[0],VX.look[1],0,'YXZ');}c.updateMatrixWorld();stepGaze(dt);
-  pose(T.cur,T.held>=0);G.ring.visible=T.held>=0&&VX.key==='f';if(G.ring.visible)G.ring.position.set(VX.spot.x,.01,VX.spot.z);
-  G.cubes.forEach((m,i)=>{const s=T.cubes[i];m.visible=true;m.material.color.set(COLORS[ORDER[i]]);if(i===T.held){const p=heldPos();s.x=p.x;s.y=p.y;s.z=p.z;s.rest=null;m.rotation.y=T.cur.yaw*DEG;}m.position.set(s.x,s.y,s.z);});
-  // the lenses are about 62 mm apart and a phone shows about 160 CSS pixels an inch
-  const off=Math.min(w/4,31/(25.4/160)),t=Math.tan(40*DEG)/(h/2);c.fov=80;c.aspect=w/2/h;c.updateProjectionMatrix();const P=c.projectionMatrix.elements;P[0]=2/(w/2*t);
-  G.r.setScissor(0,0,w,h);G.r.setViewport(0,0,w,h);G.r.clear();
-  eyes(c,VX.full,VX.far,e=>{P[8]=(e?1:-1)*(w/4-off)/(w/4);c.projectionMatrixInverse.copy(c.projectionMatrix).invert();G.r.clearDepth();G.r.setViewport(e*w/2,0,w/2,h);G.r.setScissor(e*w/2,0,w/2,h);});
-}
-async function enterVR(){
-  if(!G||VX.on)return;VX.y=scrollY;
-  try{await window.DeviceOrientationEvent?.requestPermission?.();}catch{}
-  try{await R.requestFullscreen?.({navigationUI:'hide'});}catch{}
-  try{await screen.orientation?.lock?.('landscape');}catch{}
-  try{VX.lock=await navigator.wakeLock?.request('screen');}catch{}
-  Object.assign(VX,{on:true,q:null,look:null,key:'',t:0,full:0,rest:1.5});R.classList.add('vr-on');vrX.hidden=false;$('vrOut').focus({preventScroll:true});
-  const m=vrX.firstElementChild;m.classList.remove('off');for(const p of m.children)p.textContent='Look at a cube, then where it goes.';setTimeout(()=>m.classList.add('off'),6000);sizeGL();kick();
-}
-function leaveVR(){
-  if(!VX.on)return;VX.on=false;R.classList.remove('vr-on');vrX.hidden=true;if(D.fullscreenElement)D.exitFullscreen?.().catch(()=>{});try{screen.orientation?.unlock?.();}catch{}try{VX.lock?.release();}catch{}VX.lock=null;
-  tell(T.held>=0?'Now tap where it goes.':'Tap a cube.');const back=()=>{size();scrollTo({top:VX.y,behavior:'instant'});};back();setTimeout(back,350);
-}
-$('vrGo').onclick=enterVR;$('vrOut').onclick=leaveVR;D.addEventListener('fullscreenchange',()=>{if(!D.fullscreenElement)leaveVR();else if(VX.on)setTimeout(()=>{sizeGL();kick();},60);});addEventListener('keydown',e=>{if(e.key==='Escape')leaveVR();});
-// a tap makes this straight ahead; without a gyroscope, dragging looks around
-let vd=null;vrX.addEventListener('pointerdown',e=>{if(e.target.id==='vrOut')return;if(VX.ori)center();else if(VX.look)vd=[e.clientX,e.clientY,...VX.look];});vrX.addEventListener('pointermove',e=>{if(vd)VX.look=[clamp(vd[2]+(e.clientY-vd[1])*.004,-1.4,1.4),vd[3]+(e.clientX-vd[0])*.004];});for(const n of ['pointerup','pointercancel'])vrX.addEventListener(n,()=>{vd=null;});
-const qrInto=(cv,url)=>import('/vendor/qrcode/qrcode.js').then(({default:qrcode})=>{const q=qrcode(0,'M');q.addData(url);q.make();const n=q.getModuleCount(),g=cv.getContext('2d');cv.width=cv.height=n*8;for(let y=0;y<n;y++)for(let x=0;x<n;x++)if(q.isDark(y,x))g.fillRect(x*8,y*8,8,8);}).catch(()=>{cv.closest('figure').hidden=true;});
-new IntersectionObserver((e,o)=>{if(!e.some(x=>x.isIntersecting))return;o.disconnect();const cv=$('vrQ').querySelector('canvas');if(cv.checkVisibility())qrInto(cv,'https://maded.studio/arm#vr');},{rootMargin:'100% 0px'}).observe($('vr'));
 
 /* one arm on two screens: you move it on the phone, the one far away follows a moment later, like over the internet */
 const duo=$('duo'),dvL=$('dvL'),dvP=$('dvP'),DU={x:0,y:.5,on:false,cur:at(-14,2.3,1.5,.9),far:at(-14,2.3,1.5,.9)};
@@ -374,7 +323,6 @@ const seen=r=>r.top<H+2&&r.bottom>-2,prog=r=>clamp(-r.top/Math.max(1,r.height-H)
 const pinBox=r=>({left:0,top:r.top>0?r.top:Math.min(0,r.bottom-H),width:W,height:H});
 function frame(){
   raf=0;busy=false;const n=performance.now(),dt=clamp((n-lastT)/1000,0,.3);lastT=n;now=(n-t0)/1000;
-  if(VX.on){vrFrame(Math.min(dt,.1));kick();return;}
   const r={};for(const k in S)r[k]=S[k].getBoundingClientRect();const jobs=[];
   if(seen(r.stage)){const p=soft('h',prog(r.stage)),a=ease(seg(p,.24,.5)),far=small?1.15:.62;
     w1.style.transform=`translate3d(${(-a*W*far).toFixed(1)}px,0,0)`;w2.style.transform=`translate3d(${(a*W*far).toFixed(1)}px,0,0)`;
@@ -383,7 +331,7 @@ function frame(){
     if(!calm)busy=true;if(G)jobs.push(()=>hero(p,pinBox(r.stage),r.stage));}
   if(seen(r.try)){let m=false;for(let k=dt;k>0;k-=.02)m=stepTry(Math.min(k,.02))||m;if(m)busy=true;if(G){const b=playBox();jobs.push(()=>tryScene(b,b));}}
   if(seen(r.sort)){const p=soft('s',prog(r.sort));if(G)jobs.push(()=>sorting(p,pinBox(r.sort),r.sort));}
-  if(seen(r.vr)){const p=soft('v',prog(r.vr)),a=H>W?0:seg(p,.24,.36);vrT.style.opacity=1-a;vrT.style.visibility=a===1?'hidden':'';vrC.style.opacity=seg(p,.52,.6)*(1-seg(p,.97,1)*.0);if(!calm&&p<.6)busy=true;if(G)jobs.push(()=>vrScene(p,pinBox(r.vr),r.vr));}
+  if(seen(r.vr)){const p=soft('v',prog(r.vr)),a=H>W?0:seg(p,.24,.36);vrT.style.opacity=1-a;vrT.style.visibility=a===1?'hidden':'';if(!calm&&p<.6)busy=true;if(G)jobs.push(()=>vrScene(p,pinBox(r.vr),r.vr));}
   if(seen(r.build)){const p=soft('b',prog(r.build));bfoot.style.opacity=small?1:seg(p,.45,.58);if(G)jobs.push(()=>explode(p,pinBox(r.build),r.build));}
   if(seen(r.duo)&&G)jobs.push(()=>rooms(dt));
   if(seen(r.phone)&&!calm){const p=soft('p',clamp((H-r.phone.top)/(H+r.phone.height),0,1));phones.forEach((m,i)=>{m.style.transform=`translate3d(0,${((i===1?-1:1)*(p-.5)*-70+(i===1?-14:14)).toFixed(1)}px,0)`;});}
@@ -401,12 +349,12 @@ function frame(){
 }
 function kick(){if(!raf)raf=requestAnimationFrame(frame);}
 function size(){W=R.clientWidth;H=S.stage.querySelector('.pin').offsetHeight;small=W<=900;sizeFlip();sizeGL();mqW=mqP.map(p=>p.firstElementChild.offsetWidth);mark();kick();}
-let lw=innerWidth;addEventListener('resize',()=>{if(VX.on){sizeGL();kick();return;}if(touch&&innerWidth===lw)return;lw=innerWidth;size();});
+let lw=innerWidth;addEventListener('resize',()=>{if(touch&&innerWidth===lw)return;lw=innerWidth;size();});
 addEventListener('scroll',kick,{passive:true});D.addEventListener('visibilitychange',()=>{lastT=performance.now();kick();});
 size();D.fonts?.ready.then(size);
 function start(){t0=performance.now();try{init();}catch(e){G=null;console.warn(e);}kick();}
 if(D.readyState==='complete')setTimeout(start,30);else addEventListener('load',()=>setTimeout(start,30));
-if(/^(localhost|127)/.test(location.hostname))window.__land={T,VX,enterVR,leaveVR,get G(){return G},sm,kick};
+if(/^(localhost|127)/.test(location.hostname))window.__land={T,get G(){return G},sm,kick};
 
 /* ---------- the Android app: the link downloads the file by itself, this panel says so and shows how to install it ---------- */
 {const dl=D.querySelector('#dl'),qr=dl.querySelector('canvas');let drawn=false;
@@ -414,7 +362,8 @@ if(/^(localhost|127)/.test(location.hostname))window.__land={T,VX,enterVR,leaveV
    dl.showModal();dl.scrollTop=0;D.querySelector('#dlH').focus({preventScroll:true});
    fetch('/files/MS_ARM.apk',{method:'HEAD'}).then(r=>{const n=+r.headers.get('content-length');if(r.ok&&n>1e6)D.querySelector('#dlS').textContent=(n/1e6).toFixed(1)+' MB';}).catch(()=>{});
    if(drawn||!qr.checkVisibility())return;drawn=true;
-   qrInto(qr,'https://maded.studio/files/MS_ARM.apk');
+   import('/vendor/qrcode/qrcode.js').then(({default:qrcode})=>{const q=qrcode(0,'M');q.addData('https://maded.studio/files/MS_ARM.apk');q.make();
+     const n=q.getModuleCount(),g=qr.getContext('2d');qr.width=qr.height=n*8;for(let y=0;y<n;y++)for(let x=0;x<n;x++)if(q.isDark(y,x))g.fillRect(x*8,y*8,8,8);}).catch(()=>{D.querySelector('#dlQ').hidden=true;});
  });
  D.querySelector('#dlX').addEventListener('click',()=>dl.close());
  dl.addEventListener('click',e=>{if(e.target===dl)dl.close();});}

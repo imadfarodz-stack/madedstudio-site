@@ -18,9 +18,9 @@
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='5' fill='%23000'/%3E%3Cpath d='M5 19h9M8 19v-3L6.5 9.500l8-3 3 2.300M14.500 6.500l3-1.500' fill='none' stroke='%23ff5a14' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
 <link rel="preload" href="fonts/inter-tight-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="site.css?v=2612210925">
-<link rel="stylesheet" href="arm-studio.css?v=5">
+<link rel="stylesheet" href="arm-studio.css?v=6">
 <script type="importmap">{"imports":{"three":"/vendor/three/three.module.min.js","three/addons/":"/vendor/three/addons/"}}</script>
-<script type="module" src="arm-studio.js?v=9"></script>
+<script type="module" src="arm-studio.js?v=10"></script>
 <script src="site.js?v=2612212030" defer></script>
 </head>
 <body>
@@ -89,16 +89,11 @@
   <div class="count" id="count"><p><b>0</b><span>Red</span></p><p><b>0</b><span>Blue</span></p><p><b>0</b><span>Green</span></p></div>
 </div></section>
 
-<!-- 5. The VR box: it turns round, you look through its lenses, and a phone can try it for real -->
+<!-- 5. The VR box: it turns round and you look through its lenses -->
 <section class="vr" id="vr"><div class="pin">
   <div class="vr-t" id="vrT">
     <h2>Put it on.<span>You're there.</span></h2>
-    <p>Your phone and a simple VR box. Look at a cube and the arm picks it up.</p>
-  </div>
-  <p class="vr-c" id="vrC">Look until the ring fills.</p>
-  <div class="vr-b" id="vrB">
-    <button type="button" class="x-btn x-btn-l" id="vrGo">Try it in VR</button>
-    <figure id="vrQ"><canvas width="1" height="1" role="img" aria-label="Code to scan with your phone"></canvas><figcaption><b>Scan it with your phone</b>Then press Try it in VR. No password, nothing to install.</figcaption></figure>
+    <p>Your phone in a VR box, and the arm in front of you.</p>
   </div>
 </div></section>
 <canvas class="flip" aria-hidden="true"></canvas>
@@ -169,7 +164,7 @@
     <details><summary>Do I need the real arm?</summary><p>No. The 3D arm works on its own, with sorting, saved poses, VR and hand control. There is even a virtual Arduino that runs the real program.</p></details>
     <details><summary>Why does it ask for a password?</summary><p>The studio is in early access. It costs nothing and there is no account, only one password. Write to <a href="mailto:help@maded.studio">help@maded.studio</a> to ask for it. The arm on this page works without it.</p></details>
     <details><summary>Which arm is it?</summary><p>The MS arm: printed at home, with an Arduino Uno and four hobby servos. It is based on the open design EEZYbotARM MK2 by daGHIZmo (CC BY-NC). If you build one, you buy the parts yourself.</p></details>
-    <details><summary>What do I need for VR?</summary><p>A phone and any simple VR box, the kind that holds the phone in front of two lenses. Turn your head to look around. Here on this page you pick up cubes by looking at them. In the phone app you can also use a gamepad or your hand.</p></details>
+    <details><summary>What do I need for VR?</summary><p>A phone and any simple VR box, the kind that holds the phone in front of two lenses. Turn your head to look around. In the phone app, look at a cube and the arm picks it up, or use a gamepad or your hand.</p></details>
     <details><summary>Can I drive the real arm from another place?</summary><p>That is what a room is for. The computer next to the arm keeps it connected and passes on your moves over the internet. So far we have tested this with the 3D arm only.</p></details>
     <details><summary>How does it connect to the real one?</summary><p>By USB from Chrome or Edge on a computer, or by Bluetooth from Chrome on Android with an HM-10 module. The first upload goes over USB. iPhone browsers don't allow Bluetooth from a web page.</p></details>
     <details><summary>What does the real PID need?</summary><p>One thin wire from inside each of the three big servos, so the Arduino can read where the joint really is, and one calibration. Without those wires the arm still moves, sorts and plays your steps.</p></details>
@@ -190,12 +185,6 @@
   </div>
   <p class="legal"><span>&copy; 2026 madedstudio</span><span><a href="/privacy">Privacy</a><a href="/terms">Terms</a><button type="button" data-cookie-settings>Cookies</button></span></p>
 </footer>
-
-<div class="vrx" id="vrX" hidden>
-  <div class="vrx-m" aria-hidden="true"><p></p><p></p></div>
-  <p class="vrx-r">Turn your phone sideways.</p>
-  <button type="button" id="vrOut">Close</button>
-</div>
 
 <dialog class="dl" id="dl" aria-labelledby="dlH">
   <div class="dl-t">

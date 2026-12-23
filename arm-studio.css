@@ -96,29 +96,11 @@ h2 span{color:var(--or)}
 .count span{font-size:14px;color:#b4b4bb}
 
 /* 5. the VR box */
-.vr{height:calc(var(--vh)*3.4);position:relative}
+.vr{height:calc(var(--vh)*3);position:relative}
 .vr .pin{z-index:2}
 .vr-t{position:absolute;left:var(--gut);top:clamp(92px,13vh,130px)}
 .vr h2{font-size:clamp(44px,min(6.6vw,11vh),108px)}.vr h2 span{display:block}
 .vr-t p{margin-top:clamp(16px,3vh,30px);max-width:25ch;font-size:clamp(18px,1.5vw,21px);line-height:1.45;color:#d5d5da}
-.vr-c{position:absolute;left:0;right:0;bottom:clamp(24px,5vh,52px);text-align:center;font:600 clamp(19px,1.7vw,24px)/1.3 var(--display);letter-spacing:-.02em;opacity:0}
-.vr-b{position:absolute;left:var(--gut);bottom:clamp(24px,5vh,52px)}
-.vr-b figure{margin:0;display:flex;align-items:center;gap:18px}.vr-b canvas{display:block;width:112px;height:112px;padding:8px;background:#fff;border-radius:8px 24px 24px 8px;image-rendering:pixelated}
-.vr-b figcaption{max-width:25ch;font-size:15px;line-height:1.45;color:#b4b4bb}.vr-b figcaption b{display:block;color:#fff;font-size:17px;margin-bottom:3px}
-#vrGo{display:none}
-@media (hover:none) and (pointer:coarse){#vrGo{display:inline-flex}.vr-b figure{display:none}}
-@media (max-width:900px) and (orientation:landscape){.vr-c{display:none}.vr-b .x-btn{width:auto}}
-/* the real thing: the canvas comes to the front and fills the screen, one half for each eye */
-.vr-on,.vr-on body{overflow:hidden;touch-action:none}
-.vr-on body>:not(#gl,.vrx){visibility:hidden!important}
-.vr-on #gl{z-index:300;opacity:1;height:100%;background:#000}
-.vrx{position:fixed;inset:0;z-index:301;touch-action:none;user-select:none;-webkit-user-select:none}
-.vrx-m{position:absolute;inset:0;display:grid;grid-template-columns:1fr 1fr;place-items:center;transition:opacity .5s}.vrx-m.off{opacity:0}
-.vrx-m p{padding:10px 16px;border-radius:99px;background:#000c;color:#fff;font:600 14px/1.25 var(--body);text-align:center;max-width:30vw}
-.vrx button{transition:opacity .5s}.vrx-m.off~button{opacity:.2}
-.vrx-r{display:none;position:absolute;inset:0;place-content:center;background:#000;font:700 34px/1.05 var(--display);letter-spacing:-.04em;text-align:center;padding:0 40px}
-.vrx button{position:absolute;left:50%;bottom:12px;transform:translateX(-50%);height:44px;padding:0 20px;border-radius:99px;background:#000c;color:#fff;font:600 14px/1 var(--body)}
-@media (orientation:portrait){.vrx-r{display:grid}.vrx-m{display:none}.vrx-m.off~button{opacity:1}.vrx button{bottom:32px;background:#fff;color:#000}}
 
 /* 6. look inside */
 .inside{padding:clamp(30px,5vw,80px) var(--gut) clamp(60px,7vw,110px);text-align:center}
@@ -233,7 +215,7 @@ details p{color:#4d4d54;padding:0 34px 26px 0;max-width:62ch}
   .sl ul{max-width:none;position:relative;height:64px;margin-top:18px}
   .sl li{position:absolute;inset:0;opacity:0}.sl li.on{opacity:1}
   .build h2{top:92px}
-  .vr-t,.vr-b{right:var(--gut)}.vr-t{top:92px}.vr-t p{font-size:17px;max-width:34ch;margin-top:14px}.vr-b .x-btn{width:calc(100% - 60px)}.vr-c{bottom:calc(clamp(24px,5vh,52px) + 74px);padding:0 var(--gut)}
+  .vr-t{right:var(--gut);top:92px}.vr-t p{font-size:17px;max-width:34ch;margin-top:14px}
   .bfoot{right:var(--gut);max-width:none;justify-items:stretch;gap:16px}.bfoot p{font-size:16px}
   .ask{grid-template-columns:1fr}
   .foot{min-height:max(var(--vh),720px)}
