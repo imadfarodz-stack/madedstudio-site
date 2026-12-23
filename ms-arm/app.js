@@ -87,11 +87,11 @@ const GLOW = [[.137, .149, .18, 1], [.62, .3, .16, .5]], tableDark = () => view 
 /* ---------- 3D ---------- */
 const scene = new THREE.Scene();
 let READY = null, gl, A, controls, cell, view = '', wake = 2;
-const camera = new THREE.PerspectiveCamera(26, 1, .05, 80);
+const FOV = 26, TAN = Math.tan(FOV * DEG / 2), camera = new THREE.PerspectiveCamera(FOV, 1, .05, 80);
 // where each page looks from: direction, what it looks at, and how much must fit (half height, half width)
 const CAMS = {
-  home: {d: [4.2, 2.1, 7.6], t: [.86, 1.38, 0], h: 1.7, w: 1.8}, moves: {d: [5.4, 2.1, 6.6], t: [.86, 1.62, 0], h: 1.85, w: 2},
-  drive: {d: [4.9, 3.6, 6.6], t: [1.2, .95, 0], h: 1.75, w: 2.05}, sort: {d: [4.6, 4.1, 6.4], t: [1.25, 1.05, 0], h: 1.95, w: 2.45}
+  home: {d: [4.2, 2.1, 7.6], t: [.86, 1.38, 0], h: 1.7, w: 1.8}, moves: {d: [4.2, 2.1, 7.6], t: [.86, 1.62, 0], h: 1.85, w: 2},
+  drive: {d: [4.0, 3.6, 7.2], t: [1.2, .95, 0], h: 1.75, w: 2.05}, sort: {d: [3.8, 4.0, 6.9], t: [1.25, 1.05, 0], h: 1.95, w: 2.45}
 };
 const cubeGeo = new RoundedBoxGeometry(CUBE, CUBE, CUBE, 3, .03);
 const floor = new THREE.Mesh(new THREE.CircleGeometry(16, 48), new THREE.MeshStandardMaterial({color: 0xd9dce1, roughness: .95}));
@@ -113,7 +113,7 @@ function make3D() {
 const usesCell = () => !(LINK.kind === 'ble' && st.mode !== 'sort' && view !== 'sort') && (view === 'drive' || view === 'sort' || VR.on || (view === 'moves' && st.mode === 'play' && MV[sel]?.cube));
 // the one picture moves to the page that is open, and the camera glides there from where it was
 const G = {on: false, t: 0, ms: 0, a: null, b: null, x: 0, y: 0, cell: 0};
-const eye = r => { const d = camera.position.clone().sub(controls.target), n = d.length(); return {d: d.divideScalar(n), t: controls.target.clone(), s: r.height / (2 * n * Math.tan(camera.fov * DEG / 2)), r, off: OFF}; };
+const eye = r => { const d = camera.position.clone().sub(controls.target), n = d.length(); return {d: d.divideScalar(n), t: controls.target.clone(), s: r.height / (2 * n * TAN), far: n, r, off: OFF}; };
 // on the drive page the arm sits in the middle of what the buttons leave free: OFF is how far that is above the middle of the picture
 let OFF = 0, FREE = 1;
 const aside = (x, y) => x || y ? camera.setViewOffset(fitW, fitH, x, y, fitW, fitH) : camera.clearViewOffset();
@@ -132,15 +132,17 @@ function show(name, ms = 340) {
   if (was && !calm && ms > 0) { const b = eye(slot.getBoundingClientRect()), a = was.r, r = b.r; Object.assign(G, {on: true, t: 0, ms, a: was, b, H: r.height, o0: [r.left + r.width / 2 - a.left - a.width / 2, r.top + r.height / 2 - a.top - a.height / 2 + was.off], o1: [0, OFF]}); }
   if (ms >= 0) render();                                       // at once, so the picture is never empty
 }
-const land = () => { if (G.on) { G.on = false; G.t = G.ms; place(1); if (MO.on) MO.done(); } };
-// position, target and size share one eased time, so the arm never wobbles
+const land = () => { if (G.on) { G.on = false; G.t = G.ms; place(1); lens(FOV); if (MO.on) MO.done(); } };
+// position, target, size and distance share one eased time, so the arm never wobbles. The picture is larger on the way than on a page:
+// the lens makes up for it, so the distance, and with it the look of the arm, is the same just before and just after the end.
+const lens = f => { camera.fov = f; camera.updateProjectionMatrix(); };
 function place(k) {
-  const {a, b, H, o0, o1} = G, s = lerp(a.s, b.s, k), d = a.d.clone().lerp(b.d, k).normalize(); controls.target.copy(a.t).lerp(b.t, k);
-  camera.position.copy(d).multiplyScalar(H / (2 * s * Math.tan(camera.fov * DEG / 2))).add(controls.target); camera.lookAt(controls.target);
+  const {a, b, H, o0, o1} = G, s = lerp(a.s, b.s, k), far = lerp(a.far, b.far, k), d = a.d.clone().lerp(b.d, k).normalize(); controls.target.copy(a.t).lerp(b.t, k); camera.fov = 2 * Math.atan(H / (2 * s * far)) / DEG;
+  camera.position.copy(d).multiplyScalar(far).add(controls.target); camera.lookAt(controls.target);
   aside(lerp(o0[0], o1[0], k), lerp(o0[1], o1[1], k)); if (MO.on) MO.set(k);
 }
 function glideCam(dt) {
-  if (G.on) { G.t += dt * 1000; const x = 7.5 * G.t / G.ms; if (x >= 7.5) land(); else place(1 - Math.exp(-x) * (1 + x)); wake = Math.max(wake, .2); }
+  if (G.on) { G.t += Math.min(dt, .034) * 1000; const x = 9.5 * G.t / G.ms; if (x >= 9.5) land(); else place(1 - Math.exp(-x) * (1 + x + x * x / 2)); wake = Math.max(wake, .2); }
   const want = usesCell() ? 1 : 0; if (G.cell === want) return;             // the belt and boxes rise from the table
   G.cell = calm || VR.on || Math.abs(want - G.cell) < .004 ? want : lerp(G.cell, want, 1 - Math.exp(-dt * (want ? 9 : MO.on ? 24 : 16))); wake = Math.max(wake, .2);
 }
@@ -190,7 +192,7 @@ function fit(force) {
   if (!force) land(); const ratio = Math.min(devicePixelRatio, VR.on ? vstep()[0] : Math.min(GFX[CFG.gfx]?.[0] ?? AUTO[Q.i][0], Math.sqrt((ROOMY[CFG.gfx] || 1.1e6) / (w * h)))); if (w !== fitW || h !== fitH || ratio !== fitR) { fitW = w; fitH = h; fitR = ratio; gl.setPixelRatio(ratio); gl.setSize(w, h); } wake = 1;
   if (VR.on || !CAMS[view]) return;
   camera.aspect = w / h; camera.updateProjectionMatrix();
-  const c = CAMS[view], tan = Math.tan(camera.fov * DEG / 2), dist = (free(h), aside(0, OFF), Math.max(c.h / tan / FREE, c.w / (tan * camera.aspect)));
+  const c = CAMS[view], tan = TAN, dist = (free(h), aside(0, OFF), Math.max(c.h / tan / FREE, c.w / (tan * camera.aspect)));
   camera.position.sub(controls.target).setLength(dist).add(controls.target); controls.update();
 }
 
@@ -1020,8 +1022,8 @@ const PAGES = ['home', 'drive', 'sort', 'moves', 'connect', 'settings']; let pag
    One clock moves all of it: place() draws the arm and MO.set the shapes in the same picture, so nothing can drift apart.
    Meanwhile the live picture lies on a stage as large as the screen. A tap in the middle goes on from where everything is. */
 const MO = {
-  on: false, from: '', to: '', k: 0, ms: 580, now: null, a: null, b: null, bits: [],
-  part: p => (MO.to === p ? MO.k : 0) + (MO.from === p ? 1 - MO.k : 0),
+  on: false, to: '', k: 0, ms: 660, was: {}, now: null, a: null, b: null, bits: [],
+  part: p => (MO.to === p ? MO.k : 0) + (MO.was[p] || 0) * (1 - MO.k),
   set(k) {
     MO.k = k; const [c, g, s] = MO.now = MO.a.map((r, i) => r.map((v, j) => lerp(v, MO.b[i][j], k))), {R, stage, wash, skins, grip, knob} = MO, move = (e, q) => { e.style.transform = `translate(${q[0].toFixed(1)}px,${q[1].toFixed(1)}px)`; e.style.width = q[2].toFixed(1) + 'px'; e.style.height = q[3].toFixed(1) + 'px'; e.style.borderRadius = q[4].toFixed(1) + 'px'; };
     stage.style.clipPath = `inset(${c[1].toFixed(1)}px ${(R.width - c[0] - c[2]).toFixed(1)}px ${(R.height - c[1] - c[3]).toFixed(1)}px ${c[0].toFixed(1)}px round ${Math.max(0, c[4]).toFixed(1)}px)`;
@@ -1034,7 +1036,7 @@ const MO = {
   strip() { MO.on = false; MO.bits.forEach(f => f()); MO.bits = []; gl.domElement.style.opacity = ''; },
   done() { MO.strip(); show(MO.to, 0); if (!view) $('[data-view=home]').append(gl.domElement); clean(); }
 };
-const HASVIEW = ['home', 'drive', 'sort', 'moves'], cardOf = p => p === 'drive' ? $('#drive') : $({home: '#home .hero', sort: '#sort .hero', moves: '.now', connect: '.way.on'}[p]), btnOf = p => $({home: '#home .hero .btn', sort: '#sGo', moves: '#mGo', drive: '#grip', connect: '.way.on>i'}[p]);
+const HASVIEW = ['home', 'drive', 'sort', 'moves'], cardOf = p => p === 'drive' ? $('#drive') : $({home: '#home .hero', sort: '#sort .hero', moves: '#moves .now', connect: '#connect .way.on'}[p]), btnOf = p => $({home: '#home .hero .btn', sort: '#sGo', moves: '#mGo', drive: '#grip', connect: '#connect .way.on>i'}[p]);
 // what is on a page besides the card, in the order it comes in
 const pieces = p => p === 'drive' ? [$('#drive .stats'), ...$$('.ways button'), $('#stick'), $('#lift'), ...$$('.pads small'), $('#rec')].filter(e => !e.closest('[hidden]')) : [...$('#' + p).children].flatMap(e => e.className === 'tiles' || e.className === 'boxes' || e.id === 'list' ? [...e.children] : e).filter(e => !e.hidden && e !== cardOf(p));
 const canMorph = (a, b) => a && a !== b && !calm && gl && READY.done && !VR.on && !CTL.on && [a, b].every(p => p !== 'settings') && !([a, b].includes('moves') && !MV[sel]) && [a, b].every(p => cardOf(p) && btnOf(p));
@@ -1043,10 +1045,9 @@ const bare = e => { e.querySelectorAll('#sGo,#mGo').forEach(b => (b.classList.co
 function morph(p) {
   const from = page, A = $('#' + from), B = $('#' + p), app = $('#app'), mid = $('nav .mid span'), byTile = from === 'home' ? tile : null, whoWas = rect($('.who p')), flew = from === 'drive', dom = gl.domElement;
   // where the camera and the shapes are now
-  let start, live = null; const mix = (g, k) => ({d: g.a.d.clone().lerp(g.b.d, k).normalize(), t: g.a.t.clone().lerp(g.b.t, k), s: lerp(g.a.s, g.b.s, k), at: [lerp(g.o0[0], g.o1[0], k), lerp(g.o0[1], g.o1[1], k)]});
-  const lean = d => { const q = new THREE.Spherical().setFromVector3(d); q.theta -= TILT.y; q.phi = clamp(q.phi - TILT.x, .7, 1.5); return new THREE.Vector3().setFromSpherical(q); };
-  if (MO.on) { live = MO.now; start = mix(G, MO.k); start.o = start.at; G.on = false; MO.strip(); }
-  else if (HASVIEW.includes(from) && dom.offsetWidth) { land(); const q = dom.getBoundingClientRect(), e = eye(q); start = {...e, c: [q.left + q.width / 2, q.top + q.height / 2 - e.off]}; if (from === 'home') start.d = lean(e.d); }
+  let start, live = null, was = {[page]: 1}; const mix = (g, k) => ({d: g.a.d.clone().lerp(g.b.d, k).normalize(), t: g.a.t.clone().lerp(g.b.t, k), s: lerp(g.a.s, g.b.s, k), far: lerp(g.a.far, g.b.far, k), at: [lerp(g.o0[0], g.o1[0], k), lerp(g.o0[1], g.o1[1], k)]});
+  if (MO.on) { live = MO.now; start = mix(G, MO.k); start.o = start.at; was = Object.fromEntries(PAGES.map(q => [q, MO.part(q)])); G.on = false; lens(FOV); MO.strip(); }
+  else if (HASVIEW.includes(from) && dom.offsetWidth) { land(); const q = dom.getBoundingClientRect(), e = eye(q); start = {...e, c: [q.left + q.width / 2, q.top + q.height / 2 - e.off]}; }
   clean(); sticks.forEach(x => x.off()); if (HAND.on) stopHand(); tile = null; LIFE.list = null;
   const top = A.offsetTop, high = A.offsetHeight, one = rect(app), rel = (e, rad) => { const q = rect(e); return [q.left - one.left, q.top - one.top, q.width, q.height, rad ?? q.rad]; };
   const ink = e => { const c = getComputedStyle(e).backgroundColor.match(/[\d.]+/g).map(Number); return [c[0], c[1], c[2], c[3] ?? 1]; }, fly0 = $('body').classList.contains('fly');
@@ -1062,11 +1063,11 @@ function morph(p) {
   A.hidden = false; A.inert = true; A.classList.add('out'); if (!flew) Object.assign(A.style, {top: top + 'px', height: high + 'px'});
   // the stage
   const stage = el('div', {className: 'stage'}); stage.append(bg1, bg0, dom); $('#drive').before(stage); controls.enabled = false; dom.style.touchAction = 'auto'; fit(true); camera.aspect = fitW / fitH; camera.updateProjectionMatrix();
-  const mc = [one.left + one.width / 2, one.top + one.height / 2], tan = Math.tan(camera.fov * DEG / 2);
+  const mc = [one.left + one.width / 2, one.top + one.height / 2], tan = TAN;
   const camOf = (q, m) => {
-    if (q === 'connect') { const i = m.set[1], c = CAMS.home; return {d: new THREE.Vector3(...c.d).normalize(), t: new THREE.Vector3(...c.t), s: i[2] / 4.4, o: [mc[0] - one.left - i[0] - i[2] / 2, mc[1] - one.top - i[1] - i[3] / 2]}; }
+    if (q === 'connect') { const i = m.set[1], c = CAMS.home; return {d: new THREE.Vector3(...c.d).normalize(), t: new THREE.Vector3(...c.t), s: i[2] / 4.4, far: c.h / tan, o: [mc[0] - one.left - i[0] - i[2] / 2, mc[1] - one.top - i[1] - i[3] / 2]}; }
     const c = CAMS[q], r = m.slot; let off = 0, fr = 1; if (q === 'drive') { free(r.height); off = OFF; fr = FREE; } const dist = Math.max(c.h / tan / fr, c.w / (tan * r.width / r.height)), d = new THREE.Vector3(...c.d).normalize();
-    return {d: q === 'home' ? lean(d) : d, t: new THREE.Vector3(...c.t), s: r.height / (2 * dist * tan), o: [mc[0] - r.left - r.width / 2, mc[1] - r.top - r.height / 2 + off]};
+    return {d, t: new THREE.Vector3(...c.t), s: r.height / (2 * dist * tan), far: dist, o: [mc[0] - r.left - r.width / 2, mc[1] - r.top - r.height / 2 + off]};
   };
   if (start?.c) start.o = [mc[0] - start.c[0], mc[1] - start.c[1]]; const a = start || camOf(from, m0), b = camOf(p, m1); Object.assign(G, {on: true, t: 0, ms: MO.ms, a, b, H: fitH, o0: a.o, o1: b.o});
   // the pieces that travel
@@ -1075,7 +1076,7 @@ function morph(p) {
   const hide = [...new Set([p === 'drive' ? null : hideB[0], from === 'drive' ? null : cardOf(from), hideB[1], btnOf(from), byTile, ...(rides ? [knobI, mid] : [])].filter(Boolean))], had = hide.map(e => e.style.opacity); hide.forEach(e => { e.style.transition = 'none'; e.style.opacity = 0; }); const face = $('#drive .face'); face.style.background = 'none';
   MO.bits = [() => { stage.remove(); skin0?.remove(); skin1?.remove(); grip.remove(); knob?.remove(); face.style.background = ''; hide.forEach((e, i) => { e.style.opacity = had[i]; e.style.transition = ''; }); }];
   clean = () => { clean = () => {}; if (MO.on) MO.strip(); A.classList.remove('out'); A.style.top = A.style.height = ''; A.inert = false; A.hidden = page !== A.id; };
-  Object.assign(MO, {on: true, from, to: p, R: one, h0: m0.h, stage, wash: bg0, skins: [skin0, skin1], grip, knob, a: live || m0.set, b: m1.set}); place(0); render();
+  const home = p === 'home' ? m1 : from === 'home' ? m0 : null; Object.assign(MO, {on: true, foot: home ? [home.h[1] + home.h[3] - (home.slot.top + home.slot.height - one.top), home.slot.height] : MO.foot || [190, 200], was, to: p, R: one, h0: m0.h, stage, wash: bg0, skins: [skin0, skin1], grip, knob, a: live || m0.set, b: m1.set}); place(0); render();
   // what only comes or goes: moves and fades, run by the phone's graphics chip
   const go1 = (e, k, ms, delay, ease) => { const q = run(e, k, ms, ease, {fill: 'both', delay}); MO.bits.push(() => q.cancel?.()); }, order = ['home', 'moves', 'drive', 'sort', 'connect'], way = Math.sign(order.indexOf(p) - order.indexOf(from)) * (CFG.lang === 'ar' ? -1 : 1), slip = from === 'drive' || p === 'drive' ? 0 : way * 26;
   const pill = $('#drive .stats'), base = e => e === pill ? 'translate(-50%,0) ' : '', far = (e, i) => e === pill ? 'translate(-50%,-14px) scale(.9)' : e.closest('.ways') ? 'translateY(-16px) scale(.86)' : e.closest('.pads') ? e.tagName === 'SMALL' ? 'none' : 'translateY(46px) scale(.6)' : `translate(${slip}px,${26 + Math.min(i, 6) * 7}px) scale(.94)`;
@@ -1256,16 +1257,17 @@ function step(dt) {
   if (sim()) moveCubes(dt); stepBle(dt); stepRoom(dt);
 }
 let shade = '';
-// On the first page the arm turns a little with the phone, as if you looked around it.
+// On the first page and in Moves the arm turns a little with the phone, as if you looked around it.
+const LEANS = ['home', 'moves'], leans = () => MO.on ? MO.part('home') + MO.part('moves') : LEANS.includes(view) ? 1 : 0;
 const TILT = {q: null, ref: null, x: 0, y: 0, gx: 0, gy: 0, d: new THREE.Quaternion(), at: 0, p: new THREE.Vector3(), o: new THREE.Vector3(), s: new THREE.Spherical()};
 addEventListener('deviceorientation', e => {
-  if (e.alpha == null || VR.on || CTL.on || view !== 'home' || calm || document.hidden) return; const n = performance.now(), dt = Math.min(.1, (n - TILT.at) / 1000), q = read3(TILT.q ||= new THREE.Quaternion()); if (!TILT.ref || n - TILT.at > 1500) TILT.ref = q.clone(); TILT.at = n;
+  if (e.alpha == null || VR.on || CTL.on || !LEANS.includes(view) || calm || document.hidden) return; const n = performance.now(), dt = Math.min(.1, (n - TILT.at) / 1000), q = read3(TILT.q ||= new THREE.Quaternion()); if (!TILT.ref || n - TILT.at > 1500) TILT.ref = q.clone(); TILT.at = n;
   TILT.ref.slerp(q, 1 - Math.exp(-dt / 5)); const d = TILT.d.copy(TILT.ref).invert().multiply(q), s = d.w < 0 ? -2 : 2, ease = v => .5 * Math.tanh(v / .5);    // the resting place follows slowly, so any way of holding the phone works
   TILT.gy = ease(s * d.y) * .95; TILT.gx = ease(s * d.x) * .55; if (Math.abs(TILT.gx - TILT.x) + Math.abs(TILT.gy - TILT.y) > .0025) wake = Math.max(wake, .15);
 });
 function lean(dt) { const a = 1 - Math.exp(-dt * 11); TILT.x += (TILT.gx - TILT.x) * a; TILT.y += (TILT.gy - TILT.y) * a; }
 function leaning(draw) {                                      // draws with the camera moved around the arm, then puts it back
-  if (view !== 'home' || G.on || MO.on || (Math.abs(TILT.x) + Math.abs(TILT.y) < 1e-4)) { draw(); return; } const {p, o, s} = TILT; p.copy(camera.position); o.copy(p).sub(controls.target); s.setFromVector3(o); s.theta -= TILT.y; s.phi = clamp(s.phi - TILT.x, .7, 1.5);
+  const w = leans(); if (w * (Math.abs(TILT.x) + Math.abs(TILT.y)) < 1e-4) { draw(); return; } const {p, o, s} = TILT; p.copy(camera.position); o.copy(p).sub(controls.target); s.setFromVector3(o); s.theta -= TILT.y * w; s.phi = clamp(s.phi - TILT.x * w, .7, 1.5);
   camera.position.setFromSpherical(s).add(controls.target); camera.lookAt(controls.target); draw(); camera.position.copy(p); camera.lookAt(controls.target);
 }
 // The wide soft shadow behind the arm on the first page: its own outline, drawn tiny, blurred once and laid behind it.
@@ -1275,14 +1277,14 @@ function soften(glow = 1) {
   if (!SOFT3) {
     const rt = () => new THREE.WebGLRenderTarget(112, 92, {depthBuffer: false}), a = rt(), b = rt(), c = rt(), tri = new THREE.BufferGeometry(); tri.setAttribute('position', new THREE.Float32BufferAttribute([-1, -1, 0, 3, -1, 0, -1, 3, 0], 3));
     const vert = 'varying vec2 u; void main() { u = position.xy * .5 + .5; gl_Position = vec4(position.xy, 0., 1.); }', o = {vertexShader: vert, depthTest: false, depthWrite: false, blending: THREE.NoBlending};
-    const blur = go => new THREE.ShaderMaterial({...o, uniforms: {t: {value: null}, px: {value: new THREE.Vector2()}}, fragmentShader: `varying vec2 u; uniform sampler2D t; uniform vec2 px;
+    const blur = go => new THREE.ShaderMaterial({...o, uniforms: {t: {value: null}, px: {value: new THREE.Vector2()}, foot: {value: new THREE.Vector2()}}, fragmentShader: `varying vec2 u; uniform sampler2D t; uniform vec2 px, foot;
       vec4 soft(vec2 c, float r) { vec4 s = vec4(0.); float w = 0.; for (int i = -9; i <= 9; i++) { float f = float(i) / 9., k = exp(-2.6 * f * f); s += k * texture2D(t, c + vec2(${go}) * f * r * px); w += k; } return s / w; }
       ` + (go === '1., 0.' ? 'void main() { gl_FragColor = vec4(soft(u, 44.).a, soft(u, 19.).a, 0., 1.); }'
-        : 'void main() { float w = .46 * soft(u + vec2(-2., 27.) * px, 44.).r, n = .2 * soft(u + vec2(0., 11.) * px, 19.).g; gl_FragColor = vec4(0., 0., 0., (n + w * (1. - n)) * smoothstep(0., .13, u.y)); }')});
+        : 'void main() { float w = .46 * soft(u + vec2(-2., 27.) * px, 44.).r, n = .2 * soft(u + vec2(0., 11.) * px, 19.).g; gl_FragColor = vec4(0., 0., 0., (n + w * (1. - n)) * smoothstep(foot.x, foot.y, u.y)); }')});
     const lay = new THREE.ShaderMaterial({...o, uniforms: {t: {value: b.texture}, c: {value: new THREE.Vector4(...GLOW[+night()])}}, fragmentShader: 'varying vec2 u; uniform sampler2D t; uniform vec4 c; void main() { float a = texture2D(t, u).a * c.a; gl_FragColor = vec4(c.rgb * a, a); }'});
     const mesh2 = m => { const q = new THREE.Mesh(tri, m); q.frustumCulled = false; q.renderOrder = -10; return q; }, one = new THREE.Scene(), q = mesh2(null), h = blur('1., 0.'), v = blur('0., 1.'); h.uniforms.t.value = a.texture; v.uniforms.t.value = c.texture; one.add(q); SOFT3 = {a, b, c, h, v, q, one, back: mesh2(lay), black: new THREE.MeshBasicMaterial({color: 0})}; scene.add(SOFT3.back);
   }
-  const s = SOFT3, need = gl.shadowMap.needsUpdate, tone = gl.toneMapping; gl.shadowMap.needsUpdate = false; s.back.visible = false; for (const m of [s.h, s.v]) m.uniforms.px.value.set(1 / fitW, 1 / fitH);
+  const s = SOFT3, need = gl.shadowMap.needsUpdate, tone = gl.toneMapping; gl.shadowMap.needsUpdate = false; s.back.visible = false; for (const m of [s.h, s.v]) m.uniforms.px.value.set(1 / fitW, 1 / fitH); if (MO.on) { const y = 1 - (MO.now[0][1] + MO.now[0][3] - MO.foot[0]) / fitH; s.v.uniforms.foot.value.set(y, y + .13 * MO.foot[1] / fitH); } else s.v.uniforms.foot.value.set(0, .13);   // it ends softly above the words
   A.arm.traverse(o => o.layers.enable(1)); camera.layers.set(1); scene.overrideMaterial = s.black; gl.toneMapping = THREE.NoToneMapping; gl.setRenderTarget(s.a); gl.render(scene, camera);
   scene.overrideMaterial = null; camera.layers.set(0); s.q.material = s.h; gl.setRenderTarget(s.c); gl.render(s.one, camera); s.q.material = s.v; gl.setRenderTarget(s.b); gl.render(s.one, camera); gl.setRenderTarget(null); gl.toneMapping = tone; gl.shadowMap.needsUpdate = need; s.back.visible = true; s.back.material.uniforms.c.value.w = GLOW[+night()][3] * glow;
 }
