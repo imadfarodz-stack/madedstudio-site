@@ -16,7 +16,7 @@ To update the site, change the files and push to `main`. GitHub publishes it wit
 - Old links keep working: /arm with `?open=`, `?join=` or `?old` goes on to /arm-studio, and so does a studio installed on a device. /arm-studio#phone and the other landing parts go on to /arm.
 - The offline worker keeps the scope `/arm`, which also covers /arm-studio, and the manifest keeps the id `/arm`, so installed studios stay the same app.
 
-The change between the two pages (the studio slides in from left to right, and off to the left when going back) is `arm-go.js`, loaded in the head of `arm.html`, `arm-studio.html` and `private/arm.html`. The login page waits for the slide to end before it shows the opened studio.
+The change between the two pages (an orange panel sweeps from left to right and leaves the studio behind it; going back, from right to left with a fade) is `arm-go.js`, loaded in the head of `arm.html`, `arm-studio.html` and `private/arm.html`. The login page waits for the slide to end before it shows the opened studio.
 
 ## Early access login (`arm-studio.html`, served at /arm-studio)
 
