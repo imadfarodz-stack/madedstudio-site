@@ -37,16 +37,19 @@ h2 span{color:var(--or)}
 .x-menu a{font:700 clamp(32px,min(7vw,7.4vh),92px)/1.04 var(--display);letter-spacing:-.05em;width:fit-content;transition:transform .4s var(--ease),color .2s}
 @media (hover:hover){.x-menu a:hover{color:#fff;transform:translateX(16px)}}
 
-/* the launch film: full width, never cut at the sides because words stand there. It lies under the canvas: on top of it, Chrome drew the arm below only in part */
-.film{position:relative;z-index:0;height:min(var(--vh),56.25vw);background:#000}
+/* the launch film opens the page: as large as fits, never cut at the sides because words stand there. It lies over the big words but under the
+   canvas: on top of it, Chrome drew the arm only in part */
+.film{z-index:0;display:grid;place-items:center;background:#000}
+.film-v{width:min(100vw,calc(var(--vh)*16/9));aspect-ratio:16/9;border-radius:28px;overflow:hidden;will-change:transform,opacity}
 .film video{display:block;width:100%;height:100%;object-fit:cover}
 .film button{position:absolute;right:var(--gut);bottom:clamp(14px,3vh,28px);width:46px;height:46px;display:grid;place-items:center;border-radius:50%;color:#fff;background:rgb(0 0 0/.45);box-shadow:inset 0 0 0 1.5px rgb(255 255 255/.45);transition:background .2s,color .2s}
 @media (hover:hover){.film button:hover{background:#fff;color:#000}}
+.film-dn{position:absolute;left:50%;bottom:clamp(22px,3.8vh,36px);margin-left:-14px}
 .film .pa,.film .on .pl{display:none}.film .on .pa{display:block}
 
 /* 1. hero */
-.stage{height:calc(var(--vh)*3.7);display:grid}.stage .pin{grid-area:1/1;align-self:start}
-.back{z-index:0}.front{z-index:2;pointer-events:none}.front a{pointer-events:auto}
+.stage{height:calc(var(--vh)*4.6);display:grid}.stage .pin{grid-area:1/1;align-self:start}
+.back{z-index:0}.front{z-index:2;pointer-events:none;opacity:0}.front a{pointer-events:auto}
 .w{position:absolute;font:700 clamp(110px,18.6vw,360px)/.8 var(--display);letter-spacing:-.065em;will-change:transform;white-space:nowrap;top:43%;margin-top:-.42em}
 .w1{left:calc(var(--gut) - .05em)}.w2{right:var(--gut)}
 .poster{position:absolute;left:50%;top:46%;width:min(78vw,96vh);height:auto;transform:translate(-50%,-50%);transition:opacity .4s}
@@ -263,11 +266,11 @@ html .md-cm-box h3{font:700 clamp(36px,6vw,54px)/.96 var(--display);letter-spaci
 html .md-cm-box>p{font-size:15px}html .md-row b{font:600 19px/1.2 var(--display);letter-spacing:-.025em}html .md-row small{font-size:14px}
 html .md-sw input:checked+i{background:var(--or)}html .md-sw input:focus-visible+i{outline-color:#000}
 html .md-toast{--md-bg:#000;--md-ink:#fff;border:0;border-radius:6px 999px 999px 6px}html .md-toast.ok::before{background:var(--or);color:#000}
-html .md-top .ring .pr{stroke:var(--or)}html .md-top:focus-visible{outline-color:var(--or)}
+html.at-hero .md-top{opacity:0;visibility:hidden}html .md-top .ring .pr{stroke:var(--or)}html .md-top:focus-visible{outline-color:var(--or)}
 @media (max-width:760px){html .md-ck{padding:22px;gap:18px;border-radius:10px 34px 34px 10px}html .md-ck-tx p{font-size:14px}html .md-ck .md-b{padding:0 12px}html .md-cm-ac .md-b{padding:0 16px}}
 
 @media (max-width:900px){
-  .film{box-sizing:content-box;padding-top:82px}
+  .film-v{border-radius:18px}
   .w{font-size:min(43vw,23vh);margin:0}.w1{top:11.5%}.w2{top:auto;bottom:29.5%}
   .poster{width:112vw;top:45%}
   .hero-b{flex-direction:column;align-items:stretch;gap:18px}.hero-b p{font-size:17px}

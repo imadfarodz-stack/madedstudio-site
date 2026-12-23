@@ -18,10 +18,10 @@
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='5' fill='%23000'/%3E%3Cpath d='M5 19h9M8 19v-3L6.5 9.500l8-3 3 2.300M14.500 6.500l3-1.500' fill='none' stroke='%23ff5a14' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
 <link rel="preload" href="fonts/inter-tight-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="site.css?v=2612210925">
-<link rel="stylesheet" href="arm-studio.css?v=12">
+<link rel="stylesheet" href="arm-studio.css?v=13">
 <script src="arm-go.js?v=2"></script>
 <script type="importmap">{"imports":{"three":"/vendor/three/three.module.min.js","three/addons/":"/vendor/three/addons/"}}</script>
-<script type="module" src="arm-studio.js?v=14"></script>
+<script type="module" src="arm-studio.js?v=15"></script>
 <script src="site.js?v=2612212030" defer></script>
 </head>
 <body>
@@ -40,23 +40,24 @@
 </nav>
 
 <main id="main">
-<!-- The launch film, silent and on repeat. With reduced motion or data saver it waits as a picture until Play. -->
-<section class="film" id="film" aria-label="Film of the arm">
-  <video id="filmV" muted loop playsinline preload="none" width="1920" height="1080" aria-label="3D animation: the orange MS arm comes out of the dark, reads a blue cube and sorts it into its bin.">
-    <source src="videos/arm-film-s.mp4" type="video/mp4" media="(max-width:900px)"><source src="videos/arm-film.mp4" type="video/mp4">
-  </video>
-  <button type="button" id="filmB" aria-label="Play the film"><svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true"><path class="pl" d="M7 4.500v15l12.500-7.500z"/><path class="pa" d="M6.500 5h4v14h-4zM13.500 5h4v14h-4z"/></svg></button>
-  <script>{const v=document.getElementById("filmV"),b=document.getElementById("filmB");let on=!matchMedia("(prefers-reduced-motion:reduce)").matches&&!(navigator.connection&&navigator.connection.saveData),see=true;
-    const still=()=>{if(!v.currentTime)v.poster="images/arm/film.webp";},go=()=>on&&see?v.play().catch(e=>{if(e.name==="NotAllowedError"){on=false;still();}}):v.pause();
-    v.onplaying=()=>{b.classList.add("on");b.setAttribute("aria-label","Pause the film");};v.onpause=()=>{b.classList.remove("on");b.setAttribute("aria-label","Play the film");};
-    b.onclick=()=>{on=v.paused;go();};if(!on)still();go();new IntersectionObserver(e=>{see=e[e.length-1].isIntersecting;go();}).observe(v);}</script>
-</section>
-
-<!-- 1. The arm picks the cube up as you scroll -->
+<!-- 1. The film, then the arm picks the cube up as you scroll -->
 <section class="stage" id="stage">
   <div class="pin back" aria-hidden="true">
     <span class="w w1" data-w1>Pick</span><span class="w w2" data-w2>it up.</span>
     <div class="mq" id="mq"><p data-dir="-1"><span>Your phone<b></b>Your hand<b></b>VR<b></b>Gamepad<b></b></span><span>Your phone<b></b>Your hand<b></b>VR<b></b>Gamepad<b></b></span><span>Your phone<b></b>Your hand<b></b>VR<b></b>Gamepad<b></b></span></p><p data-dir="1"><span>It moves how you move<b></b></span><span>It moves how you move<b></b></span><span>It moves how you move<b></b></span></p></div>
+  </div>
+  <!-- The page opens with the launch film, silent and on repeat. As you scroll it gets smaller and the arm and its words appear in its place (arm-studio.js). With reduced motion or data saver it waits as a picture until Play. -->
+  <div class="pin film" id="film" role="region" aria-label="Film of the arm">
+    <div class="film-v" id="filmBox">
+    <video id="filmV" muted loop playsinline preload="none" width="1920" height="1080" aria-label="3D animation: the orange MS arm comes out of the dark, reads a blue cube and sorts it into its bin.">
+      <source src="videos/arm-film-s.mp4#t=.8" type="video/mp4" media="(max-width:900px)"><source src="videos/arm-film.mp4#t=.8" type="video/mp4">
+    </video></div>
+    <button type="button" id="filmB" aria-label="Play the film"><svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true"><path class="pl" d="M7 4.500v15l12.500-7.500z"/><path class="pa" d="M6.500 5h4v14h-4zM13.500 5h4v14h-4z"/></svg></button>
+    <svg class="film-dn" id="filmDn" viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 9l7 7 7-7"/></svg>
+    <script>{const v=document.getElementById("filmV"),b=document.getElementById("filmB");let on=!matchMedia("(prefers-reduced-motion:reduce)").matches&&!(navigator.connection&&navigator.connection.saveData),see=true;
+      const still=()=>{if(!v.currentTime)v.poster="images/arm/film.webp";},go=()=>on&&see?v.play().catch(e=>{if(e.name==="NotAllowedError"){on=false;still();}}):v.pause();
+      v.onplaying=()=>{b.classList.add("on");b.setAttribute("aria-label","Pause the film");};v.onpause=()=>{b.classList.remove("on");b.setAttribute("aria-label","Play the film");};
+      b.onclick=()=>{on=v.paused;go();};if(!on)still();go();new IntersectionObserver(e=>{see=e[e.length-1].isIntersecting;go();}).observe(v);}</script>
   </div>
   <div class="pin front">
     <h1 class="vh">Pick it up.</h1>

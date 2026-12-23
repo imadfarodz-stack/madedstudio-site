@@ -37,8 +37,8 @@ function init(){
   const cg=new RoundedBoxGeometry(CUBE,CUBE,CUBE,3,0.03),cube=c=>{const m=mesh(cg,new THREE.MeshStandardMaterial({color:c,roughness:0.42}));scene.add(m);return m;};
   const cubes=[cube(COLORS[0]),cube(COLORS[2]),cube(COLORS[1])];
   const ring=new THREE.Mesh(new THREE.RingGeometry(0.24,0.27,48),new THREE.MeshBasicMaterial({color:0xff5a14,transparent:true,depthWrite:false}));ring.rotation.x=-Math.PI/2;scene.add(ring);
-  A.ready.then(async()=>{if(small)await import('/ms-arm/light.js').then(m=>m.lighten(A.arm)).catch(()=>{});G.dirty=true;kick();},()=>{});
-  G={r,scene,key,rim,A,C,ground,slab,cubes,ring,cam:new THREE.PerspectiveCamera(26,1,2,70),ray:new THREE.Raycaster()};
+  A.ready.then(async()=>{if(small)await import('/ms-arm/light.js').then(m=>m.lighten(A.arm)).catch(()=>{});G.dirty=true;G.warm=0;kick();},()=>{});
+  G={warm:0,r,scene,key,rim,A,C,ground,slab,cubes,ring,cam:new THREE.PerspectiveCamera(26,1,2,70),ray:new THREE.Raycaster()};
   size();
 }
 /* The canvas is higher than the screen by PAD above and below. Beside scrolling parts it hangs on the page itself (place('page')), so the
@@ -476,6 +476,7 @@ tuneSim();
 
 /* ---------- one loop for everything that follows the scroll ---------- */
 const S={stage:$('stage'),try:$('try'),sort:$('sort'),vr:$('vr'),hd:$('hd'),pd:$('pd'),more:moreS,build:$('build'),foot:$('foot'),ft:$('ftA'),duo,phone:$('phS'),tune:$('tune')},w1=D.querySelector('[data-w1]'),w2=D.querySelector('[data-w2]'),mq=$('mq'),mqP=[...mq.children],heroB=$('heroB'),bfoot=$('bfoot');
+const FILM=1,filmP=$('film'),filmV=$('filmBox'),filmB=$('filmB'),filmD=$('filmDn'),front0=S.stage.querySelector('.front');   // FILM: how many screens of scrolling the film takes
 const phones=[...$('phS').children];let mqW=[1,1],lastY=0,raf=0,lastT=performance.now();const sm={};
 const soft=(k,v)=>{if(sm[k]==null||calm||Math.abs(v-sm[k])>.5)sm[k]=v;else sm[k]+=(v-sm[k])*(1-Math.exp(-DT*(touch?18:11)));if(Math.abs(v-sm[k])<.0004)sm[k]=v;else busy=true;return sm[k];};
 let busy=false,DT=.016,slow=0,runs=0;
@@ -487,11 +488,18 @@ function frame(){
   // too slow for this device: draw a little less sharp
   if(wasBusy&&dt<.25){slow+=dt;if(++runs===45){if(slow/45>.0205&&sharp<SHARP.length-1){sharp++;sizeGL();}slow=runs=0;}}else slow=runs=0;
   const r={};for(const k in S)r[k]=S[k].getBoundingClientRect();const jobs=[];if(G)place(PINS.some(k=>r[k].top<=0&&r[k].bottom>=H));
-  if(seen(r.stage)){const p=soft('h',prog(r.stage)),a=ease(seg(p,.24,.5)),far=small?1.15:.62;
-    w1.style.transform=`translate3d(${(-a*W*far).toFixed(1)}px,0,0)`;w2.style.transform=`translate3d(${(a*W*far).toFixed(1)}px,0,0)`;
+  if(seen(r.stage)){
+    // first the film gets smaller (q 0 to 1) while the words and the arm appear, then the arm plays its part (p 0 to 1)
+    const s=soft('h',clamp(-r.stage.top/H,0,99)),q=clamp(s/FILM,0,1),p=clamp((s-FILM)/Math.max(.1,r.stage.height/H-1-FILM),0,1),come=ease(seg(q,.56,.98)),gone=q>=1,a=ease(seg(p,.24,.5)),far=small?1.15:.62;
+    filmP.style.display=gone?'none':'';                          // out of the way, the film also stops playing
+    if(!gone){const z=calm?1:1-.7*ease(seg(q,0,.74));filmV.style.transform=`scale(${z.toFixed(4)})`;filmV.style.opacity=(1-ease(seg(q,.4,.72))).toFixed(3);filmB.style.opacity=filmD.style.opacity=1-seg(q,0,.2);filmB.style.visibility=q>.2?'hidden':'';filmP.style.background=q>.02?'none':'';}
+    w1.style.opacity=w2.style.opacity=front0.style.opacity=come.toFixed(3);front0.style.visibility=come?'':'hidden';
+    if(R.classList.contains('gl-on')){const g=$('gl').style;g.transition=come<1?'none':'';g.opacity=come<1?come.toFixed(3):'';}
+    const off=(a+(calm?0:(1-come)*.12))*W*far;w1.style.transform=`translate3d(${(-off).toFixed(1)}px,0,0)`;w2.style.transform=`translate3d(${off.toFixed(1)}px,0,0)`;
     heroB.style.opacity=1-seg(p,.05,.16);heroB.style.visibility=p>.16?'hidden':'';
     mq.style.opacity=seg(p,.36,.5)*(1-seg(p,.94,1));mqP.forEach((m,i)=>{const d=+m.dataset.dir,x=((p*1.5+(calm?0:now*.02))*mqW[i]*.5)%mqW[i];m.style.transform=`translate3d(${(d<0?-x:x-mqW[i]).toFixed(1)}px,0,0)`;});
-    if(!calm)busy=true;if(G)jobs.push(()=>hero(p,pinBox(r.stage),pinClip(r.stage)));}
+    // while only the film shows, the arm is drawn a few times to get it ready, then waits
+    if(come||G&&G.warm<4){if(!calm)busy=true;if(G){G.warm++;jobs.push(()=>hero(p,pinBox(r.stage),pinClip(r.stage)));}}}
   if(seen(r.try)){let m=false;for(let k=dt;k>0;k-=.02)m=stepTry(Math.min(k,.02))||m;if(m)busy=true;if(G){const b=playBox();jobs.push(()=>tryScene(b,b));}}
   if(seen(r.sort)){const p=soft('s',prog(r.sort));if(G)jobs.push(()=>sorting(p,pinBox(r.sort),pinClip(r.sort)));}
   if(seen(r.vr)){const p=soft('v',prog(r.vr)),a=H>W?0:seg(p,.24,.36);vrT.style.opacity=1-a;vrT.style.visibility=a===1?'hidden':'';if(!calm&&p<.6)busy=true;if(G)jobs.push(()=>vrScene(p,pinBox(r.vr),pinClip(r.vr)));}
