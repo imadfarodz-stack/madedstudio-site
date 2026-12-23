@@ -103,3 +103,7 @@ The change between the two pages (an orange panel sweeps from left to right and 
 - Landing page, controls: `#hands` (`handScene`) plays a short loop of a hand and the arm copies it; `#pads` (`padScene`) lets a game controller and a phone take turns. Nothing there reads a real camera or gamepad. `files/ms-hand.bin` is the MIT licensed generic WebXR hand (`files/ms-hand-license.txt`), `files/ms-pad.bin` is our own controller shape without a brand.
 - Landing page, `#more` (`more`): four words, the scroll plays one short demo for each. The learning numbers come from the studio's simulation.
 - Landing page, Android app: the button `#apk` downloads `files/MS_ARM.apk` as a plain link; the panel `#dl` only shows the steps. Its version number and Android version are typed in `arm.html`, so change them there with each new app.
+
+## Homepage preview with a new first screen (`home-v3.html`, served at /home-v3)
+
+- Not linked, noindex. Same page as `index.html`; only the first screen differs (`home-v3.css`, `home-v3.js`).
