@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<meta name="referrer" content="no-referrer">
+<title>Download</title>
+<!-- The files lie locked on the branch "backup-files". The key is the part of the link after #, which browsers never send anywhere.
+     To take everything offline, delete that branch and this page. -->
+<style>
+@font-face{font-family:Montserrat;src:url(/fonts/montserrat-latin-var.woff2) format("woff2");font-weight:100 900;font-display:swap}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;display:grid;place-items:center;padding:24px;background:#fff;color:#0a0a0b;font:16px/1.45 Montserrat,system-ui,sans-serif}
+main{width:100%;max-width:440px}h1{margin:0 0 6px;font-size:28px;font-weight:600;letter-spacing:-.01em}p{margin:0 0 24px;color:#5f6068}
+button{position:relative;display:flex;justify-content:space-between;gap:12px;width:100%;min-height:60px;align-items:center;margin:0 0 12px;padding:0 20px;border:1px solid #c9cad1;border-radius:16px;background:#fff;color:inherit;font:inherit;font-weight:600;text-align:start;cursor:pointer;overflow:hidden}
+button:first-child{background:#0a0a0b;border-color:#0a0a0b;color:#fff}button span:last-child{font-weight:500;white-space:nowrap}
+button i{position:absolute;left:0;bottom:0;height:5px;width:0;background:#ff5a14}:focus-visible{outline:2px solid #2a62b8;outline-offset:2px}
+</style>
+</head>
+<body><main><h1>MS ARM backup</h1><p id="say" role="status">Loading…</p><div id="list"></div></main>
+<script>
+(async function(){
+var say=document.getElementById('say'),list=document.getElementById('list'),R='https://raw.githubusercontent.com/imadfarodz-stack/madedstudio-site/backup-files/';
+var NAMES={1:'Essentials',2:'Films and cartoon pictures',3:'Brand kit',4:'Extras'},key,id,store=null;
+function wait(ms){return new Promise(function(k){setTimeout(k,ms)})}
+// a piece that fails is asked for again, so a weak connection only costs that piece
+async function get(u,fresh){for(var n=0;;n++){try{var r=await fetch(u,fresh?{cache:'no-store'}:{});if(!r.ok)throw r.status;return new Uint8Array(await r.arrayBuffer())}catch(e){if(n>7)throw e;say.textContent='Weak connection, trying again…';await wait(1500*(n+1))}}}
+async function open(name){var u=R+id+'/'+name,b=null,hit=store&&await store.match(u).catch(function(){});
+  b=hit?new Uint8Array(await hit.arrayBuffer()):await get(u);
+  var out=await crypto.subtle.decrypt({name:'AES-GCM',iv:b.subarray(0,12),additionalData:new TextEncoder().encode(id+'/'+name)},key,b.subarray(12));
+  if(store&&!hit)await store.put(u,new Response(b)).catch(function(){});return out}
+try{
+  var h=location.hash.slice(1).replace(/-/g,'+').replace(/_/g,'/');if(h.length<43)throw 'link';
+  key=await crypto.subtle.importKey('raw',Uint8Array.from(atob(h.slice(0,43)+'='),function(c){return c.charCodeAt(0)}),'AES-GCM',false,['decrypt']);
+  id=new TextDecoder().decode(await get(R+'now.txt',true)).trim();
+  // finished pieces stay in this browser until the file is complete, so a closed page goes on where it stopped
+  try{(await caches.keys()).forEach(function(k){if(/^msbackup-/.test(k)&&k!=='msbackup-'+id)caches.delete(k)});store=await caches.open('msbackup-'+id)}catch(e){}
+  var files=JSON.parse(new TextDecoder().decode(await open('list')));
+}catch(e){say.textContent=e==='link'||e&&e.name==='OperationError'?'This link is not complete. Copy the whole link again.':'Could not load. Check the connection and reload the page.';return}
+var START='Start with Essentials. Keep this page open until it is done.';say.textContent=START;
+files.forEach(function(f,i){
+  var b=document.createElement('button'),n=document.createElement('span'),s=document.createElement('span'),bar=document.createElement('i'),mb=Math.round(f.size/1e6)+' MB',busy=false,blob=null;
+  n.textContent=NAMES[f.name.replace(/\D*(\d).*/,'$1')]||f.name;s.textContent=mb;b.append(n,s,bar);list.append(b);
+  function save(){var a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=f.name;document.body.append(a);a.click();a.remove()}
+  b.onclick=async function(){if(busy)return;if(blob)return save();busy=true;s.textContent='0 %';
+    try{var parts=[];for(var k=0;k<f.parts;k++){parts.push(new Blob([await open(i+'-'+k)]));say.textContent=START;var q=Math.round((k+1)/f.parts*100);s.textContent=q+' %';bar.style.width=q+'%'}
+      blob=new Blob(parts,{type:'application/zip'});if(blob.size!==f.size)throw 0;save();s.textContent='Done';say.textContent=f.name+' is in your downloads. Press again to save it once more.';
+      if(store)for(k=0;k<f.parts;k++)store.delete(R+id+'/'+i+'-'+k);
+    }catch(e){blob=null;s.textContent=mb;say.textContent='It stopped. Press the button again, it goes on where it stopped.'}
+    busy=false}});
+})();
+</script>
+</body>
+</html>
