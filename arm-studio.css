@@ -40,7 +40,7 @@ h2 span{color:var(--or)}
 /* the launch film opens the page: as large as fits, never cut at the sides because words stand there. It lies over the big words but under the
    canvas: on top of it, Chrome drew the arm only in part */
 .film{z-index:0;display:grid;place-items:center;background:#000}
-.film-v{width:min(100vw,calc(var(--vh)*16/9));aspect-ratio:16/9;border-radius:28px;overflow:hidden;will-change:transform,opacity}
+.film-v{width:min(100vw,calc(var(--vh)*16/9));aspect-ratio:16/9;border-radius:28px;overflow:hidden;will-change:opacity}
 .film video{display:block;width:100%;height:100%;object-fit:cover}
 .film button{position:absolute;right:var(--gut);bottom:clamp(14px,3vh,28px);width:46px;height:46px;display:grid;place-items:center;border-radius:50%;color:#fff;background:rgb(0 0 0/.45);box-shadow:inset 0 0 0 1.5px rgb(255 255 255/.45);transition:background .2s,color .2s}
 @media (hover:hover){.film button:hover{background:#fff;color:#000}}
