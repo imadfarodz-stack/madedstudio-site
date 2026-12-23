@@ -5,7 +5,7 @@ import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 import { buildArm, buildCell, beltTex, mesh, BINS, BELT, CUBE, COLORS, DEG, fk, ik, jointsOk, surfaceAt, clamp, lerp } from '/arm-studio-model.js?v=6';
-import { WORDS } from './words.js?v=7';
+import { WORDS } from './words.js?v=8';
 import { lighten } from './light.js?v=1';
 import { bake } from './bake.js?v=1';
 import { HandState } from '/arm-hand.js?v=1';
@@ -16,10 +16,11 @@ import { calm, SOFT, POP, run, done, rect, clip, enter, swap, digits, resize, gl
 const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
 const read = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } };
 const save = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} };
-const buzz = p => { try { navigator.vibrate?.(p); } catch {} };
+const buzz = p => { try { if (CFG.buzz) navigator.vibrate?.(p); } catch {} };
+const TOOK = [22, 45, 60];                                     // the gripper closed on a cube
 
 /* ---------- words ---------- */
-const CFG = Object.assign({lang: '', speed: 60, hand: false, gfx: 'auto', fps: false}, read('msarm.phone.v1', {}));
+const CFG = Object.assign({lang: '', speed: 60, hand: false, gfx: 'auto', fps: false, look: true, buzz: true}, read('msarm.phone.v1', {}));
 const keep = () => save('msarm.phone.v1', CFG);
 if (!['en', 'fr', 'ar'].includes(CFG.lang)) CFG.lang = {fr: 'fr', ar: 'ar'}[(read('msarm.settings.v1', {}).lang || navigator.language || 'en').slice(0, 2)] || 'en';
 const t = (s, v) => {
@@ -196,7 +197,7 @@ function grab() {
   if (st.held || !sim() || st.tgt.grip > .5) return;
   const p = tcp(); let best = null, bd = .2;
   for (const c of st.cubes) { const q = c.m.position, d = Math.hypot(q.x - p.x, q.z - p.z); if (d < bd && Math.abs(q.y - p.y) < .18) { bd = d; best = c; } }
-  if (best) { best.state = 'held'; best.vy = 0; st.held = best; buzz(12); }
+  if (best) { best.state = 'held'; best.vy = 0; st.held = best; buzz(TOOK); }
 }
 function letGo() { const c = st.held; if (c) { st.held = null; c.state = 'fall'; c.vy = 0; } }
 function moveCubes(dt) {
@@ -237,14 +238,16 @@ function aim(j, force) {
   if (!force) { const c = clearance(n); if (c > 0 && !(isFinite(c) && c <= clearance(st.tgt) + 1e-6)) return false; }
   st.tgt = n; ctlT = st.time; wake = 1; return true;
 }
+let atEdge = false, edgeT = -9;
+function edge(hit) { if (hit && !atEdge && st.time - edgeT > .4) { edgeT = st.time; buzz(35); } if (hit) atEdge = true; else if (st.time - edgeT > .15) atEdge = false; }   // one short knock when a joint reaches its end
 function jog(dYaw, dR, dY) {                                  // move the tool, sliding along a limit when one way is blocked
   const f = fk(st.tgt);
   for (const [a, b, c] of [[dYaw, dR, dY], [dYaw, dR, 0], [dYaw, 0, dY], [0, dR, dY], [dYaw, 0, 0], [0, dR, 0], [0, 0, dY]]) {
     if (!a && !b && !c) continue;
-    const j = ik(clamp(st.tgt.yaw + a, ...LIM.yaw), f.r + b, f.y + c);
-    if (j && aim({...j, grip: st.tgt.grip})) return true;
+    const j = ik(clamp(st.tgt.yaw + a, ...LIM.yaw), f.r + b, f.y + c), y0 = st.tgt.yaw;
+    if (j && aim({...j, grip: st.tgt.grip})) { edge(a !== dYaw || b !== dR || c !== dY || (Math.abs(dYaw) > .02 && Math.abs(st.tgt.yaw - y0) < Math.abs(dYaw) * .3)); return true; }
   }
-  return false;
+  edge(true); return false;
 }
 function servo(dt) {
   if (st.stop) { for (const k in st.vel) st.vel[k] = 0; return; }
@@ -257,7 +260,7 @@ function servo(dt) {
   }
   if (st.held) st.cur.grip = Math.max(st.cur.grip, (CUBE / 2 - .035) / .295);
 }
-const there = (tol = .8) => J3.every(k => Math.abs(st.tgt[k] - st.cur[k]) < tol) && (st.held || Math.abs(st.tgt.grip - st.cur.grip) < .04);
+const there = (tol = .8) => J3.every(k => Math.abs(st.tgt[k] - st.cur[k]) < tol) && (st.held || (LINK.kind === 'studio' && st.tgt.grip < .5 && st.cur.grip < .5) || Math.abs(st.tgt.grip - st.cur.grip) < .04);
 function hold() { st.tgt = {...st.cur}; for (const k in st.vel) st.vel[k] = 0; }
 // true when the person may move the arm now; says why not otherwise
 function may() {
@@ -338,13 +341,17 @@ function stepPlay(dt) {
 // the short job behind "Pick up a cube": three poses, then the arm is yours with the cube in it
 function pickOne() {
   endMode(); if (st.held) letGo();
-  const c = atPick() || addCube(Math.floor(Math.random() * 3), BELT.x, BELT.top + CUBE / 2, BELT.pickZ + .02), p = c.m.position, y = BELT.top + CUBE / 2;
-  const a = [Math.atan2(-p.z, p.x) / DEG, Math.hypot(p.x, p.z)], q = (h, grip, wait) => ({...ik(...a, h), grip, wait});
-  st.mode = 'pick'; P.i = 0; P.wait = -1; P.list = [q(y + .6, 1, 0), q(y, 1, .05), q(y, 0, .45), q(y + .9, 0, 0)]; aim(P.list[0], true);
+  const c = atPick() || addCube(Math.floor(Math.random() * 3), BELT.x, BELT.top + CUBE / 2, BELT.pickZ + .02); poses(pickPath(c.m.position));
 }
+// the poses to take a cube, and to put it in a box; null when the arm can't get there
+const way = (yaw, r, list) => { const l = list.map(([h, grip, wait]) => { const j = ik(yaw, r, h); return j && jointsOk(j) && J3.every(k => j[k] >= LIM[k][0] - .01 && j[k] <= LIM[k][1] + .01) ? {...j, grip, wait} : null; }); return l.includes(null) ? null : l; };
+function pickPath(p) { const y = p.y, a = [Math.atan2(-p.z, p.x) / DEG, Math.hypot(p.x, p.z)]; for (const up of [.9, .6, .35]) { const l = way(...a, [[y + Math.min(up, .6), 1, 0], [y, 1, .05], [y, 0, .45], [y + up, 0, 0]]); if (l) return l; } return null; }
+const boxPath = b => way(b.yaw, b.r, [[b.h + .8, 0, 0], [b.h + .8, 1, .4]]);
+function poses(list) { if (!list) return; st.mode = 'pick'; P.i = 0; P.wait = -1; P.list = list; aim(list[0], true); }
 function stepPick(dt) {
-  if (P.wait < 0) { if (there(.5)) { P.wait = 0; grab(); } return; }
-  P.wait += dt; if (P.wait < P.list[P.i].wait) { grab(); return; }
+  ctlT = st.time; const s = P.list[P.i], act = () => { if (!sim()) return; if (s.grip < .5) grab(); else if (st.held) letGo(); };
+  if (P.wait < 0) { if (there(LINK.kind === 'studio' ? 2 : .5)) { P.wait = 0; act(); } return; }
+  P.wait += dt; if (P.wait < s.wait) { act(); return; }
   if (++P.i >= P.list.length) { st.mode = ''; return; }
   P.wait = -1; aim(P.list[P.i], true);
 }
@@ -456,7 +463,7 @@ function stepBle(dt) {
 }
 
 /* ---------- the studio's arm over the internet (PeerJS, same messages as the studio's own remote) ---------- */
-const RM = {peer: null, conn: null, drive: false, last: null, rx: 0, auto: false, t: 0, ask: 0, ms: null, cubes: [], sent: '', send(m) { try { if (this.conn?.open) this.conn.send(m); } catch {} }};
+const RM = {peer: null, conn: null, drive: false, last: null, rx: 0, auto: false, t: 0, shut: null, ask: 0, ms: null, cubes: [], sent: '', send(m) { try { if (this.conn?.open) this.conn.send(m); } catch {} }};
 const pack = j => [+j.yaw.toFixed(2), +j.sh.toFixed(2), +j.el.toFixed(2), +j.grip.toFixed(3)], unpack = a => ({yaw: +a[0], sh: +a[1], el: +a[2], grip: +a[3]});
 const loadPeer = () => window.Peer ? Promise.resolve() : new Promise((ok, no) => { const s = el('script', {src: 'https://cdn.jsdelivr.net/npm/peerjs@1.5.5/dist/peerjs.min.js', onload: ok, onerror: no}); document.head.append(s); });
 async function join(code) {
@@ -482,7 +489,7 @@ function leaveStudio() {
   const p = RM.peer; RM.busy = false; if (!p) return;
   try { RM.conn?.close(); } catch {} try { p.destroy(); } catch {}
   RM.cubes.forEach(m => { scene.remove(m); m.material.dispose(); });
-  Object.assign(RM, {peer: null, conn: null, drive: false, last: null, auto: false, cubes: [], sent: '', ms: null});
+  Object.assign(RM, {peer: null, conn: null, drive: false, last: null, auto: false, cubes: [], sent: '', ms: null, shut: null});
   if (LINK.kind === 'studio') { LINK.kind = 'sim'; st.mode = ''; st.belt = false; st.stop = false; hold(); } draw();
 }
 function fromStudio(m) {
@@ -503,7 +510,7 @@ function fromStudio(m) {
 function stepStudio(dt) {
   if (LINK.kind !== 'studio') return;
   const m = RM.last, a = 1 - Math.exp(-dt * 24);
-  if (m) { const c = unpack(m.meas && m.meas.every(isFinite) ? m.meas : m.cur); for (const k in c) st.cur[k] = lerp(st.cur[k], c[k], a); }
+  if (m) { const c = unpack(m.meas && m.meas.every(isFinite) ? m.meas : m.cur); for (const k in c) st.cur[k] = lerp(st.cur[k], c[k], a); const shut = c.grip < .5; if (shut && RM.shut === false && nearTool()) buzz(TOOK); RM.shut = shut; }      // the computer's arm took a cube
   if (performance.now() - RM.rx > (CTL.on ? 4000 : 8000)) { leaveStudio(); toast('The link closed'); again(); return; }
   RM.ask += dt; if (RM.ask > 1) { RM.ask = 0; RM.send({t: 'ping', ts: performance.now()}); }
   RM.t += dt; if (RM.t < 1 / 30) return; RM.t = 0; RM.send({t: 'hb'});      // the studio holds the arm when these stop
@@ -577,7 +584,7 @@ addEventListener('pagehide', closeRoom);
 
 /* ---------- the phone as a controller: only sticks and buttons, the arm is on the computer (or in front of you) ---------- */
 const ME = read('msarm.phone.id') || (() => { const n = [...crypto.getRandomValues(new Uint32Array(2))].map(x => x.toString(36)).join(''); save('msarm.phone.id', n); return n; })();       // so the computer knows this phone when the link comes back
-const CTL = {on: false, code: '', tries: 0, wait: false, lock: null, end: -9, full: false};
+const CTL = {on: false, code: '', tries: 0, wait: false, lock: null, full: false};
 const reach = () => LINK.kind !== 'sim' || !!ROOM.code;      // is there an arm to drive somewhere else than on this screen?
 function again() { if (!CTL.on || !CTL.code || CTL.tries >= 2) return; CTL.tries++; CTL.wait = true; setTimeout(() => { CTL.wait = false; if (CTL.on && !reach() && !RM.peer) join(CTL.code); }, 900); }
 async function wide() {                                       // a browser allows this only after a tap
@@ -781,7 +788,7 @@ function duskDraw(back) {
   scene.overrideMaterial = null; scene.background = bg; gl.setRenderTarget(b); gl.render(one, none); gl.setRenderTarget(back); DRESS.list.forEach(d => d[0].geometry.instanceCount = 2);
 }
 function stereo(m) {                                          // the same paint, for both eyes
-  let c = DRESS.mats.get(m); if (c) return c; const o = {map: m.map, vertexColors: m.vertexColors, side: m.side, transparent: m.transparent, opacity: m.opacity, depthWrite: m.depthWrite};
+  let c = DRESS.mats.get(m); if (c) return c; const o = {map: m.map, vertexColors: m.vertexColors, side: m.side, transparent: m.transparent, opacity: m.opacity, depthWrite: m.depthWrite, depthTest: m.depthTest};
   c = m.isMeshBasicMaterial ? new THREE.MeshBasicMaterial(o) : new THREE.MeshLambertMaterial(o); c.color = m.color; if (m.emissive && !m.isMeshBasicMaterial) { c.emissive = m.emissive; c.emissiveIntensity = m.emissiveIntensity; }
   c.onBeforeCompile = h => {
     Object.assign(h.uniforms, {eA: ST.A, eO: ST.O, eS: ST.S});
@@ -822,7 +829,7 @@ function look(L, wide) {                                       // draws the arm 
 function drawVR() {
   const c = VR.cam, w = fitW, h = fitH; c.position.copy(VPOS);
   if (head(c.quaternion)) { if (!VR.q) center(); c.quaternion.premultiply(VR.q); } else { if (!VR.look) center(); c.rotation.set(VR.look[0], VR.look[1], 0, 'YXZ'); }
-  c.updateMatrixWorld();
+  c.updateMatrixWorld(); showLook(c);
   // the lenses are 62 mm apart, about 160 CSS pixels an inch; each eye's picture reaches from the middle to the very edge of the screen
   const off = Math.min(w / 4, 31 / (25.4 / 160)), tan = Math.tan(c.fov * DEG / 2) / (h / 2), a = 4 / (w * tan), meet = .005, L = {a, o: 1 - 4 * off / w - a * meet, y: 2 / (h * tan), all: .95 / (Math.max(off, w / 2 - off) * tan + .02)};
   const every = vstep()[1]; VR.fresh = true; if (every === 1) { look(L); return; }
@@ -837,14 +844,44 @@ function drawVR() {
   }
   gl.setScissorTest(false); gl.setViewport(0, 0, w, h);
 }
+/* ---------- look to pick: look at a cube for two seconds and the arm takes it, then at a box and it goes in ---------- */
+const LOOK = {t: 0, on: null, off: 0, rest: 0, ring: null, dot: null, add: 0, dir: new THREE.Vector3(), v: new THREE.Vector3(), far: 4}, HOLD = 2;
+const allCubes = () => LINK.kind === 'studio' ? RM.cubes : st.cubes.filter(c => c.state === 'belt' || c.state === 'table').map(c => c.m);
+const nearTool = () => { const p = tcp(); return RM.cubes.some(({position: q}) => Math.hypot(q.x - p.x, q.z - p.z) < .24 && Math.abs(q.y - p.y) < .24); };
+const holding = () => LINK.kind === 'studio' ? st.tgt.grip < .5 && nearTool() : !!st.held;
+function lookSet() {                                          // the ring that fills, and the dot in the middle of the view
+  if (LOOK.ring) return; const m = (color, opacity) => new THREE.MeshBasicMaterial({color, opacity, transparent: true, depthTest: false, depthWrite: false}), add = (g, c, o, n) => { const q = new THREE.Mesh(g, m(c, o)); q.renderOrder = n; q.frustumCulled = false; q.visible = false; scene.add(q); return q; };
+  LOOK.back = add(new THREE.RingGeometry(.027, .036, 40), 0x0c0d0f, .28, 20); LOOK.ring = add(new THREE.RingGeometry(.027, .036, 60, 1, Math.PI / 2, -Math.PI * 2), 0xf0560c, 1, 21); LOOK.ring.material.side = THREE.DoubleSide; LOOK.dot = add(new THREE.CircleGeometry(.006, 16), 0x0c0d0f, .75, 22);
+}
+const looks = () => VR.on && CFG.look && LINK.kind !== 'ble' && !st.stop && !st.mode && !st.belt && !(LINK.kind === 'studio' && (!RM.drive || RM.auto));
+function lookCubes() {                                        // something to look at: three cubes in reach on the belt
+  if (!sim() || !CFG.look || st.mode || st.belt || st.held) return; const has = st.cubes.filter(c => (c.state === 'belt' || c.state === 'table') && pickPath(c.m.position)); if (has.length) return;
+  [.85, .38, -.1].forEach((z, i) => { if (!st.cubes.some(c => c.state === 'belt' && Math.abs(c.m.position.z - z) < CUBE + .03)) addCube(i, BELT.x - .1, BELT.top + CUBE / 2, z); });
+}
+function stepLook(dt) {
+  if (!VR.on || !CFG.look) return; LOOK.rest = Math.max(0, LOOK.rest - dt); if (!looks() || LOOK.rest > 0) { LOOK.t = 0; LOOK.on = null; if (!st.mode) LOOK.add = 0; return; }
+  if ((LOOK.add += dt) > 1.2) { LOOK.add = 0; lookCubes(); }
+  const c = VR.cam, d = c.getWorldDirection(LOOK.dir), v = LOOK.v; let best = null, near = 1, far = 4;
+  const see = (o, x, y, z, size) => { v.set(x, y, z).sub(c.position); const n = v.length(), a = v.divideScalar(n).angleTo(d) / (Math.atan(size / n) + .022 + (LOOK.on === o ? .02 : 0)); if (a < near) { near = a; best = o; far = n; } };     // a little wider than the thing itself, and wider still once it is chosen
+  if (holding()) for (const b of BINS) see(b, b.x, b.h * .6, b.z, .34); else for (const m of allCubes()) see(m, m.position.x, m.position.y, m.position.z, CUBE * .6);
+  if (best !== LOOK.on) { if (LOOK.on && !best && (LOOK.off += dt) < .25) return; LOOK.on = best; LOOK.t = 0; LOOK.off = 0; LOOK.path = best && (best.isMesh ? pickPath(best.position) : boxPath(best)); if (LOOK.path) buzz(8); }
+  LOOK.off = 0; LOOK.far = lerp(LOOK.far, best ? far - .25 : 4, 1 - Math.exp(-dt * 10)); if (!LOOK.path || !best) { LOOK.t = 0; return; }
+  if ((LOOK.t += dt) < HOLD) return;
+  const path = best.isMesh ? pickPath(best.position) : boxPath(best); LOOK.t = 0; LOOK.on = null; LOOK.rest = .8; if (!path) return; buzz(15); ROOM.mine = st.time; poses(path);
+}
+function showLook(c) {
+  if (!LOOK.ring) return; const on = looks(), n = LOOK.far, s = n, full = Math.min(1, LOOK.t / HOLD), can = on && LOOK.on && LOOK.path;
+  LOOK.dot.visible = on; LOOK.back.visible = LOOK.ring.visible = !!can; for (const q of [LOOK.dot, LOOK.back, LOOK.ring]) if (q.visible) { q.position.copy(c.position).addScaledVector(c.getWorldDirection(LOOK.dir), n); q.quaternion.copy(c.quaternion); q.scale.setScalar(s); q.updateMatrixWorld(); }
+  if (can) LOOK.ring.geometry.setDrawRange(0, Math.round(full * 60) * 6);
+}
 $('#bVR').onclick = async () => {
-  const c = el('input', {type: 'checkbox', checked: CFG.hand}), f = el('input', {type: 'checkbox', checked: CFG.fps}), ok = dialog(t('VR'), [el('p', {textContent: t('Put the phone in a VR box. The gamepad drives, or your hand.')}), el('label', {className: 'ck'}, c, t('Use my hand in VR')), el('label', {className: 'ck'}, f, t('Show FPS')), gfxPick()], t('Start VR'), t('Cancel'));
-  if (!await ok) return; CFG.hand = c.checked; CFG.fps = f.checked; keep(); showFps();
+  const c = el('input', {type: 'checkbox', checked: CFG.hand}), f = el('input', {type: 'checkbox', checked: CFG.fps}), k = el('input', {type: 'checkbox', checked: CFG.look}), ok = dialog(t('VR'), [el('p', {textContent: t('Put the phone in a VR box. The gamepad drives, or your hand.')}), el('label', {className: 'ck'}, k, t('Look at a cube to pick it up')), el('label', {className: 'ck'}, c, t('Use my hand in VR')), el('label', {className: 'ck'}, f, t('Show FPS')), gfxPick()], t('Start VR'), t('Cancel'));
+  if (!await ok) return; CFG.hand = c.checked; CFG.fps = f.checked; CFG.look = k.checked; keep(); showFps();
   try { await DeviceOrientationEvent?.requestPermission?.(); } catch {}
   try { await document.documentElement.requestFullscreen?.({navigationUI: 'hide'}); } catch {}
   try { await screen.orientation?.lock?.('landscape'); } catch {}
   try { VR.lock = await navigator.wakeLock?.request('screen'); } catch {}
-  land(); VR.on = true; VR.q = VR.look = VR.now = null; VR.turn.set(0, 0, 0); startPace(); paint(); dress(true); $('#app').style.visibility = 'hidden'; $('#vr').hidden = false; $('#vr').append(gl.domElement); controls.enabled = false; scene.background = new THREE.Color(0xe9ebef); floor.visible = true; fit(true);
+  land(); VR.on = true; VR.q = VR.look = VR.now = null; VR.turn.set(0, 0, 0); startPace(); lookSet(); lookCubes(); Object.assign(LOOK, {t: 0, on: null, rest: 1.5, add: 0}); paint(); dress(true); $('#app').style.visibility = 'hidden'; $('#vr').hidden = false; $('#vr').append(gl.domElement); controls.enabled = false; scene.background = new THREE.Color(0xe9ebef); floor.visible = true; fit(true);
   $('#vrTxt').classList.remove('off'); setTimeout(() => $('#vrTxt').classList.add('off'), 5000); if (HAND.on) stopHand(); if (CFG.hand) startHand('environment');
 };
 // simpler paint: nearly the same look for about half the work of the graphics chip
@@ -861,7 +898,7 @@ function paint() {
   on ? scene.add(PAINT.sky) : scene.remove(PAINT.sky);
 }
 function leaveVR() {
-  if (!VR.on) return; VR.on = false; SEEN.n = 2; VR.now = null; dress(false); savePace(); paint(); $('#app').style.visibility = ''; $('#vr').hidden = true; scene.background = null; floor.visible = false; if (HAND.on || HAND.busy) stopHand();
+  if (!VR.on) return; VR.on = false; SEEN.n = 2; VR.now = null; dress(false); LOOK.dot.visible = LOOK.back.visible = LOOK.ring.visible = false; savePace(); paint(); $('#app').style.visibility = ''; $('#vr').hidden = true; scene.background = null; floor.visible = false; if (HAND.on || HAND.busy) stopHand();
   if (document.fullscreenElement) document.exitFullscreen?.().catch(() => {}); try { screen.orientation?.unlock?.(); } catch {} try { VR.lock?.release(); } catch {} show(page, 0);
 }
 document.addEventListener('fullscreenchange', () => { if (!document.fullscreenElement) leaveVR(); });
@@ -919,6 +956,36 @@ $('#sGo').onclick = () => sorting() ? endSort() : startSort();
 $('#mGo').onclick = () => st.mode === 'play' ? endMode() : play(sel);
 $('#mRep').onclick = () => { const m = MV[sel]; if (m) { m.loop = !m.loop; saveMV(); draw(); } };
 $('#mRen').onclick = async () => { const m = MV[sel]; if (!m) return; const was = mvName(m), n = await askName(was); if (n && n !== was) { m.name = n; saveMV(); draw(); } };
+/* ---------- a move for another phone: the whole move is in the link, so it needs no server ---------- */
+// one move as bytes: version, repeats and cube, name, then 7 bytes a step (three angles in hundredths of a degree, gripper and wait together)
+function packMove(m) {
+  const name = new TextEncoder().encode(m.name.slice(0, 28)), b = new Uint8Array(3 + name.length + m.steps.length * 7), d = new DataView(b.buffer); b.set([1, (m.loop ? 1 : 0) | (m.cube ? 2 : 0), name.length]); b.set(name, 3);
+  m.steps.forEach((s, i) => { const at = 3 + name.length + i * 7; J3.forEach((k, n) => d.setInt16(at + n * 2, Math.round(s[k] * 100))); b[at + 6] = (s.grip > .5 ? 128 : 0) | Math.min(127, Math.round((s.wait || 0) * 20)); });
+  let t = ''; b.forEach(x => t += String.fromCharCode(x)); return btoa(t).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+}
+function unpackMove(t) {                                      // null when it isn't a move this arm can do
+  try {
+    if (!/^[\w-]{14,4000}$/.test(t)) return null; const b = Uint8Array.from(atob(t.replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt(0)), d = new DataView(b.buffer), n = b[2], at = 3 + n, c = (b.length - at) / 7;
+    if (b[0] !== 1 || c < 1 || c % 1) return null; const name = new TextDecoder('utf-8', {fatal: true}).decode(b.subarray(3, at)).replace(/[\u0000-\u001f\u202a-\u202e\u2066-\u2069]/g, '').trim().slice(0, 28) || 'Move 1', steps = [];
+    for (let i = 0; i < c; i++) { const s = {}; J3.forEach((k, j) => s[k] = d.getInt16(at + i * 7 + j * 2) / 100); if (J3.some(k => s[k] < LIM[k][0] - .5 || s[k] > LIM[k][1] + .5)) return null; J3.forEach(k => s[k] = clamp(s[k], ...LIM[k])); const g = b[at + i * 7 + 6]; steps.push({...s, grip: g & 128 ? 1 : 0, wait: (g & 127) / 20}); }
+    return {name, loop: !!(b[1] & 1), ...(b[1] & 2 ? {cube: true} : {}), steps};
+  } catch { return null; }
+}
+$('#mSh').onclick = async () => {
+  const m = MV[sel]; if (!m) return; buzz(8); const url = 'https://maded.studio/ms-arm/?move=' + packMove(m), body = [];
+  if (url.length < 1100) try {                               // longer than that is too fine for a camera
+    const {default: qrcode} = await import('/vendor/qrcode/qrcode.js'), q = qrcode(0, 'L'); q.addData(url); q.make(); const n = q.getModuleCount(), k = Math.max(3, Math.floor(1100 / (n + 8))), c = el('canvas', {className: 'qr', width: (n + 8) * k, height: (n + 8) * k}), g = c.getContext('2d');
+    c.setAttribute('role', 'img'); c.setAttribute('aria-label', t('Code with this move')); g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.width); g.fillStyle = '#0c0d0f'; for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) if (q.isDark(y, x)) g.fillRect((x + 4) * k, (y + 4) * k, k, k); body.push(c);
+  } catch {}
+  body.push(el('p', {textContent: t(body.length ? 'Scan this with the camera of the other phone.' : 'This move is long, so send it as a link.')}));
+  if (!await dialog(mvName(m), body, t('Send link'), t('Close'))) return;
+  try { if (navigator.share) await navigator.share({title: 'MS ARM', text: t('A move for the MS arm: {n}', {n: mvName(m)}), url}); else { await navigator.clipboard.writeText(url); toast('Link copied'); } } catch {}
+};
+async function gotMove(code) {
+  const m = unpackMove(code); if (!m) { toast('This code holds no move for this arm'); return; } go('moves'); const same = MV.findIndex(x => packMove(x) === packMove(m)); if (same >= 0) { sel = same; draw(); toast('You already have this move'); return; }
+  if (!await dialog(t('A move for you'), [el('p', {}, el('b', {textContent: mvName(m)}), el('br'), many(m))], t('Save it'), t('Cancel'))) return;
+  MV.push(m); sel = MV.length - 1; saveMV(); draw(); toast('Move saved');
+}
 $('#mDel').onclick = () => { const m = MV[sel], i = sel; if (!m) return; if (st.mode === 'play') endMode(); MV.splice(i, 1); sel = Math.max(0, Math.min(sel, MV.length - 1)); saveMV(); draw(); toast('Move deleted', 'Undo', () => { MV.splice(i, 0, m); sel = i; saveMV(); draw(); }); };
 $('#wSim').onclick = () => { leaveStudio(); unlink(); };
 $('#bBle').onclick = findBle;
@@ -933,6 +1000,7 @@ function gfxPick() {
   LOOKS.forEach(k => { const b = el('button', {type: 'button', textContent: t(k[0].toUpperCase() + k.slice(1)), onclick: () => { CFG.gfx = k; keep(); show(); Q.i = 1; Object.assign(VQ, {i: 1, n: 0, sum: 0, good: 0, top: false}); paint(); if (gl) fit(true); } }); b.dataset.g = k; seg.append(b); }); show(); return box;
 }
 const gfxRow = () => $('#gfx').replaceChildren(gfxPick());
+$('#buzzOn').checked = CFG.buzz; $('#buzzOn').onchange = e => { CFG.buzz = e.target.checked; keep(); buzz(TOOK); };
 function showFps() { $('#fpsOn').checked = CFG.fps; $('#fps').hidden = !CFG.fps; } $('#fpsOn').onchange = e => { CFG.fps = e.target.checked; keep(); showFps(); }; showFps();
 const FPS = {n: 0, t: 0};
 function countFps(gap) {
@@ -996,10 +1064,10 @@ let last = 0, uiT = 0, drew = false;
 function step(dt) {
   st.time += dt; const pad = gamepad(); const s = sticks; let x = s[0].x || s[2].x, y = s[0].y || s[2].y, h = s[1].y || s[3].y;
   if (pad && (pad[0] || pad[1] || pad[2]) && !st.stop && !(LINK.kind === 'studio' && !RM.drive) && !(LINK.kind === 'ble' && !BLE.ready)) { byHand(); x += pad[0]; y += pad[1]; h += pad[2]; }
-  if ((x || y || h) && !st.stop) { const went = jog(-x * 70 * speed() * dt, -y * 1.6 * speed() * dt, -h * 1.6 * speed() * dt); if (CTL.on && !went && st.time - CTL.end > .5) { CTL.end = st.time; buzz(25); } }      // a short knock at the end of the way
+  if ((x || y || h) && !st.stop) jog(-x * 70 * speed() * dt, -y * 1.6 * speed() * dt, -h * 1.6 * speed() * dt); else if (!HAND.on) atEdge = false;
   stepHand(dt);
   if (!st.stop) { if (st.mode === 'sort' && sim()) stepSort(dt); else if (st.mode === 'play') stepPlay(dt); else if (st.mode === 'pick') stepPick(dt); }
-  if (LINK.kind === 'studio') stepStudio(dt); else if (!(LINK.kind === 'ble' && (st.mode === 'sort' || BLE.sync > 0))) servo(dt);
+  stepLook(dt); if (LINK.kind === 'studio') stepStudio(dt); else if (!(LINK.kind === 'ble' && (st.mode === 'sort' || BLE.sync > 0))) servo(dt);
   A.applyPose(st.cur, !!st.held); A.arm.updateMatrixWorld(true);
   if (sim()) moveCubes(dt); stepBle(dt); stepRoom(dt);
 }
@@ -1060,6 +1128,7 @@ async function start() {
   // the logo keeps drawing itself until the arm is ready, so the page opens in one smooth move with the arm already there
   if (READY && $('#intro') && !calm) $('header .logo svg').style.opacity = 0;
   if (READY && $('#intro')) await Promise.race([READY, new Promise(k => setTimeout(k, 6000))]); else READY?.then(() => { if (!calm) run(gl.domElement, [{opacity: 0}, {opacity: 1}], 300, 'ease-out'); });
+  const mv = new URLSearchParams(location.search).get('move'); if (mv) { history.replaceState(null, '', location.pathname + '#moves'); setTimeout(gotMove, 900, mv); }
   opening($('header .logo svg'), was); const k = [...$('#' + page).children].filter(e => !e.hidden).flatMap(e => e.className === 'tiles' ? [...e.children] : e);
   if (!calm) { k.forEach((e, i) => enter(e, i * 1.6, 160, 46)); run($('nav'), [{transform: 'translateY(100%)'}, {transform: 'none'}], 800, SOFT, {delay: 200}); run($('.mark'), [{opacity: 0, transform: 'scale(1.25)'}, {opacity: 1, transform: 'none'}], 1300, SOFT, {delay: 450}); }
 }
@@ -1090,4 +1159,4 @@ login.known().catch(() => false).then(ok => {
     b.disabled = false;
   };
 });
-if (location.hostname === 'localhost') window.__ms = {ROOM, CTL, openCtl, leaveCtl, join, openRoom, closeRoom, allow, st, S, P, REC, BLE, RM, LINK, HAND, VR, VQ, MV, step, render, draw, heard, stop, play, startSort, endSort, pickOne, goHome, go, start, jog, fk, G, gl: () => gl, glideCam, TILT, camera, Q, scene, drawVR, paceVR, vstep, ST, startPace, get WARP() { return WARP; }};
+if (location.hostname === 'localhost') window.__ms = {ROOM, CTL, openCtl, leaveCtl, join, openRoom, closeRoom, allow, st, S, P, REC, BLE, RM, LINK, HAND, VR, VQ, MV, step, render, draw, heard, stop, play, startSort, endSort, pickOne, goHome, go, start, jog, fk, G, gl: () => gl, glideCam, TILT, camera, Q, scene, drawVR, paceVR, LOOK, stepLook, pickPath, boxPath, packMove, unpackMove, gotMove, HOLD, vstep, ST, startPace, get WARP() { return WARP; }};

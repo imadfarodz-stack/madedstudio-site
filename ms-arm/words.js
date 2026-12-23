@@ -1,5 +1,15 @@
 // English text: [French, Arabic]. English with no entry stays English.
 export const WORDS = {
+  'Look at a cube to pick it up': ['Regarder un cube pour le prendre', 'انظر إلى مكعب لالتقاطه'],
+  'Vibration': ['Vibration', 'الاهتزاز'],
+  'Code with this move': ['Code de ce geste', 'رمز هذه الحركة'],
+  'Scan this with the camera of the other phone.': ['Scannez ce code avec l\'appareil photo de l\'autre téléphone.', 'امسح هذا الرمز بكاميرا الهاتف الآخر.'],
+  'This move is long, so send it as a link.': ['Ce geste est long, envoyez-le par lien.', 'هذه الحركة طويلة، أرسلها كرابط.'],
+  'Send link': ['Envoyer', 'إرسال الرابط'], 'Close': ['Fermer', 'إغلاق'],
+  'A move for the MS arm: {n}': ['Un geste pour le bras MS : {n}', 'حركة لذراع MS: {n}'],
+  'This code holds no move for this arm': ['Ce code ne contient pas de geste pour ce bras', 'لا يحتوي هذا الرمز على حركة لهذه الذراع'],
+  'You already have this move': ['Vous avez déjà ce geste', 'لديك هذه الحركة بالفعل'],
+  'A move for you': ['Un geste pour vous', 'حركة لك'], 'Save it': ['Enregistrer', 'احفظها'],
   'Controller': ['Manette', 'وحدة تحكم'],
   'This phone drives the arm on the computer': ['Ce téléphone pilote le bras affiché sur l\'ordinateur', 'هذا الهاتف يتحكم بالذراع على الحاسوب'],
   'Type the code from the computer': ['Tapez le code affiché sur l\'ordinateur', 'اكتب الرمز الظاهر على الحاسوب'],
