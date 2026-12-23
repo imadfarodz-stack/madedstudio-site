@@ -43,8 +43,8 @@ function init(){
 }
 /* The canvas is higher than the screen by PAD above and below. Beside scrolling parts it hangs on the page itself (place('page')), so the
    3D moves with the words however fast you scroll; while a part stands still on the screen, so does the canvas. G.off: screen top to canvas top. */
-const PAD=touch?220:140,SHARP=[1.75,1.4,1.1];let sharp=0;$('gl').style.cssText=`top:${-PAD}px;height:calc(100lvh + ${2*PAD}px)`;
-function sizeGL(){if(!G)return;const c=$('gl');G.cw=c.clientWidth;G.ch=c.clientHeight;G.off??=PAD;G.r.setPixelRatio(Math.min(devicePixelRatio||1,SHARP[sharp]));G.r.setSize(G.cw,G.ch,false);G.dirty=true;}
+const PAD=touch?220:140,SHARP=[1.75,1.4,1.1];let sharp=0,fine=0;const FINE=[2.5,2,1.5];$('gl').style.cssText=`top:${-PAD}px;height:calc(100lvh + ${2*PAD}px)`;
+function sizeGL(){if(!G)return;const c=$('gl');G.cw=c.clientWidth;G.ch=c.clientHeight;G.off??=PAD;G.r.setPixelRatio(Math.min(devicePixelRatio||1,G.fine?FINE[fine]:SHARP[sharp]));G.r.setSize(G.cw,G.ch,false);G.dirty=true;}
 function place(pinned){const st=$('gl').style;if(pinned){G.off=PAD;if(G.at!=='pin'){G.at='pin';st.position='fixed';st.top=-PAD+'px';st.transform='';}return;}
   const y=Math.min(scrollY-PAD,D.body.offsetHeight-G.ch);G.off=scrollY-y;if(G.at!==y){if(typeof G.at!=='number'){st.position='absolute';st.top='0';}G.at=y;st.transform=`translate3d(0,${y}px,0)`;}}
 /* aim the renderer at a box of the screen, cut off at clip; false when nothing of it can be seen */
@@ -366,15 +366,17 @@ for(const n of ['pointerleave','pointercancel'])duo.addEventListener(n,()=>{DU.o
 const sig=[...$('sig').children],SG={t:0,w:0,on:0};
 function signal(dt){                                          // your moves travel from the phone to the arm
   const b=duo.getBoundingClientRect(),l=dvL.parentElement.getBoundingClientRect(),p=dvP.parentElement.getBoundingClientRect();
-  if(b.width!==SG.w){SG.w=b.width;const x1=p.left+p.width/2-b.left,x2=l.left+l.width/2-b.left,y1=p.top-b.top-8,y2=l.top-b.top-8,up=Math.min(y1,y2)-(small?62:128);sig[0].setAttribute('d',`M${x1} ${y1}C${x1} ${up} ${x2} ${up} ${x2} ${y2}`);SG.n=sig[0].getTotalLength();}
+  if(b.width!==SG.w){SG.w=b.width;const x1=p.left+p.width/2-b.left,x2=l.left+l.width/2-b.left,y1=p.top-b.top-8,y2=l.top-b.top-8,up=Math.min(y1,y2)-(small?62:128);SG.up=p.top>l.bottom;sig[0].setAttribute('d',SG.up?`M${x1} ${y1}V${dvL.closest('.dv').getBoundingClientRect().bottom-b.top+10}`:`M${x1} ${y1}C${x1} ${up} ${x2} ${up} ${x2} ${y2}`);SG.n=sig[0].getTotalLength();}
   SG.t+=dt*.42;SG.on=clamp(SG.on+(dt?dt*4:-.05),0,1);const s=small?5:7;
-  sig.slice(1).forEach((m,i)=>{const k=calm&&!DU.on?(i+.5)/5:(SG.t+i/5)%1,o=sig[0].getPointAtLength(k*SG.n);m.setAttribute('d',`M${-s} ${-s*.86}H0A${s*.86} ${s*.86} 0 0 1 0 ${s*.86}H${-s}Z`);m.setAttribute('transform',`translate(${o.x.toFixed(1)} ${o.y.toFixed(1)}) rotate(180)`);m.style.opacity=Math.min(1,k*8,(1-k)*8)*(calm?1:.25+.75*SG.on);});
+  sig.slice(1).forEach((m,i)=>{const n=SG.up?2:5;if(i>=n){m.style.opacity=0;return;}const k=calm&&!DU.on?(i+.5)/n:(SG.t+i/n)%1,o=sig[0].getPointAtLength(k*SG.n);m.setAttribute('d',`M${-s} ${-s*.86}H0A${s*.86} ${s*.86} 0 0 1 0 ${s*.86}H${-s}Z`);m.setAttribute('transform',`translate(${o.x.toFixed(1)} ${o.y.toFixed(1)}) rotate(${SG.up?-90:180})`);m.style.opacity=Math.min(1,k*8,(1-k)*8)*(calm?1:.25+.75*SG.on);});
 }
 function rooms(dt){
   const auto=!DU.on&&!calm,x=auto?Math.sin(now*.7):DU.x,y=auto?.5+.4*Math.sin(now*.47+1):DU.y,g=at(clamp(-x*42,-44,44),2.25+.25*Math.cos(x*1.4),lerp(2.2,.55,y),auto?(Math.sin(now*.9)>0?1:.1):.9);
   const a=1-Math.exp(-dt*6),b=1-Math.exp(-dt*4);let m=auto?1:0;for(const k in DU.cur){if(!isFinite(g[k]))continue;DU.cur[k]+=(g[k]-DU.cur[k])*a;DU.far[k]+=(DU.cur[k]-DU.far[k])*b;m+=Math.abs(g[k]-DU.far[k])>.05?1:0;}
   if(m)busy=true;G.cubes.forEach(c=>c.visible=false);G.ring.visible=false;signal(m?dt:0);
-  for(const [el,j,v] of [[dvL,DU.far,{fov:24,p:V(5.4,3.1,small?8.6:7.1),t:V(small?.8:.75,1.2,0),dy:.05}],[dvP,DU.cur,{fov:31,p:V(8.6,4.6,13),t:V(.92,1.3,0),dy:.02}]]){pose(j,false);const r=el.getBoundingClientRect();draw(r,r,v,'light');}
+  // the eye follows the arm a little, so it stays in the middle of the screen whichever way it turns
+  for(const [el,j,x,y,z,f,h] of [[dvL,DU.far,4.6,1.9,8.6,24,1.52],[dvP,DU.cur,7.7,3.3,13,30.5,1.5]]){pose(j,false);const n=Math.hypot(x,z),h0=heldPos(),side=lerp(.4,((h0.x*z-h0.z*x)/n-.75)/2,.6),t=V(side*z/n,h,-side*x/n),r=el.getBoundingClientRect();
+    draw(r,r,{fov:f,p:V(t.x+x,t.y+y,t.z+z),t},'light');}
 }
 
 /* ---------- the arm you can use ---------- */
@@ -493,7 +495,7 @@ function frame(){
   const wasBusy=busy;raf=0;busy=false;const n=performance.now(),dt=clamp((n-lastT)/1000,0,.3);lastT=n;now=(n-t0)/1000;DT=Math.min(dt,.05);
   if(TL.last){const k=1-Math.exp(-DT*9);TL.x+=(TL.tx-TL.x)*k;TL.y+=(TL.ty-TL.y)*k;if(Math.abs(TL.tx-TL.x)+Math.abs(TL.ty-TL.y)>.006)busy=true;}
   // too slow for this device: draw a little less sharp
-  if(wasBusy&&dt<.25){slow+=dt;if(++runs===45){if(slow/45>.0205&&sharp<SHARP.length-1){sharp++;sizeGL();}slow=runs=0;}}else slow=runs=0;
+  if(wasBusy&&dt<.25){slow+=dt;if(++runs===45){if(slow/45>.0205){if(G?.fine){if(fine<FINE.length-1){fine++;sizeGL();}}else if(sharp<SHARP.length-1){sharp++;sizeGL();}}slow=runs=0;}}else slow=runs=0;
   const r={};for(const k in S)r[k]=S[k].getBoundingClientRect();const jobs=[];
   const mid=Math.round(soft('mid',clamp((innerHeight-H)/2,0,90)));if(mid!==MID){MID=mid;for(const e of pins)e.style.top=mid+'px';for(const k in S)r[k]=S[k].getBoundingClientRect();}
   if(G)place(PINS.some(k=>r[k].top<=MID&&r[k].bottom>=H+MID));
@@ -521,6 +523,7 @@ function frame(){
   if(seen(r.pd)&&G)jobs.push(()=>padScene(dt));
   if(seen(r.more)&&G){const p=soft('m',prog(r.more));jobs.push(()=>more(p,pinBox(r.more),pinClip(r.more)));}
   if(seen(r.build)){const p=soft('b',prog(r.build));bfoot.style.opacity=small?1:seg(p,.45,.58);if(G)jobs.push(()=>explode(p,pinBox(r.build),pinClip(r.build)));}
+  if(G){const f=r.duo.top<H*.8&&r.duo.bottom>H*.2;if(f!==!!G.fine){G.fine=f;slow=runs=0;sizeGL();}}
   if(seen(r.duo)&&G)jobs.push(()=>rooms(dt));
   if(seen(r.phone)&&!calm){const p=soft('p',clamp((H-r.phone.top)/(H+r.phone.height),0,1));phones.forEach((m,i)=>{m.style.transform=`translate3d(0,${((i===1?-1:1)*(p-.5)*-70+(i===1?-14:14)).toFixed(1)}px,0)${turned()}`;});}
   if(seen(r.tune)&&!TN.used){const p=calm?1:soft('t',ease(seg((H-$('tnS').getBoundingClientRect().top)/H,.25,.95)));if(p!==TN.p){TN.p=p;tuneDraw();}}
@@ -544,7 +547,7 @@ addEventListener('scroll',kick,{passive:true});D.addEventListener('visibilitycha
 size();D.fonts?.ready.then(size);
 function start(){t0=performance.now();try{init();}catch(e){G=null;R.classList.add('no-gl');console.warn(e);}kick();}
 if(D.readyState==='complete')setTimeout(start,30);else addEventListener('load',()=>setTimeout(start,30));
-if(/^(localhost|127)/.test(location.hostname))window.__land={T,FA,get sharp(){return sharp},HN,PD,TL,IN,get G(){return G},sm,kick};
+if(/^(localhost|127)/.test(location.hostname))window.__land={T,FA,get sharp(){return sharp+(G?.fine?'/fine '+fine:'')},HN,PD,TL,IN,get G(){return G},sm,kick};
 
 /* ---------- the Android app: the link downloads the file by itself, this panel says so and shows how to install it ---------- */
 {const dl=D.querySelector('#dl'),qr=dl.querySelector('canvas');let drawn=false;
