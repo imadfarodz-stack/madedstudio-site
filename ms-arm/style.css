@@ -137,8 +137,8 @@ nav .mid span{transition:scale .26s var(--pop),background .25s}nav .mid[aria-cur
 .face::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;box-shadow:inset 0 0 0 0 var(--stop);transition:box-shadow .26s var(--pop)}.halt .face::after{box-shadow:inset 0 0 0 5px var(--stop)}
 #stop i{transition:border-radius .35s,scale .26s var(--pop)}#stop.on i{scale:1.2}#stop:active{scale:.95}
 #cam:not([hidden]){animation:cam .26s var(--pop)}@keyframes cam{from{opacity:0;scale:.3;translate:0 60px}}
-#intro{position:fixed;inset:0;z-index:5;pointer-events:none;display:grid;place-items:center}#intro b{position:absolute;inset:0;background:var(--bg)}#intro svg{position:relative;width:min(56vw,300px);overflow:visible}
-#intro path{stroke-width:1.6;stroke-dasharray:1100;fill-opacity:0;stroke:var(--ink);animation:trace 1.5s cubic-bezier(.5,0,.2,1) infinite alternate;transition:fill-opacity .3s}#intro path+path{stroke:var(--or)}#intro .full path{animation:none;fill-opacity:1}#intro path:first-child{fill:var(--ink)}@keyframes trace{from{stroke-dashoffset:1100}to{stroke-dashoffset:0}}
+#intro{position:fixed;inset:0;z-index:5;pointer-events:none;display:grid;place-items:center}#intro b{position:absolute;inset:0;background:var(--bg)}@keyframes breathe{from{opacity:1}to{opacity:.35}}#intro svg:not(.full){animation:breathe .9s ease-in-out .9s infinite alternate}#intro svg{position:relative;width:min(56vw,300px);overflow:visible}
+#intro path{stroke-width:1.6;stroke-dasharray:1100;fill-opacity:0;stroke:var(--ink);animation:trace .9s cubic-bezier(.4,0,.2,1) both;transition:fill-opacity .3s}#intro path+path{stroke:var(--or)}#intro .full path{animation:none;fill-opacity:1}#intro path:first-child{fill:var(--ink)}@keyframes trace{from{stroke-dashoffset:1100}to{stroke-dashoffset:0}}
 @media (max-height:700px){nav .ind{top:68px}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after,*::backdrop{transition:none!important;animation:none!important}#intro{display:none}}
 @media (orientation:landscape) and (max-height:520px){.face{height:200px}#drive{overflow-y:auto}.grow{min-height:220px}}
