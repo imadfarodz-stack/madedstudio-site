@@ -457,7 +457,7 @@
 "Tune": "الضبط",
 "Turn this on only after you solder one thin wire to the middle leg of the potentiometer inside the base, shoulder and elbow servos. The Health tab can then see where the real joints are.": "شغّل هذا فقط بعد لحام سلك رفيع بالرجل الوسطى للمقاومة المتغيرة داخل محركات القاعدة والكتف والمرفق. عندها يرى تبويب الصحة مواضع المفاصل الحقيقية.",
 "Turntable and joints": "القرص الدوار والمفاصل",
-"Two hands: your left hand (blue) turns the base as you move it left or right. Your right hand (orange) sets the height and reach and pinches to grip.": "يدان: اليسرى (زرقاء) تدير القاعدة عند تحريكها يمينًا أو يسارًا. اليمنى (برتقالية) تضبط الارتفاع والمد وتقرص للإمساك.",
+"Two hands, with Reach with depth off: your left hand (blue) turns the base as you move it left or right. Your right hand (orange) sets the height and reach and pinches to grip.": "يدان، عند إيقاف المد بالعمق: اليسرى (زرقاء) تدير القاعدة عند تحريكها يمينًا أو يسارًا. اليمنى (برتقالية) تضبط الارتفاع والمد وتقرص للإمساك.",
 "Type a line to send": "اكتب سطرًا للإرسال",
 "USB cable": "كابل USB",
 "USB cable, A to B": "كابل USB من A إلى B",

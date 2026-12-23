@@ -457,7 +457,7 @@
 "Tune": "Réglage",
 "Turn this on only after you solder one thin wire to the middle leg of the potentiometer inside the base, shoulder and elbow servos. The Health tab can then see where the real joints are.": "Activez ceci seulement après avoir soudé un fil fin à la patte centrale du potentiomètre dans les servos de la base, de l'épaule et du coude. L'onglet Santé voit alors où sont les vrais axes.",
 "Turntable and joints": "Plateau et articulations",
-"Two hands: your left hand (blue) turns the base as you move it left or right. Your right hand (orange) sets the height and reach and pinches to grip.": "Deux mains : la gauche (bleue) tourne la base quand vous la bougez de côté. La droite (orange) règle la hauteur et la portée, et pince pour saisir.",
+"Two hands, with Reach with depth off: your left hand (blue) turns the base as you move it left or right. Your right hand (orange) sets the height and reach and pinches to grip.": "Deux mains, avec « Avancer avec la profondeur » désactivé : la gauche (bleue) tourne la base quand vous la bougez de côté. La droite (orange) règle la hauteur et la portée, et pince pour saisir.",
 "Type a line to send": "Tapez une ligne à envoyer",
 "USB cable": "Câble USB",
 "USB cable, A to B": "Câble USB A vers B",

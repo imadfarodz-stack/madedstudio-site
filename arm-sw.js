@@ -1,8 +1,8 @@
 // Keeps MS ARM Studio working without internet. The network always comes first,
 // so a new release shows up on the next load; the saved copy is the fallback.
-const CACHE = 'arm-32';
+const CACHE = 'arm-33';
 const FILES = [
-  '/arm-studio', '/arm.enc', '/arm-login.txt', '/images/arm/hero.webp', '/images/arm/film.webp', '/arm-go.js', '/arm-math.js', '/arm-valid.js', '/arm-build.js', '/arm-anim.js', '/arm-fx.js', '/arm-hand.js', '/files/ms-parts.bin', '/arm.webmanifest', '/images/arm/icon-192.png',
+  '/arm-studio', '/arm.enc', '/arm-login.txt', '/images/arm/hero.webp', '/images/arm/film.webp', '/arm-go.js', '/arm-math.js', '/arm-valid.js', '/arm-build.js', '/arm-anim.js', '/arm-fx.js', '/arm-hand.js', '/arm-hand-worker.js', '/files/ms-parts.bin', '/arm.webmanifest', '/images/arm/icon-192.png',
   '/images/arm/ui/sort.webp', '/images/arm/ui/hand.webp', '/images/arm/ui/build.webp', '/fonts/montserrat-latin-var.woff2',
   '/vendor/three/three.module.min.js',
   '/vendor/three/addons/controls/OrbitControls.js',
@@ -35,6 +35,10 @@ const FILES = [
   '/files/i18n/fr.json', '/files/i18n/ar.json'
 ];
 
+// The hand tracking files (17 MB) never change under these names. They are kept the first time they are used, for both apps.
+const HAND = /^\/vendor\/hand\//;
+const keptHand = async req => { const c = await caches.open('hand-1'), k = new URL(req.url).pathname, s = await c.match(k); if (s) return s; const r = await fetch(req); if (r.ok) c.put(k, r.clone()); return r; };
+
 self.addEventListener('install', e => e.waitUntil(
   caches.open(CACHE).then(c => c.addAll(FILES.map(f => new Request(f, {cache: 'no-cache'})))).then(() => self.skipWaiting())
 ));
@@ -54,6 +58,7 @@ async function fresh(req, key) {
 self.addEventListener('fetch', e => {
   const u = new URL(e.request.url);
   if (e.request.method !== 'GET' || u.origin !== location.origin) return;
+  if (HAND.test(u.pathname)) { e.respondWith(keptHand(e.request)); return; }
   // /arm is the landing page. It needs the internet; without it, the saved studio opens instead.
   if (/^\/arm(\.html)?$/.test(u.pathname)) { if (e.request.mode === 'navigate') e.respondWith(fetch(e.request).catch(() => Response.redirect('/arm-studio' + u.search))); return; }
   const path = u.pathname === '/arm-studio.html' ? '/arm-studio' : u.pathname;

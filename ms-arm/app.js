@@ -8,7 +8,7 @@ import { buildArm, buildCell, beltTex, mesh, BINS, BELT, CUBE, COLORS, DEG, fk, 
 import { WORDS } from './words.js?v=9';
 import { lighten } from './light.js?v=1';
 import { bake } from './bake.js?v=1';
-import { HandState } from '/arm-hand.js?v=1';
+import { HandPilot, HandEye, chase } from '/arm-hand.js?v=2';
 import * as login from './login.js?v=1';
 import { native, hear } from './native.js?v=3';
 import { calm, SOFT, POP, run, done, rect, enter, swap, digits, resize, glide, island, openFrom, closeTo } from './anim.js?v=3';
@@ -268,8 +268,8 @@ function jog(dYaw, dR, dY) {                                  // move the tool, 
 function servo(dt) {
   if (st.stop) { for (const k in st.vel) st.vel[k] = 0; return; }
   for (const k in VMAX) {
-    const top = VMAX[k] * speed(), err = st.tgt[k] - st.cur[k];
-    st.vel[k] += clamp(clamp(err * 5, -top, top) - st.vel[k], -top * 5 * dt, top * 5 * dt);
+    const live = handLive() && k !== 'grip', top = VMAX[k] * (live && sim() ? Math.min(1, speed() / .6) : speed()), err = st.tgt[k] - st.cur[k];   // a hand may use all of the speed on the arm on the screen, never on a real one
+    st.vel[k] += clamp((live ? chase(err, top, top * 5) : clamp(err * 5, -top, top)) - st.vel[k], -top * 5 * dt, top * 5 * dt);
     let n = st.cur[k] + st.vel[k] * dt;
     if ((err > 0 && n > st.tgt[k]) || (err < 0 && n < st.tgt[k])) { n = st.tgt[k]; st.vel[k] = 0; }
     st.cur[k] = n;
@@ -770,73 +770,42 @@ $('#bPad').onclick = () => {
 };
 
 /* ---------- the hand in front of the camera (MediaPipe, runs on the phone) ---------- */
-const MPV = 'https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14';
-const HAND = {on: false, busy: false, lm: null, stream: null, face: 'user', vt: -1, p: null, ref: null, pinch: false, fist: false, n: 0, freeze: 0, lost: 0};
+const HP = new HandPilot(), HAND = {on: false, busy: false, eye: null, stream: null, face: 'user', vt: -1, at: 0};
 const BONES = [[0, 1], [1, 2], [2, 3], [3, 4], [0, 5], [5, 6], [6, 7], [7, 8], [5, 9], [9, 10], [10, 11], [11, 12], [9, 13], [13, 14], [14, 15], [15, 16], [13, 17], [17, 18], [18, 19], [19, 20], [0, 17]];
-// One Euro filter: smooths hard when the hand is still, follows quickly when it moves
-const euro = (cut, beta) => { let x = null, dx = 0, t0 = 0; return {reset() { x = null; dx = 0; }, f(v, t) { if (x == null) { x = v; t0 = t; return v; } const dt = Math.max(.001, t - t0), al = c => 1 / (1 + 1 / (2 * Math.PI * c * dt)); t0 = t; dx += al(1) * ((v - x) / dt - dx); x += al(cut + beta * Math.abs(dx)) * (v - x); return x; }}; };
-const HS = new HandState();                                   // pinch and fist, the same rule as in the studio
-const HF = {x: euro(.8, 5), y: euro(.8, 5), s: euro(.4, 2)};
-// the search for the hand runs in its own thread and keeps the graphics chip free for the arm
-const beside = options => new Promise((ok, no) => {
-  if (!window.createImageBitmap) return no(); const w = new Worker('/ms-arm/hand-worker.js?v=1'), end = setTimeout(() => { w.terminate(); no(); }, 40000), it = {worker: w, busy: false};
-  w.onerror = () => { clearTimeout(end); w.terminate(); no(); };
-  w.onmessage = ({data: d}) => {
-    if (d.ready) { clearTimeout(end); w.onerror = () => it.busy = false; ok(it); } else if (d.fail) { clearTimeout(end); w.terminate(); no(); }
-    else { it.busy = false; if (HAND.on && !d.bad) sawHand(d.L, d.W); }
-  };
-  w.postMessage({load: MPV, options});
-});
 async function startHand(face) {
-  if (HAND.busy) return; HAND.busy = true; const want = HAND.ask = {}; $('#cam').hidden = false; put($('#camTxt'), t(native ? 'Loading' : 'Loading, about 10 MB the first time')); $('#bHand').setAttribute('aria-pressed', true);
+  if (HAND.busy) return; HAND.busy = true; const want = HAND.ask = {}; $('#cam').hidden = false; put($('#camTxt'), t(native ? 'Loading' : 'Loading, about 17 MB the first time')); $('#bHand').setAttribute('aria-pressed', true);
   try {
-    const stream = await navigator.mediaDevices.getUserMedia({video: {facingMode: {ideal: face}, width: {ideal: 640}, height: {ideal: 480}}, audio: false});
+    const stream = await navigator.mediaDevices.getUserMedia({video: {facingMode: {ideal: face}, width: {ideal: 640}, height: {ideal: 480}, frameRate: {ideal: 60}}, audio: false});
     HAND.stream = stream; const v = $('#vid'); v.srcObject = stream; await v.play();
-    if (!HAND.lm) {
-      const o = d => ({baseOptions: {modelAssetPath: 'https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task', delegate: d}, runningMode: 'VIDEO', numHands: 1, minHandDetectionConfidence: .6, minHandPresenceConfidence: .6, minTrackingConfidence: .6});
-      try { HAND.lm = await beside(o('CPU')); } catch {         // an old phone: in the page, as before
-        const V = await import(MPV + '/vision_bundle.mjs'), fs = await V.FilesetResolver.forVisionTasks(MPV + '/wasm');
-        try { HAND.lm = await V.HandLandmarker.createFromOptions(fs, o('GPU')); } catch { HAND.lm = await V.HandLandmarker.createFromOptions(fs, o('CPU')); }
-      }
-    }
+    if (!HAND.eye) HAND.eye = await HandEye.open({slow: 40, worker: '/ms-arm/hand-worker.js?v=2'});   // the graphics chip is for the arm: use it only when the processor is slow
+    HAND.eye.see = sawHand;
     if (HAND.ask !== want) { HAND.busy = false; stopHand(); return; }
-    Object.assign(HAND, {on: true, face, ref: null, p: null, vt: -1, fist: false, pinch: false}); HS.reset(); for (const k in HF) HF[k].reset();
+    Object.assign(HAND, {on: true, face, vt: -1}); HP.reset();
     $('#cam').classList.toggle('mirror', face === 'user'); byHand(); toast('Pinch closes, a fist pauses');
   } catch (e) { stopHand(); toast(e?.name === 'NotAllowedError' ? 'Allow the camera and try again' : 'Hand tracking could not start'); }
   HAND.busy = false;
 }
-function stopHand() { HAND.on = false; HAND.ask = null; HAND.p = null; HAND.stream?.getTracks().forEach(x => x.stop()); HAND.stream = null; $('#cam').hidden = true; $('#bHand').setAttribute('aria-pressed', false); }
+function stopHand() { HAND.on = false; HAND.ask = null; HP.reset(); HAND.stream?.getTracks().forEach(x => x.stop()); HAND.stream = null; $('#cam').hidden = true; $('#bHand').setAttribute('aria-pressed', false); }
 $('#bHand').onclick = () => HAND.on || HAND.busy ? stopHand() : may() && startHand('user');
+const handLive = () => HAND.on && HP.seen && !st.stop;
 function stepHand(dt) {
-  if (!HAND.on) return; const v = $('#vid'), now = performance.now() / 1000, eye = HAND.lm;
-  if (v.readyState >= 2 && v.currentTime !== HAND.vt && !eye.busy && !(VR.on && now - HAND.at < .06)) {
-    HAND.vt = v.currentTime; HAND.at = now;                   // in VR about 15 small pictures a second are searched, the rest of the phone is for the view
-    if (eye.worker) { eye.busy = true; (VR.on ? createImageBitmap(v, {resizeWidth: 320, resizeHeight: Math.round(320 * v.videoHeight / v.videoWidth), resizeQuality: 'low'}) : createImageBitmap(v)).then(frame => eye.worker.postMessage({frame, t: performance.now()}, [frame])).catch(() => eye.busy = false); }
-    else { let r; try { r = eye.detectForVideo(v, performance.now()); } catch { return; } sawHand(r.landmarks?.[0], r.worldLandmarks?.[0]); }
-  }
-  if (!HAND.p || HAND.fist || st.stop || (LINK.kind === 'studio' && !RM.drive)) { HAND.ref = null; return; }
+  if (!HAND.on) return; const v = $('#vid'), now = performance.now() / 1000;
+  // in VR about 15 small pictures a second are searched, the rest of the phone is for the view
+  if (v.readyState > 1 && v.currentTime !== HAND.vt && !(VR.on && now - HAND.at < .06) && HAND.eye.look(v, VR.on ? 320 : 0)) { HAND.vt = v.currentTime; HAND.at = now; }
+  if (!handLive() || HP.fist || !HP.ready || (LINK.kind === 'studio' && !RM.drive)) { HP.ref = null; return; }
   if (st.mode) byHand();
-  const h = HAND.p, c = VR.on ? VR.cam : camera, f = fk(st.tgt);
-  if (!HAND.ref) { HAND.ref = {...h, tool: new THREE.Vector3(f.x, f.y, f.z)}; if (HAND.pinch === st.tgt.grip > .5) setGrip(!HAND.pinch); return; }
-  const dz = (v, d) => Math.sign(v) * Math.max(0, Math.abs(v) - d), k = HAND.face === 'user' ? -1 : 1, dx = k * dz(h.x - HAND.ref.x, .012), dy = dz(HAND.ref.y - h.y, .012), dd = -k * dz(h.s / HAND.ref.s - 1, .07);
-  if (HAND.pinch === st.tgt.grip > .5) setGrip(!HAND.pinch); if (now < HAND.freeze) return;
-  const fw = c.getWorldDirection(new THREE.Vector3()); fw.y = 0; fw.normalize(); const p = HAND.ref.tool.clone().addScaledVector(new THREE.Vector3(-fw.z, 0, fw.x), dx * 4).addScaledVector(fw, dd * 2.4), a = 1 - Math.exp(-dt * 7), m = 2.4 * dt;
-  const dYaw = clamp((clamp(Math.atan2(-p.z, p.x) / DEG, ...LIM.yaw) - st.tgt.yaw) * a, -120 * dt, 120 * dt), dR = clamp((clamp(Math.hypot(p.x, p.z), .7, 2.95) - f.r) * a, -m, m), dY = clamp((clamp(HAND.ref.tool.y + dy * 3.2, .12, 3.1) - f.y) * a, -m, m);
-  if (Math.abs(dYaw) > .03 || Math.abs(dR) > .001 || Math.abs(dY) > .001) jog(dYaw, dR, dY);
+  if (HP.pinch === st.tgt.grip > .5) setGrip(!HP.pinch);
+  const fw = (VR.on ? VR.cam : camera).getWorldDirection(new THREE.Vector3()); fw.y = 0; if (fw.lengthSq() < 1e-6) fw.set(1, 0, 0); fw.normalize();
+  HP.step({dt, t: now, tool: () => ({...fk(st.tgt), yaw: st.tgt.yaw}), ahead: LINK.kind === 'studio' ? 0 : Math.max(...J3.map(k => Math.abs(st.tgt[k] - st.cur[k]))),
+    side: [-fw.z, fw.x], fwd: [fw.x, fw.z], depth: true, mirror: HAND.face === 'user', yaw: LIM.yaw, jog});
 }
-function sawHand(L, world) {
-  const v = $('#vid'), now = performance.now() / 1000, cv = $('#camCv'), g = cv.getContext('2d'); if (cv.width !== v.videoWidth) { cv.width = v.videoWidth; cv.height = v.videoHeight; }
-  const W = cv.width, H = cv.height, ar = W / H; g.clearRect(0, 0, W, H);
-  if (!L) { HAND.lost ||= now; if (now - HAND.lost > .4) { HAND.p = HAND.ref = null; for (const k in HF) HF[k].reset(); } put($('#camTxt'), t(HAND.p ? 'Moving' : 'No hand, the arm holds')); }
-  else {
-    HAND.lost = 0; const c = [0, 5, 9, 13, 17].reduce((a, i) => [a[0] + L[i].x / 5, a[1] + L[i].y / 5], [0, 0]), size = Math.max(.001, Math.hypot((L[0].x - L[9].x) * ar, L[0].y - L[9].y));
-    if (HS.update(L, world, ar, now)) {
-      if (HAND.fist && !HS.fist) HAND.ref = null;            // a fist lets you move your hand back
-      if (HS.pinch !== HAND.pinch) HAND.freeze = now + .18; HAND.fist = HS.fist; HAND.pinch = HS.pinch;
-    }
-    if (!VR.on) { g.strokeStyle = HAND.fist ? '#9a9da3' : '#ff6a2b'; g.lineWidth = 5; g.beginPath(); for (const [a, b] of BONES) { g.moveTo(L[a].x * W, L[a].y * H); g.lineTo(L[b].x * W, L[b].y * H); } g.stroke(); }
-    HAND.p = {x: HF.x.f(c[0], now), y: HF.y.f(c[1], now), s: HF.s.f(size, now)}; put($('#camTxt'), t(HAND.fist ? 'Fist, paused' : HAND.pinch ? 'Gripper closed' : 'Moving'));
-  }
+function sawHand(Ls, Ws) {
+  if (!HAND.on) return; const L = Ls[0], v = $('#vid'), now = performance.now() / 1000, cv = $('#camCv'), g = cv.getContext('2d'); if (cv.width !== v.videoWidth) { cv.width = v.videoWidth; cv.height = v.videoHeight; }
+  const W = cv.width, H = cv.height; g.clearRect(0, 0, W, H);
+  if (!L) { HP.miss(now); put($('#camTxt'), t(HP.seen ? 'Moving' : 'No hand, the arm holds')); return; }
+  HP.see({P: L, W: Ws[0]}, W / H, now);                       // a fist lets you move your hand back
+  if (!VR.on) { g.strokeStyle = HP.fist ? '#9a9da3' : '#ff6a2b'; g.lineWidth = 5; g.beginPath(); for (const [a, b] of BONES) { g.moveTo(L[a].x * W, L[a].y * H); g.lineTo(L[b].x * W, L[b].y * H); } g.stroke(); }
+  put($('#camTxt'), t(HP.fist ? 'Fist, paused' : HP.pinch ? 'Gripper closed' : 'Moving'));
 }
 
 /* ---------- VR box: two pictures side by side, the phone's gyroscope turns your head ---------- */
@@ -867,7 +836,7 @@ function read3(q) {
   return q.setFromEuler(new THREE.Euler(o.beta * DEG, o.alpha * DEG, -o.gamma * DEG, 'YXZ')).multiply(new THREE.Quaternion(-Math.SQRT1_2, 0, 0, Math.SQRT1_2)).multiply(new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 0, 1), -a));
 }
 function center() {
-  const d = VLOOK.clone().sub(VPOS), yaw = Math.atan2(-d.x, -d.z), pitch = Math.atan2(d.y, Math.hypot(d.x, d.z)); HAND.ref = null;
+  const d = VLOOK.clone().sub(VPOS), yaw = Math.atan2(-d.x, -d.z), pitch = Math.atan2(d.y, Math.hypot(d.x, d.z)); HP.ref = null;
   const h = head(new THREE.Quaternion()); if (!h) { VR.look = [pitch, yaw]; return; }
   const f = new THREE.Vector3(0, 0, -1).applyQuaternion(h), turn = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), yaw - Math.atan2(-f.x, -f.z));
   VR.q = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(Math.cos(yaw), 0, -Math.sin(yaw)), pitch - Math.asin(clamp(f.y, -1, 1))).multiply(turn);
