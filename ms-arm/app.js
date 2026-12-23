@@ -104,7 +104,9 @@ function make3D() {
   const key = new THREE.DirectionalLight(0xffffff, 2.4); key.position.set(3, 7, 4); key.castShadow = true; key.shadow.mapSize.set(1024, 1024);
   Object.assign(key.shadow.camera, {left: -4.5, right: 4.5, top: 4.5, bottom: -4.5, near: 1, far: 18}); key.shadow.normalBias = .02; key.shadow.radius = 5; scene.add(key);
   const g = new THREE.Mesh(new THREE.PlaneGeometry(40, 40), G.table = new THREE.ShadowMaterial({opacity: .16})); g.rotation.x = -Math.PI / 2; g.receiveShadow = true; G.sheet = g; G.key = key; scene.add(g, floor);
-  A = buildArm('#f0560c', '/files/ms-parts.bin?v=2'); scene.add(A.arm); A.arm.visible = false; READY = A.ready.then(() => { A.arm.visible = true; return warm(); }).then(() => { READY.done = true; }).catch(() => toast('Could not load the arm. Check the connection.'));
+  A = buildArm('#f0560c', '/files/ms-parts.bin?v=2'); scene.add(A.arm); A.arm.visible = false; key.layers.enable(1);
+  const place3 = A.arm.updateMatrixWorld; A.arm.updateMatrixWorld = function (all) { if (all) place3.call(this, true); };     // step() places the parts once in every picture; the drawing doesn't do it again
+  READY = A.ready.then(() => { A.arm.visible = true; return warm(); }).then(() => { READY.done = true; }).catch(() => toast('Could not load the arm. Check the connection.'));
   cell = buildCell(); scene.add(cell.cell);
   controls = new OrbitControls(camera, gl.domElement);
   Object.assign(controls, {enablePan: false, minPolarAngle: .15, maxPolarAngle: 1.5, minDistance: 3, maxDistance: 22, enableDamping: false});
@@ -156,11 +158,16 @@ async function warm() {
   cell.cell.visible = true; cell.cell.scale.y = .001; gl.shadowMap.needsUpdate = true; gl.render(scene, camera); cell.cell.scale.y = y; c.material.dispose(); wake = 2; render();
 }
 const rest = () => new Promise(k => setTimeout(k));            // lets the screen breathe between two heavy steps
-// Auto: how sharp, simpler paint, shadows. It steps down by itself on a phone that can't keep 60 pictures a second.
-const AUTO = [[2, 0, 1], [1.6, 0, 1], [1.6, 1, 1], [1.25, 1, 1], [1, 1, 1], [.85, 1, 0]], Q = {i: 1, n: 0, sum: 0, skip: 0, ...read('msarm.phone.auto', {})};
-if (!(Q.day > Date.now() - 7 * 864e5)) Q.i = 1;               // try the better picture again after a week
-// What the person picks under Graphics: how sharp (on a page, in VR). Smooth also uses the simpler paint and no shadows; Best keeps the full paint in VR.
-const GFX = {smooth: [1], medium: [1.5], best: [2.5]};
+// On a page: how sharp, simpler paint, shadows. Every choice under Graphics steps down by itself until the phone draws 90 pictures a second
+// (or as many as its screen shows), and remembers the step for a week. Smooth also uses the simpler paint and no shadows; Best keeps the full paint longest.
+const GFX = {
+  auto: [[2, 0, 1], [1.6, 0, 1], [1.6, 1, 1], [1.25, 1, 1], [1, 1, 1], [.85, 1, 0]], smooth: [[1, 1, 0], [.8, 1, 0]],
+  medium: [[1.5, 0, 1], [1.5, 1, 1], [1.2, 1, 1], [1, 1, 1]], best: [[2.5, 0, 1], [2.1, 0, 1], [1.8, 0, 1], [1.5, 0, 1], [1.5, 1, 1]]};
+const PACE = read('msarm.phone.pace', {}), Q = {i: 0, n: 0, sum: 0, skip: 0, from: null, stuck: false, beat: 1000 / 60, idle: 0, quiet: 0, fresh: false};
+const gsteps = () => GFX[CFG.gfx] || GFX.auto, gstep = () => gsteps()[Math.min(Q.i, gsteps().length - 1)];
+function recall() { const k = PACE[CFG.gfx], old = k && k.day > Date.now() - 7 * 864e5; Object.assign(Q, {i: old ? k.i : CFG.gfx in GFX && CFG.gfx !== 'auto' ? 0 : 1, stuck: !!(old && k.stuck), from: null, n: 0, sum: 0}); }
+function keepPace() { PACE[CFG.gfx] = {i: Q.i, stuck: Q.stuck, day: Date.now()}; save('msarm.phone.pace', PACE); }
+recall();
 // In VR: how sharp, and in how many screen pictures the arm is drawn anew (1: every one). It wants every picture of the screen on time,
 // and finds the sharpest step that manages that by itself. The step is remembered for the next time.
 const VSTEP = {auto: [[1.9, 1], [1.6, 1], [1.35, 1], [1.1, 1], [.9, 1], [.75, 1], [.9, 2]], smooth: [[.9, 1], [.75, 1], [.75, 2]], medium: [[1.2, 1], [1.05, 1], [.9, 1], [.9, 2]], best: [[2.4, 1], [2.1, 1], [1.8, 1], [1.55, 1], [1.35, 1], [1.2, 1], [1.2, 2]]};
@@ -175,21 +182,25 @@ function paceVR(ms) {
     VQ.good = 0; VQ.from ||= {i, mean}; if (i < end && !VQ.stuck) VQ.i = Math.min(end, i + (late > .4 ? 2 : 1));
     else if (!VQ.stuck && mean > VQ.from.mean * .92) { VQ.i = VQ.from.i; VQ.stuck = true; }                 // it doesn't help, so something else sets the pace: keep the better picture
   } else if (late > .03) VQ.good = 0; else if (++VQ.good > 5 && i > 0 && !VQ.top) { VQ.i--; VQ.good = 0; }
-  if (i < VQ.i && VQ.was === VQ.i) VQ.top = true; if (i !== VQ.i) { VQ.was = i; Q.skip = 12; fit(true); }
+  if (i < VQ.i && VQ.was === VQ.i) VQ.top = true; if (i !== VQ.i) { VQ.was = i; Q.skip = 12; Q.fresh = true; }
+}
+function resting(ms) {                                       // nothing is drawn, so the time between two pictures is the screen's own
+  if (ms > 40) { Q.idle = Q.quiet = 0; return; } Q.quiet += ms; if (++Q.idle < 30) return; Q.beat = Math.min(Q.beat, Q.quiet / Q.idle); Q.idle = Q.quiet = 0;
 }
 function pace(ms) {                                           // time between two drawn pictures
   if (VR.on) { paceVR(ms); return; }
-  if (GFX[CFG.gfx]) return;
   if (Q.skip > 0) { Q.skip--; return; }
-  if (G.on) { Q.n = Q.sum = 0; return; } Q.sum += Math.min(ms, 60); if (++Q.n < 24) return; const mean = Q.sum / Q.n; Q.n = Q.sum = 0;
-  if (mean > 19 && Q.i < AUTO.length - 1) { Q.i++; Q.skip = 14; save('msarm.phone.auto', {i: Q.i, day: Date.now()}); paint(); fit(true); }
+  if (G.on || Q.stuck || ms > 70) { Q.n = Q.sum = 0; return; } Q.sum += ms; if (++Q.n < 30) return; const mean = Q.sum / Q.n, end = gsteps().length - 1, want = Math.max(1000 / 90, native?.hz ? 1000 / native.hz : Q.beat); Q.n = Q.sum = 0;
+  if (mean < want * 1.12) { Q.from = null; return; } Q.from ||= {i: Q.i, mean};
+  if (Q.i < end) Q.i++; else { Q.stuck = true; if (mean > Q.from.mean * .92) Q.i = Q.from.i; }     // it doesn't help, so something else sets the pace: keep the better picture
+  Q.skip = 14; keepPace(); paint(); Q.fresh = true;
 }
 let fitW = 0, fitH = 0, fitR = 0; const ROOMY = {smooth: 4.5e5, medium: 1.1e6, best: 2.3e6};   // so many points at most, now that the arm fills the screen
 let sized = true; const watchSize = new ResizeObserver(() => sized = true); $$('.view').concat($('#vr')).forEach(e => watchSize.observe(e));   // asking for the size in every picture is slow
 function fit(force) {
   const box = VR.on ? $('#vr') : gl.domElement.parentElement; if (!box) return;
   if (!force && !sized) return; sized = false; const w = box.clientWidth, h = box.clientHeight; if (!w || !h || (!force && w === fitW && h === fitH)) return;
-  if (!force) land(); const ratio = Math.min(devicePixelRatio, VR.on ? vstep()[0] : Math.min(GFX[CFG.gfx]?.[0] ?? AUTO[Q.i][0], Math.sqrt((ROOMY[CFG.gfx] || 1.1e6) / (w * h)))); if (w !== fitW || h !== fitH || ratio !== fitR) { fitW = w; fitH = h; fitR = ratio; gl.setPixelRatio(ratio); gl.setSize(w, h); } wake = 1;
+  if (!force) land(); const ratio = Math.min(devicePixelRatio, VR.on ? vstep()[0] : Math.min(gstep()[0], Math.sqrt((ROOMY[CFG.gfx] || 1.1e6) / (w * h)))); if (w !== fitW || h !== fitH || ratio !== fitR) { fitW = w; fitH = h; fitR = ratio; gl.setPixelRatio(ratio); gl.setSize(w, h); } wake = 1;
   if (VR.on || !CAMS[view]) return;
   camera.aspect = w / h; camera.updateProjectionMatrix();
   const c = CAMS[view], tan = TAN, dist = (free(h), aside(0, OFF), Math.max(c.h / tan / FREE, c.w / (tan * camera.aspect)));
@@ -1029,12 +1040,12 @@ $('#bVR').onclick = async () => {
 // simpler paint: nearly the same look for about half the work of the graphics chip
 const PAINT = {on: false, list: null, sky: null};
 function paint() {
-  if (!A || !gl || !PAINT.ready) return; const auto = !GFX[CFG.gfx], on = CFG.gfx === 'smooth' || VR.on || !!(auto && AUTO[Q.i][1]), dark = CFG.gfx === 'smooth' || (auto && !VR.on && !AUTO[Q.i][2]);
+  if (!A || !gl || !PAINT.ready) return; const on = VR.on || !!gstep()[1], dark = CFG.gfx === 'smooth' || (!VR.on && !gstep()[2]);
   dusk = ''; G.key.castShadow = !dark; G.sheet.visible = !VR.on && !dark; shade = ''; if (on === PAINT.on) return; PAINT.on = on;
   if (!PAINT.list) {
     PAINT.list = []; const made = new Map(), plain = m => { if (!made.has(m)) made.set(m, new THREE.MeshLambertMaterial({polygonOffset: m.polygonOffset, polygonOffsetFactor: m.polygonOffsetFactor, polygonOffsetUnits: m.polygonOffsetUnits, map: m.map, vertexColors: m.vertexColors, side: m.side, transparent: m.transparent, opacity: m.opacity})); return made.get(m); };
     for (const root of [A.arm, cell.cell, floor]) root.traverse(o => { const m = o.material; if (o.isMesh && m.isMeshStandardMaterial && !m.emissive.getHex() && m !== cell.led?.material) PAINT.list.push([o, m, plain(m), o.receiveShadow, root !== A.arm && o.receiveShadow]); });
-    PAINT.sky = new THREE.HemisphereLight(0xffffff, 0xf2f3f5, 2.6);
+    PAINT.sky = new THREE.HemisphereLight(0xffffff, 0xf2f3f5, 2.6); PAINT.sky.layers.enable(1);        // the glow sees the same lights, or every material would be checked again in each picture
   }
   for (const [o, m, p, r0, r1] of PAINT.list) { if (on) p.color.copy(m.color); o.material = on ? p : m; o.receiveShadow = on ? r1 : r0; }
   on ? scene.add(PAINT.sky) : scene.remove(PAINT.sky);
@@ -1209,7 +1220,7 @@ const LOOKS = ['auto', 'smooth', 'medium', 'best'], LOOKSAY = {auto: 'Picks the 
 function gfxPick() {
   const seg = el('p', {className: 'seg'}), say = el('small'), box = el('div', {className: 'gfx'}, el('span', {textContent: t('Graphics')}), say, seg); seg.setAttribute('role', 'group'); seg.setAttribute('aria-label', t('Graphics'));
   const show = () => { [...seg.children].forEach(b => b.dataset.g && b.setAttribute('aria-pressed', b.dataset.g === CFG.gfx)); put(say, t(LOOKSAY[CFG.gfx] || LOOKSAY.auto)); segMark(seg); };
-  LOOKS.forEach(k => { const b = el('button', {type: 'button', textContent: t(k[0].toUpperCase() + k.slice(1)), onclick: () => { CFG.gfx = k; keep(); show(); Q.i = 1; Object.assign(VQ, {i: 1, n: 0, sum: 0, good: 0, top: false}); paint(); if (gl) fit(true); } }); b.dataset.g = k; seg.append(b); }); show(); return box;
+  LOOKS.forEach(k => { const b = el('button', {type: 'button', textContent: t(k[0].toUpperCase() + k.slice(1)), onclick: () => { CFG.gfx = k; keep(); show(); recall(); Object.assign(VQ, {i: 1, n: 0, sum: 0, good: 0, top: false}); paint(); if (gl) fit(true); } }); b.dataset.g = k; seg.append(b); }); show(); return box;
 }
 const gfxRow = () => $('#gfx').replaceChildren(gfxPick());
 $('#buzzOn').checked = CFG.buzz; $('#buzzOn').onchange = e => { CFG.buzz = e.target.checked; keep(); buzz(TOOK); };
@@ -1323,23 +1334,25 @@ function soften(glow = 1) {
     const mesh2 = m => { const q = new THREE.Mesh(tri, m); q.frustumCulled = false; q.renderOrder = -10; return q; }, one = new THREE.Scene(), q = mesh2(null), h = blur('1., 0.'), v = blur('0., 1.'); h.uniforms.t.value = a.texture; v.uniforms.t.value = c.texture; one.add(q); SOFT3 = {a, b, c, h, v, q, one, back: mesh2(lay), black: new THREE.MeshBasicMaterial({color: 0})}; scene.add(SOFT3.back);
   }
   const s = SOFT3, need = gl.shadowMap.needsUpdate, tone = gl.toneMapping; gl.shadowMap.needsUpdate = false; s.back.visible = false; for (const m of [s.h, s.v]) m.uniforms.px.value.set(1 / fitW, 1 / fitH); if (MO.on) { const y = 1 - (MO.now[0][1] + MO.now[0][3] - MO.foot[0]) / fitH; s.v.uniforms.foot.value.set(y, y + .13 * MO.foot[1] / fitH); } else s.v.uniforms.foot.value.set(0, .13);   // it ends softly above the words
-  A.arm.traverse(o => o.layers.enable(1)); camera.layers.set(1); scene.overrideMaterial = s.black; gl.toneMapping = THREE.NoToneMapping; gl.setRenderTarget(s.a); gl.render(scene, camera);
+  if (!s.set) { A.arm.traverse(o => o.layers.enable(1)); s.set = READY.done; } scene.matrixWorldAutoUpdate = false; camera.layers.set(1); scene.overrideMaterial = s.black; gl.toneMapping = THREE.NoToneMapping; gl.setRenderTarget(s.a); gl.render(scene, camera); scene.matrixWorldAutoUpdate = true;
   scene.overrideMaterial = null; camera.layers.set(0); s.q.material = s.h; gl.setRenderTarget(s.c); gl.render(s.one, camera); s.q.material = s.v; gl.setRenderTarget(s.b); gl.render(s.one, camera); gl.setRenderTarget(null); gl.toneMapping = tone; gl.shadowMap.needsUpdate = need; s.back.visible = true; s.back.material.uniforms.c.value.w = GLOW[+night()][3] * glow;
 }
-function shadows() {                                          // the shadow is drawn again only when the arm or a cube moved
+function shadows(turn) {                                        // the shadow is drawn again only when the arm or a cube moved
   const c = shown(), k = [c.yaw.toFixed(2), c.sh.toFixed(2), c.el.toFixed(2), c.grip.toFixed(2), G.cell.toFixed(2), st.cubes.length, ...st.cubes.concat(RM.cubes.map(m => ({m}))).map(({m}) => (m.position.x + m.position.y * 7 + m.position.z * 49).toFixed(2)), VR.on || view === 'drive' || view === 'sort'].join();
-  if (k !== shade) { shade = k; if (!VR.on) gl.shadowMap.needsUpdate = true; }
-  return k;
+  if (VR.on) return shade = k; if (k === shade) return false; 
+  if (turn && G.lit) { wake = Math.max(wake, .05); return false; }                    // on the first page the shadow and the glow take turns
+  gl.shadowMap.needsUpdate = G.lit = true; shade = k; return true;
 }
 function render() {
+  if (Q.fresh) { Q.fresh = false; fit(true); }
   if (VR.on) { fit(); cell.cell.visible = true; cell.cell.scale.y = G.cell = 1; st.cubes.forEach(c => c.m.visible = true); RM.cubes.forEach(m => m.visible = true); if (SOFT3) SOFT3.back.visible = false; drawVR(); return; }
-  if (!view && !MO.on) return; fit(); cell.cell.visible = G.cell > .04; cell.cell.scale.y = Math.max(G.cell, .001); const all = G.cell > .96 && usesCell(); st.cubes.forEach(c => c.m.visible = all || c === st.held); RM.cubes.forEach(m => m.visible = all); G.table.opacity = MO.on ? (night() ? .5 : .16) * (1 - MO.part('home') - MO.part('connect')) : tableDark(); const glow = MO.on ? MO.part('home') : view === 'home' ? 1 : 0; shadows(); leaning(() => { if (glow > .02) soften(glow); else if (SOFT3) SOFT3.back.visible = false; gl.render(scene, camera); });
+  if (!view && !MO.on) return; fit(); cell.cell.visible = G.cell > .04; cell.cell.scale.y = Math.max(G.cell, .001); const all = G.cell > .96 && usesCell(); st.cubes.forEach(c => c.m.visible = all || c === st.held); RM.cubes.forEach(m => m.visible = all); G.table.opacity = MO.on ? (night() ? .5 : .16) * (1 - MO.part('home') - MO.part('connect')) : tableDark(); const glow = MO.on ? MO.part('home') : view === 'home' ? 1 : 0; const busy = shadows(glow > .02 && G.odd); G.odd = !G.odd; leaning(() => { if (glow > .02) { if (busy && SOFT3) { SOFT3.back.visible = true; SOFT3.back.material.uniforms.c.value.w = GLOW[+night()][3] * glow; wake = Math.max(wake, .05); } else soften(glow); } else if (SOFT3) SOFT3.back.visible = false; gl.render(scene, camera); });
 }
 function frame(now) {
   requestAnimationFrame(frame); const gap = now - last, dt = Math.min(.05, gap / 1000 || 0); last = VR.t = now; if (!VR.on || VR.fresh) FPS.n++; countFps(gap); step(dt); glideCam(dt); lean(dt);
   if (st.mode || st.belt || sticks.some(s => s.on) || DRAG.on || !there(.02) || st.cubes.some(c => c.state === 'fall')) wake = Math.max(wake, .4);
   if (CTL.on) { uiT += dt; if (uiT > .12) { uiT = 0; draw(); } return; }                 // the controller needs no picture of the arm
-  if (VR.on || wake > 0) { wake -= dt; render(); if (drew) pace(gap); drew = true; } else if (view) { drew = false; fit(); if (wake > 0) render(); }    // nothing moves: save the battery
+  if (VR.on || wake > 0) { wake -= dt; render(); if (drew) pace(gap); drew = true; } else if (view) { drew = false; resting(gap); fit(); if (wake > 0) render(); }    // nothing moves: save the battery
   if (!VR.on) { tip(); reelStep(dt); }
   uiT += dt; if (uiT > .12 && !VR.on) { uiT = 0; draw(); }
 }
@@ -1384,4 +1397,4 @@ login.known().catch(() => false).then(ok => {
     b.disabled = false;
   };
 });
-if (location.hostname === 'localhost') window.__ms = {ROOM, CTL, openCtl, leaveCtl, join, openRoom, closeRoom, allow, st, S, P, REC, BLE, RM, LINK, HAND, VR, VQ, MV, step, render, draw, heard, stop, play, startSort, endSort, pickOne, goHome, go, start, jog, fk, G, gl: () => gl, glideCam, TILT, camera, Q, scene, drawVR, paceVR, LOOK, stepLook, pickPath, boxPath, packMove, unpackMove, gotMove, HOLD, vstep, ST, startPace, MO, LIFE, DRAG, REEL, DP, stepWalk, VPOS, setNight, spotTool, tip, sideways, get OFF() { return OFF; }, get WARP() { return WARP; }};
+if (location.hostname === 'localhost') window.__ms = {pace, resting, gstep, recall, CFG, ROOM, CTL, openCtl, leaveCtl, join, openRoom, closeRoom, allow, st, S, P, REC, BLE, RM, LINK, HAND, VR, VQ, MV, step, render, draw, heard, stop, play, startSort, endSort, pickOne, goHome, go, start, jog, fk, G, gl: () => gl, glideCam, TILT, camera, Q, scene, drawVR, paceVR, LOOK, stepLook, pickPath, boxPath, packMove, unpackMove, gotMove, HOLD, vstep, ST, startPace, MO, LIFE, DRAG, REEL, DP, stepWalk, VPOS, setNight, spotTool, tip, sideways, get OFF() { return OFF; }, get WARP() { return WARP; }};
