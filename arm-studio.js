@@ -274,20 +274,27 @@ const pdL=[...$('pdL').children],pdE=[$('pdP'),$('pdA'),$('pdF')],PD={t:0,who:0,
 const PK=[[0,1,1,0],[.5,1,1,0],[1.4,1,0,0],[1.8,1,0,1],[2.1,1,0,1],[3,1,1,1],[4.5,-1,1,1],[5.4,-1,0,1],[5.8,-1,0,0],[6.7,-1,1,0],[PT,-1,1,0]];
 function padAt(t){t=clamp(t,0,PT);let i=0;while(i<PK.length-2&&t>=PK[i+1][0])i++;const a=PK[i],b=PK[i+1],k=ease(seg(t,a[0],b[0]));return a.map((v,n)=>lerp(v,b[n],k));}
 async function loadPads(){
-  const b=await (await fetch('files/ms-pad.bin')).arrayBuffer(),[n,m]=new Uint32Array(b,0,2),g=new THREE.BufferGeometry(),raw=new Int16Array(b,8,n*3),pos=new Float32Array(n*3);for(let i=0;i<n*3;i++)pos[i]=raw[i]/16000;
-  g.setAttribute('position',new THREE.BufferAttribute(pos,3));g.setAttribute('normal',new THREE.BufferAttribute(new Int8Array(b,8+n*6,n*3),3,true));g.setIndex(new THREE.BufferAttribute(new Uint16Array(b.slice(8+n*9+(4-n*9%4)%4)),1));
+  // the controller of the second film: six smooth parts, made by pad_film_model.py (layout in its header)
+  const b=await (await fetch('files/ms-pad-film.bin')).arrayBuffer(),hd=new Uint32Array(b,0,13),up4=x=>x+3&~3,geo=[];let at4=52;
+  for(let k=0;k<hd[0];k++){
+    const n=hd[1+k*2],m=hd[2+k*2],g=new THREE.BufferGeometry(),raw=new Int16Array(b,at4,n*3),pos=new Float32Array(n*3);for(let i=0;i<n*3;i++)pos[i]=raw[i]/16000;
+    g.setAttribute('position',new THREE.BufferAttribute(pos,3));g.setAttribute('normal',new THREE.BufferAttribute(new Int8Array(b,at4+n*6,n*3),3,true));at4+=up4(n*9);
+    g.setIndex(new THREE.BufferAttribute(new Uint16Array(b,at4,m),1));at4+=up4(m*2);geo.push(g);
+  }
   const s=new THREE.Scene();s.environment=G.scene.environment;s.environmentIntensity=.85;const k=new THREE.DirectionalLight(0xfffaf2,2.6);k.position.set(2.5,6,4);s.add(k);const r=new THREE.DirectionalLight(0xffffff,1.6);r.position.set(-4,3,-3);s.add(r);
-  const M=(c,ro=.5)=>new THREE.MeshStandardMaterial({color:c,roughness:ro}),body=M(0x232327,.55),dark=M(0x0d0d0f,.6),mid=M(0x37373d,.45),orange=M(0xff5a14,.4);
-  const pad=new THREE.Group(),put=(p,geo,mat,x,y,z)=>{const o=new THREE.Mesh(geo,mat);o.position.set(x,y,z);p.add(o);return o;},cyl=(a,b2,h)=>{const q=new THREE.CylinderGeometry(a,b2,h,40);q.rotateX(Math.PI/2);return q;};
-  put(pad,g,body,0,0,0);
-  const stick=(x,y,z)=>{put(pad,cyl(.14,.165,.07),dark,x,y,z);const q=new THREE.Group();q.position.set(x,y,z);pad.add(q);put(q,cyl(.05,.06,.12),dark,0,0,.05);put(q,cyl(.1,.092,.035),mid,0,0,.12);put(q,new THREE.TorusGeometry(.088,.014,10,40),mid,0,0,.138);return q;};
-  PD.sl=stick(-.5,.2,.17);PD.sr=stick(.25,-.1,.155);
-  put(pad,cyl(.135,.15,.06),dark,-.25,-.1,.145);const bar=(w,h2)=>new RoundedBoxGeometry(w,h2,.045,3,.015);put(pad,bar(.2,.068),mid,-.25,-.1,.18);put(pad,bar(.068,.2),mid,-.25,-.1,.18);
-  const letter=(t,c)=>{const v=D.createElement('canvas');v.width=v.height=64;const x=v.getContext('2d');x.fillStyle=c;x.font='700 46px "Inter Tight",sans-serif';x.textAlign='center';x.textBaseline='middle';x.fillText(t,32,35);const q=new THREE.CanvasTexture(v);q.colorSpace=THREE.SRGBColorSpace;return new THREE.MeshBasicMaterial({map:q,transparent:true});};
-  PD.btn={};for(const [t,x,y,c] of [['Y',.5,.32,'#ffc83d'],['X',.39,.21,'#4c8dff'],['B',.61,.21,'#ff5148'],['A',.5,.1,'#3fc46f']]){const q=new THREE.Group();q.position.set(x,y,.172);pad.add(q);put(q,cyl(.05,.054,.05),t==='A'?M(0x18181b,.35):M(0x18181b,.35),0,0,.01);put(q,new THREE.PlaneGeometry(.075,.075),letter(t,c),0,0,.0365);PD.btn[t]=q;}
-  for(const x of [-.11,.11])put(pad,cyl(.028,.028,.03),mid,x,.2,.15);
-  const mk=new THREE.Shape();mk.moveTo(-.055,-.05);mk.lineTo(.005,-.05);mk.absarc(.005,0,.05,-Math.PI/2,Math.PI/2);mk.lineTo(-.055,.05);put(pad,new THREE.ExtrudeGeometry(mk,{depth:.012,bevelEnabled:false,curveSegments:20}),orange,0,.3,.15);
-  for(const e of [-1,1]){const q=put(pad,new RoundedBoxGeometry(.34,.09,.13,4,.04),mid,e*.44,.385,.03);q.rotation.z=-e*.17;const t=put(pad,new RoundedBoxGeometry(.24,.16,.16,4,.06),dark,e*.47,.36,-.12);t.rotation.z=-e*.17;}
+  const M=(c,ro)=>new THREE.MeshStandardMaterial({color:c,roughness:ro}),shell=M(0xd3d3d0,.4),blk=M(0x141416,.34),rub=M(0x1a1a1c,.62),gloss=M(0x0b0b0d,.12),orange=M(0xe84000,.4);
+  const pad=new THREE.Group(),put=(p,geo,mat,x,y,z)=>{const o=new THREE.Mesh(geo,mat);o.position.set(x,y,z);p.add(o);return o;},cyl=(r,h)=>{const q=new THREE.CylinderGeometry(r,r,h,48);q.rotateX(Math.PI/2);return q;};
+  put(pad,geo[0],shell,0,0,0);put(pad,geo[1],gloss,0,0,0);put(pad,geo[2],blk,0,0,0);
+  const stick=(x,y)=>{const q=new THREE.Group();q.position.set(x,y,.085);pad.add(q);put(q,geo[3],rub,0,0,0);put(q,new THREE.SphereGeometry(.104,40,20),blk,0,0,-.055).scale.z=.75;put(pad,new THREE.TorusGeometry(.13,.0075,10,64),blk,x,y,.158);return q;};
+  PD.sl=stick(-.4,.12);PD.sr=stick(.205,-.115);
+  put(pad,geo[4],blk,-.205,-.115,.15);put(pad,cyl(.113,.012),blk,-.205,-.115,.127);
+  const print=(w,h,f)=>{const v=D.createElement('canvas');v.width=w;v.height=h;f(v.getContext('2d'));const q=new THREE.CanvasTexture(v);q.colorSpace=THREE.SRGBColorSpace;q.anisotropy=4;return new THREE.MeshBasicMaterial({map:q,transparent:true,toneMapped:false,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2});};
+  PD.btn={};for(const [t,x,y] of [['Y',0,.098],['X',-.098,0],['B',.098,0],['A',0,-.098]]){const q=new THREE.Group();q.position.set(.4+x,.12+y,.14);pad.add(q);put(q,geo[5],t==='A'?orange:blk,0,0,0);
+    put(q,new THREE.PlaneGeometry(.066,.066),print(96,96,x=>{x.fillStyle='#ecece9';x.font='700 72px "Inter Tight",sans-serif';x.textAlign='center';x.textBaseline='middle';x.fillText(t,48,52);}),0,0,.0375);PD.btn[t]=q;}
+  for(const x of [-.105,.105])put(pad,new RoundedBoxGeometry(.072,.038,.04,5,.018),blk,x,.115,.165);
+  put(pad,cyl(.074,.03),blk,0,.235,.158);
+  put(pad,new THREE.PlaneGeometry(.1,.1*100/292),print(292,100,x=>{x.fillStyle='#ff5a1f';x.fill(new Path2D('M26.4 0L133.6 0L160 26.4L160 100L138 100L138 35.6L124.4 22L35.6 22L22 35.6L22 100L0 100L0 26.4ZM205.6 39L271.6 39L292 59.4L292 79.6L271.6 100L176 100L198 78L262.4 78L270 70.4L270 68.6L262.4 61L196.4 61L176 40.6L176 20.4L196.4 0L292 0L270 22L205.6 22L198 29.6L198 31.4ZM69 36L91 36L91 78L69 100Z'));}),0,.235,.1745);
+  pad.scale.setScalar(1.12);
   /* an iPhone lying on its side, 1 unit = 90 mm: titanium frame, black glass, island, buttons. The glass, its black edge and the picture are one
      surface that ignores the depth of the frame behind it: on real phones the two fought and the screen flickered dark. */
   const ph=new THREE.Group(),slab=(w,h,r)=>{const q=new THREE.Shape(),x=w/2,y=h/2,c=r*.42;q.moveTo(-x+r,-y);q.lineTo(x-r,-y);q.bezierCurveTo(x-c,-y,x,-y+c,x,-y+r);q.lineTo(x,y-r);q.bezierCurveTo(x,y-c,x-c,y,x-r,y);q.lineTo(-x+r,y);q.bezierCurveTo(-x+c,y,-x,y-c,-x,y-r);q.lineTo(-x,-y+r);q.bezierCurveTo(-x,-y+c,-x+c,-y,-x+r,-y);return q;};
@@ -320,7 +327,7 @@ function padScene(dt){
   if(!PD.sc)return;
   const p1=padAt(t+.06),p0=padAt(t-.06),sx=clamp((p1[1]-p0[1])/.12/2,-1,1)*dir,sy=clamp((p1[2]-p0[2])/.12/1.6,-1,1),gr=p1[3]!==p0[3],kk=calm?1:1-Math.exp(-dt*7);
   for(const i of [0,1])PD.on[i]=lerp(PD.on[i],i===w?1:0,kk);const [A,B]=PD.on,bob=calm?0:Math.sin(now*1.1)*.025;
-  PD.sl.rotation.set(0,sx*.42*(w?0:1),0);PD.sr.rotation.set(-sy*.42*(w?0:1),0,0);PD.btn.A.position.z=.172-(gr&&!w?.03:0);phoneScreen(w?sx:0,0,w?sy:0,w?a[3]>.5:false);
+  PD.sl.rotation.set(0,sx*.42*(w?0:1),0);PD.sr.rotation.set(-sy*.42*(w?0:1),0,0);PD.btn.A.position.z=.14-(gr&&!w?.018:0);phoneScreen(w?sx:0,0,w?sy:0,w?a[3]>.5:false);
   const cm=PD.cam;cm.position.set(0,.1,5.4);orbit(cm.position,PC,1.2);cm.lookAt(PC);
   [[PD.hp,pdE[0],A,.3,sx*(w?0:1)],[PD.hf,pdE[2],B,-.3,sx*(w?1:0)]].forEach(([g,el,o,ry,tilt],i)=>{
     PD.hp.visible=i===0;PD.hf.visible=i===1;g.position.y=lerp(-.16,.04,o)+bob*(i?1:-1);g.rotation.set(lerp(-.95,-.6,o),ry+tilt*.1,-tilt*.12);g.scale.setScalar(lerp(.86,1,o));
