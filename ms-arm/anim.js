@@ -13,8 +13,6 @@ document.documentElement.style.setProperty('--spr', SOFT); document.documentElem
 export const run = (e, k, ms, easing = SOFT, o = {}) => calm || !e ? {finished: Promise.resolve(), cancel() {}} : e.animate(k, {duration: ms, easing, fill: 'backwards', ...o});
 export const done = (a, f) => a.finished.then(f, () => {});
 export const rect = e => { const r = e.getBoundingClientRect(); return {left: r.left, top: r.top, width: r.width, height: r.height, rad: parseFloat(getComputedStyle(e).borderTopLeftRadius) || 0}; };
-// the part of box b that rectangle r covers, as a clip
-export const clip = (r, b) => `inset(${r.top - b.top}px ${b.left + b.width - r.left - r.width}px ${b.top + b.height - r.top - r.height}px ${r.left - b.left}px round ${r.rad || 0}px)`;
 export const enter = (e, i = 0, wait = 0, y = 14) => run(e, [{opacity: 0, transform: `translateY(${Math.min(y, 26)}px)`}, {opacity: 1, transform: 'none'}], 300, SOFT, {delay: wait * .5 + Math.min(i, 5) * 16});
 
 // words melt into the next ones; textContent is always the new text
@@ -67,13 +65,14 @@ export function island(t, kids, ms) {
   off = setTimeout(close, ms); return close;
 }
 
-// a dialog comes from the button that asked for it, and leaves the same way
-const toward = (b, z) => { const a = b?.isConnected && b.offsetWidth ? b.getBoundingClientRect() : null; return a ? `translate(${((a.left + a.width / 2 - z.left - z.width / 2) * .35).toFixed()}px,${((a.top + a.height / 2 - z.top - z.height / 2) * .35).toFixed()}px) scale(.8)` : 'scale(.9)'; };
+// a dialog grows out of the button that asked for it, and goes back into it
+const toward = (b, z) => { const a = b?.isConnected && b.offsetWidth ? b.getBoundingClientRect() : null; return a ? `translate(${(a.left + a.width / 2 - z.left - z.width / 2).toFixed()}px,${(a.top + a.height / 2 - z.top - z.height / 2).toFixed()}px) scale(${Math.min(.7, Math.max(.22, a.width / z.width)).toFixed(3)})` : 'scale(.86)'; };
 export function openFrom(d, b) {
-  if (calm) return; d._b = b || null; run(d, [{transform: toward(b, d.getBoundingClientRect())}, {transform: 'none'}], 300, POP); run(d, [{opacity: 0}, {opacity: 1}], 120, 'ease-out');
+  if (calm) return; d._b = b || null; run(d, [{transform: toward(b, d.getBoundingClientRect())}, {transform: 'none'}], 420, SOFT); run(d, [{opacity: 0}, {opacity: 1}], 130, 'ease-out');
+  [...d.querySelectorAll('h2,#dB>*,.dr>*')].forEach((e, i) => run(e, [{opacity: 0, transform: 'translateY(14px)'}, {transform: 'none'}], 340, SOFT, {delay: 90 + Math.min(i, 7) * 24}));
 }
 export function closeTo(d) {                                  // call just before the dialog closes
   if (calm || !d.open) return; const z = d.getBoundingClientRect(), g = document.createElement('div'), f = d.firstElementChild.cloneNode(true); g.className = 'dlgb'; f.inert = true;
   Object.assign(g.style, {left: z.left + 'px', top: z.top + 'px', width: z.width + 'px', height: z.height + 'px', borderRadius: '26px'}); g.append(f); document.body.append(g);
-  run(g, [{opacity: 1, transform: 'none'}, {opacity: 0, transform: toward(d._b, z)}], 150, 'ease-in', {fill: 'both'}).finished.then(() => g.remove(), () => g.remove()); d._b = null;
+  run(g, [{opacity: 1, transform: 'none'}, {opacity: 0, transform: toward(d._b, z)}], 220, 'cubic-bezier(.5,0,.6,1)', {fill: 'both'}).finished.then(() => g.remove(), () => g.remove()); d._b = null;
 }

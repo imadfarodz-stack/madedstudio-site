@@ -11,7 +11,7 @@ import { bake } from './bake.js?v=1';
 import { HandState } from '/arm-hand.js?v=1';
 import * as login from './login.js?v=1';
 import { native, hear } from './native.js?v=3';
-import { calm, SOFT, POP, run, done, rect, clip, enter, swap, digits, resize, glide, island, openFrom, closeTo } from './anim.js?v=2';
+import { calm, SOFT, POP, run, done, rect, enter, swap, digits, resize, glide, island, openFrom, closeTo } from './anim.js?v=3';
 
 const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
 const read = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } };
@@ -41,7 +41,8 @@ function words() {
   $('#gear').setAttribute('aria-label', t('Settings')); $('#code').setAttribute('aria-label', t('Studio code')); $('#bk').setAttribute('aria-label', t('Back'));
 }
 // the black markers under the menu and behind the language
-const marks = () => { const a = $('nav a[aria-current]'); if (a) glide($('nav>div'), a, a.className ? [64] : [22]); $('nav').classList.toggle('m', !!a?.className); glide($('#lang'), $('#lang [aria-pressed=true]')); };
+const marks = () => { const a = $('nav a[aria-current]'); if (a) glide($('nav>div'), a, a.className ? [64] : [22]); $('nav').classList.toggle('m', !!a?.className); glide($('#lang'), $('#lang [aria-pressed=true]')); $$('.seg').forEach(segMark); };
+const segMark = e => { const b = e.querySelector('[aria-pressed=true]'); if (!b?.offsetWidth) return; glide(e, b); e.classList.add('gl'); };
 const gfxLater = () => queueMicrotask(() => gfxRow());
 function toast(s, act, then) {
   const kids = [t(s)]; let close;
@@ -53,7 +54,7 @@ let tapped = null; addEventListener('click', e => { tapped = e.target.closest?.(
 function dialog(title, body, ok, no) {
   const d = $('#dlg'); put($('#dT'), title); $('#dB').replaceChildren(...body);
   put($('#dOk'), ok); $('#dNo').hidden = !no; put($('#dNo'), no || '');
-  const from = tapped; d.returnValue = ''; d.showModal(); openFrom(d, from);
+  const from = tapped; d.returnValue = ''; d.showModal(); openFrom(d, from); d.querySelectorAll('.seg').forEach(segMark);
   return new Promise(k => d.onclose = () => k(d.returnValue === 'ok'));
 }
 $('#dlg form').addEventListener('submit', () => closeTo($('#dlg'))); $('#dlg').addEventListener('cancel', () => closeTo($('#dlg')));
@@ -130,10 +131,6 @@ function show(name, ms = 340) {
   fit(true);
   if (was && !calm && ms > 0) { const b = eye(slot.getBoundingClientRect()), a = was.r, r = b.r; Object.assign(G, {on: true, t: 0, ms, a: was, b, H: r.height, o0: [r.left + r.width / 2 - a.left - a.width / 2, r.top + r.height / 2 - a.top - a.height / 2 + was.off], o1: [0, OFF]}); }
   if (ms >= 0) render();                                       // at once, so the picture is never empty
-}
-// a still of the arm for the page that is left, while the live picture is already on the next one
-function photo() {
-  if (!gl || !view) return null; const c = el('canvas'), g = gl.domElement; c.width = g.width; c.height = g.height; c.style.cssText = 'width:100%;height:100%'; render(); c.getContext('2d').drawImage(g, 0, 0); return c;
 }
 const land = () => { if (G.on) { G.on = false; G.t = G.ms; place(1); if (MO.on) MO.done(); } };
 // position, target and size share one eased time, so the arm never wobbles
@@ -620,11 +617,11 @@ async function wide() {                                       // a browser allow
 }
 async function openCtl() {
   if (CTL.on) return; if (VR.on) leaveVR(); if (HAND.on) stopHand(); if ($('#dlg').open) $('#dlg').close(); sticks.forEach(s => s.off());
-  CTL.on = true; CTL.tries = 0; document.body.classList.add('ctl'); $('#ctl').hidden = false; $('#app').style.visibility = 'hidden'; $('#cCode').value = CTL.code; draw(); if (!calm) run($('#ctl'), [{opacity: 0}, {opacity: 1}], 180, 'ease-out');
+  CTL.on = true; CTL.tries = 0; document.body.classList.add('ctl'); $('#ctl').hidden = false; const cover = () => { if (CTL.on) $('#app').style.visibility = 'hidden'; }; if (calm) cover(); $('#cCode').value = CTL.code; draw(); if (!calm) { const q = page === 'connect' && $('#wCtl').offsetWidth ? rect($('#wCtl')) : null; done(run($('#ctl'), q ? [{clipPath: `inset(${q.top}px ${innerWidth - q.left - q.width}px ${innerHeight - q.top - q.height}px ${q.left}px round 24px)`}, {clipPath: 'inset(0px 0px 0px 0px round 0px)'}] : [{opacity: 0}, {opacity: 1}], q ? 420 : 180, q ? SOFT : 'ease-out'), cover); $$('#ctl .ch>*,#cJoin>*,.cb>*').forEach((e, i) => run(e, [{opacity: 0, transform: 'translateY(24px) scale(.9)'}, {transform: 'none'}], 420, SOFT, {delay: 50 + i * 30})); }
   wide(); try { const l = await navigator.wakeLock?.request('screen'); if (CTL.on) CTL.lock = l; else l?.release(); } catch {}
 }
 function leaveCtl() {
-  if (!CTL.on) return; CTL.on = CTL.full = false; sticks.forEach(s => s.off()); if (LINK.kind === 'studio') RM.sent = ''; document.body.classList.remove('ctl'); $('#ctl').hidden = true; $('#app').style.visibility = '';
+  if (!CTL.on) return; CTL.on = CTL.full = false; sticks.forEach(s => s.off()); if (LINK.kind === 'studio') RM.sent = ''; document.body.classList.remove('ctl'); $('#ctl').hidden = true; $('#app').style.visibility = ''; if (!calm) run($('#app'), [{opacity: 0, transform: 'scale(.94)'}, {transform: 'none'}], 380);
   if (document.fullscreenElement) document.exitFullscreen?.().catch(() => {}); try { screen.orientation?.unlock?.(); } catch {} try { CTL.lock?.release(); } catch {} CTL.lock = null; sized = true; wake = 1; draw();
 }
 function drawCtl() {
@@ -1006,7 +1003,7 @@ function paint() {
   on ? scene.add(PAINT.sky) : scene.remove(PAINT.sky);
 }
 function leaveVR() {
-  if (!VR.on) return; VR.on = false; SEEN.n = 2; VR.now = null; dress(false); LOOK.dot.visible = LOOK.back.visible = LOOK.ring.visible = false; savePace(); paint(); $('#app').style.visibility = ''; $('#vr').hidden = true; scene.background = null; floor.visible = false; if (HAND.on || HAND.busy) stopHand();
+  if (!VR.on) return; VR.on = false; SEEN.n = 2; VR.now = null; dress(false); LOOK.dot.visible = LOOK.back.visible = LOOK.ring.visible = false; savePace(); paint(); $('#app').style.visibility = ''; $('#vr').hidden = true; if (!calm) run($('#app'), [{opacity: 0, transform: 'scale(.94)'}, {transform: 'none'}], 380); scene.background = null; floor.visible = false; if (HAND.on || HAND.busy) stopHand();
   if (document.fullscreenElement) document.exitFullscreen?.().catch(() => {}); try { screen.orientation?.unlock?.(); } catch {} try { VR.lock?.release(); } catch {} show(page, 0);
 }
 document.addEventListener('fullscreenchange', () => { if (!document.fullscreenElement) leaveVR(); });
@@ -1016,89 +1013,90 @@ addEventListener('pointerup', () => VR.drag = null);
 addEventListener('keydown', e => { if (e.key === 'Escape') leaveVR(); });
 
 /* ---------- pages ---------- */
-const PAGES = ['home', 'drive', 'sort', 'moves', 'connect', 'settings']; let page = '', tile = null, clean = () => {}; const came = {};
+const PAGES = ['home', 'drive', 'sort', 'moves', 'connect', 'settings']; let page = '', tile = null, clean = () => {};
+/* All pages are one card in different shapes. It changes its size, corners and color from page to page while the arm glides to its place in it;
+   on Drive it is the whole screen, on Connect the row that is in use. The button of one page becomes the button of the next, a tile of Home becomes the button of the page it opens,
+   and the round button of the menu becomes the knob of the stick.
+   One clock moves all of it: place() draws the arm and MO.set the shapes in the same picture, so nothing can drift apart.
+   Meanwhile the live picture lies on a stage as large as the screen. A tap in the middle goes on from where everything is. */
+const MO = {
+  on: false, from: '', to: '', k: 0, ms: 580, now: null, a: null, b: null, bits: [],
+  part: p => (MO.to === p ? MO.k : 0) + (MO.from === p ? 1 - MO.k : 0),
+  set(k) {
+    MO.k = k; const [c, g, s] = MO.now = MO.a.map((r, i) => r.map((v, j) => lerp(v, MO.b[i][j], k))), {R, stage, wash, skins, grip, knob} = MO, move = (e, q) => { e.style.transform = `translate(${q[0].toFixed(1)}px,${q[1].toFixed(1)}px)`; e.style.width = q[2].toFixed(1) + 'px'; e.style.height = q[3].toFixed(1) + 'px'; e.style.borderRadius = q[4].toFixed(1) + 'px'; };
+    stage.style.clipPath = `inset(${c[1].toFixed(1)}px ${(R.width - c[0] - c[2]).toFixed(1)}px ${(R.height - c[1] - c[3]).toFixed(1)}px ${c[0].toFixed(1)}px round ${Math.max(0, c[4]).toFixed(1)}px)`;
+    move(grip, g); grip.style.background = `rgba(${g.slice(5, 8).map(Math.round)},${g[8].toFixed(3)})`; if (knob) move(knob, s);
+    wash.style.opacity = clamp(1 - k * 1.5, 0, 1); const out = clamp(1 - k * 3.2, 0, 1), come = clamp(k * 2.6 - 1.6, 0, 1);
+    skins.forEach((e, i) => { if (!e) return; const h = i ? MO.b[0] : MO.h0; e.style.opacity = i ? come : out; e.style.transform = `translate(${(c[0] - h[0]).toFixed(1)}px,${(c[1] + c[3] - h[1] - h[3]).toFixed(1)}px)`; });
+    for (const q of [grip, knob]) if (q) { q.firstChild.style.opacity = out; q.lastChild.style.opacity = come; }
+    gl.domElement.style.opacity = clamp(1 - MO.part('connect') * 1.25, 0, 1);
+  },
+  strip() { MO.on = false; MO.bits.forEach(f => f()); MO.bits = []; gl.domElement.style.opacity = ''; },
+  done() { MO.strip(); show(MO.to, 0); if (!view) $('[data-view=home]').append(gl.domElement); clean(); }
+};
+const HASVIEW = ['home', 'drive', 'sort', 'moves'], cardOf = p => p === 'drive' ? $('#drive') : $({home: '#home .hero', sort: '#sort .hero', moves: '.now', connect: '.way.on'}[p]), btnOf = p => $({home: '#home .hero .btn', sort: '#sGo', moves: '#mGo', drive: '#grip', connect: '.way.on>i'}[p]);
+// what is on a page besides the card, in the order it comes in
+const pieces = p => p === 'drive' ? [$('#drive .stats'), ...$$('.ways button'), $('#stick'), $('#lift'), ...$$('.pads small'), $('#rec')].filter(e => !e.closest('[hidden]')) : [...$('#' + p).children].flatMap(e => e.className === 'tiles' || e.className === 'boxes' || e.id === 'list' ? [...e.children] : e).filter(e => !e.hidden && e !== cardOf(p));
+const canMorph = (a, b) => a && a !== b && !calm && gl && READY.done && !VR.on && !CTL.on && [a, b].every(p => p !== 'settings') && !([a, b].includes('moves') && !MV[sel]) && [a, b].every(p => cardOf(p) && btnOf(p));
+// a copy that is only looked at
+const bare = e => { e.querySelectorAll('#sGo,#mGo').forEach(b => (b.classList.contains('go') ? b.firstElementChild : b.lastElementChild)?.remove()); e.removeAttribute('id'); e.querySelectorAll('[id]').forEach(x => x.removeAttribute('id')); e.querySelectorAll('.sw.old').forEach(x => x.remove()); e.inert = true; e.setAttribute('aria-hidden', 'true'); return e; };
+function morph(p) {
+  const from = page, A = $('#' + from), B = $('#' + p), app = $('#app'), mid = $('nav .mid span'), byTile = from === 'home' ? tile : null, whoWas = rect($('.who p')), flew = from === 'drive', dom = gl.domElement;
+  // where the camera and the shapes are now
+  let start, live = null; const mix = (g, k) => ({d: g.a.d.clone().lerp(g.b.d, k).normalize(), t: g.a.t.clone().lerp(g.b.t, k), s: lerp(g.a.s, g.b.s, k), at: [lerp(g.o0[0], g.o1[0], k), lerp(g.o0[1], g.o1[1], k)]});
+  const lean = d => { const q = new THREE.Spherical().setFromVector3(d); q.theta -= TILT.y; q.phi = clamp(q.phi - TILT.x, .7, 1.5); return new THREE.Vector3().setFromSpherical(q); };
+  if (MO.on) { live = MO.now; start = mix(G, MO.k); start.o = start.at; G.on = false; MO.strip(); }
+  else if (HASVIEW.includes(from) && dom.offsetWidth) { land(); const q = dom.getBoundingClientRect(), e = eye(q); start = {...e, c: [q.left + q.width / 2, q.top + q.height / 2 - e.off]}; if (from === 'home') start.d = lean(e.d); }
+  clean(); sticks.forEach(x => x.off()); if (HAND.on) stopHand(); tile = null; LIFE.list = null;
+  const top = A.offsetTop, high = A.offsetHeight, one = rect(app), rel = (e, rad) => { const q = rect(e); return [q.left - one.left, q.top - one.top, q.width, q.height, rad ?? q.rad]; };
+  const ink = e => { const c = getComputedStyle(e).backgroundColor.match(/[\d.]+/g).map(Number); return [c[0], c[1], c[2], c[3] ?? 1]; }, fly0 = $('body').classList.contains('fly');
+  // one page is measured, then the other: each of them at rest
+  const midAt = () => { const o = [0, 0]; for (let e = mid; e && e !== app; e = e.offsetParent) { o[0] += e.offsetLeft; o[1] += e.offsetTop; } return [o[0], o[1], mid.offsetWidth, mid.offsetHeight, mid.offsetWidth / 2]; }, knobI = $('#stick i');
+  const measure = q => { const card = cardOf(q), b = q === 'home' && byTile || btnOf(q); return {h: q === 'drive' ? [0, 0, one.width, one.height, 0] : rel(card), set: [q === 'drive' ? [0, 0, one.width, one.height, 0] : rel(card), [...rel(b), ...ink(b)], q === 'drive' ? rel(knobI, knobI.offsetWidth / 2) : midAt()], slot: HASVIEW.includes(q) ? rect($(`[data-view=${q}]`)) : null, face: q === 'sort' ? rel($('#sort .face')) : null, bg: q === 'drive' ? 'var(--sky)' : getComputedStyle(card).backgroundColor}; };
+  const copy = q => { if (q === 'drive') return null; const h = q === from ? m0.h : m1.h, e = bare(cardOf(q).cloneNode(true)); e.classList.add('skin'); e.querySelector('.mark')?.remove(); e.querySelector('.view')?.replaceChildren(); const b = e.querySelector(q === 'connect' ? ':scope>i' : '.btn'); if (b && !(q === 'home' && byTile)) b.style.visibility = 'hidden'; Object.assign(e.style, {left: h[0] + 'px', top: h[1] + 'px', width: h[2] + 'px', height: h[3] + 'px'}); return e; };
+  const side = e => { const q = el('span'), c = getComputedStyle(e); q.append(...[...e.childNodes].filter(x => !(e.id === 'sGo' || e.id === 'mGo') || (x.tagName === 'SPAN') !== e.classList.contains('go')).map(x => x.cloneNode(true))); q.style.color = c.color; if (e.id === 'grip') q.className = 'col'; else if (e.classList.contains('tile')) q.className = 'tl2'; else if (e.classList.contains('go')) q.className = 'btn go'; return bare(q); };
+  // the back side of the card on a page: its colors, and the large letters on Home
+  const back = (q, m) => { const w = el('div', {className: 'wash'}); w.style.background = m.bg; if (m.face) { const f = el('div'); Object.assign(f.style, {position: 'absolute', left: 0, right: 0, top: 0, height: m.face[1] + m.face[3] + 'px', background: 'var(--sky)'}); w.append(f); } if (q === 'home') { const k = $('#home .mark').cloneNode(true); Object.assign(k.style, {left: m.h[0] + 'px', right: 'auto', width: m.h[2] + 'px', top: m.h[1] + 2 + 'px'}); w.append(k); } return w; };
+  const m0 = measure(from), side0 = side(from === 'home' && byTile || btnOf(from)), skin0 = copy(from), bg0 = back(from, m0);
+  turnTo(p); draw(); view = HASVIEW.includes(p) ? p : ''; const m1 = measure(p), side1 = side(btnOf(p)), skin1 = copy(p), bg1 = back(p, m1), hideB = [cardOf(p), btnOf(p)];
+  A.hidden = false; A.inert = true; A.classList.add('out'); if (!flew) Object.assign(A.style, {top: top + 'px', height: high + 'px'});
+  // the stage
+  const stage = el('div', {className: 'stage'}); stage.append(bg1, bg0, dom); $('#drive').before(stage); controls.enabled = false; dom.style.touchAction = 'auto'; fit(true); camera.aspect = fitW / fitH; camera.updateProjectionMatrix();
+  const mc = [one.left + one.width / 2, one.top + one.height / 2], tan = Math.tan(camera.fov * DEG / 2);
+  const camOf = (q, m) => {
+    if (q === 'connect') { const i = m.set[1], c = CAMS.home; return {d: new THREE.Vector3(...c.d).normalize(), t: new THREE.Vector3(...c.t), s: i[2] / 4.4, o: [mc[0] - one.left - i[0] - i[2] / 2, mc[1] - one.top - i[1] - i[3] / 2]}; }
+    const c = CAMS[q], r = m.slot; let off = 0, fr = 1; if (q === 'drive') { free(r.height); off = OFF; fr = FREE; } const dist = Math.max(c.h / tan / fr, c.w / (tan * r.width / r.height)), d = new THREE.Vector3(...c.d).normalize();
+    return {d: q === 'home' ? lean(d) : d, t: new THREE.Vector3(...c.t), s: r.height / (2 * dist * tan), o: [mc[0] - r.left - r.width / 2, mc[1] - r.top - r.height / 2 + off]};
+  };
+  if (start?.c) start.o = [mc[0] - start.c[0], mc[1] - start.c[1]]; const a = start || camOf(from, m0), b = camOf(p, m1); Object.assign(G, {on: true, t: 0, ms: MO.ms, a, b, H: fitH, o0: a.o, o1: b.o});
+  // the pieces that travel
+  const ghost = (x, y) => el('div', {className: 'ghost'}, x, y), grip = ghost(side0, side1), rides = from === 'drive' || p === 'drive', knob = rides ? ghost(from === 'drive' ? el('span') : side(mid), p === 'drive' ? el('span') : side(mid)) : null; if (knob) knob.style.background = 'var(--fill)';
+  stage.after(...[skin0, skin1].filter(Boolean)); app.append(grip); if (knob) app.append(knob);
+  const hide = [...new Set([p === 'drive' ? null : hideB[0], from === 'drive' ? null : cardOf(from), hideB[1], btnOf(from), byTile, ...(rides ? [knobI, mid] : [])].filter(Boolean))], had = hide.map(e => e.style.opacity); hide.forEach(e => { e.style.transition = 'none'; e.style.opacity = 0; }); const face = $('#drive .face'); face.style.background = 'none';
+  MO.bits = [() => { stage.remove(); skin0?.remove(); skin1?.remove(); grip.remove(); knob?.remove(); face.style.background = ''; hide.forEach((e, i) => { e.style.opacity = had[i]; e.style.transition = ''; }); }];
+  clean = () => { clean = () => {}; if (MO.on) MO.strip(); A.classList.remove('out'); A.style.top = A.style.height = ''; A.inert = false; A.hidden = page !== A.id; };
+  Object.assign(MO, {on: true, from, to: p, R: one, h0: m0.h, stage, wash: bg0, skins: [skin0, skin1], grip, knob, a: live || m0.set, b: m1.set}); place(0); render();
+  // what only comes or goes: moves and fades, run by the phone's graphics chip
+  const go1 = (e, k, ms, delay, ease) => { const q = run(e, k, ms, ease, {fill: 'both', delay}); MO.bits.push(() => q.cancel?.()); }, order = ['home', 'moves', 'drive', 'sort', 'connect'], way = Math.sign(order.indexOf(p) - order.indexOf(from)) * (CFG.lang === 'ar' ? -1 : 1), slip = from === 'drive' || p === 'drive' ? 0 : way * 26;
+  const pill = $('#drive .stats'), base = e => e === pill ? 'translate(-50%,0) ' : '', far = (e, i) => e === pill ? 'translate(-50%,-14px) scale(.9)' : e.closest('.ways') ? 'translateY(-16px) scale(.86)' : e.closest('.pads') ? e.tagName === 'SMALL' ? 'none' : 'translateY(46px) scale(.6)' : `translate(${slip}px,${26 + Math.min(i, 6) * 7}px) scale(.94)`;
+  pieces(from).filter(e => !hide.includes(e)).forEach(e => go1(e, [{transform: base(e) || 'none'}, {opacity: 0, transform: from === 'drive' ? far(e, 0) : `translate(${-slip}px,0) scale(.95)`}], 150, 0, 'cubic-bezier(.4,0,1,1)'));
+  pieces(p).filter(e => !hide.includes(e)).forEach((e, i) => go1(e, [{opacity: 0, transform: far(e, i)}, {transform: base(e) || 'none'}], 440, 90 + Math.min(i, 8) * 26, SOFT));
+  const dx = whoWas.left - rect($('.who p')).left; if (Math.abs(dx) > 1) run($('.who p'), [{transform: `translateX(${dx}px)`}, {transform: 'none'}], 420); if (p === 'drive') run($('#bk'), [{opacity: 0, transform: 'scale(.4)'}, {opacity: 1, transform: 'none'}], 380); else if (flew) run($('.logo'), [{opacity: 0, transform: 'scale(.7)'}, {opacity: 1, transform: 'none'}], 320);
+}
 function turnTo(p) {
   page = p; document.body.classList.toggle('fly', p === 'drive'); if (p !== 'drive') upright(); bars(); PAGES.forEach(x => $('#' + x).hidden = x !== p); $$('nav a').forEach(x => x.dataset.go === p ? x.setAttribute('aria-current', 'page') : x.removeAttribute('aria-current')); $('nav').classList.toggle('none', p === 'settings'); $('#gear').setAttribute('aria-pressed', p === 'settings'); marks();
 }
-/* Home and Drive are one thing in two sizes. The card on Home grows into the whole screen while the arm glides to its place in it;
-   the Drive button becomes the gripper button, the round button of the menu becomes the knob of the stick. Back is the same way round.
-   One clock moves all of it: place() draws the arm and sets the edges in the same picture, so nothing can drift apart.
-   The live picture stays in the full screen page the whole time, and a tap in the middle turns it around from where it is. */
-const MO = {
-  on: false, to: '', k: 0, ms: 580, now: null, a: null, b: null, bits: [],
-  drive: () => MO.to === 'drive' ? MO.k : 1 - MO.k,
-  set(k) {
-    MO.k = k; const n = MO.now = MO.a.map((r, i) => r.map((v, j) => lerp(v, MO.b[i][j], k))), [c, g, s] = n, d = MO.drive(), {face, wash, skin, grip, knob} = MO, R = MO.R;
-    face.style.clipPath = `inset(${c[1].toFixed(1)}px ${(R.width - c[0] - c[2]).toFixed(1)}px ${(R.height - c[1] - c[3]).toFixed(1)}px ${c[0].toFixed(1)}px round ${Math.max(0, c[4]).toFixed(1)}px)`;
-    for (const [e, q] of [[grip, g], [knob, s]]) { e.style.transform = `translate(${q[0].toFixed(1)}px,${q[1].toFixed(1)}px)`; e.style.width = q[2].toFixed(1) + 'px'; e.style.height = q[3].toFixed(1) + 'px'; e.style.borderRadius = q[4].toFixed(1) + 'px'; }
-    wash.style.opacity = clamp(1 - d * 1.5, 0, 1); skin.style.opacity = clamp(1 - d * 3.2, 0, 1); skin.style.transform = `translate(${(c[0] - MO.home[0]).toFixed(1)}px,${(c[1] + c[3] - MO.home[1] - MO.home[3]).toFixed(1)}px)`;
-    grip.firstChild.style.opacity = clamp(1 - d * 3, 0, 1); grip.lastChild.style.opacity = knob.lastChild.style.opacity = clamp(d * 2.5 - 1.5, 0, 1); knob.firstChild.style.opacity = clamp(1 - d * 3, 0, 1);
-  },
-  strip() { MO.on = false; MO.bits.forEach(f => f()); MO.bits = []; },
-  done() { const home = MO.to === 'home'; MO.strip(); if (home) { $('#drive').hidden = page !== 'drive'; show('home', 0); } clean(); }
-};
-function morph(p) {
-  const fwd = p === 'drive', H = $('#home'), D = $('#drive'), hero = $('#home .hero'), face = $('#drive .face'), app = $('#app'), nav = $('nav'), mid = $('nav .mid span'), logo = rect($('.who p')), live = MO.on ? {n: MO.now, g: G, k: MO.k} : null, homeR = fwd && !live ? {top: H.offsetTop, h: H.offsetHeight} : MO.homeR;
-  // where the camera is now, with the little turn that follows the phone
-  const seen = live ? null : eye(gl.domElement.getBoundingClientRect()), lean = d => { const s = new THREE.Spherical().setFromVector3(d); s.theta -= TILT.y; s.phi = clamp(s.phi - TILT.x, .7, 1.5); return new THREE.Vector3().setFromSpherical(s); };
-  let start = null; if (live) { const {a, b, o0, o1} = live.g, k = live.k; start = {d: a.d.clone().lerp(b.d, k).normalize(), t: a.t.clone().lerp(b.t, k), s: lerp(a.s, b.s, k), o: [lerp(o0[0], o1[0], k), lerp(o0[1], o1[1], k)]}; G.on = false; MO.strip(); }
-  clean(); sticks.forEach(s => s.off()); if (HAND.on) stopHand(); tile = null; came.drive = null; LIFE.list = null;
-  turnTo(p); H.hidden = D.hidden = false; const old = fwd ? H : D; old.inert = true; if (fwd) { H.classList.add('out'); Object.assign(H.style, {top: homeR.top + 'px', height: homeR.h + 'px'}); MO.homeR = homeR; } else MO.homeR = {top: H.offsetTop, h: H.offsetHeight};
-  clean = () => { clean = () => {}; if (MO.on) MO.strip(); H.classList.remove('out'); H.style.top = H.style.height = ''; old.inert = false; H.hidden = page !== 'home'; D.hidden = page !== 'drive'; }; draw();
-  // both pages are laid out now: measure once, then only move
-  const A0 = rect(app), rel = (q, rad) => [q.left - A0.left, q.top - A0.top, q.width, q.height, rad ?? q.rad], Dr = rect(D), slot = rect($('[data-view=home]')), btn = $('#home .hero .btn'), knobI = $('#stick i'), off = [0, 0];
-  for (let e = mid; e && e !== app; e = e.offsetParent) { off[0] += e.offsetLeft; off[1] += e.offsetTop; }
-  const homeSet = [rel(rect(hero)), rel(rect(btn)), [off[0], off[1], mid.offsetWidth, mid.offsetHeight, mid.offsetWidth / 2]], kr = rect(knobI), gr = rect($('#grip')), driveSet = [[0, 0, Dr.width, Dr.height, 0], rel(gr), rel(kr, kr.width / 2)];
-  // the camera of both ends, in the full screen picture
-  if (fwd) show('drive', -1); else { view = 'home'; controls.enabled = false; gl.domElement.style.touchAction = 'auto'; }
-  const Rv = gl.domElement.getBoundingClientRect(), tan = Math.tan(camera.fov * DEG / 2), c = CAMS.home, dist = Math.max(c.h / tan, c.w / (tan * slot.width / slot.height)), center = [Rv.left + Rv.width / 2 - slot.left - slot.width / 2, Rv.top + Rv.height / 2 - slot.top - slot.height / 2];
-  const atHome = {d: lean(new THREE.Vector3(...c.d).normalize()), t: new THREE.Vector3(...c.t), s: slot.height / (2 * dist * tan), o: center}, atDrive = fwd ? {...eye(Rv), o: [0, OFF]} : null;
-  const a = start || (fwd ? atHome : {...seen, o: [0, OFF]}), b = fwd ? atDrive : atHome;
-  Object.assign(G, {on: true, t: 0, ms: MO.ms, a, b, H: Rv.height, o0: a.o, o1: b.o});
-  // the pieces that travel
-  const bare = e => { e.removeAttribute('id'); e.querySelectorAll('[id]').forEach(x => x.removeAttribute('id')); e.inert = true; e.setAttribute('aria-hidden', 'true'); return e; };
-  const wash = el('div', {className: 'wash'}), mark = $('#home .mark').cloneNode(true), h = homeSet[0]; Object.assign(wash.style, {background: 'var(--card)'}); mark.getAnimations?.().forEach(x => x.cancel()); Object.assign(mark.style, {left: h[0] + 'px', right: 'auto', width: h[2] + 'px', top: h[1] + 2 + 'px'}); wash.append(mark); face.prepend(wash);
-  const skin = bare(hero.cloneNode(true)); skin.classList.add('skin'); skin.querySelector('.mark').remove(); skin.querySelector('.view').replaceChildren(); skin.querySelector('.btn').style.visibility = 'hidden'; Object.assign(skin.style, {left: h[0] + 'px', top: h[1] + 'px', width: h[2] + 'px', height: h[3] + 'px'});
-  const ghost = (x, y) => el('div', {className: 'ghost'}, x, y), side = e => { const q = el('span'); q.append(...[...e.childNodes].map(x => x.cloneNode(true))); return bare(q); }, inG = side($('#grip')), grip = ghost(side(btn), inG), knob = ghost(side(mid), el('span')); inG.className = 'col'; app.append(skin, grip, knob);
-  const hide = [hero, $('#grip'), knobI, mid], shown0 = hide.map(e => e.style.opacity); hide.forEach(e => { e.style.transition = 'none'; e.style.opacity = 0; });
-  MO.bits = [() => { wash.remove(); skin.remove(); grip.remove(); knob.remove(); face.style.clipPath = ''; hide.forEach((e, i) => { e.style.opacity = shown0[i]; e.style.transition = ''; }); }];
-  Object.assign(MO, {on: true, to: p, R: Dr, home: h, face, wash, skin, grip, knob, a: live ? live.n : fwd ? homeSet : driveSet, b: fwd ? driveSet : homeSet}); place(0); render();
-  // what only comes or goes: moves and fades, run by the phone's graphics chip
-  const fade = (e, on, from, ms, delay = 0, to = 'none') => { if (!e) return; const x = [{opacity: 0, transform: from}, {transform: to}], q = run(e, on ? x : x.reverse(), ms, on ? SOFT : 'cubic-bezier(.4,0,1,1)', {fill: 'both', delay}); MO.bits.push(() => q.cancel?.()); };
-  if (live) H.getAnimations().forEach(x => x.cancel()); H.style.transformOrigin = `50% ${h[1] + h[3] / 2 - (homeR?.top || 0)}px`;
-  fade(H, !fwd, 'scale(.93)', fwd ? 220 : 420, fwd ? 0 : 60); const sm = [$('#drive .stats'), ...$$('.ways button')];
-  sm.forEach((e, i) => fade(e, fwd, i ? 'translateY(-16px) scale(.86)' : 'translate(-50%,-14px) scale(.9)', fwd ? 380 : 130, fwd ? 110 + i * 22 : 0, i ? 'none' : 'translate(-50%,0)'));
-  [$('#stick'), $('#lift')].forEach((e, i) => fade(e, fwd, 'translateY(46px) scale(.6)', fwd ? 440 : 170, fwd ? 60 + i * 35 : 0)); $$('.pads small').forEach(e => fade(e, fwd, 'none', fwd ? 260 : 100, fwd ? 240 : 0));
-  const w = rect($('.who p')), dx = logo.left - w.left; run($('.who p'), [{transform: `translateX(${dx}px)`}, {transform: 'none'}], 420); if (fwd) run($('#bk'), [{opacity: 0, transform: 'scale(.4)'}, {opacity: 1, transform: 'none'}], 380); else run($('.logo'), [{opacity: 0, transform: 'scale(.7)'}, {opacity: 1, transform: 'none'}], 320);
-}
+// a round window that opens from a button, or closes into it
+const round = (e, b, ms = 460, o) => { const r = rect(e), q = rect(b), x = q.left + q.width / 2 - r.left, y = q.top + q.height / 2 - r.top, R = Math.hypot(Math.max(x, r.width - x), Math.max(y, r.height - y)), at = ` at ${x.toFixed(1)}px ${y.toFixed(1)}px)`, k = [{clipPath: `circle(${(q.width / 2).toFixed(1)}px${at}`}, {clipPath: `circle(${R.toFixed(1)}px${at}`}]; return run(e, o ? k.reverse() : k, ms, o ? 'cubic-bezier(.5,0,.3,1)' : 'cubic-bezier(.3,.1,.2,1)', {fill: 'both'}); };
 function open(p) {
-  if (!PAGES.includes(p)) p = 'home'; if (page === 'drive' && p !== 'drive' && HAND.on) stopHand();
-  if (page !== p && ((page === 'home' && p === 'drive') || (page === 'drive' && p === 'home')) && !calm && gl && gl.domElement.offsetWidth && !VR.on && !CTL.on) { morph(p); return; }
-  clean(); sticks.forEach(s => s.off()); const from = page, a = from && $('#' + from), b = $('#' + p), face = v => $(`[data-view=${v}]`)?.closest('.hero,.now');
-  const grow = tile && from === 'home' ? tile : null, back = p === 'home' && came[from]; tile = null; came[p] = grow; if (from !== 'home') came[from] = null;
-  const r0 = a && {page: rect(a), top: a.offsetTop, h: a.offsetHeight, hero: face(from) && rect(face(from)), tile: grow && rect(grow)};
-  turnTo(p);
-  const pic = a && a !== b && !calm && grow && photo(); draw(); show(p, from && !grow ? 340 : 0); if (!a || a === b || calm) return;
-  // the old page stays a moment under the new one; taps already go to the new one
-  a.hidden = false; a.inert = true; a.classList.add('out'); Object.assign(a.style, {top: r0.top + 'px', height: r0.h + 'px'}); b.classList.add('in'); const extra = []; if (pic) { $(`[data-view=${from}]`).append(pic); extra.push(pic); }
-  clean = () => { clean = () => {}; a.classList.remove('out'); a.style.top = a.style.height = ''; a.inert = false; a.hidden = page !== a.id; b.classList.remove('in'); extra.forEach(e => e.remove()); };
-  const fin = clean, end = () => { if (clean === fin) clean(); }, hero = face(p), rest = [...b.children].filter(e => e !== hero && !e.hidden).flatMap(e => e.className === 'tiles' || e.className === 'boxes' ? [...e.children] : e);
-  const sheet = (t, r, out) => {                              // a tile grows into the whole page, or the page shrinks into its tile
-    const P = r0.page, m = el('div', {className: 'morph'}), c = t.cloneNode(true), full = `inset(0px 0px 0px 0px round 0px)`, small = clip(r, P), ink = getComputedStyle(t).backgroundColor, bg = cssVar('--bg');
-    Object.assign(m.style, {left: 0, top: r0.top + 'px', width: P.width + 'px', height: P.height + 'px', background: out ? ink : bg}); Object.assign(c.style, {left: r.left - P.left + 'px', top: r.top - P.top + 'px', width: r.width + 'px', height: r.height + 'px'}); c.inert = true; m.append(c); $('#app').append(m); extra.push(m);
-    run(m, out ? [{backgroundColor: bg}, {backgroundColor: ink}] : [{backgroundColor: ink}, {backgroundColor: ink, offset: .4}, {backgroundColor: bg}], out ? 140 : 200, 'ease-out', {fill: 'both'});
-    run(c, out ? [{opacity: 0}, {opacity: 1}] : [{opacity: 1}, {opacity: 0}], out ? 140 : 110, 'ease-out', {fill: 'both', delay: out ? 90 : 0});
-    done(run(m, [{clipPath: out ? full : small}, {clipPath: out ? small : full}], out ? 280 : 320, SOFT, {fill: 'both'}), end);
-  };
-  if (grow) { b.classList.add('over'); extra.push({remove: () => b.classList.remove('over')}); sheet(grow, r0.tile); enter(hero, 0, 60); rest.forEach((e, i) => enter(e, i, 110)); return; }
-  if (back) { a.hidden = true; sheet(back, rect(back), true); run(b, [{transform: 'scale(.96)'}, {transform: 'none'}], 280); return; }
-  const gone = run(a, [{opacity: 1}, {opacity: 0}], 90, 'ease-out', {fill: 'both'}); extra.push({remove: () => gone.cancel()}); rest.forEach((e, i) => enter(e, i));
-  if (!hero) { done(gone, end); return; }
-  if (!r0.hero) { done(enter(hero), end); return; }
-  // the picture stays where it was and glides to its new place, the old color fades over it
-  const w = el('div', {className: 'wash'}), v = $(`[data-view=${p}]`), f = v.parentElement; w.style.background = getComputedStyle($(`[data-view=${from}]`).parentElement).background; f.prepend(w); extra.push(w);
-  done(run(w, [{opacity: 1}, {opacity: 0}], 220, 'ease-out', {fill: 'both'}), end);
-  [...f.children, ...hero.children].filter(e => e !== v && e !== w && e !== f && !e.hidden).forEach(e => run(e, [{opacity: 0}, {opacity: 1}], 180, 'ease-out', {delay: 30}));
+  if (!PAGES.includes(p)) p = 'home'; const from = page; if (canMorph(from, p)) { morph(p); return; }
+  if (MO.on) land(); clean(); if (from === 'drive' && p !== 'drive' && HAND.on) stopHand(); sticks.forEach(s => s.off()); tile = null; const a = from && $('#' + from), b = $('#' + p), top = a?.offsetTop, high = a?.offsetHeight;
+  turnTo(p); draw(); show(p, 0); if (!a || a === b || calm) return;
+  if (from !== 'settings' && p !== 'settings') { pieces(p).concat(cardOf(p) || []).forEach((e, i) => enter(e, i)); return; }
+  // Settings opens out of its button and goes back into it
+  a.hidden = false; a.inert = true; a.classList.add('out'); a.style.top = top + 'px'; a.style.height = p === 'settings' ? high + 'px' : Math.max(high, b.offsetHeight) + 'px'; const lid = p === 'settings' ? b : a; lid.classList.add('lid');
+  const w = round(lid, $('#gear'), p === 'settings' ? 460 : 360, p !== 'settings'), fin = clean = () => { clean = () => {}; w.cancel?.(); lid.classList.remove('lid'); a.classList.remove('out'); a.style.top = a.style.height = ''; a.inert = false; a.hidden = page !== a.id; };
+  done(w, () => { if (clean === fin) clean(); }); if (p === 'settings') $$('#settings h1,#settings .list>*').filter(e => !e.hidden).forEach((e, i) => enter(e, Math.min(i, 5) * 2, 50)); else run(b, [{transform: 'scale(.95)'}, {transform: 'none'}], 380);
 }
 const go = p => { if (page !== p) open(p); if (location.hash.slice(1) !== p) location.hash = p; };
 // the menu answers when the finger lands, not when it leaves
@@ -1171,12 +1169,16 @@ $$('#lang button').forEach(b => b.onclick = () => { CFG.lang = b.dataset.l; keep
 const LOOKS = ['auto', 'smooth', 'medium', 'best'], LOOKSAY = {auto: 'Picks the best your phone can keep smooth', smooth: 'Fastest, simple colors, no shadows', medium: 'Clear picture and shadows', best: 'Sharpest, needs a strong phone'};
 function gfxPick() {
   const seg = el('p', {className: 'seg'}), say = el('small'), box = el('div', {className: 'gfx'}, el('span', {textContent: t('Graphics')}), say, seg); seg.setAttribute('role', 'group'); seg.setAttribute('aria-label', t('Graphics'));
-  const show = () => { [...seg.children].forEach(b => b.dataset.g && b.setAttribute('aria-pressed', b.dataset.g === CFG.gfx)); put(say, t(LOOKSAY[CFG.gfx] || LOOKSAY.auto)); };
+  const show = () => { [...seg.children].forEach(b => b.dataset.g && b.setAttribute('aria-pressed', b.dataset.g === CFG.gfx)); put(say, t(LOOKSAY[CFG.gfx] || LOOKSAY.auto)); segMark(seg); };
   LOOKS.forEach(k => { const b = el('button', {type: 'button', textContent: t(k[0].toUpperCase() + k.slice(1)), onclick: () => { CFG.gfx = k; keep(); show(); Q.i = 1; Object.assign(VQ, {i: 1, n: 0, sum: 0, good: 0, top: false}); paint(); if (gl) fit(true); } }); b.dataset.g = k; seg.append(b); }); show(); return box;
 }
 const gfxRow = () => $('#gfx').replaceChildren(gfxPick());
 $('#buzzOn').checked = CFG.buzz; $('#buzzOn').onchange = e => { CFG.buzz = e.target.checked; keep(); buzz(TOOK); };
-$('#darkOn').checked = night(); $('#darkOn').onchange = e => { CFG.dark = e.target.checked; keep(); setNight(CFG.dark); };
+$('#darkOn').checked = night(); $('#darkOn').onchange = e => {
+  CFG.dark = e.target.checked; keep(); if (calm || !document.startViewTransition) { setNight(CFG.dark); return; }
+  const q = rect(e.target), x = q.left + q.width / 2, y = q.top + q.height / 2, R = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y)), v = document.startViewTransition(() => setNight(CFG.dark));      // the new color spreads from the switch over the whole screen
+  v.ready.then(() => document.documentElement.animate({clipPath: [`circle(12px at ${x}px ${y}px)`, `circle(${R}px at ${x}px ${y}px)`]}, {duration: 520, easing: 'cubic-bezier(.3,.1,.2,1)', pseudoElement: '::view-transition-new(root)'}), () => {});
+};
 function showFps() { $('#fpsOn').checked = CFG.fps; $('#fps').hidden = !CFG.fps; } $('#fpsOn').onchange = e => { CFG.fps = e.target.checked; keep(); showFps(); }; showFps();
 const FPS = {n: 0, t: 0};
 function countFps(gap) {
@@ -1200,12 +1202,18 @@ function melt(b, on, stopWord, word) {
 
 /* ---------- what the pages say ---------- */
 let listKey = '';
+function rowGrows(q, pic, say, was) {
+  const now = $('.now'), z = rect(now), one = rect($('#app')), g = el('div', {className: 'grown'}, pic, say), c0 = cssVar('--card'), c1 = cssVar('--blk'), box = (r, rad) => ({left: r.left - one.left + 'px', top: r.top - one.top + 'px', width: r.width + 'px', height: r.height + 'px', borderRadius: rad});
+  $('#app').append(g); Object.assign(was.style, {position: 'absolute', zIndex: 1, margin: 0, boxShadow: 'none', background: 'none', pointerEvents: 'none', left: z.left - one.left + 'px', top: z.top - one.top + 'px', width: z.width + 'px', height: z.height + 'px'}); g.before(was); done(run(was, [{opacity: 1}, {opacity: 0}], 170, 'ease-out', {fill: 'both'}), () => was.remove()); run(say, [{opacity: 1}, {opacity: 0, transform: 'translateY(-10px)'}], 130, 'ease-out', {fill: 'both'}); const t0 = `translate(8px,${(q.height - 56) / 2}px)`, k = 2.6; run(pic, [{transform: t0, opacity: 1}, {transform: `translate(${(z.width - 64 * k) / 2}px,${z.height * .12}px) scale(${k})`, opacity: 0}], 420, SOFT, {fill: 'both'});
+  done(run(g, [{...box(q, '20px'), background: c0, opacity: 1}, {background: c1, opacity: 1, offset: .4}, {...box(z, '26px'), background: c1, opacity: 0}], 460, 'cubic-bezier(.25,.9,.3,1)', {fill: 'both'}), () => g.remove());
+  [...now.children].slice(1).forEach((e, i) => run(e, [{opacity: 0, transform: 'translateY(18px)'}, {transform: 'none'}], 380, SOFT, {delay: 130 + i * 30}));
+}
 function drawList() {
   const box = $('#list'); listKey = ''; REEL.todo = []; REEL.done.forEach(x => x.used = false);
   box.replaceChildren(...MV.map((m, i) => {
     if (i === sel) return null; const a = el('button', {type: 'button'}, reel(m), el('p', {}, el('b', {textContent: mvName(m)}), el('small', {textContent: many(m)}))), p = el('button', {type: 'button', ariaLabel: t('Play') + ' ' + mvName(m)});
     p.innerHTML = '<svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" aria-hidden="true"><path d="M8 5.500v13l10.500-6.500z"/></svg>';
-    a.onclick = () => { if (st.mode === 'play') endMode(); sel = i; draw(); $('#moves').scrollTop = 0; }; p.onclick = () => { play(i); $('#moves').scrollTop = 0; }; return el('div', {className: 'card mv'}, a, p);
+    const pick = f => { const row = a.parentElement, q = !calm && rect(row), pic = a.firstChild.cloneNode(true), say = a.lastChild.cloneNode(true), c = pic.querySelector('canvas'); if (c) c.getContext('2d').drawImage(a.firstChild.querySelector('canvas'), 0, 0); const was = bare($('.now').cloneNode(true)); was.querySelector('.view')?.replaceChildren(); f(); $('#moves').scrollTop = 0; if (q) rowGrows(q, pic, say, was); }; a.onclick = () => pick(() => { if (st.mode === 'play') endMode(); sel = i; draw(); }); p.onclick = () => pick(() => play(i)); return el('div', {className: 'card mv'}, a, p);
   }).filter(Boolean));
 }
 function draw() {
@@ -1257,7 +1265,7 @@ addEventListener('deviceorientation', e => {
 });
 function lean(dt) { const a = 1 - Math.exp(-dt * 11); TILT.x += (TILT.gx - TILT.x) * a; TILT.y += (TILT.gy - TILT.y) * a; }
 function leaning(draw) {                                      // draws with the camera moved around the arm, then puts it back
-  if (view !== 'home' || G.on || (Math.abs(TILT.x) + Math.abs(TILT.y) < 1e-4)) { draw(); return; } const {p, o, s} = TILT; p.copy(camera.position); o.copy(p).sub(controls.target); s.setFromVector3(o); s.theta -= TILT.y; s.phi = clamp(s.phi - TILT.x, .7, 1.5);
+  if (view !== 'home' || G.on || MO.on || (Math.abs(TILT.x) + Math.abs(TILT.y) < 1e-4)) { draw(); return; } const {p, o, s} = TILT; p.copy(camera.position); o.copy(p).sub(controls.target); s.setFromVector3(o); s.theta -= TILT.y; s.phi = clamp(s.phi - TILT.x, .7, 1.5);
   camera.position.setFromSpherical(s).add(controls.target); camera.lookAt(controls.target); draw(); camera.position.copy(p); camera.lookAt(controls.target);
 }
 // The wide soft shadow behind the arm on the first page: its own outline, drawn tiny, blurred once and laid behind it.
@@ -1285,7 +1293,7 @@ function shadows() {                                          // the shadow is d
 }
 function render() {
   if (VR.on) { fit(); cell.cell.visible = true; cell.cell.scale.y = G.cell = 1; st.cubes.forEach(c => c.m.visible = true); RM.cubes.forEach(m => m.visible = true); if (SOFT3) SOFT3.back.visible = false; drawVR(); return; }
-  if (!view) return; fit(); cell.cell.visible = G.cell > .04; cell.cell.scale.y = Math.max(G.cell, .001); const all = G.cell > .96 && usesCell(); st.cubes.forEach(c => c.m.visible = all || c === st.held); RM.cubes.forEach(m => m.visible = all); G.table.opacity = MO.on ? (night() ? .5 : .16) * MO.drive() : tableDark(); const glow = MO.on ? 1 - MO.drive() : view === 'home' ? 1 : 0; shadows(); leaning(() => { if (glow > .02) soften(glow); else if (SOFT3) SOFT3.back.visible = false; gl.render(scene, camera); });
+  if (!view && !MO.on) return; fit(); cell.cell.visible = G.cell > .04; cell.cell.scale.y = Math.max(G.cell, .001); const all = G.cell > .96 && usesCell(); st.cubes.forEach(c => c.m.visible = all || c === st.held); RM.cubes.forEach(m => m.visible = all); G.table.opacity = MO.on ? (night() ? .5 : .16) * (1 - MO.part('home') - MO.part('connect')) : tableDark(); const glow = MO.on ? MO.part('home') : view === 'home' ? 1 : 0; shadows(); leaning(() => { if (glow > .02) soften(glow); else if (SOFT3) SOFT3.back.visible = false; gl.render(scene, camera); });
 }
 function frame(now) {
   requestAnimationFrame(frame); const gap = now - last, dt = Math.min(.05, gap / 1000 || 0); last = VR.t = now; if (!VR.on || VR.fresh) FPS.n++; countFps(gap); step(dt); glideCam(dt); lean(dt);
