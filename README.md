@@ -101,7 +101,7 @@ The change between the two pages (an orange panel sweeps from left to right and 
 
 ## Homepage (`index.html`)
 
-- Mostly 2D: canvas drawings and moving type in `home-v2.js`, layout in `home-v2.css`; the only 3D is CSS perspective on the film screens. Prices, booking, brief, questions and dialogs use `home-3d-base.css` and `home-3d-base.js`. Bump `?v=` in the page when a css or js file changes.
+- Mostly 2D: canvas drawings and moving type in `home.js`, layout in `home.css`; the only 3D is CSS perspective on the film screens. Prices, booking, brief, questions and dialogs use `home-3d-base.css` and `home-3d-base.js`. Bump `?v=` in the page when a css or js file changes.
 - `videos/loops/`: short silent versions of the films for the screens. The full films in `videos/` play in the video window.
 - The older pages (home-classic, home-3d, outreach-classic, outreach-v2, outreach-v3) were removed on 2026-12-22; they are in the git history at 0c6eefd.
 - Landing page, VR (`#vr`): `vrScene` turns the 3D box with the scroll and draws the arm, once for each eye, into its lenses. It is only a picture: imad did not want visitors to try VR there. Far away (`#rooms`): the phone leads and the other screen follows.
@@ -110,10 +110,6 @@ The change between the two pages (an orange panel sweeps from left to right and 
 - Landing page, `#more` (`more`): four words, the scroll plays one short demo for each. The learning numbers come from the studio's simulation.
 - Landing page, Android app: the button `#apk` downloads `files/MS_ARM.apk` as a plain link; the panel `#dl` only shows the steps. Its version number and Android version are typed in `arm.html`, so change them there with each new app.
 
-## Homepage preview with a new first screen (`home-v3.html`, served at /home-v3)
-
-- Not linked, noindex. Same page as `index.html`; only the first screen differs (`home-v3.css`, `home-v3.js`).
-
 ## Opening screen options (`first-screens.html`, served at /first-screens)
 
-- Not linked, noindex. Three opening screens to compare with the 1 2 3 switch (`#1`, `#2`, `#3`). Only the opening screen: the chosen one goes into the homepage. Delete the page after that.
+- Not linked, noindex. Three opening screens to compare with the 1 2 3 switch (`#1`, `#2`, `#3`). Only the opening screen: the chosen one goes into the homepage. Number 1 is now on the homepage; the page can be deleted.
