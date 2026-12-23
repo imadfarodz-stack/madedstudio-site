@@ -248,6 +248,24 @@ details p{color:#4d4d54;padding:0 34px 26px 0;max-width:62ch}
 .legal a,.legal button{margin-left:20px;font-weight:500}
 .at-hero .md-ck{opacity:0!important;visibility:hidden!important}
 
+/* the shared cookie box, its settings and the way back up, in this page's look (site.js brings them in the site's blue) */
+html .md-ck{--md-ink:#000;--md-mut:#000;--md-link:#000;background:var(--or);border:0;border-radius:10px 44px 44px 10px;-webkit-backdrop-filter:none;backdrop-filter:none;box-shadow:0 24px 60px rgb(0 0 0/.35);padding:26px 40px 26px 30px;gap:clamp(20px,4vw,56px);font-family:var(--body)}
+html .md-ck-ic,html .md-ck .md-b svg{display:none}
+html .md-ck-tx strong{font:700 clamp(32px,3.6vw,48px)/.96 var(--display);letter-spacing:-.05em;margin-bottom:10px}
+html .md-ck-tx p{font-size:15px;line-height:1.45}html .md-ck-tx a{text-decoration:underline;text-underline-offset:3px}
+html .md-b,html .md-b.pri{height:50px;padding:0 26px 0 22px;border:0;border-radius:6px 999px 999px 6px;font:600 15px/1 var(--body);box-shadow:inset 0 0 0 1.5px #000;background:none;color:#000;transition:background .2s,color .2s,transform .15s}
+html .md-b.pri{background:#000;color:#fff;box-shadow:none}
+html .md-b:focus-visible{outline:2px solid #000;outline-offset:3px}
+@media (hover:hover){html .md-b:hover{background:#000;color:#fff}html .md-ck .md-b.pri:hover{background:#fff;color:#000}html .md-cm .md-b.pri:hover{background:var(--or);color:#000}}
+html .md-cm{background:#000b;font-family:var(--body)}
+html .md-cm-box{--md-ink:#000;--md-mut:#4d4d54;--md-line:#dcdce0;background:#fff;border:0;border-radius:10px 44px 44px 10px;-webkit-backdrop-filter:none;backdrop-filter:none;padding:clamp(24px,4vw,38px);max-height:calc(100dvh - 24px);overflow:auto}
+html .md-cm-box h3{font:700 clamp(36px,6vw,54px)/.96 var(--display);letter-spacing:-.05em;margin-bottom:14px}
+html .md-cm-box>p{font-size:15px}html .md-row b{font:600 19px/1.2 var(--display);letter-spacing:-.025em}html .md-row small{font-size:14px}
+html .md-sw input:checked+i{background:var(--or)}html .md-sw input:focus-visible+i{outline-color:#000}
+html .md-toast{--md-bg:#000;--md-ink:#fff;border:0;border-radius:6px 999px 999px 6px}html .md-toast.ok::before{background:var(--or);color:#000}
+html .md-top .ring .pr{stroke:var(--or)}html .md-top:focus-visible{outline-color:var(--or)}
+@media (max-width:760px){html .md-ck{padding:22px;gap:18px;border-radius:10px 34px 34px 10px}html .md-ck-tx p{font-size:14px}html .md-ck .md-b{padding:0 12px}html .md-cm-ac .md-b{padding:0 16px}}
+
 @media (max-width:900px){
   .film{box-sizing:content-box;padding-top:82px}
   .w{font-size:min(43vw,23vh);margin:0}.w1{top:11.5%}.w2{top:auto;bottom:29.5%}
@@ -284,3 +302,4 @@ details p{color:#4d4d54;padding:0 34px 26px 0;max-width:62ch}
 @media (max-width:700px){.ap-v{max-width:360px;margin:0 auto;border-radius:30px}.ap-t button{padding:0 clamp(7px,2.2vw,13px);font-size:14px}.dv-l{aspect-ratio:1.02}.dv-p{aspect-ratio:.46}}
 @media (max-width:900px) and (max-height:700px){.sort h2,.build h2{font-size:38px}.hero-b p{font-size:16px}.w2{bottom:32%}}
 @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition-duration:.01s!important}}
+@media (max-width:350px){.ap-t button{padding:0 5px;font-size:13px}}
