@@ -87,7 +87,7 @@ const GLOW = [[.137, .149, .18, 1], [.62, .3, .16, .5]], tableDark = () => view 
 /* ---------- 3D ---------- */
 const scene = new THREE.Scene();
 let READY = null, gl, A, controls, cell, view = '', wake = 2;
-const FOV = 26, TAN = Math.tan(FOV * DEG / 2), camera = new THREE.PerspectiveCamera(FOV, 1, .05, 80);
+const FOV = 26, TAN = Math.tan(FOV * DEG / 2), camera = new THREE.PerspectiveCamera(FOV, 1, .4, 60);      // a near edge that isn't too near keeps thin things, like the servo labels, from flickering
 // where each page looks from: direction, what it looks at, and how much must fit (half height, half width)
 const CAMS = {
   home: {d: [4.2, 2.1, 7.6], t: [.86, 1.38, 0], h: 1.7, w: 1.8}, moves: {d: [4.2, 2.1, 7.6], t: [.86, 1.62, 0], h: 1.85, w: 2},

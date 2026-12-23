@@ -121,7 +121,7 @@ export function createBuild({url,env,armColor,bare=false,inside=true}){
 
   function rod(len){const o=new THREE.Group();o.add(cyl(1.95,len,0,M.steel,16));if(bare)return o;const g=new THREE.TorusGeometry(1.9,.2,5,16);for(let z=-len/2+1;z<len/2;z+=1.8){const t=new THREE.Mesh(g,M.dark);t.position.z=z;o.add(t);}return o;}
   const label=(t,s,w,h)=>{const c=document.createElement('canvas');c.width=256;c.height=128;const g=c.getContext('2d');g.fillStyle='#d9dbde';g.fillRect(0,0,256,128);g.fillStyle='#17191c';g.textAlign='center';g.font='700 46px Arial';g.fillText(t,128,62);g.font='600 22px Arial';g.fillText(s,128,96);
-    const x=new THREE.CanvasTexture(c);x.colorSpace=THREE.SRGBColorSpace;return new THREE.Mesh(new THREE.PlaneGeometry(w,h),new THREE.MeshStandardMaterial({map:x,roughness:.6}));};
+    const x=new THREE.CanvasTexture(c);x.colorSpace=THREE.SRGBColorSpace;return new THREE.Mesh(new THREE.PlaneGeometry(w,h),new THREE.MeshStandardMaterial({map:x,roughness:.6,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-8}));};
   // shaft at the origin along +z, case top at z = 0, long side toward -x
   function servo(micro){
     const o=new THREE.Group(),[L,B,H,ear,eh,off]=micro?[22.8,12.2,22.5,32.2,4.8,5.6]:[40.7,19.7,36.5,54,8.2,9.9],m=micro?M.blue:M.servo,cx=-(L/2-off);
@@ -129,7 +129,7 @@ export function createBuild({url,env,armColor,bare=false,inside=true}){
     const s=new THREE.Shape();const w=ear/2,q=B/2-.3;s.moveTo(-w,-q);s.lineTo(w,-q);s.lineTo(w,q);s.lineTo(-w,q);for(const sx of [-1,1])for(const sy of micro?[0]:[-1,1]){const p=new THREE.Path();p.absarc(sx*(L/2+(ear-L)/4),sy*4.9,micro?1:2.2,0,Math.PI*2,true);s.holes.push(p);}
     const e=mesh(new THREE.ExtrudeGeometry(s,{depth:2.4,bevelEnabled:false}),m);e.position.set(cx,0,-eh-2.4);o.add(e);
     o.add(cyl(micro?5.7:9.4,micro?3:1.6,micro?1.5:.8,m,28),cyl(micro?2.3:2.9,micro?6:6,micro?3:3,M.brass,18));
-    for(const f of [1,-1]){const l=label(micro?'MG90S':'MG996R',micro?'gripper':'servo',L*.72,H*.36);l.rotation.x=Math.PI/2;if(f>0)l.rotation.y=Math.PI;l.position.set(cx,f*(B/2+.06),-H*.55);o.add(l);}
+    for(const f of [1,-1]){const l=label(micro?'MG90S':'MG996R',micro?'gripper':'servo',L*.72,H*.36);l.rotation.x=Math.PI/2;if(f>0)l.rotation.y=Math.PI;l.position.set(cx,f*(B/2+.15),-H*.55);o.add(l);}
     const cv=new THREE.CatmullRomCurve3([at(cx-L/2,0,-H+3),at(cx-L/2-9,0,-H+3),at(cx-L/2-16,3,-H+8)]);const w3=mesh(new THREE.TubeGeometry(cv,12,micro?1.1:1.7,6),M.wire);o.add(w3);
     return o;}
   function horn(len,r=4){const s=new THREE.Shape();s.absarc(0,0,r,Math.PI/2,Math.PI*1.5,false);s.lineTo(len,-2.2);s.absarc(len,0,2.2,-Math.PI/2,Math.PI/2,false);s.lineTo(0,r);const h=new THREE.Path();h.absarc(0,0,1.4,0,Math.PI*2,true);s.holes.push(h);
