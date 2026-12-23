@@ -107,3 +107,7 @@ The change between the two pages (an orange panel sweeps from left to right and 
 ## Homepage preview with a new first screen (`home-v3.html`, served at /home-v3)
 
 - Not linked, noindex. Same page as `index.html`; only the first screen differs (`home-v3.css`, `home-v3.js`).
+
+## Opening screen options (`first-screens.html`, served at /first-screens)
+
+- Not linked, noindex. Three opening screens to compare with the 1 2 3 switch (`#1`, `#2`, `#3`). Only the opening screen: the chosen one goes into the homepage. Delete the page after that.

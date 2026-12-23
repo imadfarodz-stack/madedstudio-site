@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="en" data-theme="light" data-no-sfx>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light">
+<meta name="robots" content="noindex, nofollow">
+<title>First screens – madedstudio</title>
+<link rel="stylesheet" href="home-3d-base.css?v=1">
+<style>
+:root{--mark-r:999px}
+html,body{height:100%;margin:0;overflow:hidden;background:#000}
+/* the strip that switches between the options; not part of the designs */
+.pick{position:fixed;inset:0 0 auto;height:52px;z-index:50;background:#1b1b1d;display:flex;justify-content:center;align-items:center;gap:6px}
+.pick button{height:40px;min-width:76px;border:0;border-radius:999px;background:none;color:#fff;font:600 16px/1 var(--body);cursor:pointer}
+.pick button[aria-selected=true]{background:#fff;color:#000}
+.pick button:focus-visible{outline:2px solid #fff;outline-offset:2px}
+.s{position:fixed;inset:52px 0 0;overflow:hidden;visibility:hidden;--x:clamp(20px,2.8vw,40px)}
+.s.on{visibility:visible}
+.bar{position:absolute;inset:0 0 auto;z-index:5;display:flex;align-items:center;justify-content:space-between;padding:18px var(--x);height:46px;box-sizing:content-box}
+.bar .mk{background:currentColor}
+.bar .brand,.bar .brand .wm span{color:inherit}
+.bar nav{display:flex;gap:30px;font-size:15px;font-weight:500}
+.bar nav a{padding:8px 0}
+.bar .bg{display:none;width:20px;height:8px;border:solid currentColor;border-width:2px 0;margin-right:4px}
+.s h1{font-family:var(--display);font-weight:600;letter-spacing:-.055em;line-height:.98;margin:0}
+.s .btn{height:58px;padding:0 30px;font-size:17px}
+video,img{display:block}
+@media (max-width:900px){.bar nav{display:none}.bar .bg{display:block}}
+
+/* 1. The film lights the room */
+#a{background:#000;color:#fff}
+#a canvas{position:absolute;inset:-12%;width:124%;height:124%;opacity:.75}
+#a .f{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+#a .sh{position:absolute;inset:45% 0 0;background:linear-gradient(transparent,rgba(0,0,0,.82))}
+#a .t{position:absolute;left:var(--x);right:var(--x);bottom:clamp(26px,5svh,48px);display:flex;align-items:flex-end;justify-content:space-between;gap:24px}
+#a h1{font-size:min(7.4vw,15svh)}
+#a .btn{background:#fff;color:#000}
+@media (max-width:900px) and (orientation:portrait){
+  #a .f{inset:15% 0 auto;height:auto;aspect-ratio:1/1;-webkit-mask:linear-gradient(transparent,#000 18%,#000 80%,transparent);mask:linear-gradient(transparent,#000 18%,#000 80%,transparent)}
+  #a .t{flex-direction:column;align-items:stretch}
+  #a h1{font-size:min(17vw,10.5svh)}
+}
+
+/* 2. The work is the headline */
+#b{background:#fff;color:#000}
+#b .bx{position:absolute;inset:82px var(--x) clamp(24px,4svh,44px);display:grid;grid-template-columns:minmax(0,1fr) min(56vw,108svh);column-gap:clamp(30px,4vw,70px);align-content:center;align-items:center}
+#b .v{grid-column:2;grid-row:1/3;position:relative;aspect-ratio:16/9;border-radius:14px;overflow:hidden;background:#000}
+#b .v>*{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .35s}
+#b .v>.on{opacity:1}
+#b ul{list-style:none;margin:0;padding:0}
+#b li button{display:block;width:100%;text-align:left;border:0;background:none;padding:0;color:#767676;font:600 min(5.2vw,10.4svh)/1.12 var(--display);letter-spacing:-.05em;cursor:pointer;transition:color .3s,transform .45s cubic-bezier(.2,.8,.2,1)}
+#b li button[aria-pressed=true]{color:var(--blue);transform:translateX(.18em)}
+#b li button:focus-visible{outline:2px solid var(--blue);outline-offset:-2px;border-radius:6px}
+#b .btn{justify-self:start;margin-top:clamp(20px,4svh,38px)}
+@media (max-width:900px) and (orientation:portrait){
+  #b .bx{grid-template-columns:minmax(0,1fr);grid-template-rows:auto 1fr auto;align-content:stretch}
+  #b .v{grid-column:1;grid-row:1;margin:0 calc(var(--x)*-1);border-radius:0}
+  #b ul{align-self:center}
+  #b li button{font-size:min(14.5vw,calc((100svh - 300px - 56.25vw)/4.9))}
+  #b .btn{justify-self:stretch;margin:0}
+}
+
+/* 3. One sentence, the film is one of the words */
+#c{background:var(--blue);color:#fff}
+#c h1{position:absolute;left:var(--x);right:var(--x);top:calc(50% + 16px);transform:translateY(-56%);font-size:min(11.6vw,27svh);line-height:.96;letter-spacing:-.065em}
+#c .l{display:flex;align-items:center;column-gap:.2em;white-space:nowrap}
+#c .w{display:inline-block;overflow:hidden;padding:0 .07em .16em 0;margin-bottom:-.16em}
+#c .w i{display:block;font-style:normal}
+#c.on .w i{animation:up .8s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(var(--n)*90ms)}
+@keyframes up{from{transform:translateY(112%)}}
+#c .p{display:block;flex:none;height:.74em;aspect-ratio:16/9;border-radius:.13em;overflow:hidden;background:#000}
+#c.on .p{animation:open .8s .35s cubic-bezier(.2,.8,.2,1) both}
+@keyframes open{from{clip-path:inset(0 100% 0 0 round .13em)}to{clip-path:inset(0 0 0 0 round .13em)}}
+#c .p video{width:100%;height:100%;object-fit:cover}
+#c .btn{position:absolute;left:var(--x);bottom:clamp(24px,5svh,46px);background:#000;color:#fff}
+@media (max-width:900px) and (orientation:portrait){
+  #c h1{top:calc(82px + (100% - 82px - 58px - clamp(24px,5svh,46px))/2);transform:translateY(-50%);font-size:min(23.5vw,11.6svh)}
+  #c .l{flex-wrap:wrap}#c .l .w{flex:0 0 auto}#c .l:first-child .w:first-child{flex-basis:100%}
+  #c .p{height:auto;width:min(100%,46svh);border-radius:.12em;margin:.12em 0 .1em}
+  #c .btn{right:var(--x)}
+}
+@media (prefers-reduced-motion:reduce){#c.on .w i,#c.on .p{animation:none}#b *{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="pick" role="tablist" aria-label="Options"><button role="tab" data-s="a">1</button><button role="tab" data-s="b">2</button><button role="tab" data-s="c">3</button></div>
+
+<section class="s" id="a">
+  <canvas width="32" height="18" aria-hidden="true"></canvas>
+  <video class="f" muted loop playsinline preload="none" poster="videos/loops/project4.webp" data-v="project4"></video>
+  <div class="sh"></div>
+  <div class="t"><h1>Made to be<br>watched.</h1><a class="btn" href="/#brief">Start a project</a></div>
+</section>
+
+<section class="s" id="b">
+  <div class="bx">
+    <h1 class="vh">Launch films by madedstudio</h1>
+    <div class="v" id="v"></div>
+    <ul id="names"></ul>
+    <a class="btn btn-mark" href="/#brief">Start a project</a>
+  </div>
+</section>
+
+<section class="s" id="c">
+  <h1 aria-label="Your product, in motion."><span class="l" aria-hidden="true"><span class="w"><i style="--n:0">Your</i></span><span class="w"><i style="--n:1">product,</i></span></span><span class="l" aria-hidden="true"><span class="p"><video muted loop playsinline preload="none" poster="videos/loops/gemini.webp" data-v="gemini"></video></span><span class="w"><i style="--n:3">in motion.</i></span></span></h1>
+  <a class="btn" href="/#brief">Start a project</a>
+</section>
+
+<script>
+(function(){
+var D=document,calm=matchMedia("(prefers-reduced-motion:reduce)").matches,cur="",timer=0;
+var $=function(q,r){return (r||D).querySelector(q)},all=function(q,r){return [].slice.call((r||D).querySelectorAll(q))};
+all(".s").forEach(function(s){var b=D.createElement("div");b.className="bar";b.innerHTML='<a class="brand" href="/" aria-label="madedstudio"><span class="mk"></span><span class="wm"><span>maded</span><span>studio</span></span></a><nav aria-label="Main"><a href="/#work">Work</a><a href="/#services">Services</a><a href="/#pricing">Pricing</a><a href="/#book">Book a call</a><a href="/outreach">Outreach</a></nav><span class="bg" aria-hidden="true"></span>';s.appendChild(b)});
+function play(v){if(!v.src)v.src="videos/loops/"+v.dataset.v+".mp4";if(!calm){var r=v.play();if(r)r.catch(function(){})}}
+
+/* 2: names and films */
+var F=[["Binance","binance"],["Gemini","gemini"],["addx","addx"],["Claude","project5"]],at=0;
+$("#v").innerHTML=F.map(function(f){return '<video muted loop playsinline preload="none" poster="videos/loops/'+f[1]+'.webp" data-v="'+f[1]+'"></video>'}).join("");
+$("#names").innerHTML=F.map(function(f,i){return '<li><button type="button" data-i="'+i+'">'+f[0]+'</button></li>'}).join("");
+var vs=all("#v video"),ns=all("#names button");
+function film(i){at=i;ns.forEach(function(n,k){n.setAttribute("aria-pressed",k===i)});vs.forEach(function(v,k){v.classList.toggle("on",k===i);if(k!==i)v.pause()});if(vs[i].readyState)vs[i].currentTime=0;play(vs[i]);clearTimeout(timer);if(!calm)timer=setTimeout(function(){film((at+1)%F.length)},4500)}
+$("#names").addEventListener("click",function(e){var b=e.target.closest("button");if(b)film(+b.dataset.i)});
+
+/* 1: the film's own colours fill the rest of the screen */
+var av=$("#a video"),cx=$("#a canvas").getContext("2d"),last=0;
+function glow(t){if(cur!=="a")return;if(t-last>80&&av.readyState>1){last=t;cx.globalAlpha=.35;cx.drawImage(av,0,0,32,18)}requestAnimationFrame(glow)}
+
+function show(id){if(id===cur)return;cur=id;clearTimeout(timer);
+  all(".s").forEach(function(s){s.classList.toggle("on",s.id===id);if(s.id!==id)all("video",s).forEach(function(v){v.pause()})});
+  all(".pick button").forEach(function(b){b.setAttribute("aria-selected",b.dataset.s===id)});
+  if(id==="b")film(0);else all("#"+id+" video").forEach(play);
+  if(id==="a")requestAnimationFrame(glow);
+  try{history.replaceState(null,"","#"+({a:1,b:2,c:3})[id])}catch(e){}}
+$(".pick").addEventListener("click",function(e){var b=e.target.closest("button");if(b)show(b.dataset.s)});
+show({"#2":"b","#3":"c"}[location.hash]||"a");
+})();
+</script>
+</body>
+</html>
