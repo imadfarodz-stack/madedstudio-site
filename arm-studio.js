@@ -551,7 +551,10 @@ if(/^(localhost|127)/.test(location.hostname))window.__land={T,FA,get sharp(){re
 
 /* ---------- the Android app: the link downloads the file by itself, this panel says so and shows how to install it ---------- */
 {const dl=D.querySelector('#dl'),qr=dl.querySelector('canvas');let drawn=false;
- D.querySelector('#apk').addEventListener('click',()=>{
+ // an iPhone can't install the Android file: there the button opens the same app in the browser
+ const ios=/iPhone|iPad|iPod/.test(navigator.userAgent)||navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1;
+ if(ios)D.querySelectorAll('[data-apk]').forEach(a=>{a.href='/ms-arm/';a.removeAttribute('download');a.lastChild.data='Open the app';});
+ else for(const a of D.querySelectorAll('[data-apk]'))a.addEventListener('click',()=>{
    dl.showModal();dl.scrollTop=0;D.querySelector('#dlH').focus({preventScroll:true});
    fetch('/files/MS_ARM.apk',{method:'HEAD'}).then(r=>{const n=+r.headers.get('content-length');if(r.ok&&n>1e6)D.querySelector('#dlS').textContent=(n/1e6).toFixed(1)+' MB';}).catch(()=>{});
    if(drawn||!qr.checkVisibility())return;drawn=true;

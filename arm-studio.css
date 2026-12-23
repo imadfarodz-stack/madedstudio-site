@@ -35,7 +35,9 @@ h2 span{color:var(--or)}
 .x-menu{position:fixed;inset:0;z-index:15;background:var(--or);color:#000;display:flex;flex-direction:column;justify-content:center;padding:90px var(--gut) 40px;clip-path:inset(0 0 100% 0);visibility:hidden;transition:clip-path .6s var(--ease),visibility 0s .6s}
 .x-menu.open{clip-path:inset(0);visibility:visible;transition:clip-path .6s var(--ease)}
 .x-menu a{font:700 clamp(32px,min(7vw,7.4vh),92px)/1.04 var(--display);letter-spacing:-.05em;width:fit-content;transition:transform .4s var(--ease),color .2s}
-@media (hover:hover){.x-menu a:hover{color:#fff;transform:translateX(16px)}}
+.x-dl{gap:12px}.x-menu .x-dl{margin-top:clamp(22px,4vh,40px);width:auto;align-self:flex-start;height:64px;font:600 19px/1 var(--body);letter-spacing:0;color:#fff}
+@media (max-width:600px){.x-menu .x-dl{align-self:stretch}}
+@media (hover:hover){.x-menu a:not(.x-btn):hover{color:#fff;transform:translateX(16px)}.x-menu .x-dl:hover{background:#fff;color:#000}}
 
 /* the launch film opens the page: as large as fits, never cut at the sides because words stand there. It lies over the big words but under the
    canvas: on top of it, Chrome drew the arm only in part */
