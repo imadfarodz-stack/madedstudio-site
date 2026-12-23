@@ -18,9 +18,9 @@
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='5' fill='%23000'/%3E%3Cpath d='M5 19h9M8 19v-3L6.5 9.500l8-3 3 2.300M14.500 6.500l3-1.500' fill='none' stroke='%23ff5a14' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
 <link rel="preload" href="fonts/inter-tight-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="site.css?v=2612210925">
-<link rel="stylesheet" href="arm-studio.css?v=6">
+<link rel="stylesheet" href="arm-studio.css?v=7">
 <script type="importmap">{"imports":{"three":"/vendor/three/three.module.min.js","three/addons/":"/vendor/three/addons/"}}</script>
-<script type="module" src="arm-studio.js?v=10"></script>
+<script type="module" src="arm-studio.js?v=11"></script>
 <script src="site.js?v=2612212030" defer></script>
 </head>
 <body>
@@ -39,6 +39,18 @@
 </nav>
 
 <main id="main">
+<!-- The launch film, silent and on repeat. With reduced motion or data saver it waits as a picture until Play. -->
+<section class="film" id="film" aria-label="Film of the arm">
+  <video id="filmV" muted loop playsinline preload="none" width="1920" height="1080" aria-label="3D animation: the orange MS arm comes out of the dark, reads a blue cube and sorts it into its bin.">
+    <source src="videos/arm-film-s.mp4" type="video/mp4" media="(max-width:900px)"><source src="videos/arm-film.mp4" type="video/mp4">
+  </video>
+  <button type="button" id="filmB" aria-label="Play the film"><svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true"><path class="pl" d="M7 4.500v15l12.500-7.500z"/><path class="pa" d="M6.500 5h4v14h-4zM13.500 5h4v14h-4z"/></svg></button>
+  <script>{const v=document.getElementById("filmV"),b=document.getElementById("filmB");let on=!matchMedia("(prefers-reduced-motion:reduce)").matches&&!(navigator.connection&&navigator.connection.saveData),see=true;
+    const still=()=>{if(!v.currentTime)v.poster="images/arm/film.webp";},go=()=>on&&see?v.play().catch(e=>{if(e.name==="NotAllowedError"){on=false;still();}}):v.pause();
+    v.onplaying=()=>{b.classList.add("on");b.setAttribute("aria-label","Pause the film");};v.onpause=()=>{b.classList.remove("on");b.setAttribute("aria-label","Play the film");};
+    b.onclick=()=>{on=v.paused;go();};if(!on)still();go();new IntersectionObserver(e=>{see=e[e.length-1].isIntersecting;go();}).observe(v);}</script>
+</section>
+
 <!-- 1. The arm picks the cube up as you scroll -->
 <section class="stage" id="stage">
   <div class="pin back" aria-hidden="true">
@@ -47,7 +59,7 @@
   </div>
   <div class="pin front">
     <h1 class="vh">Pick it up.</h1>
-    <img class="poster" id="poster" src="images/arm/hero.webp" width="1200" height="1000" alt="" fetchpriority="high">
+    <img class="poster" id="poster" src="images/arm/hero.webp" width="1200" height="1000" alt="">
     <div class="hero-b" id="heroB">
       <p>A robot arm you drive from your browser. Start with the 3D one. Build the real one when you're ready.</p>
       <a class="x-btn x-btn-l" href="/arm-studio">Open the studio</a>
@@ -120,6 +132,15 @@
     <div class="dv dv-p"><p><b>You</b></p><i id="dvP"></i></div>
   </div>
   <ol class="over how"><li><b>Create a room</b>On the computer the arm is plugged into. It stays on.</li><li><b>Send the code</b>Four letters. Up to six people join over the internet, in the studio or the phone app.</li><li><b>Decide who drives</b>They watch until you allow it. Anyone can press Stop. In VR, the others see what you see.</li></ol>
+</section>
+
+<!-- Wi-Fi goes through a room (the computer at the arm passes it on), Bluetooth straight to the arm's HM-10 -->
+<section class="lite solid air" id="wireless">
+  <h2>Near or far.</h2>
+  <div class="air-g">
+    <div class="air-w"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="19.300" r="1.500" fill="currentColor" stroke="none"/><path d="M8.600 15.700a4.800 4.800 0 0 1 6.800 0"/><path d="M5.300 12.300a9.500 9.500 0 0 1 13.400 0"/><path d="M2 8.900a14.200 14.200 0 0 1 20 0"/></svg><h3>Wi-Fi</h3><p>From anywhere.</p></div>
+    <div class="air-b"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6.300 7.200l11.400 9.600L12 21.600V2.400l5.700 4.800L6.300 16.800"/></svg><h3>Bluetooth</h3><p>Right next to the arm.</p></div>
+  </div>
 </section>
 
 <!-- 8. The phone app -->

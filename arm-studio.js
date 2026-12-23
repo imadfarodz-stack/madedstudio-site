@@ -340,7 +340,7 @@ function frame(){
   if(seen(fanS.getBoundingClientRect())){const f=fanS.getBoundingClientRect();fan(fanAt(soft('f',prog(f))),calm?1:ease(clamp((H-f.top-H*.12)/(H*.5),0,1)));}
   for(const f of flips){const b=f.c.getBoundingClientRect();if(seen(b))drawFlip(f,clamp((H-b.top)/(H*.5+b.height*.5),0,1));}
   if(G&&(jobs.length||G.dirty)){G.r.setScissor(0,0,G.cw,G.ch);G.r.clear();G.r.autoClear=false;jobs.forEach(j=>{G.r.clearDepth();j();});G.dirty=jobs.length>0;if(jobs.length)R.classList.add('gl-on');}
-  R.classList.toggle('at-hero',r.stage.bottom>H&&scrollY<H*.5);
+  R.classList.toggle('at-hero',r.stage.bottom>H&&scrollY<H*1.4);
   let lt=$$('.lite').some(s=>{const b=s.getBoundingClientRect();return b.top<42&&b.bottom>42;});
   for(const f of flips){const b=f.c.getBoundingClientRect(),dk=f.k==='#000';if(b.top<42&&b.bottom>42)lt=dk?b.top+b.height*.6>42:b.top+b.height*.6<42;}
   top.classList.toggle('on-lite',lt);

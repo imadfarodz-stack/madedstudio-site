@@ -82,6 +82,7 @@ To update the site, change the files and push to `main`. GitHub publishes it wit
 
 ## Arm studio landing page (`arm.html`, served at /arm)
 
+- The film on top is `videos/arm-film.mp4` (`arm-film-s.mp4` up to 900 px wide), without sound; `images/arm/film.webp` shows when it may not play by itself. Its small script is in `arm.html`.
 - `arm-studio.js` runs the scroll scenes and `arm-studio-model.js` holds the 3D arm and belt, copied from `private/arm.html`. The Rooms scene draws one arm into two frames (`rooms()`), and the tuning chart is a small model of its own (`tuneSim()`). The screenshots `images/arm/in-*.webp` come from the studio and `app-*.webp` from the phone app; take new ones when those change. Bump `?v=` when a css or js file changes.
 
 ## Homepage (`index.html`)

@@ -37,6 +37,13 @@ h2 span{color:var(--or)}
 .x-menu a{font:700 clamp(32px,min(7vw,8.6vh),92px)/1.04 var(--display);letter-spacing:-.05em;width:fit-content;transition:transform .4s var(--ease),color .2s}
 @media (hover:hover){.x-menu a:hover{color:#fff;transform:translateX(16px)}}
 
+/* the launch film: full width, never cut at the sides because words stand there. It lies under the canvas: on top of it, Chrome drew the arm below only in part */
+.film{position:relative;z-index:0;height:min(var(--vh),56.25vw);background:#000}
+.film video{display:block;width:100%;height:100%;object-fit:cover}
+.film button{position:absolute;right:var(--gut);bottom:clamp(14px,3vh,28px);width:46px;height:46px;display:grid;place-items:center;border-radius:50%;color:#fff;background:rgb(0 0 0/.45);box-shadow:inset 0 0 0 1.5px rgb(255 255 255/.45);transition:background .2s,color .2s}
+@media (hover:hover){.film button:hover{background:#fff;color:#000}}
+.film .pa,.film .on .pl{display:none}.film .on .pa{display:block}
+
 /* 1. hero */
 .stage{height:calc(var(--vh)*3.7);display:grid}.stage .pin{grid-area:1/1;align-self:start}
 .back{z-index:0}.front{z-index:2;pointer-events:none}.front a{pointer-events:auto}
@@ -127,6 +134,19 @@ h2 span{color:var(--or)}
 .dv b{display:inline-block;white-space:nowrap;padding:.65em .95em;border-radius:99px;background:#fff;box-shadow:0 2px 10px rgba(0,0,0,.1)}
 .dv b::before{content:"";display:inline-block;width:.55em;height:.55em;border-radius:50%;background:#1f9d57;margin-right:.55em}
 .how{list-style:none;max-width:1120px;margin:clamp(28px,4vw,56px) auto 0;padding:0 var(--gut);display:grid;grid-template-columns:repeat(3,1fr);gap:clamp(20px,3vw,48px);text-align:left;font-size:16px;line-height:1.45;color:#4d4d54}
+/* Wi-Fi and Bluetooth: two signs, two words */
+.air{padding:0 0 clamp(70px,9vw,140px);text-align:center}
+.air-g{width:min(1120px,100vw - 2*var(--gut));margin:clamp(24px,4vw,56px) auto 0;display:grid;grid-template-columns:1fr 1fr;gap:clamp(10px,1.6vw,20px);text-align:left}
+.air-g>div{border-radius:clamp(16px,2vw,28px);padding:clamp(16px,2.6vw,36px);min-height:clamp(290px,38vw,470px);display:flex;flex-direction:column}
+.air-w{background:var(--or);color:#000}.air-b{background:#000;color:#fff}
+.air-g svg{width:min(62%,230px);margin:auto}
+.air-g h3{font:700 clamp(25px,3.7vw,52px)/1 var(--display);letter-spacing:-.045em}
+.air-g p{margin-top:8px;font-size:clamp(15px,1.4vw,18px);line-height:1.35}
+@media (prefers-reduced-motion:no-preference){
+  .air-w path{animation:air 2.4s infinite}.air-w path:nth-of-type(2){animation-delay:.18s}.air-w path:nth-of-type(3){animation-delay:.36s}
+  @keyframes air{0%,55%,100%{opacity:1}70%{opacity:.18}}
+  .air-b svg{animation:airb 2.4s infinite var(--ease)}@keyframes airb{0%,60%,100%{transform:none}72%{transform:scale(1.07)}}
+}
 .how b{display:block;font:600 22px/1.15 var(--display);letter-spacing:-.025em;color:#000;margin-bottom:6px}
 
 /* 8. phone app */
@@ -204,6 +224,7 @@ details p{color:#4d4d54;padding:0 34px 26px 0;max-width:62ch}
 .at-hero .md-ck{opacity:0!important;visibility:hidden!important}
 
 @media (max-width:900px){
+  .film{box-sizing:content-box;padding-top:82px}
   .w{font-size:min(43vw,23vh);margin:0}.w1{top:11.5%}.w2{top:auto;bottom:29.5%}
   .poster{width:112vw;top:45%}
   .hero-b{flex-direction:column;align-items:stretch;gap:18px}.hero-b p{font-size:17px}
