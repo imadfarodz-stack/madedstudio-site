@@ -1899,5 +1899,18 @@
 "The cubes are # mm, which fits the gripper and the belt. Without colored filament, print them white and paint every side.": "Les cubes font # mm, ce qui convient à la pince et au tapis. Sans filament de couleur, imprimez-les en blanc et peignez toutes les faces.",
 "Cube to sort": "Cube à trier",
 "Red, green, blue": "Rouge, vert, bleu",
-"Put one of your printed cubes on the belt to try it.": "Posez un de vos cubes imprimés sur le tapis pour essayer."
+"Put one of your printed cubes on the belt to try it.": "Posez un de vos cubes imprimés sur le tapis pour essayer.",
+"Present": "Présenter",
+"Presentation": "Présentation",
+"The arm": "Le bras",
+"sorted": "triés",
+"Four servos and #D printed parts, run by one Arduino.": "Quatre servos et des pièces imprimées en #D, commandés par un seul Arduino.",
+"A sensor reads the color of each cube. The arm puts it in the right box.": "Un capteur lit la couleur de chaque cube. Le bras le met dans la bonne boîte.",
+"PID control": "Commande PID",
+"P only": "P seul",
+"The same move twice. With P alone the arm swings, with PID it settles.": "Le même mouvement deux fois. Avec P seul le bras oscille, avec PID il se stabilise.",
+"Put the phone in a VR box and stand next to the arm while it works.": "Mettez le téléphone dans un casque VR et tenez-vous à côté du bras pendant qu'il travaille.",
+"Shoulder angle over time": "Angle de l'épaule dans le temps",
+"Leave the room first": "Quittez d'abord la salle",
+"Send moves to the arm is off now": "L'envoi des mouvements au bras est maintenant désactivé"
 }

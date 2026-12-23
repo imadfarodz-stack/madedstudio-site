@@ -1899,5 +1899,18 @@
 "The cubes are # mm, which fits the gripper and the belt. Without colored filament, print them white and paint every side.": "حجم المكعبات # مم، وهو يناسب الماسك والسير. إن لم يتوفر خيط ملوّن، اطبعها بالأبيض وادهن كل الأوجه.",
 "Cube to sort": "مكعب للفرز",
 "Red, green, blue": "أحمر، أخضر، أزرق",
-"Put one of your printed cubes on the belt to try it.": "ضع أحد مكعباتك المطبوعة على السير للتجربة."
+"Put one of your printed cubes on the belt to try it.": "ضع أحد مكعباتك المطبوعة على السير للتجربة.",
+"Present": "عرض تقديمي",
+"Presentation": "عرض تقديمي",
+"The arm": "الذراع",
+"sorted": "تم فرزها",
+"Four servos and #D printed parts, run by one Arduino.": "أربعة محركات سيرفو وقطع مطبوعة #D، يتحكم بها Arduino واحد.",
+"A sensor reads the color of each cube. The arm puts it in the right box.": "يقرأ حساس لون كل مكعب، ثم تضعه الذراع في الصندوق الصحيح.",
+"PID control": "التحكم PID",
+"P only": "P فقط",
+"The same move twice. With P alone the arm swings, with PID it settles.": "الحركة نفسها مرتين: مع P وحده تتأرجح الذراع، ومع PID تستقر.",
+"Put the phone in a VR box and stand next to the arm while it works.": "ضع الهاتف في نظارة VR وقف بجانب الذراع وهي تعمل.",
+"Shoulder angle over time": "زاوية الكتف عبر الزمن",
+"Leave the room first": "غادر الغرفة أولًا",
+"Send moves to the arm is off now": "إرسال الحركات إلى الذراع متوقف الآن"
 }
