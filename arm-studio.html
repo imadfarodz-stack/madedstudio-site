@@ -13,6 +13,7 @@
 <link rel="icon" href="/images/arm/icon-192.png">
 <link rel="apple-touch-icon" href="/images/arm/icon-192.png">
 <link rel="stylesheet" href="/vendor/fonts/plex.css">
+<script src="/arm-go.js"></script>
 <!-- The login page. The studio itself is locked in arm.enc; tools/lock.mjs opens and locks it. -->
 <script>
 // the landing page was at this address until 23 December 2026: links to its parts go on to /arm
@@ -166,7 +167,7 @@ function unlock(key,url){return load(url).then(function(b){return dec(key,b,4,b.
 
 var STUDIO=/[?&]old\b/.test(location.search)?'/arm-old.enc':'/arm.enc';
 function enter(key){
-  return unlock(key,STUDIO).then(function(r){return r.text()}).then(function(html){
+  return Promise.all([unlock(key,STUDIO).then(function(r){return r.text()}),window.armGo]).then(function(a){var html=a[0];
     theKey=key;boxes={};film.stop();
     document.open();document.write(html);document.close();
   });
