@@ -3,7 +3,7 @@
 import * as THREE from 'three';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
-import { buildArm, buildCell, mesh, beltTex, BINS, BELT, CUBE, COLORS, DEG, ik, clamp, lerp } from './arm-studio-model.js?v=6';
+import { buildArm, buildCell, mesh, beltTex, BINS, BELT, CUBE, COLORS, DEG, ik, clamp, lerp } from './arm-studio-model.js?v=7';
 
 const D=document,R=D.documentElement,$=i=>D.getElementById(i),$$=s=>[...D.querySelectorAll(s)];
 const calm=matchMedia('(prefers-reduced-motion: reduce)').matches,touch=matchMedia('(hover: none)').matches;
@@ -37,8 +37,8 @@ function init(){
   const cg=new RoundedBoxGeometry(CUBE,CUBE,CUBE,3,0.03),cube=c=>{const m=mesh(cg,new THREE.MeshStandardMaterial({color:c,roughness:0.42}));scene.add(m);return m;};
   const cubes=[cube(COLORS[0]),cube(COLORS[2]),cube(COLORS[1])];
   const ring=new THREE.Mesh(new THREE.RingGeometry(0.24,0.27,48),new THREE.MeshBasicMaterial({color:0xff5a14,transparent:true,depthWrite:false}));ring.rotation.x=-Math.PI/2;scene.add(ring);
-  A.ready.then(async()=>{if(small)await import('/ms-arm/light.js').then(m=>m.lighten(A.arm)).catch(()=>{});G.dirty=true;G.warm=0;kick();},()=>{});
-  G={warm:0,r,scene,key,rim,A,C,ground,slab,cubes,ring,cam:new THREE.PerspectiveCamera(26,1,2,70),ray:new THREE.Raycaster()};
+  A.ready.then(async()=>{if(small)await import('/ms-arm/light.js').then(m=>m.lighten(A.arm)).catch(()=>{});G.dirty=true;G.warm=0;G.ready=true;kick();},()=>R.classList.add('no-gl'));
+  G={hid:false,ready:false,warm:0,r,scene,key,rim,A,C,ground,slab,cubes,ring,cam:new THREE.PerspectiveCamera(26,1,2,70),ray:new THREE.Raycaster()};
   size();
 }
 /* The canvas is higher than the screen by PAD above and below. Beside scrolling parts it hangs on the page itself (place('page')), so the
@@ -68,13 +68,15 @@ if(touch&&!calm)addEventListener('deviceorientation',tilted,{passive:true});
 const turned=()=>TL.last?` perspective(1100px) rotateX(${(-TL.y*7).toFixed(2)}deg) rotateY(${(-TL.x*11).toFixed(2)}deg)`:'';
 function orbit(p,t,k=1){if(!TL.x&&!TL.y)return p;AWAY.subVectors(p,t).applyAxisAngle(UP,TL.x*.32*k);SIDE.crossVectors(UP,AWAY).normalize();
   return p.copy(AWAY.applyAxisAngle(SIDE,-TL.y*.16*k)).add(t);}
+/* a pinned part is laid out for the small phone screen; when the browser's bars slide away it sits in the middle of the taller screen, and
+   box.e is the strip above and below it that the 3D also fills, at the same scale */
+function taller(c,fov,box){c.fov=2*Math.atan(Math.tan(fov/2*DEG)*box.height/(box.height-2*(box.e||0)))/DEG;c.aspect=box.width/box.height;c.clearViewOffset();}
 /* draw the world into a rectangle of the page (box), cut off at clip */
 function draw(box,clip,view,show){
   if(!window3(box,clip))return;
   G.ground.visible=show==='light';G.C.cell.visible=G.slab.visible=show==='cell';
   G.rim.intensity=show==='light'?0:1.5;G.A.mats.servo.color.setHex(show==='none'?0x2b2d31:0x1c1e21);G.key.intensity=show==='light'?2.1:2.4;
-  const c=G.cam;c.fov=view.fov||26;c.aspect=box.width/box.height;c.clearViewOffset();
-  if(view.dx||view.dy)c.setViewOffset(box.width,box.height,-(view.dx||0)*box.width,-(view.dy||0)*box.height,box.width,box.height);
+  const c=G.cam;taller(c,view.fov||26,box);if(view.dx||view.dy)c.setViewOffset(box.width,box.height,-(view.dx||0)*box.width,-(view.dy||0)*(box.height-2*(box.e||0)),box.width,box.height);
   c.position.copy(orbit(view.p,view.t));c.lookAt(view.t);c.updateProjectionMatrix();c.updateMatrixWorld();
   G.r.render(G.scene,c);
 }
@@ -85,19 +87,23 @@ function along(keys,p){let i=0;while(i<keys.length-2&&p>=keys[i+1][0])i++;const 
 const at=(yaw,r,y,grip)=>({...ik(yaw,r,y),grip});
 
 /* ---------- scenes ---------- */
-const REST={yaw:-18,sh:128,el:-58,grip:0.3};
 const heroK=[[0,at(0,2.49,1.05,1)],[.06,at(0,2.49,1.05,1)],[.26,at(0,2.49,.17,1)],[.33,at(0,2.49,.17,0)],[.36,at(0,2.49,.17,0)],[.6,at(-14,2.39,2.2,0)],[1,at(-45,2.59,1.75,0)]];
+/* the start: IN.go and IN.arm run by themselves in time once the film is scrolled away, so nobody can stop at an empty screen */
+const IN={go:0,arm:0,on:false,first:true},land=t=>1-(1-t)**4;
+// every part flies in from the left or the right, turning, from the foot up to the gripper
+const SWING=-.95,swing=t=>SWING*(1-land(t));
+function assemble(t){const cs=Math.cos(swing(t)),sn=Math.sin(swing(t));APART.forEach(([ks],i)=>{const u=1-land(seg(t,i*.029,.44+i*.029));for(const k of ks.split(' ')){const x=(i%2?1:-1)*(small?5.2:9)*u;G.A.shift(k,x*cs,(i%3-1)*1.1*u,-x*sn);if(u>0)G.A.spin(k,(i%2?-1:1)*3.6*u,.35,.5,1);}});}
 function hero(p,box,clip){
-  const intro=calm?1:ease(seg(now,.15,1.5));
-  let j=along(heroK,p);
-  if(intro<1)for(const k in j)j[k]=lerp(REST[k],j[k],intro);
-  if(!calm&&p<.1){const w=1-seg(p,.04,.1);j.yaw+=Math.sin(now*.9)*3*w*intro;j.el+=Math.sin(now*1.3)*1.4*w*intro;j.grip=clamp(j.grip-(.5+.5*Math.sin(now*1.7))*.25*w,0,1);}
-  const held=p>=.33;pose(j,held);
+  const j=along(heroK,p),bt=IN.arm;
+  if(!calm&&p<.1){const w=1-seg(p,.04,.1);j.yaw+=Math.sin(now*.9)*3*w;j.el+=Math.sin(now*1.3)*1.4*w;j.grip=clamp(j.grip-(.5+.5*Math.sin(now*1.7))*.25*w,0,1);}
+  const held=p>=.33;pose(j,held);if(bt<1){assemble(bt);G.scene.updateMatrixWorld(true);}
   G.cubes.forEach((c,i)=>c.visible=i===0);const c=G.cubes[0];c.material.color.set(0xf04800);
-  if(held){c.position.copy(heldPos());c.rotation.y=j.yaw*DEG;}else{c.position.set(2.49,CUBE/2,0);c.rotation.y=0;}
+  if(held){c.position.copy(heldPos());c.rotation.y=j.yaw*DEG;}else{const k=1-land(seg(bt,.6,1)),x=(small?6:12)*k;c.position.set(2.49+x*Math.cos(swing(bt)),CUBE/2,-x*Math.sin(swing(bt)));c.rotation.y=k*5;}
   G.ring.visible=false;
-  const z=ease(seg(p,.5,1)),d=small?21:13.2;
-  draw(box,clip,{fov:small?22:24,p:V(lerp(1.2,2.6,z),lerp(2.5,3.0,z),lerp(d,d*.74,z)),t:V(small?.82:lerp(.95,.85,z),lerp(1.12,1.35,z),0),dx:small?0:-.02,dy:small?-.1:-.03},'none');
+  const z=ease(seg(p,.5,1)),d=(small?21:13.2)*lerp(1.12,1,land(bt)),v={fov:small?22:24,p:V(lerp(1.2,2.6,z),lerp(2.5,3.0,z),lerp(d,d*.74,z)),t:V(small?.82:lerp(.95,.85,z),lerp(1.12,1.35,z),0),dx:small?0:-.02,dy:small?-.1:-.03}
+  // while the arm builds itself, the eye swings around it
+  if(bt<1){v.p.sub(v.t).applyAxisAngle(UP,swing(bt)).add(v.t);}
+  draw(box,clip,v,'none');if(bt<1)G.A.reset();
 }
 // three cubes, one after the other
 const ABOVE=at(0,BELT.x,BELT.top+.95,1),PICK=at(0,BELT.x,BELT.top+.17,1),ORDER=[0,2,1];
@@ -133,7 +139,7 @@ function explode(p,box,clip){
   draw(box,clip,view,'none');
   // one line from each label to the part it names; phones show one label at a time
   ['006','servoG','servoE','servoS','012'].forEach((k,i)=>{G.A.spot(k,tmp.set(0,1,0)).project(G.cam);
-    const x=(tmp.x+1)/2*box.width,y=(1-tmp.y)/2*box.height,g=tags[i],l=lines[i];
+    const x=(tmp.x+1)/2*box.width,y=(1-tmp.y)/2*box.height-box.e,g=tags[i],l=lines[i];
     const o=small?seg(p,.34+i*.12,.36+i*.12)*(i<4?1-seg(p,.44+i*.12,.46+i*.12):1):seg(p,.3+i*.05,.38+i*.05);
     const X=small?parseFloat(getComputedStyle(heroB).left):box.width*.82,Y=small?H*.285:box.height*[.17,.31,.45,.59,.75][i];
     g.style.opacity=l.style.opacity=o;g.style.transform=`translate(${X.toFixed(1)}px,${Y.toFixed(1)}px)`;
@@ -211,11 +217,11 @@ function vrScene(p,box,clip){
     eyes(vCam,p<.7?seg(p,.55,.67):0,VPOS.distanceTo(vCube)-.3,e=>{VB.rt.viewport.set(e*w,0,w,h);VB.rt.scissor.set(e*w,0,w,h);VB.rt.scissorTest=true;G.r.setRenderTarget(VB.rt);});
     G.r.setRenderTarget(null);
   }
-  const f=calm?0:Math.sin(now*.9)*.03*(1-zoom),c=VB.cam,asp=box.width/box.height;
+  const f=calm?0:Math.sin(now*.9)*.03*(1-zoom),c=VB.cam,bh=box.height-2*(box.e||0),asp=box.width/bh;
   VB.g.rotation.set(lerp(.14,0,turn)+vy*(touch?.2:.06)*(1-zoom),lerp(-.62,Math.PI,turn)-(touch?vx*.34:-vx*.14)*(1-zoom),lerp(-.05,0,turn));VB.g.position.y=f;VB.strap.opacity=1-seg(p,.36,.46);VB.strap.visible=VB.strap.opacity>0;
   // close enough that both lenses fill the width
   const near=.44+(small?1.44:1.56)/2/(Math.tan(13*DEG)*Math.min(asp,1.62)),d=lerp(small?6.7/Math.min(1,asp*1.42):6.6,near,zoom);
-  c.aspect=asp;c.clearViewOffset();const tall=box.height>box.width,low=tall&&box.height<700?.045:0,dx=tall?0:lerp(.19,0,ease(seg(p,.3,.6))),dy=tall?.09+low:lerp(.02,-.02,zoom);c.setViewOffset(box.width,box.height,-dx*box.width,-dy*box.height,box.width,box.height);
+  taller(c,26,box);const tall=bh>box.width,low=tall&&bh<700?.045:0,dx=tall?0:lerp(.19,0,ease(seg(p,.3,.6))),dy=tall?.09+low:lerp(.02,-.02,zoom);c.setViewOffset(box.width,box.height,-dx*box.width,-dy*bh,box.width,box.height);
   c.near=Math.max(.05,d-2.2);c.far=d+8;c.position.set(0,lerp(.35,0,turn),d);c.lookAt(0,0,0);c.updateProjectionMatrix();
   if(window3(box,clip))G.r.render(VB.s,c);
 }
@@ -476,30 +482,38 @@ tuneSim();
 
 /* ---------- one loop for everything that follows the scroll ---------- */
 const S={stage:$('stage'),try:$('try'),sort:$('sort'),vr:$('vr'),hd:$('hd'),pd:$('pd'),more:moreS,build:$('build'),foot:$('foot'),ft:$('ftA'),duo,phone:$('phS'),tune:$('tune')},w1=D.querySelector('[data-w1]'),w2=D.querySelector('[data-w2]'),mq=$('mq'),mqP=[...mq.children],heroB=$('heroB'),bfoot=$('bfoot');
-const FILM=.8,filmP=$('film'),filmV=$('filmBox'),filmB=$('filmB'),filmD=$('filmDn'),front0=S.stage.querySelector('.front');   // FILM: how many screens of scrolling the film takes
+const FILM=.5,filmP=$('film'),filmV=$('filmBox'),filmB=$('filmB'),filmD=$('filmDn'),front0=S.stage.querySelector('.front');   // FILM: how many screens of scrolling pass before the arm moves on
 const phones=[...$('phS').children];let mqW=[1,1],lastY=0,raf=0,lastT=performance.now();const sm={};
 const soft=(k,v)=>{if(sm[k]==null||calm||Math.abs(v-sm[k])>.5)sm[k]=v;else sm[k]+=(v-sm[k])*(1-Math.exp(-DT*(touch?18:11)));if(Math.abs(v-sm[k])<.0004)sm[k]=v;else busy=true;return sm[k];};
 let busy=false,DT=.016,slow=0,runs=0;
 const seen=r=>r.top<H+PAD&&r.bottom>-PAD,PINS=['stage','sort','vr','more','build'],prog=r=>clamp(-r.top/Math.max(1,r.height-H),0,1);
-const pinBox=r=>({left:0,top:r.top>0?r.top:Math.min(0,r.bottom-H),width:W,height:H}),pinClip=r=>{const b=pinBox(r);return{top:Math.max(r.top,b.top),bottom:Math.min(r.bottom,b.top+H)};};
+const pins=$$('.pin');let MID=0;   // half of what the screen is taller than the pinned parts
+const pinBox=r=>({left:0,top:(r.top>MID?r.top:Math.min(MID,r.bottom-H))-MID,width:W,height:H+2*MID,e:MID}),pinClip=r=>{const b=pinBox(r);return{top:Math.max(r.top,b.top),bottom:Math.min(r.bottom,b.top+b.height)};};
 function frame(){
   const wasBusy=busy;raf=0;busy=false;const n=performance.now(),dt=clamp((n-lastT)/1000,0,.3);lastT=n;now=(n-t0)/1000;DT=Math.min(dt,.05);
   if(TL.last){const k=1-Math.exp(-DT*9);TL.x+=(TL.tx-TL.x)*k;TL.y+=(TL.ty-TL.y)*k;if(Math.abs(TL.tx-TL.x)+Math.abs(TL.ty-TL.y)>.006)busy=true;}
   // too slow for this device: draw a little less sharp
   if(wasBusy&&dt<.25){slow+=dt;if(++runs===45){if(slow/45>.0205&&sharp<SHARP.length-1){sharp++;sizeGL();}slow=runs=0;}}else slow=runs=0;
-  const r={};for(const k in S)r[k]=S[k].getBoundingClientRect();const jobs=[];if(G)place(PINS.some(k=>r[k].top<=0&&r[k].bottom>=H));
+  const r={};for(const k in S)r[k]=S[k].getBoundingClientRect();const jobs=[];
+  const mid=Math.round(soft('mid',clamp((innerHeight-H)/2,0,90)));if(mid!==MID){MID=mid;for(const e of pins)e.style.top=mid+'px';for(const k in S)r[k]=S[k].getBoundingClientRect();}
+  if(G)place(PINS.some(k=>r[k].top<=MID&&r[k].bottom>=H+MID));
   if(seen(r.stage)){
-    // first the film fades out (q 0 to 1) and the words and the arm fade in, then the arm plays its part (p 0 to 1)
-    const s=soft('h',clamp(-r.stage.top/H,0,99)),q=clamp(s/FILM,0,1),p=clamp((s-FILM)/Math.max(.1,r.stage.height/H-1-FILM),0,1),come=ease(seg(q,.5,.95)),gone=q>=1,a=ease(seg(p,.24,.5)),far=small?1.15:.62;
+    // a little scrolling sends the film away; the words and the arm come in by themselves, then the arm plays its part (p 0 to 1)
+    const s=soft('h',clamp(-r.stage.top/H,0,99)),p=clamp((s-FILM)/Math.max(.1,r.stage.height/H-1-FILM),0,1),a=ease(seg(p,.24,.5)),far=small?1.15:.62;
+    IN.on=s>(IN.on?.06:.14);const t=IN.on?1:0,run=(v,up,dn)=>calm||IN.first?t:clamp(v+(t?DT/up:-DT/dn),0,1);
+    IN.go=run(IN.go,1.5,.6);if(G?.ready)IN.arm=run(IN.arm,2.3,.6);IN.first=false;if(IN.go!==t||(G?.ready&&IN.arm!==t))busy=true;
+    const g=IN.go,away=ease(seg(g,0,.3)),gone=away>=1;
     filmP.style.display=gone?'none':'';                          // out of the way, the film also stops playing
-    if(!gone){filmV.style.opacity=(1-ease(seg(q,.08,.6))).toFixed(3);filmB.style.opacity=filmD.style.opacity=1-seg(q,0,.2);filmB.style.visibility=q>.2?'hidden':'';filmP.style.background=q>.02?'none':'';}
-    w1.style.opacity=w2.style.opacity=front0.style.opacity=come.toFixed(3);front0.style.visibility=come?'':'hidden';
-    if(R.classList.contains('gl-on')){const g=$('gl').style;g.transition=come<1?'none':'';g.opacity=come<1?come.toFixed(3):'';}
-    const off=a*W*far;w1.style.transform=`translate3d(${(-off).toFixed(1)}px,0,0)`;w2.style.transform=`translate3d(${off.toFixed(1)}px,0,0)`;
+    if(!gone){filmV.style.opacity=(1-away).toFixed(3);filmB.style.opacity=filmD.style.opacity=1-seg(g,0,.12);filmP.style.background=g?'none':'';}
+    const side=(b,e)=>(1-land(seg(g,b,e)))*W*1.05,off=a*W*far,L=side(.1,.8)+off,O=side(.18,.88)+off;front0.style.visibility=g?'visible':'hidden';
+    w1.style.visibility=w2.style.visibility=g?'visible':'hidden';w1.style.transform=`translate3d(${(-L).toFixed(1)}px,0,0)`;w2.style.transform=`translate3d(${O.toFixed(1)}px,0,0)`;
+    heroB.children[0].style.transform=`translate3d(${(-side(.34,.95)).toFixed(1)}px,0,0)`;heroB.children[1].style.transform=side(.4,1)?`translate3d(${side(.4,1).toFixed(1)}px,0,0)`:'';
+    glShow(g>0);
     heroB.style.opacity=1-seg(p,.05,.16);heroB.style.visibility=p>.16?'hidden':'';
     mq.style.opacity=seg(p,.36,.5)*(1-seg(p,.94,1));mqP.forEach((m,i)=>{const d=+m.dataset.dir,x=((p*1.5+(calm?0:now*.02))*mqW[i]*.5)%mqW[i];m.style.transform=`translate3d(${(d<0?-x:x-mqW[i]).toFixed(1)}px,0,0)`;});
     // while only the film shows, the arm is drawn a few times to get it ready, then waits
-    if(come||G&&G.warm<4){if(!calm)busy=true;if(G){G.warm++;jobs.push(()=>hero(p,pinBox(r.stage),pinClip(r.stage)));}}}
+    if(g||G&&G.warm<4){if(!calm)busy=true;if(G){G.warm++;jobs.push(()=>hero(p,pinBox(r.stage),pinClip(r.stage)));}}}
+  else{glShow(true);IN.go=IN.arm=1;IN.on=true;}
   if(seen(r.try)){let m=false;for(let k=dt;k>0;k-=.02)m=stepTry(Math.min(k,.02))||m;if(m)busy=true;if(G){const b=playBox();jobs.push(()=>tryScene(b,b));}}
   if(seen(r.sort)){const p=soft('s',prog(r.sort));if(G)jobs.push(()=>sorting(p,pinBox(r.sort),pinClip(r.sort)));}
   if(seen(r.vr)){const p=soft('v',prog(r.vr)),a=H>W?0:seg(p,.24,.36);vrT.style.opacity=1-a;vrT.style.visibility=a===1?'hidden':'';if(!calm&&p<.6)busy=true;if(G)jobs.push(()=>vrScene(p,pinBox(r.vr),pinClip(r.vr)));}
@@ -521,14 +535,16 @@ function frame(){
   const y=scrollY;if(Math.abs(y-lastY)>6||y<H){top.classList.toggle('away',y>lastY&&y>H*.6);lastY=y;}
   if(busy&&!D.hidden)kick();
 }
+// only the film may hide the 3D; every other part of the page always shows it
+function glShow(on){if(G&&G.hid===on){G.hid=!on;const g=$('gl').style;g.transition='none';g.opacity=on?'':'0';}}
 function kick(){if(!raf)raf=requestAnimationFrame(frame);}
 function size(){W=R.clientWidth;H=S.stage.querySelector('.pin').offsetHeight;small=W<=900;sizeFlip();sizeGL();mqW=mqP.map(p=>p.firstElementChild.offsetWidth);mark();kick();}
 let lw=innerWidth;addEventListener('resize',()=>{if(touch&&innerWidth===lw)return;lw=innerWidth;size();});
 addEventListener('scroll',kick,{passive:true});D.addEventListener('visibilitychange',()=>{lastT=performance.now();kick();});
 size();D.fonts?.ready.then(size);
-function start(){t0=performance.now();try{init();}catch(e){G=null;console.warn(e);}kick();}
+function start(){t0=performance.now();try{init();}catch(e){G=null;R.classList.add('no-gl');console.warn(e);}kick();}
 if(D.readyState==='complete')setTimeout(start,30);else addEventListener('load',()=>setTimeout(start,30));
-if(/^(localhost|127)/.test(location.hostname))window.__land={T,FA,get sharp(){return sharp},HN,PD,TL,get G(){return G},sm,kick};
+if(/^(localhost|127)/.test(location.hostname))window.__land={T,FA,get sharp(){return sharp},HN,PD,TL,IN,get G(){return G},sm,kick};
 
 /* ---------- the Android app: the link downloads the file by itself, this panel says so and shows how to install it ---------- */
 {const dl=D.querySelector('#dl'),qr=dl.querySelector('canvas');let drawn=false;

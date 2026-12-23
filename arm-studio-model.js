@@ -93,9 +93,12 @@ export function buildArm(color='#f05a12',url='files/ms-parts.bin?v=2'){
   // move one part away from its place: x forward, y up, z to the right of the arm, in scene units, whatever its own angle is
   const q=new THREE.Quaternion(),v=new THREE.Vector3();
   function shift(k,x,y,z){const b=A.bits[k];if(!b)return;q.identity();for(let o=b.parent;o&&o!==A.G.turret&&o!==A.G.base&&o!==A.root;o=o.parent)if(o!==A.G.gear1)q.premultiply(o.quaternion);b.position.copy(v.set(x*100,-z*100,y*100).applyQuaternion(q.invert()));}
-  const reset=()=>{for(const b of Object.values(A.bits))b.position.set(0,0,0);};
+  const reset=()=>{for(const b of Object.values(A.bits)){b.position.set(0,0,0);b.quaternion.identity();}};
+  // turn a part around its own middle, after shift()
+  const ax=new THREE.Vector3(),mid=new THREE.Vector3();
+  function spin(k,a,x,y,z){const b=A.bits[k];if(!b)return;b.quaternion.setFromAxisAngle(ax.set(x,y,z).normalize(),a);b.position.add(mid.copy(b.userData.c)).sub(v.copy(b.userData.c).applyQuaternion(b.quaternion));}
   const spot=(k,out)=>{const b=A.bits[k];return b?b.localToWorld(out.copy(b.userData.c)):out;};
-  return {arm,applyPose,tcpObj,shift,reset,spot,ready:A.ready,mats:A.mats};
+  return {arm,applyPose,tcpObj,shift,spin,reset,spot,ready:A.ready,mats:A.mats};
 }
 
 // the belt, the color sensor and the three bins

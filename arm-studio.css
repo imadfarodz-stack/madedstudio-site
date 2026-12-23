@@ -48,14 +48,14 @@ h2 span{color:var(--or)}
 .film .pa,.film .on .pl{display:none}.film .on .pa{display:block}
 
 /* 1. hero */
-.stage{height:calc(var(--vh)*4.6);display:grid}.stage .pin{grid-area:1/1;align-self:start}
-.back{z-index:0}.front{z-index:2;pointer-events:none;opacity:0}.front a{pointer-events:auto}
+.stage{height:calc(var(--vh)*3.6);display:grid}.stage .pin{grid-area:1/1;align-self:start}
+.back{z-index:0}.front{z-index:2;pointer-events:none}.back .w,.front{visibility:hidden}.front a{pointer-events:auto}
 .w{position:absolute;font:700 clamp(110px,18.6vw,360px)/.8 var(--display);letter-spacing:-.065em;will-change:transform;white-space:nowrap;top:43%;margin-top:-.42em}
 .w1{left:calc(var(--gut) - .05em)}.w2{right:var(--gut)}
-.poster{position:absolute;left:50%;top:46%;width:min(78vw,96vh);height:auto;transform:translate(-50%,-50%);transition:opacity .4s}
-.gl-on .poster{opacity:0}
-.hero-b{position:absolute;left:var(--gut);right:var(--gut);bottom:clamp(24px,4.5vh,48px);display:flex;justify-content:space-between;align-items:flex-end;gap:24px}
-.hero-b p{max-width:34ch;font-size:18px;line-height:1.45;color:#d5d5da}
+.poster{position:absolute;left:50%;top:46%;width:min(78vw,96vh);height:auto;transform:translate(-50%,-50%);opacity:0}
+.no-gl .poster{opacity:1}
+.hero-b{position:absolute;left:var(--gut);right:var(--gut);bottom:clamp(24px,4.5vh,48px);display:flex;flex-direction:column;align-items:center;text-align:center;gap:18px}
+.hero-b p{max-width:46ch;font-size:18px;line-height:1.45;color:#d5d5da}
 .mq{position:absolute;left:0;top:44%;transform:translateY(-50%);opacity:0;white-space:nowrap;font:700 clamp(76px,13vw,220px)/1.02 var(--display);letter-spacing:-.055em}
 .mq p{display:flex;width:max-content;will-change:transform}
 .mq p:last-child{color:var(--or)}
@@ -271,9 +271,9 @@ html.at-hero .md-top{opacity:0;visibility:hidden}html .md-top .ring .pr{stroke:v
 
 @media (max-width:900px){
   .film-v{border-radius:18px}
-  .w{font-size:min(43vw,23vh);margin:0}.w1{top:11.5%}.w2{top:auto;bottom:29.5%}
+  .w{font-size:min(43vw,23vh);margin:0}.w1,.w2{left:0;right:0;text-align:center}.w1{top:11.5%}.w2{top:auto;bottom:29.5%}
   .poster{width:112vw;top:45%}
-  .hero-b{flex-direction:column;align-items:stretch;gap:18px}.hero-b p{font-size:17px}
+  .hero-b{align-items:stretch}.hero-b p{font-size:17px}
   .mq{font-size:23vw;top:28%}
   .play{height:min(58vh,520px)}
   .hand{--cw:clamp(208px,min(68vw,(var(--vh) - 250px)/1.56),340px)}
