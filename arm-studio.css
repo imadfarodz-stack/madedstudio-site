@@ -237,7 +237,7 @@ h2 span{color:var(--or)}
 .more{height:calc(var(--vh)*4.6);position:relative}.more .pin{z-index:2}
 .mo-t{position:absolute;left:var(--gut);top:50%;transform:translateY(-50%)}
 .mo-t ul{list-style:none}
-.mo-t button{font:700 clamp(44px,min(6.4vw,12vh),108px)/1.02 var(--display);letter-spacing:-.05em;color:#55555c;transition:color .35s;text-align:left;white-space:nowrap}
+.mo-t button{font:700 clamp(44px,min(6.4vw,12vh),108px)/1.02 var(--display);letter-spacing:-.05em;color:#6a6a71;transition:color .35s;text-align:left;white-space:nowrap}
 .mo-t .on button{color:var(--or)}
 @media (hover:hover){.mo-t button:hover{color:#fff}}
 .mo-t p{margin-top:clamp(18px,3.4vh,34px);max-width:32ch;min-height:4.4em;font-size:18px;line-height:1.45;color:#d5d5da}
