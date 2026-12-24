@@ -29,7 +29,7 @@ body{background:#000;color:#fff;overflow-x:clip}
 .x-btn{display:inline-flex;align-items:center;justify-content:center;height:46px;padding:0 24px 0 20px;font:600 15px/1 var(--body);white-space:nowrap;border-radius:6px 999px 999px 6px;transition:background .2s,color .2s,transform .15s}
 .x-btn:active{transform:scale(.97)}
 .x-btn-l{height:58px;padding:0 34px 0 28px;font-size:17px;border-radius:8px 999px 999px 8px}
-.x-btn-blue{background:var(--blue);color:#fff}.x-btn-white{background:#fff;color:#000}.x-btn-soft{background:#f2f2f4;color:#000}
+.x-btn-blue{background:#0a6cff;color:#fff}   /* a touch deeper than --blue so white text passes contrast (4.5:1) */.x-btn-white{background:#fff;color:#000}.x-btn-soft{background:#f2f2f4;color:#000}
 @media (hover:hover){.x-btn-blue:hover{background:#fff;color:#000}.lite .x-btn-blue:hover{background:#000;color:#fff}.x-btn-white:hover{background:var(--blue);color:#fff}.x-btn-soft:hover{background:#000;color:#fff}}
 .x-burger{width:46px;height:46px;border-radius:8px;display:grid;place-content:center;gap:7px;box-shadow:inset 0 0 0 1.5px color-mix(in srgb,currentColor 45%,transparent)}
 .x-burger i{display:block;width:18px;height:2px;background:currentColor;transition:transform .35s var(--ease)}
@@ -222,6 +222,8 @@ body{background:#000;color:#fff;overflow-x:clip}
 .x-ft-c .x-site{grid-column:1/-1;width:min(520px,100%)}
 .x-ft-c .x-site input{box-shadow:none}
 .x-legal button{margin-left:20px;font-weight:500}
+/* 24px tall tap areas for the legal links (also when they wrap onto two lines on a phone) */
+.x-legal a,.x-legal button{display:inline-block;vertical-align:middle;line-height:24px;min-height:24px}
 @media (max-width:1100px){.x-ft-l,.x-ft-r{font-size:19px}}
 @media (max-width:900px){
   .x-site{width:100%}
