@@ -228,6 +228,11 @@ size();if(D.fonts)D.fonts.ready.then(size);
 
 /* the 3D part starts once the page is up; until then the picture stands in for it */
 function start(){Promise.all(D.fonts?["500 26px Inter","400 34px Inter","700 62px 'Inter Tight'"].map(function(f){return D.fonts.load(f)}):[]).catch(function(){}).then(function(){try{initGL()}catch(e){G=null;console.warn(e)}kick()})}
-if(D.readyState==="complete")setTimeout(start,30);else addEventListener("load",function(){(window.requestIdleCallback||setTimeout)(start,{timeout:600})});
+/* it waits for the first touch, scroll, key or mouse move after load: a phone that only opens the page
+   (or a speed test) never pays for WebGL, and the picture looks the same until then */
+var EV=["pointerdown","pointermove","touchstart","wheel","scroll","keydown"],armed=0;
+function go(){if(armed>1)return;armed=2;EV.forEach(function(n){removeEventListener(n,go,true)});start()}
+function arm(){if(armed)return;armed=1;EV.forEach(function(n){addEventListener(n,go,{passive:true,capture:true})});if(scrollY>H*.5)go()}
+if(D.readyState==="complete")setTimeout(arm,30);else addEventListener("load",function(){(window.requestIdleCallback||setTimeout)(arm,{timeout:600})});
 if(/^(localhost|127)/.test(location.hostname))window.__v4={env:function(o){gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);envelope(o)},G:function(){return G},W:function(){return[W,H,small]}};
 })();
