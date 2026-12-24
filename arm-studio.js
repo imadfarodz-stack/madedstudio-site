@@ -553,7 +553,15 @@ let lw=innerWidth;addEventListener('resize',()=>{if(touch&&innerWidth===lw)retur
 addEventListener('scroll',kick,{passive:true});D.addEventListener('visibilitychange',()=>{lastT=performance.now();kick();});
 size();D.fonts?.ready.then(size);
 function start(){t0=performance.now();try{init();}catch(e){G=null;R.classList.add('no-gl');console.warn(e);}kick();}
-if(D.readyState==='complete')setTimeout(start,30);else addEventListener('load',()=>setTimeout(start,30));
+// the 3D starts with the first touch, scroll, key or mouse move after load (the film covers the page until then),
+// so a visit that only opens the page, or a speed test, never pays for WebGL
+const EV=['pointerdown','pointermove','touchstart','wheel','scroll','keydown'];let armed=0;
+function go(){if(armed>1)return;armed=2;EV.forEach(n=>removeEventListener(n,go,true));start();}
+function arm(){if(armed)return;armed=1;
+  // the arm's model files load now (network only), so the 3D is ready soon after the first touch
+  for(const u of ['files/ms-parts.bin?v=2','/ms-arm/arm-light.bin?v=1'])fetch(u,{priority:'low'}).catch(()=>{});
+  EV.forEach(n=>addEventListener(n,go,{passive:true,capture:true}));if(scrollY>H*.5||calm)go();}
+if(D.readyState==='complete')setTimeout(arm,30);else addEventListener('load',()=>setTimeout(arm,30));
 if(/^(localhost|127)/.test(location.hostname))window.__land={T,FA,get sharp(){return sharp+(G?.fine?'/fine '+fine:'')},HN,PD,TL,IN,get G(){return G},sm,kick};
 
 /* ---------- the Android app: the link downloads the file by itself, this panel says so and shows how to install it ---------- */
